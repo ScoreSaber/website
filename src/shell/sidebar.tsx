@@ -15,7 +15,6 @@ import { useAuth } from '@/modules/auth';
 import { canUseLivePlatform } from '@/modules/live/lib/permissions';
 import { PlayerAvatar } from '@/modules/player/shared/player-avatar';
 import { useOmniSearch } from '@/modules/search/search-provider';
-import { Image } from '@/shared/components/image';
 import { cn } from '@/shared/format/helpers';
 import Permissions from '@/shared/permissions';
 import { useDesktopLayout } from '@/shared/ui-adjacent/viewport';
@@ -23,7 +22,9 @@ import { isNavActive, navItems, secondaryItems } from '@/shell/nav-data';
 import { NavLink } from '@/shell/nav-link';
 import { SidebarNav } from '@/shell/sidebar-nav';
 import { useSidebar } from '@/shell/sidebar-provider';
+import { SidebarFooterSeparator } from '@/shell/sidebar/sidebar-footer-separator';
 import { SidebarMoreMenu } from '@/shell/sidebar/sidebar-more-menu';
+import { SiteLogo } from '@/shell/site-logo';
 
 const homeRoute = getRouteApi('/');
 const loginRoute = getRouteApi('/login');
@@ -54,7 +55,7 @@ function CollapsedSidebar({ onExpand }: { onExpand: () => void }) {
          {/* logo */}
          <div className="flex justify-center p-3">
             <homeRoute.Link aria-label="ScoreSaber Home">
-               <Image src="/scoresaber.svg" width={24} height={24} alt={tSidebar('common.scoreSaberLogo')} priority />
+               <SiteLogo size={24} alt={tSidebar('common.scoreSaberLogo')} />
             </homeRoute.Link>
          </div>
 
@@ -113,7 +114,7 @@ function CollapsedSidebar({ onExpand }: { onExpand: () => void }) {
             ))}
          </nav>
 
-         <Separator />
+         <SidebarFooterSeparator />
 
          {/* bottom */}
          <div className="flex flex-col gap-1 p-2">

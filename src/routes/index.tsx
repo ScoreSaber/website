@@ -9,6 +9,7 @@ import type { HomeNewsFeed } from '@/modules/home/actions/news';
 import { getHomeNewsFeed } from '@/modules/home/actions/news.server';
 import { BeatSaberPageBackground } from '@/modules/home/beat-saber-background';
 import { BswcPromoSection } from '@/modules/home/bswc-promo-section';
+import { ChristmasLights } from '@/modules/home/christmas-lights';
 import { HeroSection } from '@/modules/home/hero-section';
 import { HomeColumn, HomeColumnLink } from '@/modules/home/home-column';
 import { HOME_TRENDING_MAP_SEARCH, TOP_PLAYER_COUNT, TRENDING_MAP_COUNT } from '@/modules/home/home-constants';
@@ -22,6 +23,7 @@ import { publicApi } from '@/shared/api/server-api';
 import { optionalApi } from '@/shared/result/api';
 import { buildSeoHead } from '@/shared/seo/metadata';
 import { optionalSearchParamString } from '@/shared/url-state/params';
+import { CHRISTMAS_THEME_ENABLED } from '@/shell/christmas';
 
 const BSWC_PROMO_PRIORITY_WINDOW_MS = 24 * 60 * 60 * 1000;
 const RANKED_BATCH_PRIORITY_WINDOW_MS = 48 * 60 * 60 * 1000;
@@ -151,6 +153,7 @@ function HomeRoute() {
    return (
       <div className="dark bg-background text-foreground relative flex-1 overflow-hidden">
          <BeatSaberPageBackground />
+         {CHRISTMAS_THEME_ENABLED && <ChristmasLights />}
 
          <HeroSection />
 

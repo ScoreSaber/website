@@ -1,5 +1,7 @@
 import { Children, type CSSProperties, type ReactNode, useEffect, useRef, useState } from 'react';
 
+import { CHRISTMAS_THEME_ENABLED } from '@/shell/christmas';
+
 const FLICKER_MIN_DELAY_MS = 50;
 const FLICKER_MAX_DELAY_MS = 400;
 const FLICKER_ON_DELAY_SCALE = 5;
@@ -7,6 +9,7 @@ const FLICKER_OFF_DELAY_SCALE = 0.32;
 const SPARK_MIN_COUNT = 1;
 const SPARK_MAX_COUNT = 3;
 const SPARK_LIFETIME_MS = 340;
+const LIGHTS = CHRISTMAS_THEME_ENABLED ? ['yellow', 'green', 'red'] : ['yellow'];
 
 type NeonSpark = {
    id: number;
@@ -20,13 +23,13 @@ type NeonSpark = {
 };
 
 export function ScoreSaberBrand({ children }: { children: ReactNode }) {
-   const { letterOn, sparks } = useNeonFlicker();
+   const { letterOn, light, sparks } = useNeonFlicker();
    const brandText = getSingleTextChild(children);
 
    return (
       <span className="relative isolate inline-block align-baseline whitespace-nowrap">
          <span className="home-brand-text text-primary font-pixel relative z-10 font-black tracking-widest [-webkit-text-stroke:1px_currentColor]">
-            {brandText === null ? children : renderBrandText(brandText, letterOn, sparks)}
+            {brandText === null ? children : renderBrandText(brandText, letterOn, light, sparks)}
          </span>
       </span>
    );
@@ -42,6 +45,7 @@ function getSingleTextChild(children: ReactNode) {
 
 function useNeonFlicker() {
    const [letterOn, setLetterOn] = useState(true);
+   const [lightIndex, setLightIndex] = useState(0);
    const [sparks, setSparks] = useState<NeonSpark[]>([]);
    const nextSparkId = useRef(0);
 
@@ -84,6 +88,7 @@ function useNeonFlicker() {
             setLetterOn(nextOn);
 
             if (nextOn) {
+               setLightIndex((index) => (index + 1) % LIGHTS.length);
                emitSparks();
             }
 
@@ -101,10 +106,10 @@ function useNeonFlicker() {
       };
    }, []);
 
-   return { letterOn, sparks };
+   return { letterOn, light: LIGHTS[lightIndex], sparks };
 }
 
-function renderBrandText(text: string, letterOn: boolean, sparks: NeonSpark[]) {
+function renderBrandText(text: string, letterOn: boolean, light: string, sparks: NeonSpark[]) {
    const lowerText = text.toLowerCase();
    const firstEIndex = lowerText.indexOf('e');
    const flickerIndex = firstEIndex === -1 ? -1 : lowerText.indexOf('e', firstEIndex + 1);
@@ -118,7 +123,7 @@ function renderBrandText(text: string, letterOn: boolean, sparks: NeonSpark[]) {
          {text.slice(0, flickerIndex)}
          <span className="home-brand-flicker-anchor">
             <span className={`home-brand-flicker-letter${letterOn ? '' : ' is-off'}`}>{text.charAt(flickerIndex)}</span>
-            <span className="home-brand-sparks" aria-hidden>
+            <span className="home-brand-sparks" data-light={light} aria-hidden>
                {sparks.map((spark) => {
                   const style: CSSProperties & {
                      '--spark-x': string;

@@ -16,6 +16,7 @@ import { ConsentManagerGate } from '@/shared/privacy/consent-manager-gate';
 import { QueryProvider } from '@/shared/query/query-provider';
 import { ThemeProvider } from '@/shared/ui-adjacent/theme-provider';
 import { MobileRequestProvider } from '@/shared/ui-adjacent/viewport';
+import { CHRISTMAS_THEME_ENABLED } from '@/shell/christmas';
 import { Breakpoints } from '@/shell/debug-breakpoints';
 import { MainContent } from '@/shell/main-content';
 import { MobileBottomBar } from '@/shell/mobile-bottom-bar';
@@ -23,6 +24,7 @@ import { MobileTopBar } from '@/shell/mobile-top-bar';
 import { RouteTopLoader } from '@/shell/route-top-loader';
 import { Sidebar } from '@/shell/sidebar';
 import { SidebarProvider } from '@/shell/sidebar-provider';
+import { PixelSnow } from '@/shell/snow/pixel-snow';
 
 const OmniSearch = dynamic(() => import('@/modules/search/omni-search').then((mod) => mod.OmniSearch));
 
@@ -64,6 +66,7 @@ export function AppShell({
                            <TranslationContextHighlighter messages={messages} />
                            <MainContent debugPageBackground={debugPageBackground}>{children}</MainContent>
                            <MobileBottomBar />
+                           {CHRISTMAS_THEME_ENABLED && <PixelSnow />}
                         </SidebarProvider>
                         <OmniSearch />
                         <Toaster />

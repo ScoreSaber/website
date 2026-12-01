@@ -9,7 +9,7 @@ import { ScoreSaberBrand } from './score-saber-brand';
 import { Button } from '@/components/ui/button';
 
 import { useAuth } from '@/modules/auth';
-import { Image } from '@/shared/components/image';
+import { SiteLogo } from '@/shell/site-logo';
 
 const loginRoute = getRouteApi('/login');
 const playerRoute = getRouteApi('/u/$playerId');
@@ -64,14 +64,9 @@ export function HeroSection() {
    return (
       <section className="relative z-10 px-4 pt-20 pb-12 sm:px-6 sm:pt-24 sm:pb-16 lg:px-10 lg:pb-14">
          <div className="relative mx-auto flex max-w-3xl flex-col items-center gap-6 text-center">
-            <Image
-               src="/scoresaber.svg"
-               alt={t('hero.logoAlt')}
-               width={84}
-               height={84}
-               priority
-               className="drop-shadow-[0_14px_36px_hsl(0_0%_0%/0.6)]"
-            />
+            <div className="drop-shadow-[0_14px_36px_hsl(0_0%_0%/0.6)]">
+               <SiteLogo size={84} alt={t('hero.logoAlt')} />
+            </div>
             <div className="flex flex-col gap-4">
                <h1 className="text-4xl leading-tight font-medium sm:text-5xl">
                   {t.rich('hero.title', {

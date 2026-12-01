@@ -2,6 +2,8 @@ import type { CSSProperties } from 'react';
 
 import { BeatSaberParticles } from './beat-saber-particles';
 
+import { CHRISTMAS_THEME_ENABLED } from '@/shell/christmas';
+
 const MENU_BACKGROUND_STYLE: CSSProperties = {
    background: [
       'radial-gradient(ellipse at 50% 44%, rgba(92, 205, 238, 0.34) 0%, rgba(31, 134, 199, 0.29) 29%, rgba(7, 66, 108, 0.18) 52%, rgba(2, 10, 24, 0) 78%)',
@@ -16,6 +18,20 @@ const FLOOR_HAZE_STYLE: CSSProperties = {
    background: 'linear-gradient(180deg, rgba(73, 220, 255, 0) 0%, rgba(73, 220, 255, 0.24) 38%, rgba(5, 64, 96, 0.54) 100%)'
 };
 
+const CHRISTMAS_BACKGROUND_STYLE: CSSProperties = {
+   background: [
+      'radial-gradient(ellipse at 50% 44%, rgba(118, 152, 255, 0.24) 0%, rgba(42, 74, 178, 0.2) 30%, rgba(10, 26, 88, 0.14) 54%, rgba(2, 10, 24, 0) 78%)',
+      'radial-gradient(ellipse 88% 58% at 50% -8%, rgba(255, 224, 82, 0.14) 0%, rgba(255, 199, 28, 0.05) 34%, rgba(255, 199, 28, 0) 70%)',
+      'radial-gradient(ellipse at 12% 64%, rgba(255, 59, 59, 0.17) 0%, rgba(255, 59, 59, 0) 46%)',
+      'radial-gradient(ellipse at 88% 62%, rgba(103, 215, 63, 0.15) 0%, rgba(103, 215, 63, 0) 48%)',
+      'linear-gradient(180deg, #000519 0%, #000c33 26%, #03144a 56%, #0b2668 100%)'
+   ].join(', ')
+};
+
+const CHRISTMAS_FLOOR_HAZE_STYLE: CSSProperties = {
+   background: 'linear-gradient(180deg, rgba(226, 236, 255, 0) 0%, rgba(226, 236, 255, 0.14) 40%, rgba(180, 200, 245, 0.32) 100%)'
+};
+
 const PAGE_DARKENING_STYLE: CSSProperties = {
    background: [
       'radial-gradient(ellipse 155% 76% at 50% 0%, rgba(0, 0, 0, 0) 0%, rgba(0, 0, 0, 0) 42%, rgba(0, 0, 0, 0.24) 68%, rgba(0, 0, 0, 0.64) 100%)',
@@ -26,9 +42,12 @@ const PAGE_DARKENING_STYLE: CSSProperties = {
 export function BeatSaberPageBackground() {
    return (
       <div className="pointer-events-none absolute inset-0 z-0 overflow-hidden" aria-hidden>
-         <div className="absolute inset-0 overflow-hidden" style={MENU_BACKGROUND_STYLE}>
+         <div className="absolute inset-0 overflow-hidden" style={CHRISTMAS_THEME_ENABLED ? CHRISTMAS_BACKGROUND_STYLE : MENU_BACKGROUND_STYLE}>
             <BeatSaberParticles />
-            <div className="absolute inset-x-[-20%] bottom-[-18%] h-[58%]" style={FLOOR_HAZE_STYLE} />
+            <div
+               className="absolute inset-x-[-20%] bottom-[-18%] h-[58%]"
+               style={CHRISTMAS_THEME_ENABLED ? CHRISTMAS_FLOOR_HAZE_STYLE : FLOOR_HAZE_STYLE}
+            />
             <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,transparent_0%,transparent_45%,rgba(0,0,0,0.62)_100%)]" />
          </div>
          <div className="absolute inset-x-0 top-[10rem] bottom-0" style={PAGE_DARKENING_STYLE} />

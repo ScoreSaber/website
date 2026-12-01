@@ -538,6 +538,20 @@
    width: var(--spark-size, 3px);
 }
 
+.home-brand-sparks[data-light='green'] .home-brand-spark {
+   background: --theme(--color-green-300);
+   box-shadow:
+      0 0 6px --theme(--color-green-300),
+      0 0 14px --theme(--color-green-500 / 82%);
+}
+
+.home-brand-sparks[data-light='red'] .home-brand-spark {
+   background: --theme(--color-red-300);
+   box-shadow:
+      0 0 6px --theme(--color-red-300),
+      0 0 14px --theme(--color-red-500 / 82%);
+}
+
 @keyframes home-brand-spark {
    0% {
       opacity: 0;
@@ -551,6 +565,51 @@
    100% {
       opacity: 0;
       transform: translate(-50%, -50%) rotate(var(--spark-angle, 0deg)) translateX(var(--spark-distance, 20px)) scale(0.08);
+   }
+}
+
+.pixel-snowflake {
+   animation: pixel-snowfall linear infinite;
+   position: absolute;
+   top: -5vh;
+   will-change: transform;
+}
+
+@media (prefers-reduced-motion: reduce) {
+   .pixel-snowflake {
+      display: none;
+   }
+}
+
+@keyframes pixel-snowfall {
+   from {
+      transform: translate3d(var(--snow-x-start), 0, 0);
+   }
+   to {
+      transform: translate3d(var(--snow-x-end), 110vh, 0);
+   }
+}
+
+.home-lights-blink {
+   animation: home-lights-blink 2s steps(1, end) infinite;
+}
+
+.home-lights-blink.is-alternate {
+   animation-delay: -1s;
+}
+
+@media (prefers-reduced-motion: reduce) {
+   .home-lights-blink {
+      animation: none;
+   }
+}
+
+@keyframes home-lights-blink {
+   0% {
+      opacity: 0;
+   }
+   50% {
+      opacity: 1;
    }
 }
 

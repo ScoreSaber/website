@@ -11,10 +11,10 @@ import { Sheet, SheetContent, SheetDescription, SheetTitle } from '@/components/
 
 import { useAuth } from '@/modules/auth';
 import { PlayerAvatar } from '@/modules/player/shared/player-avatar';
-import { Image } from '@/shared/components/image';
 import { cn } from '@/shared/format/helpers';
 import { useDesktopLayout } from '@/shared/ui-adjacent/viewport';
 import { SidebarNav } from '@/shell/sidebar-nav';
+import { SiteLogo } from '@/shell/site-logo';
 import { useHideOnScroll } from '@/shell/use-hide-on-scroll';
 
 const homeRoute = getRouteApi('/');
@@ -55,7 +55,7 @@ export function MobileTopBar() {
 
                {/* center: logo */}
                <homeRoute.Link className="absolute left-1/2 -translate-x-1/2" aria-label="ScoreSaber Home">
-                  <Image src="/scoresaber.svg" width={28} height={28} alt={tSidebar('common.scoreSaberLogo')} priority />
+                  <SiteLogo size={28} alt={tSidebar('common.scoreSaberLogo')} />
                </homeRoute.Link>
 
                {/* right spacer */}

@@ -18,7 +18,6 @@ import { canUseLivePlatform } from '@/modules/live/lib/permissions';
 import { PlayerAvatar } from '@/modules/player/shared/player-avatar';
 import { useOmniSearch } from '@/modules/search/search-provider';
 import { CountryImage } from '@/shared/components/country-image';
-import { Image } from '@/shared/components/image';
 import { parseCountryRegionParam } from '@/shared/country-region';
 import { cn, formatNumber, rankToPage } from '@/shared/format/helpers';
 import { getPlayerRoleStyleAndTitle } from '@/shared/format/styling';
@@ -26,7 +25,9 @@ import Permissions from '@/shared/permissions';
 import { isNavActive, navItems, secondaryItems, socialLinks } from '@/shell/nav-data';
 import { SidebarNavLink } from '@/shell/sidebar-nav-link';
 import { useSidebar } from '@/shell/sidebar-provider';
+import { SidebarFooterSeparator } from '@/shell/sidebar/sidebar-footer-separator';
 import { SidebarMoreMenu } from '@/shell/sidebar/sidebar-more-menu';
+import { SiteLogo } from '@/shell/site-logo';
 
 const homeRoute = getRouteApi('/');
 const loginRoute = getRouteApi('/login');
@@ -51,7 +52,7 @@ const SidebarBrand = memo(function SidebarBrand({ alt, onNavigateAction }: { alt
 
    return (
       <homeRoute.Link className="flex min-w-0 shrink-0 items-center gap-2.5" onClick={handleClick}>
-         <Image src="/scoresaber.svg" width={28} height={28} alt={alt} priority className="shrink-0" />
+         <SiteLogo size={28} alt={alt} />
          <span className="sr-only">ScoreSaber</span>
          <span
             aria-hidden="true"
@@ -214,7 +215,7 @@ export function SidebarNav({ onNavigateAction }: { onNavigateAction?: () => void
             ))}
          </nav>
 
-         <Separator />
+         <SidebarFooterSeparator withScene />
 
          {/* bottom: user + theme */}
          <div className="flex flex-col gap-1 px-3 pt-3 pb-1">

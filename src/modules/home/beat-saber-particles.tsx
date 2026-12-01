@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 
 import { cn } from '@/shared/format/helpers';
+import { CHRISTMAS_THEME_ENABLED } from '@/shell/christmas';
 
 const COLOR = '#fff';
 const DENSITY_AREA = 1100 * 900;
@@ -19,6 +20,7 @@ const Z_OPACITY_RATE = 0.7;
 const ANIMATION_SPEED_SCALE = 1 / 100;
 const MOVE_SPEED_SCALE = 0.5;
 const SPREAD = Math.PI / 4;
+const DIRECTION = CHRISTMAS_THEME_ENABLED ? Math.PI / 2 : -Math.PI / 2;
 const FRAME_MS = 1000 / 60;
 const RENDER_INTERVAL_MS = 1000 / 15;
 const MAX_FRAME_STEP = 5;
@@ -41,7 +43,7 @@ type Particle = {
 
 function createParticle(width: number, height: number, animated: boolean): Particle {
    const depth = 1 - Math.floor(Math.random() * Z_VALUE_MAX) / Z_LAYERS;
-   const angle = -Math.PI / 2 - SPREAD + Math.random() * SPREAD * 2;
+   const angle = DIRECTION - SPREAD + Math.random() * SPREAD * 2;
    const step = (SPEED_MIN + Math.random() * (SPEED_MAX - SPEED_MIN)) * MOVE_SPEED_SCALE * depth;
 
    return {
@@ -79,6 +81,9 @@ function updateParticles(particles: Particle[], width: number, height: number, f
 
       if (particle.y + radius < 0) {
          particle.y = height + radius;
+         particle.x = Math.random() * width;
+      } else if (particle.y - radius > height) {
+         particle.y = -radius;
          particle.x = Math.random() * width;
       } else if (particle.x + radius < 0) {
          particle.x = width + radius;
@@ -119,6 +124,13 @@ function drawParticles(ctx: CanvasRenderingContext2D, particles: Particle[], wid
       if (y + radius < 0 || y - radius > height) continue;
 
       ctx.globalAlpha = particle.opacity * particle.depthAlpha;
+
+      if (CHRISTMAS_THEME_ENABLED) {
+         const side = Math.max(1, radius * 1.6);
+         ctx.fillRect(particle.x, y, side, side);
+         continue;
+      }
+
       ctx.beginPath();
       ctx.arc(particle.x, y, radius, 0, TAU);
       ctx.fill();
