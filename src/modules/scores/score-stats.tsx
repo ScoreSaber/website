@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState, type ChangeEvent, type ReactNode } from 'react';
+import { useState, type ChangeEvent, type ReactNode } from 'react';
 
 import { useQuery } from '@tanstack/react-query';
 import { Check, Clock, Info, Loader2, RotateCcw, Star, Target, X } from 'lucide-react';
@@ -200,21 +200,27 @@ function AccuracyPPPopover({
    isCompact: boolean;
    trigger: ReactNode;
 }) {
+   return (
+      <Popover>
+         <PopoverTrigger asChild>{trigger}</PopoverTrigger>
+         <PopoverContent className="w-64 cursor-default p-3" align="end">
+            <AccuracyPreview score={score} ppContext={ppContext} isCompact={isCompact} />
+         </PopoverContent>
+      </Popover>
+   );
+}
+
+function AccuracyPreview({ score, ppContext, isCompact }: { score: ScoreStatsScore; ppContext: ScorePPContext; isCompact: boolean }) {
    const t = useTranslations();
    const maxAccuracyPercent = ppContext.positiveModifiers ? 114 : 100;
    const actualAccuracyPercent = Math.min(maxAccuracyPercent, Math.max(0, score.accuracy * 100));
-   const [open, setOpen] = useState(false);
    const [accuracyPercent, setAccuracyPercent] = useState(actualAccuracyPercent);
+   const [accuracyDraft, setAccuracyDraft] = useState<string | null>(null);
    const { data: ppCurveData, isLoading } = useQuery({
       queryKey: ['realmPPCurve', ppContext.realmId],
       queryFn: () => optionalApiData(getRealmPPCurve(ppContext.realmId)),
-      enabled: open,
       staleTime: 5 * 60 * 1000
    });
-
-   useEffect(() => {
-      setAccuracyPercent(actualAccuracyPercent);
-   }, [actualAccuracyPercent, maxAccuracyPercent]);
 
    const ppCurve = ppCurveData ? (ppContext.positiveModifiers ? ppCurveData.positiveModifierCurve : ppCurveData.curve) : null;
    const previewPP =
@@ -224,75 +230,71 @@ function AccuracyPPPopover({
            ? calculateCurvePP(accuracyPercent / 100, ppContext.maxPP, ppCurve)
            : null;
 
-   function handleSliderChange(values: number[]) {
-      setAccuracyPercent(Math.min(maxAccuracyPercent, Math.max(0, values[0])));
-   }
-
    function handleInputChange(event: ChangeEvent<HTMLInputElement>) {
-      const next = Number.parseFloat(event.currentTarget.value);
-      if (!Number.isFinite(next)) return;
-      setAccuracyPercent(Math.min(maxAccuracyPercent, Math.max(0, next)));
+      const { value } = event.currentTarget;
+      setAccuracyDraft(value);
+      const next = Number.parseFloat(value.replace(',', '.'));
+      if (Number.isFinite(next)) setAccuracyPercent(Math.min(maxAccuracyPercent, Math.max(0, next)));
    }
 
    return (
-      <Popover open={open} onOpenChange={setOpen}>
-         <PopoverTrigger asChild>{trigger}</PopoverTrigger>
-         <PopoverContent className="w-64 cursor-default p-3" align="end">
-            <div className="flex flex-col gap-3">
-               <div className="flex items-center justify-between gap-3">
-                  <div>
-                     <div className="text-foreground text-xs font-semibold">{t('score.accuracyPreview')}</div>
-                  </div>
-                  <Button
-                     type="button"
-                     variant="ghost-icon"
-                     size="icon-xs"
-                     onClick={() => setAccuracyPercent(actualAccuracyPercent)}
-                     aria-label={t('score.resetAccuracyPreview')}
-                  >
-                     <RotateCcw className="size-3" />
-                  </Button>
-               </div>
+      <div className="flex flex-col gap-3">
+         <div className="flex items-center justify-between gap-3">
+            <div className="text-foreground text-xs font-semibold">{t('score.accuracyPreview')}</div>
+            <Button
+               type="button"
+               variant="ghost-icon"
+               size="icon-xs"
+               onClick={() => {
+                  setAccuracyPercent(actualAccuracyPercent);
+                  setAccuracyDraft(null);
+               }}
+               aria-label={t('score.resetAccuracyPreview')}
+            >
+               <RotateCcw className="size-3" />
+            </Button>
+         </div>
 
-               <div className="flex items-center gap-2">
-                  <Slider
-                     value={[accuracyPercent]}
-                     onValueChange={handleSliderChange}
-                     min={0}
-                     max={maxAccuracyPercent}
-                     step={0.01}
-                     aria-label={t('score.accuracyPreview')}
-                     className="min-w-0 flex-1"
-                  />
-                  <div className="relative w-24 shrink-0">
-                     <Input
-                        type="text"
-                        inputMode="decimal"
-                        value={accuracyPercent.toFixed(2)}
-                        onChange={handleInputChange}
-                        aria-label={t('score.accuracyPreview')}
-                        className="h-7 pr-6 text-right text-xs tabular-nums"
-                     />
-                     <span className="text-muted-foreground pointer-events-none absolute top-1/2 right-2 -translate-y-1/2 text-[10px]">%</span>
-                  </div>
-               </div>
-
-               <div className="bg-secondary/35 flex items-center justify-between rounded border px-2 py-1.5">
-                  <span className="text-muted-foreground text-[11px]">{t('common.pp')}</span>
-                  <span
-                     className={cn('text-foreground inline-flex min-h-4 items-center text-xs font-semibold tabular-nums', isCompact && 'text-[11px]')}
-                  >
-                     {isLoading && previewPP == null ? (
-                        <Loader2 className="size-3 animate-spin opacity-60" />
-                     ) : previewPP == null ? (
-                        '--'
-                     ) : (
-                        `${formatPP(previewPP)}pp`
-                     )}
-                  </span>
-               </div>
+         <div className="flex items-center gap-2">
+            <Slider
+               value={[accuracyPercent]}
+               onValueChange={([value]) => setAccuracyPercent(value)}
+               min={0}
+               max={maxAccuracyPercent}
+               step={0.01}
+               aria-label={t('score.accuracyPreview')}
+               className="min-w-0 flex-1"
+            />
+            <div className="relative w-24 shrink-0">
+               <Input
+                  type="text"
+                  inputMode="decimal"
+                  value={accuracyDraft ?? accuracyPercent.toFixed(2)}
+                  onChange={handleInputChange}
+                  onFocus={(event) => event.currentTarget.select()}
+                  onBlur={() => setAccuracyDraft(null)}
+                  onKeyDown={(event) => {
+                     if (event.key === 'Enter') event.currentTarget.blur();
+                  }}
+                  aria-label={t('score.accuracyPreview')}
+                  className="h-7 pr-6 text-right text-xs tabular-nums"
+               />
+               <span className="text-muted-foreground pointer-events-none absolute top-1/2 right-2 -translate-y-1/2 text-[10px]">%</span>
             </div>
-         </PopoverContent>
-      </Popover>
+         </div>
+
+         <div className="bg-secondary/35 flex items-center justify-between rounded border px-2 py-1.5">
+            <span className="text-muted-foreground text-[11px]">{t('common.pp')}</span>
+            <span className={cn('text-foreground inline-flex min-h-4 items-center text-xs font-semibold tabular-nums', isCompact && 'text-[11px]')}>
+               {isLoading && previewPP == null ? (
+                  <Loader2 className="size-3 animate-spin opacity-60" />
+               ) : previewPP == null ? (
+                  '--'
+               ) : (
+                  `${formatPP(previewPP)}pp`
+               )}
+            </span>
+         </div>
+      </div>
    );
 }
