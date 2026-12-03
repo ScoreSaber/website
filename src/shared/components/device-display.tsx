@@ -8,7 +8,7 @@ import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip
 import { useDebouncedCallback } from '@/hooks/use-debounced-callback';
 import { FadeInImage } from '@/shared/components/fade-in-image';
 import { Image } from '@/shared/components/image';
-import { getControllerImage, getDetailedImage, getHmdImage, isLightImage } from '@/shared/format/device-images';
+import { getControllerImage, getDetailedImage, getHmdImage, HMD_CONTROLLERS, isLightImage } from '@/shared/format/device-images';
 import { cn } from '@/shared/format/helpers';
 
 type DeviceDisplaySize = 'xs' | 'sm' | 'md';
@@ -39,9 +39,12 @@ interface HoverPopoverProps {
 }
 
 export function DeviceDisplay({ hmd, controllerLeft, controllerRight, variant = 'inline', size = 'sm', className }: DeviceDisplayProps) {
+   const hmdName = hmd ?? '';
    const hmdImg = hmd ? getHmdImage(hmd) : null;
-   const leftImg = controllerLeft ? getControllerImage(controllerLeft, 'left', hmd ?? '') : null;
-   const rightImg = controllerRight ? getControllerImage(controllerRight, 'right', hmd ?? '') : null;
+   const left = controllerLeft && (HMD_CONTROLLERS.get(hmdName) ?? controllerLeft);
+   const right = controllerRight && (HMD_CONTROLLERS.get(hmdName) ?? controllerRight);
+   const leftImg = left ? getControllerImage(left, 'left', hmdName) : null;
+   const rightImg = right ? getControllerImage(right, 'right', hmdName) : null;
    const [activeId, setActiveId] = useState<string | null>(null);
 
    if (!hmdImg && !leftImg && !rightImg) return null;
@@ -72,8 +75,8 @@ export function DeviceDisplay({ hmd, controllerLeft, controllerRight, variant = 
    };
 
    const hmdNode = hmdImg && hmd ? renderDevice('hmd', hmd, hmdImg, sizes.hmd) : null;
-   const leftNode = leftImg && controllerLeft ? renderDevice('left', controllerLeft, leftImg, sizes.controller) : null;
-   const rightNode = rightImg && controllerRight ? renderDevice('right', controllerRight, rightImg, sizes.controller) : null;
+   const leftNode = leftImg && left ? renderDevice('left', left, leftImg, sizes.controller) : null;
+   const rightNode = rightImg && right ? renderDevice('right', right, rightImg, sizes.controller) : null;
 
    if (variant === 'stacked') {
       return (

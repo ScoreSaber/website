@@ -27,6 +27,7 @@ const HMD_MAP = new Map<string, string>(
       'Vive Tracker HMD': 'headset_htc_vive.png',
       // valve
       'Valve Index': 'headset_valve_index.png',
+      'Steam Frame': 'headset_steam_frame.png',
       // varjo
       'Varjo Aero': 'headset_varjo_aero.png',
       'Varjo VR-3': 'headset_varjo_vr3.png',
@@ -126,6 +127,7 @@ const CONTROLLER_MAP = new Map<string, ControllerEntry>(
       Index: { left: 'controller_valve_index_knuckles_left.png', right: 'controller_valve_index_knuckles_right.png' },
       Knuckles: { left: 'controller_valve_index_knuckles_left.png', right: 'controller_valve_index_knuckles_right.png' },
       'Knuckles Pre-PV': { left: 'controller_valve_index_knuckles_left.png', right: 'controller_valve_index_knuckles_right.png' },
+      'Steam Frame': { left: 'controller_steam_frame_left.png', right: 'controller_steam_frame_right.png' },
       // htc vive
       Vive: { single: 'controller_htc_vive_wand.png' },
       'Vive Cosmos': { left: 'controller_vive_cosmos_left.png', right: 'controller_vive_cosmos_right.png' },
@@ -190,13 +192,14 @@ function resolveTouchByHmd(hmd: string): ControllerPair {
    return { left: 'controller_oculus_touch_3_left.png', right: 'controller_oculus_touch_3_right.png' };
 }
 
-export function getControllerImage(name: string, side: 'left' | 'right', hmd?: string) {
-   if (hmd === 'PSVR2') {
-      return `${BASE}/controller_psvr2_sense_${side}.png`;
-   }
+export const HMD_CONTROLLERS = new Map([
+   ['PSVR2', 'PSVR2 Sense'],
+   ['Steam Frame', 'Steam Frame']
+]);
 
+export function getControllerImage(name: string, side: 'left' | 'right', hmd: string) {
    if (name === 'Touch') {
-      const entry = resolveTouchByHmd(hmd ?? '');
+      const entry = resolveTouchByHmd(hmd);
       return `${BASE}/${side === 'left' ? entry.left : entry.right}`;
    }
 
@@ -233,6 +236,8 @@ const DETAILED_MAP = new Map<string, string>(
       // controllers
       'controller_valve_index_knuckles_left.png': 'controller_valve_index_knuckles_left.svg',
       'controller_valve_index_knuckles_right.png': 'controller_valve_index_knuckles_right.svg',
+      'controller_steam_frame_left.png': 'controller_steam_frame_left.svg',
+      'controller_steam_frame_right.png': 'controller_steam_frame_right.svg',
       'controller_htc_vive_wand.png': 'controller_htc_vive_wand.svg',
       'controller_oculus_touch_cv1_left.png': 'controller_oculus_touch_cv1_left.svg',
       'controller_oculus_touch_cv1_right.png': 'controller_oculus_touch_cv1_right.svg',
