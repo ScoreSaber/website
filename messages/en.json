@@ -1655,6 +1655,10 @@
       }
    },
    "sliced": {
+      "notEligible": {
+         "title": "No {year} Sliced for {name}",
+         "body": "Requires {plays} plays in {year}"
+      },
       "title": "Sliced",
       "promo": {
          "signedOut": "<link>Sign in</link><rest>to see your year on ScoreSaber</rest>",

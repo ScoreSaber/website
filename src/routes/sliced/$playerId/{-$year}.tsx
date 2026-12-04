@@ -3,6 +3,7 @@ import { z } from 'zod';
 
 import { getSlicedStory } from '@/modules/sliced/actions/sliced';
 import { daysPlayed } from '@/modules/sliced/sliced-format';
+import { SlicedNotEligible } from '@/modules/sliced/sliced-not-eligible';
 import { SlicedStory } from '@/modules/sliced/sliced-story';
 import { PageError } from '@/shared/components/error/page-error';
 import { formatNumber } from '@/shared/format/helpers';
@@ -46,7 +47,8 @@ export const Route = createFileRoute('/sliced/$playerId/{-$year}')({
          twitterCard: 'summary_large_image'
       });
    },
-   component: SlicedRoute
+   component: SlicedRoute,
+   notFoundComponent: SlicedNotEligible
 });
 
 function SlicedRoute() {

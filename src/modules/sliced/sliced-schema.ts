@@ -220,6 +220,18 @@ export const slicedPlayerSchema = z.strictObject({
    })
 });
 
+export const slicedMetaSchema = z.strictObject({
+   schemaVersion: z.literal(SLICED_SCHEMA_VERSION),
+   year: z.number().int(),
+   from: z.iso.datetime(),
+   to: z.iso.datetime(),
+   generatedAt: z.iso.datetime(),
+   minimumPlays: count,
+   naming: z.enum(['named', 'mutual']),
+   players: count,
+   provisional: z.strictObject({ population: z.boolean(), replays: z.boolean() })
+});
+
 export const slicedYearsSchema = z.strictObject({ years: z.array(z.number().int()).min(1) });
 
 export type SlicedMap = z.infer<typeof slicedMapSchema>;

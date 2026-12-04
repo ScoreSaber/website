@@ -6,7 +6,8 @@ import type { z } from 'zod';
 
 import { env } from '@/env';
 import { readAuthCookie } from '@/modules/auth/actions/session.server';
-import { slicedPlayerSchema, slicedYearsSchema } from '@/modules/sliced/sliced-schema';
+import { slicedNotEligibleSchema } from '@/modules/sliced/sliced-not-eligible';
+import { slicedMetaSchema, slicedPlayerSchema, slicedYearsSchema } from '@/modules/sliced/sliced-schema';
 import { api, publicApi } from '@/shared/api/server-api';
 import { optionalApiData, pageApiData, pageDataOk, type PageDataResult } from '@/shared/result/api';
 
@@ -55,6 +56,13 @@ async function availableYears(base: string, playerId: string, years: number[]) {
    return checked.filter((year) => year !== null).toSorted((a, b) => a - b);
 }
 
+async function notEligible(base: string, year: number, name: string) {
+   const meta = await fetchSlicedJson(`${base}/${year}/meta.json`, slicedMetaSchema);
+   if (Result.isError(meta)) return notFound();
+   const data: z.infer<typeof slicedNotEligibleSchema> = { name, year, minimumPlays: meta.value.minimumPlays };
+   return notFound({ data });
+}
+
 export async function loadSlicedStory(playerParam: string, requestedYear: number | null) {
    const base = slicedBaseUrl();
    const [player, yearsResult] = await Promise.all([
@@ -68,8 +76,9 @@ export async function loadSlicedStory(playerParam: string, requestedYear: number
 
    const playerId = player.data.id;
    const available = await availableYears(base, playerId, years.data.years);
+   if (requestedYear !== null && !years.data.years.includes(requestedYear)) throw notFound();
    const year = requestedYear ?? available.at(-1);
-   if (year === undefined || !available.includes(year)) throw notFound();
+   if (year === undefined || !available.includes(year)) throw await notEligible(base, year ?? Math.max(...years.data.years), player.data.name);
 
    const story = slicedPageData(await fetchSlicedJson(playerFileUrl(base, year, playerId), slicedPlayerSchema));
    if (!story.ok) return story;
@@ -119,5 +128,6 @@ export async function loadSlicedHome() {
    if (!years.ok) return years;
 
    const available = await availableYears(base, me.id, years.data.years);
+   if (available.length === 0) throw await notEligible(base, Math.max(...years.data.years), me.name);
    return pageDataOk({ slug: me.vanity ?? me.id, years: available.toReversed() });
 }

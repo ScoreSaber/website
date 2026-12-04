@@ -1,6 +1,7 @@
-import { createFileRoute, notFound, redirect } from '@tanstack/react-router';
+import { createFileRoute, redirect } from '@tanstack/react-router';
 
 import { getSlicedHome } from '@/modules/sliced/actions/sliced';
+import { SlicedNotEligible } from '@/modules/sliced/sliced-not-eligible';
 import { SlicedWelcome } from '@/modules/sliced/sliced-welcome';
 import { SlicedYearPicker } from '@/modules/sliced/sliced-year-picker';
 import { PageError } from '@/shared/components/error/page-error';
@@ -9,7 +10,6 @@ import { buildSeoHead } from '@/shared/seo/metadata';
 export const Route = createFileRoute('/sliced/')({
    loader: async () => {
       const home = await getSlicedHome();
-      if (home?.ok && home.data.years.length === 0) throw notFound();
       if (home?.ok && home.data.years.length === 1) throw redirect({ to: '/sliced/$playerId/{-$year}', params: { playerId: home.data.slug } });
       return home;
    },
@@ -24,7 +24,8 @@ export const Route = createFileRoute('/sliced/')({
               imageAlt: 'Sliced',
               twitterCard: 'summary_large_image'
            }),
-   component: SlicedHomeRoute
+   component: SlicedHomeRoute,
+   notFoundComponent: SlicedNotEligible
 });
 
 function SlicedHomeRoute() {
