@@ -52,6 +52,6 @@ export function getReplayLoopArcviewerUrl({
       zoom: String(zoom),
       mark: 'true',
       ...(slice && { slice: 'true' }),
-      ...(embed && { embed: 'true', settings: JSON.stringify({ replayCamera: 'static', showHitboxes: false }) })
+      ...(embed && { embed: 'true', settings: JSON.stringify({ replayCamera: 'static', showHitboxes: false, orthoCameraEnabled: false }) })
    });
 }
