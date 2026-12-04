@@ -1,0 +1,275 @@
+@theme {
+   --color-sliced-bg: #09090b;
+   --color-sliced-fg: #e7e7e4;
+   --color-sliced-muted: #a8a29e;
+   --color-sliced-yellow: #facc15;
+   --color-sliced-indigo: #4f46e5;
+   --color-sliced-violet: #8f89ff;
+   --color-sliced-cover: #1c1b1a;
+   --color-sliced-scene: #050507;
+   --color-sliced-cell: #241a17;
+   --color-sliced-paper: #f5f5f4;
+   --color-sliced-paper-ink: #1c1917;
+   --color-sliced-clear: #16a34a;
+   --color-sliced-fail: #ef4444;
+   --color-sliced-quit: #f59e0b;
+   --color-sliced-track: #ffffff33;
+   --color-sliced-edge: #ffffff38;
+   --color-sliced-bar: #ffffff40;
+   --color-sliced-leader: #ffffff4d;
+   --color-sliced-neutral: #ffffff59;
+
+   --text-sliced-control: 2.8cqw;
+   --text-sliced-fine: 3cqw;
+   --text-sliced-chip: 3.1cqw;
+   --text-sliced-caption: 3.2cqw;
+   --text-sliced-key: 3.5cqw;
+   --text-sliced-label: 3.7cqw;
+   --text-sliced-tag: 3.8cqw;
+   --text-sliced-line: 4cqw;
+   --text-sliced-rank-since: 4.2cqw;
+   --text-sliced-body: 4.3cqw;
+   --text-sliced-name: 4.6cqw;
+   --text-sliced-total: 4.8cqw;
+   --text-sliced-heading: 5.2cqw;
+   --text-sliced-rival: 5.4cqw;
+   --text-sliced-song: 5.6cqw;
+   --text-sliced-rank: 6cqw;
+   --text-sliced-title: 6.6cqw;
+   --text-sliced-end-name: 7cqw;
+   --text-sliced-end-year: 11cqw;
+   --text-sliced-promo-year: 13cqw;
+   --text-sliced-aside: 0.55em;
+
+   --text-sliced-link-foot: 1.04cqw;
+   --text-sliced-link-tile-label: 1.25cqw;
+   --text-sliced-link-label: 1.3cqw;
+   --text-sliced-link-line: 1.9cqw;
+   --text-sliced-link-meta: 2cqw;
+   --text-sliced-link-name: 3cqw;
+   --text-sliced-link-title: 6.4cqw;
+
+   --leading-sliced-tight: 1.1;
+   --leading-sliced-brand: 1.15;
+   --leading-sliced-snug: 1.2;
+   --leading-sliced-line: 1.3;
+   --leading-sliced-body: 1.35;
+   --leading-sliced-paper: 1.4;
+
+   --tracking-sliced-link-foot: 0.02em;
+   --tracking-sliced-foot: 0.04em;
+   --tracking-sliced-label: 0.06em;
+   --tracking-sliced-brand: 0.14em;
+
+   --sliced-hairline: 0.22cqw;
+   --sliced-link-avatar-ring: 0.3cqw;
+   --sliced-rule: 0.5cqw;
+   --sliced-frame: 0.6cqw;
+   --sliced-avatar-ring: 0.7cqw;
+   --translate-sliced-step: 1.5%;
+   --shadow-sliced-button: 1cqw 1cqw 0;
+   --drop-shadow-sliced-promo: 0 10px 24px rgb(0 0 0 / 0.35);
+}
+
+@theme inline {
+   --color-tone: var(--tone);
+   --color-tone-ink: var(--tone-ink);
+   --color-tone-light: var(--tone-light);
+   --color-tone-track: color-mix(in srgb, var(--tone-ink) 28%, transparent);
+   --color-tone-cell: color-mix(in srgb, var(--tone) calc(var(--cell-level) * 1%), var(--color-sliced-cell));
+
+   --animate-sliced-hint: sliced-hint 1.4s ease-in-out calc(var(--hint-order) * 0.35s) infinite;
+
+   @keyframes sliced-hint {
+      50% {
+         transform: translateY(-0.45px);
+      }
+   }
+
+   --spacing-0\.12: calc(var(--spacing) * 0.12);
+   --spacing-0\.32: calc(var(--spacing) * 0.32);
+   --spacing-0\.4: calc(var(--spacing) * 0.4);
+   --spacing-0\.7: calc(var(--spacing) * 0.7);
+   --spacing-0\.8: calc(var(--spacing) * 0.8);
+   --spacing-0\.9: calc(var(--spacing) * 0.9);
+   --spacing-1\.1: calc(var(--spacing) * 1.1);
+   --spacing-1\.2: calc(var(--spacing) * 1.2);
+   --spacing-1\.3: calc(var(--spacing) * 1.3);
+   --spacing-1\.4: calc(var(--spacing) * 1.4);
+   --spacing-1\.6: calc(var(--spacing) * 1.6);
+   --spacing-1\.8: calc(var(--spacing) * 1.8);
+   --spacing-2\.2: calc(var(--spacing) * 2.2);
+   --spacing-2\.4: calc(var(--spacing) * 2.4);
+   --spacing-2\.6: calc(var(--spacing) * 2.6);
+   --spacing-3\.2: calc(var(--spacing) * 3.2);
+   --spacing-3\.6: calc(var(--spacing) * 3.6);
+   --spacing-4\.3: calc(var(--spacing) * 4.3);
+   --spacing-4\.6: calc(var(--spacing) * 4.6);
+   --spacing-6\.6: calc(var(--spacing) * 6.6);
+   --spacing-9\.4: calc(var(--spacing) * 9.4);
+}
+
+@utility sliced-canvas {
+   container-type: inline-size;
+   --spacing: 1cqw;
+}
+
+@utility tone-scoresaber {
+   --tone: var(--color-sliced-yellow);
+   --tone-ink: #191204;
+   --tone-light: var(--color-sliced-yellow);
+}
+@utility tone-easy {
+   --tone: var(--difficulty-easy);
+   --tone-ink: #03140b;
+   --tone-light: #5fd394;
+}
+@utility tone-normal {
+   --tone: var(--difficulty-normal);
+   --tone-ink: #04121d;
+   --tone-light: var(--difficulty-normal);
+}
+@utility tone-hard {
+   --tone: var(--difficulty-hard);
+   --tone-ink: #1d0803;
+   --tone-light: var(--difficulty-hard);
+}
+@utility tone-expert {
+   --tone: var(--difficulty-expert);
+   --tone-ink: #fff;
+   --tone-light: #f2607a;
+}
+@utility tone-expert-plus {
+   --tone: var(--difficulty-expert-plus);
+   --tone-ink: #fff;
+   --tone-light: #b78df2;
+}
+@utility tone-pp {
+   --tone: var(--color-sliced-indigo);
+   --tone-ink: #fff;
+   --tone-light: var(--color-sliced-violet);
+}
+
+@utility clip-notched {
+   clip-path: polygon(
+      6px 0,
+      calc(100% - 6px) 0,
+      calc(100% - 6px) 6px,
+      100% 6px,
+      100% calc(100% - 6px),
+      calc(100% - 6px) calc(100% - 6px),
+      calc(100% - 6px) 100%,
+      6px 100%,
+      6px calc(100% - 6px),
+      0 calc(100% - 6px),
+      0 6px,
+      6px 6px
+   );
+}
+
+@utility clip-stairs {
+   clip-path: polygon(
+      0 0,
+      100% 0,
+      100% calc(var(--slab) - 10cqw),
+      90% calc(var(--slab) - 10cqw),
+      90% calc(var(--slab) - 8cqw),
+      80% calc(var(--slab) - 8cqw),
+      80% calc(var(--slab) - 6cqw),
+      70% calc(var(--slab) - 6cqw),
+      70% calc(var(--slab) - 4cqw),
+      60% calc(var(--slab) - 4cqw),
+      60% calc(var(--slab) - 2cqw),
+      50% calc(var(--slab) - 2cqw),
+      50% var(--slab),
+      40% var(--slab),
+      40% calc(var(--slab) + 2cqw),
+      30% calc(var(--slab) + 2cqw),
+      30% calc(var(--slab) + 4cqw),
+      20% calc(var(--slab) + 4cqw),
+      20% calc(var(--slab) + 6cqw),
+      10% calc(var(--slab) + 6cqw),
+      10% calc(var(--slab) + 8cqw),
+      0 calc(var(--slab) + 8cqw)
+   );
+}
+
+@utility clip-stairs-landscape {
+   clip-path: polygon(
+      0 0,
+      46cqw 0,
+      46cqw 10%,
+      44.8cqw 10%,
+      44.8cqw 20%,
+      43.6cqw 20%,
+      43.6cqw 30%,
+      42.4cqw 30%,
+      42.4cqw 40%,
+      41.2cqw 40%,
+      41.2cqw 50%,
+      40cqw 50%,
+      40cqw 60%,
+      38.8cqw 60%,
+      38.8cqw 70%,
+      37.6cqw 70%,
+      37.6cqw 80%,
+      36.4cqw 80%,
+      36.4cqw 90%,
+      35.2cqw 90%,
+      35.2cqw 100%,
+      0 100%
+   );
+}
+
+@utility clip-torn {
+   clip-path: polygon(
+      0 0,
+      100% 0,
+      100% 97.5%,
+      95% 100%,
+      90% 97.5%,
+      85% 100%,
+      80% 97.5%,
+      75% 100%,
+      70% 97.5%,
+      65% 100%,
+      60% 97.5%,
+      55% 100%,
+      50% 97.5%,
+      45% 100%,
+      40% 97.5%,
+      35% 100%,
+      30% 97.5%,
+      25% 100%,
+      20% 97.5%,
+      15% 100%,
+      10% 97.5%,
+      5% 100%,
+      0 97.5%
+   );
+}
+
+@utility bg-dither {
+   background: conic-gradient(var(--tone) 25%, transparent 0) 0 0 / 1.4cqw 1.4cqw;
+}
+
+@utility glitch {
+   position: relative;
+   -webkit-text-fill-color: transparent;
+
+   &::before,
+   &::after {
+      content: attr(data-text);
+      position: absolute;
+      inset: 0;
+      -webkit-text-fill-color: currentColor;
+   }
+   &::before {
+      clip-path: polygon(0 0, 100% 0, 100% 40%, 0 62%);
+      transform: translate(-0.015em, -0.025em);
+   }
+   &::after {
+      clip-path: polygon(0 62%, 100% 40%, 100% 100%, 0 100%);
+      transform: translate(0.045em, 0.03em);
+   }
+}

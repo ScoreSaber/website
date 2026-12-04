@@ -38,6 +38,7 @@ import { PlayerRelationships } from '@/modules/player/profile/player-relationshi
 import { PlayerAvatar } from '@/modules/player/shared/player-avatar';
 import { PlayerLink } from '@/modules/player/shared/player-link';
 import { WeeklyRankChange } from '@/modules/player/shared/weekly-rank-change';
+import { SlicedProfileLink } from '@/modules/sliced/sliced-profile-link';
 import type { UserControllerUpdateProfileCustomizationPayload } from '@/shared/api/generated/Api';
 import type { PlayerAliasControllerGetAliasesItem, PlayerControllerGetPlayerResponse } from '@/shared/api/generated/ApiParams';
 import { CountryImage } from '@/shared/components/country-image';
@@ -274,6 +275,8 @@ export function PlayerProfileHeader({ player, aliases, actions, customization, p
                         )}
                         {aliases && <PlayerAliases aliases={aliases} playerId={player.id} />}
                      </div>
+
+                     {!moderated && <SlicedProfileLink player={player} />}
 
                      {!restricted && (
                         <StatusBadge tooltip={t('common.performancePoints')} className={ppBadgeClass} style={accentSurfaceStyle}>

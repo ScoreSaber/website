@@ -23,3 +23,35 @@ export function getReplayArcviewerUrl(params: Record<string, string>) {
 
    return viewerUrl.toString();
 }
+
+const LOOP_SECONDS = 0.5;
+const LOOP_KINDS = {
+   closeCall: { zoom: 3, slice: true },
+   nearMiss: { zoom: 1.5, slice: false }
+};
+
+export type ReplayLoopKind = keyof typeof LOOP_KINDS;
+
+export function getReplayLoopArcviewerUrl({
+   kind,
+   scoreId,
+   time,
+   embed = false
+}: {
+   kind: ReplayLoopKind;
+   scoreId: number;
+   time: number;
+   embed?: boolean;
+}) {
+   const { zoom, slice } = LOOP_KINDS[kind];
+   return getReplayArcviewerUrl({
+      scoreId: String(scoreId),
+      time: String(time),
+      speed: '0.1',
+      loop: String(LOOP_SECONDS),
+      zoom: String(zoom),
+      mark: 'true',
+      ...(slice && { slice: 'true' }),
+      ...(embed && { embed: 'true', settings: JSON.stringify({ replayCamera: 'static', showHitboxes: false }) })
+   });
+}

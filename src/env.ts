@@ -52,7 +52,8 @@ export const env = createEnv({
       HOME_NEWS_X_BEARER_TOKEN: z.string().optional(),
       HOME_NEWS_X_USERNAME: z.string().default('ScoreSaber'),
       HOME_NEWS_YOUTUBE_API_KEY: z.string().optional(),
-      HOME_NEWS_YOUTUBE_HANDLE: z.string().default('@ScoreSaberOfficial')
+      HOME_NEWS_YOUTUBE_HANDLE: z.string().default('@ScoreSaberOfficial'),
+      SLICED_URL: serverUrlSchema.transform((url) => url.replace(/\/$/, '')).optional()
    },
    clientPrefix: 'NEXT_PUBLIC_',
    client: {
@@ -76,6 +77,7 @@ export const env = createEnv({
       HOME_NEWS_X_USERNAME: readEnv('HOME_NEWS_X_USERNAME'),
       HOME_NEWS_YOUTUBE_API_KEY: readEnv('HOME_NEWS_YOUTUBE_API_KEY'),
       HOME_NEWS_YOUTUBE_HANDLE: readEnv('HOME_NEWS_YOUTUBE_HANDLE'),
+      SLICED_URL: readEnv('SLICED_URL'),
       NEXT_PUBLIC_API_URL: readEnv('NEXT_PUBLIC_API_URL'),
       NEXT_PUBLIC_ARCVIEWER_URL: readEnv('NEXT_PUBLIC_ARCVIEWER_URL'),
       NEXT_PUBLIC_LUDUS_URL: readEnv('NEXT_PUBLIC_LUDUS_URL'),

@@ -1653,5 +1653,207 @@
          "deny": "Deny",
          "approve": "Authorize"
       }
+   },
+   "sliced": {
+      "title": "Sliced",
+      "promo": {
+         "signedOut": "<link>Sign in</link><rest>to see your year on ScoreSaber</rest>",
+         "signedIn": "Your year on ScoreSaber is ready",
+         "view": "See your Sliced",
+         "dismiss": "Dismiss"
+      },
+      "profileLink": "Sliced {year}",
+      "profileLinkTooltip": "{name}'s year on ScoreSaber",
+      "scoreSaber": "ScoreSaber",
+      "foot": "Sliced {year}",
+      "top": "Top <n>{top}%</n>",
+      "hours": "{hours} h",
+      "hoursFloor": "{hours}+ h",
+      "hoursMinutes": "{hours}h {minutes}m",
+      "minutesSeconds": "{minutes}m {seconds}s",
+      "seconds": "{seconds}s",
+      "degrees": "{value}°",
+      "pp": "{pp}pp",
+      "you": "You",
+      "them": "Them",
+      "topArtist": "Top ranked artist",
+      "topMapper": "Top mapper",
+      "topMap": "Top map",
+      "ppGained": "PP gained",
+      "netPP": "Net PP",
+      "previous": "Previous",
+      "next": "Next",
+      "story": {
+         "position": "Card {current} of {total}",
+         "years": "Years",
+         "copy": "Copy PNG",
+         "copied": "Copied",
+         "copyFailed": "Couldn't copy the image",
+         "colour": "Colour"
+      },
+      "opening": {
+         "firstPlay": "First play"
+      },
+      "notes": {
+         "label": "Notes cut",
+         "top": "Top {top}% of players",
+         "timePlayed": "Time played",
+         "saberDistance": "Saber distance",
+         "fastestSwing": "Fastest swing"
+      },
+      "credit": {
+         "plays": "{plays} plays",
+         "playsOnMaps": "{plays} plays on {maps} maps",
+         "ppFrom": "PP from {name} maps",
+         "share": "Share of your PP"
+      },
+      "wrist": {
+         "label": "Wrist v arm",
+         "wrist": "Wrist",
+         "arm": "Arm",
+         "rankAverage": "Rank average",
+         "handPerSwing": "Hand / swing",
+         "wristPerSwing": "Wrist / swing"
+      },
+      "hands": {
+         "label": "Left v right",
+         "left": "Left",
+         "right": "Right",
+         "byPosition": "Cut by position",
+         "weakest": "Weakest",
+         "position": "{row} {column}",
+         "rows": {
+            "top": "Top",
+            "middle": "Middle",
+            "bottom": "Bottom"
+         },
+         "columns": {
+            "left": "left",
+            "centreLeft": "centre left",
+            "centreRight": "centre right",
+            "right": "right"
+         },
+         "best": "Best"
+      },
+      "closeCalls": {
+         "label": "Close calls",
+         "within": "Ranked cuts within {margin}° of a bad cut",
+         "loopTitle": "Closest cut on {song}, looping at 0.1×",
+         "angle": "{value}° of {limit}°",
+         "closestCut": "Closest cut",
+         "wouldHaveCost": "Would have cost this play",
+         "nthCut": "{n, selectordinal, one {#st} two {#nd} few {#rd} other {#th}} closest cut"
+      },
+      "nearMisses": {
+         "label": "Near misses",
+         "loopTitle": "Latest near miss on {song}, looping at 0.1×",
+         "closestToMiss": "Closest to a miss",
+         "msOfCutoff": "{ms}ms of {cutoff}ms",
+         "cutScore": "Cut score",
+         "cutScoreOf": "{score} of 115",
+         "wouldHaveCost": "A miss would have cost",
+         "nthMiss": "{n, selectordinal, one {#st} two {#nd} few {#rd} other {#th}} closest"
+      },
+      "exportGif": {
+         "label": "Export GIF",
+         "starting": "Capturing",
+         "capturing": "Capturing {done}/{total}",
+         "encoding": "Encoding",
+         "failed": "Couldn't export the GIF"
+      },
+      "mostPlayed": {
+         "label": "Most played",
+         "runs": "Runs",
+         "clears": "{count} clears",
+         "fails": "{count} fails",
+         "restarts": "{count} restarts",
+         "quits": "{count} quits",
+         "whereEnded": "Where runs ended"
+      },
+      "mostImproved": {
+         "label": "Most improved",
+         "pbs": "PBs",
+         "first": "First",
+         "latest": "Latest"
+      },
+      "days": {
+         "label": "Days played",
+         "longestSession": "Longest session",
+         "peakHour": "Peak hour",
+         "longestStreak": "Longest streak",
+         "streak": "{count, plural, one {# day} other {# days}}"
+      },
+      "rival": {
+         "label": "Top rival",
+         "snipedYou": "Sniped you",
+         "you": "You {count}",
+         "them": "Them {count}",
+         "snipedBack": "Sniped back",
+         "mostContested": "Most contested",
+         "leadChanges": "Lead changes"
+      },
+      "twin": {
+         "label": "Skill twin",
+         "match": "Match",
+         "since": "since {year}",
+         "traits": {
+            "speed": "Speed",
+            "stamina": "Stamina",
+            "tech": "Tech",
+            "movement": "Movement",
+            "precision": "Precision",
+            "fastStreams": "Fast streams",
+            "jumpSpeed": "Jump speed",
+            "wideSwings": "Wide swings",
+            "awkwardAngles": "Awkward angles",
+            "crossovers": "Crossovers",
+            "crouchWalls": "Crouch walls",
+            "inlineStreams": "Inline streams",
+            "length": "Length"
+         }
+      },
+      "twinPick": {
+         "label": "Twin pick",
+         "subtitle": "Their best map you haven't played",
+         "theirScore": "Their score",
+         "theirPP": "Their PP",
+         "estimate": "Your estimate",
+         "estimatePP": "Est. PP"
+      },
+      "topPlay": {
+         "label": "Top play",
+         "beaten": "of players at your rank beaten",
+         "score": "Score",
+         "globalRank": "Global rank"
+      },
+      "rank": {
+         "label": "Global rank",
+         "since": "since {date}",
+         "passed": "Players passed",
+         "dropped": "Places dropped",
+         "countryRank": "Country rank",
+         "bestMonth": "Best month"
+      },
+      "receipt": {
+         "range": "Sliced {year} · {from} – {to}",
+         "player": "Player",
+         "missRate": "Miss rate",
+         "badCutRate": "Bad cut rate",
+         "bombsHit": "Bombs hit",
+         "wallsHit": "Walls hit",
+         "pauses": "Pauses",
+         "timePaused": "Time paused",
+         "longestPause": "Longest pause",
+         "restarts": "Restarts",
+         "quits": "Quits",
+         "fullCombos": "Full combos",
+         "max115Streak": "Max 115 streak",
+         "footnote": "* Needs latest plugin"
+      },
+      "end": {
+         "daysPlayed": "{count} days played",
+         "topPlayBeats": "Top play beats",
+         "atRank": "at rank"
+      }
    }
 }

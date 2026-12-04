@@ -15,6 +15,7 @@ interface ImportMetaEnv {
    readonly HOME_NEWS_X_USERNAME?: string;
    readonly HOME_NEWS_YOUTUBE_API_KEY?: string;
    readonly HOME_NEWS_YOUTUBE_HANDLE?: string;
+   readonly SLICED_URL?: string;
    readonly NEXT_PUBLIC_API_URL?: string;
    readonly NEXT_PUBLIC_ARCVIEWER_URL?: string;
    readonly NEXT_PUBLIC_LUDUS_URL?: string;

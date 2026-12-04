@@ -24,7 +24,7 @@ export class ApiRequestError extends TaggedError('ApiRequestError')<{
 
 type ApiError = ApiNotFoundError | ApiRequestError;
 type ApiResponse<T> = { data: T };
-type PageDataResult<T> = { ok: true; data: T } | { ok: false; status: number | null; message: string };
+export type PageDataResult<T> = { ok: true; data: T } | { ok: false; status: number | null; message: string };
 
 export function apiResult<T>(promise: Promise<T>): Promise<Result<T, ApiError>> {
    return Result.tryPromise({

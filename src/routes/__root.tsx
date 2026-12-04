@@ -17,6 +17,7 @@ import { readAuthCookie } from '@/modules/auth/actions/session.server';
 import { BSWC_PROMO_ENABLED } from '@/modules/home/actions/bswc';
 import { getHomeBswcPromo } from '@/modules/home/actions/bswc.server';
 import { BswcLiveNotice } from '@/modules/home/bswc-promo-section';
+import { SlicedPromo } from '@/modules/sliced/sliced-promo';
 import type { RouterContext } from '@/router';
 import { api } from '@/shared/api/server-api';
 import { cn } from '@/shared/format/helpers';
@@ -181,6 +182,7 @@ function RootComponent() {
                debugPageBackground={data.debugPageBackground}
             >
                {BSWC_PROMO_ENABLED && <BswcLiveNotice promo={data.bswc} previewLive={previewBswcLive} />}
+               <SlicedPromo />
                <Outlet />
             </AppShell>
          </IntlProvider>
