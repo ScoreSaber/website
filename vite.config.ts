@@ -100,7 +100,10 @@ export default defineConfig(({ mode }) => {
                }
             }
          }),
-         nitro({ preset: 'node-server' }),
+         nitro({
+            preset: 'node-server',
+            rolldownConfig: { experimental: { chunkOptimization: { avoidRedundantChunkLoads: false } } }
+         }),
          rsc(),
          viteReact(),
          tailwindcss()
