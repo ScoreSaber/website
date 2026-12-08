@@ -9,7 +9,7 @@ export const SLICED_HOST = `${new URL(env.NEXT_PUBLIC_SITE_URL).host}/sliced`;
 
 export const DAY_MS = 86_400_000;
 
-export const coverUrl = (hash: string) => `https://cdn.scoresaber.com/covers/${hash}.png`;
+export const coverUrl = (hash: string) => `https://cdn.scoresaber.com/covers/${hash}.png?cors`;
 
 export const minuteSeconds = (seconds: number) => `${Math.floor(seconds / 60)}:${String(Math.floor(seconds % 60)).padStart(2, '0')}`;
 
