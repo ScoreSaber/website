@@ -17,7 +17,6 @@ import { StatusBadge } from '@/modules/live/components/live-ui';
 import { canUseLivePlatform } from '@/modules/live/lib/permissions';
 import type { LiveTournamentControllerCreateTournamentResponse, LiveTournamentControllerListTournamentsItem } from '@/shared/api/generated/ApiParams';
 import { api } from '@/shared/api/server-api';
-import { cn } from '@/shared/format/helpers';
 import { optionalApiData } from '@/shared/result/api';
 import { buildNoindexHead } from '@/shared/seo/metadata';
 import { SetPageBackground } from '@/shell/background/page-background-provider';
@@ -78,11 +77,9 @@ function LiveIndexRoute() {
                </div>
 
                {!user ? (
-                  <Button asChild className="w-fit self-center">
-                     <Link to="/login" search={{ redirectTo: '/live' }}>
-                        {ts('logIn')}
-                        <ArrowRight data-icon />
-                     </Link>
+                  <Button nativeButton={false} render={<Link to="/login" search={{ redirectTo: '/live' }} />} className="w-fit self-center">
+                     {ts('logIn')}
+                     <ArrowRight data-icon />
                   </Button>
                ) : data.tournaments.length > 0 ? (
                   <div className="flex flex-col gap-2">
@@ -130,10 +127,7 @@ function TournamentRow({ tournament }: { tournament: LiveTournamentControllerLis
       <Link
          to="/live/$tournamentId/settings"
          params={{ tournamentId: tournament.tournamentId }}
-         className={cn(
-            'bg-background/70 hover:bg-background/90 group flex min-w-0 items-center justify-between gap-3 rounded-md border px-4 py-3 shadow-sm transition-colors',
-            'focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:ring-[3px] focus-visible:outline-hidden'
-         )}
+         className="bg-background/70 hover:bg-background/90 focus-visible:border-ring focus-visible:ring-ring/50 group flex min-w-0 items-center justify-between gap-3 rounded-md border px-4 py-3 shadow-sm transition-colors focus-visible:ring-3 focus-visible:outline-hidden"
       >
          <span className="truncate font-medium">{tournament.name}</span>
          <span className="flex shrink-0 items-center gap-2">

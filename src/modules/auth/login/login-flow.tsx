@@ -1,7 +1,7 @@
 'use client';
 
-import type { ReactNode } from 'react';
-import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import type { CSSProperties, ReactNode } from 'react';
+import { useLayoutEffect, useRef, useState } from 'react';
 
 import { ArrowLeft, Fingerprint, KeyRound, Loader2, UserRoundPlus } from 'lucide-react';
 import { useTranslations } from 'use-intl';
@@ -23,22 +23,9 @@ interface LoginFlowProps {
    patreonHref: string;
    discordHref: string;
    redirectTo: string;
-   labels: {
-      scoresaber: string;
-      steam: string;
-      meta: string;
-      patreon: string;
-      discord: string;
-   };
-   metaTooltip: string;
-   showOtherMethodsLabel: string;
-   hideOtherMethodsLabel: string;
-   secondaryDescription: string;
-   backLabel: string;
-   metaTitle: string;
-   initialPanel?: LoginPanel;
+   activePanel: LoginPanel;
+   onPanelChange: (panel: LoginPanel) => void;
    passwordInitialMode?: 'login' | 'reset';
-   onPanelChange?: (panel: LoginPanel) => void;
 }
 
 export function LoginFlow({
@@ -46,27 +33,15 @@ export function LoginFlow({
    patreonHref,
    discordHref,
    redirectTo,
-   labels,
-   metaTooltip,
-   showOtherMethodsLabel,
-   hideOtherMethodsLabel,
-   secondaryDescription,
-   backLabel,
-   metaTitle,
-   initialPanel = 'providers',
-   passwordInitialMode = 'login',
-   onPanelChange
+   activePanel,
+   onPanelChange,
+   passwordInitialMode = 'login'
 }: LoginFlowProps) {
    const t = useTranslations();
-   const [activePanel, setActivePanel] = useState<LoginPanel>(initialPanel);
    const [panelHeight, setPanelHeight] = useState(176);
    const [formKey, setFormKey] = useState(0);
    const panelRefs = useRef<Partial<Record<LoginPanel, HTMLDivElement | null>>>({});
    const passkeyLogin = usePasskeyLogin(redirectTo);
-
-   useEffect(() => {
-      onPanelChange?.(activePanel);
-   }, [activePanel, onPanelChange]);
 
    useLayoutEffect(() => {
       const panel = panelRefs.current[activePanel];
@@ -86,8 +61,12 @@ export function LoginFlow({
    }, [activePanel, formKey]);
 
    const goBackToProviders = () => {
-      setActivePanel('providers');
+      onPanelChange('providers');
       setFormKey((currentKey) => currentKey + 1);
+   };
+
+   const panelStyle: CSSProperties & Record<'--panel-height', string> = {
+      '--panel-height': `${panelHeight}px`
    };
 
    const formPanel = (panel: LoginPanel, title: ReactNode, content: ReactNode) => (
@@ -96,7 +75,7 @@ export function LoginFlow({
             panelRefs.current[panel] = node;
          }}
          className={cn(
-            'absolute inset-x-0 top-0 flex justify-center transition-[transform,opacity] duration-300 ease-[cubic-bezier(0.2,0,0,1)]',
+            'ease-snappy transition-transform-opacity absolute inset-x-0 top-0 flex justify-center duration-300',
             activePanel === panel ? 'translate-x-0 opacity-100' : 'translate-x-full opacity-0'
          )}
          aria-hidden={activePanel !== panel}
@@ -104,14 +83,7 @@ export function LoginFlow({
       >
          <div className="flex w-full max-w-sm flex-col gap-4 text-left">
             <div className="flex items-center gap-3">
-               <Button
-                  type="button"
-                  variant="ghost"
-                  size="icon-sm"
-                  aria-label={backLabel}
-                  onClick={goBackToProviders}
-                  className="text-muted-foreground hover:text-foreground cursor-default rounded-full"
-               >
+               <Button type="button" variant="muted" size="icon-sm" pill aria-label={t('common.back')} onClick={goBackToProviders}>
                   <ArrowLeft data-icon />
                </Button>
                <h2 className="flex items-center gap-2 text-lg font-semibold text-balance">{title}</h2>
@@ -123,16 +95,13 @@ export function LoginFlow({
    );
 
    return (
-      <div
-         className="relative w-full max-w-xl overflow-hidden transition-[height] duration-300 ease-[cubic-bezier(0.2,0,0,1)]"
-         style={{ height: panelHeight }}
-      >
+      <div className="ease-snappy transition-height relative h-(--panel-height) w-full max-w-xl overflow-hidden duration-300" style={panelStyle}>
          <div
             ref={(node) => {
                panelRefs.current.providers = node;
             }}
             className={cn(
-               'absolute inset-x-0 top-0 flex justify-center transition-[transform,opacity] duration-300 ease-[cubic-bezier(0.2,0,0,1)]',
+               'ease-snappy transition-transform-opacity absolute inset-x-0 top-0 flex justify-center duration-300',
                activePanel === 'providers' ? 'translate-x-0 opacity-100' : '-translate-x-full opacity-0'
             )}
             aria-hidden={activePanel !== 'providers'}
@@ -143,13 +112,8 @@ export function LoginFlow({
                   steamHref={steamHref}
                   patreonHref={patreonHref}
                   discordHref={discordHref}
-                  labels={labels}
-                  metaTooltip={metaTooltip}
-                  showOtherMethodsLabel={showOtherMethodsLabel}
-                  hideOtherMethodsLabel={hideOtherMethodsLabel}
-                  secondaryDescription={secondaryDescription}
-                  onPasswordSelect={() => setActivePanel('password')}
-                  onMetaSelect={() => setActivePanel('email')}
+                  onPasswordSelect={() => onPanelChange('password')}
+                  onMetaSelect={() => onPanelChange('email')}
                />
 
                <div className="text-muted-foreground flex items-center gap-1 text-sm">
@@ -159,7 +123,7 @@ export function LoginFlow({
                      size="sm"
                      disabled={passkeyLogin.isPending}
                      onClick={() => passkeyLogin.mutate()}
-                     className="cursor-pointer gap-1.5"
+                     className="cursor-pointer"
                   >
                      {passkeyLogin.isPending ? (
                         <Loader2 data-icon="inline-start" className="animate-spin" />
@@ -176,9 +140,9 @@ export function LoginFlow({
             'email',
             <>
                <Icons.meta className="size-5 fill-current" aria-hidden />
-               {metaTitle}
+               {t('login.email.title')}
             </>,
-            <EmailLoginForm key={`email-${formKey}`} redirectTo={redirectTo} onSignupSelect={() => setActivePanel('signup')} />
+            <EmailLoginForm key={`email-${formKey}`} redirectTo={redirectTo} onSignupSelect={() => onPanelChange('signup')} />
          )}
 
          {formPanel(
@@ -191,7 +155,7 @@ export function LoginFlow({
                key={`password-${formKey}`}
                redirectTo={redirectTo}
                initialMode={passwordInitialMode}
-               onSignupSelect={() => setActivePanel('signup')}
+               onSignupSelect={() => onPanelChange('signup')}
             />
          )}
 

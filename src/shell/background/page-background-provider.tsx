@@ -24,10 +24,7 @@ export function usePageBackgroundConfig() {
    return useContext(PageBackgroundContext).config;
 }
 
-// drop-in replacement for pages, sets the layout-level background.
-// clears on unmount so pages without SetPageBackground show no background.
-// when navigating between two pages that both set a background, react batches
-// the cleanup + new effect into a single commit so the crossfade stays intact.
+// cleanup and the next page's set land in one commit, so the crossfade survives navigation
 export function SetPageBackground({ src, candidates, invertImage, reducedBlur }: BackgroundConfig) {
    const { set } = useContext(PageBackgroundContext);
    useEffect(() => {

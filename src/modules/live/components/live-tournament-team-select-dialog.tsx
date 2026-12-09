@@ -1,6 +1,6 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { useState } from 'react';
 
 import { useTranslations } from 'use-intl';
 
@@ -9,7 +9,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/u
 import { Input } from '@/components/ui/input';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 
-import { LiveActionHeader, LiveRowActions, LiveTableShell } from '@/modules/live/components/live-ui';
+import { LiveRowActions, LiveTableShell } from '@/modules/live/components/live-ui';
 import type { LiveTournamentRosterControllerListTeamsItem } from '@/shared/api/generated/ApiParams';
 
 export function LiveTournamentTeamSelectDialog({
@@ -18,24 +18,20 @@ export function LiveTournamentTeamSelectDialog({
    teams,
    title,
    onSelectAction,
-   disabledTeamIds = []
+   disabledTeamIds
 }: {
    open: boolean;
    onOpenChangeAction: (open: boolean) => void;
    teams: LiveTournamentRosterControllerListTeamsItem[];
    title: string;
    onSelectAction: (team: LiveTournamentRosterControllerListTeamsItem) => void;
-   disabledTeamIds?: number[];
+   disabledTeamIds: ReadonlySet<number>;
 }) {
    const t = useTranslations('live');
    const tc = useTranslations('common');
    const [query, setQuery] = useState('');
-   const disabledIds = useMemo(() => new Set(disabledTeamIds), [disabledTeamIds]);
-   const filteredTeams = teams.filter((team) => {
-      const needle = query.trim().toLowerCase();
-      if (!needle) return true;
-      return team.name.toLowerCase().includes(needle);
-   });
+   const needle = query.trim().toLowerCase();
+   const filteredTeams = teams.filter((team) => team.name.toLowerCase().includes(needle));
 
    return (
       <Dialog
@@ -45,7 +41,7 @@ export function LiveTournamentTeamSelectDialog({
             if (!nextOpen) setQuery('');
          }}
       >
-         <DialogContent className="h-dvh max-h-dvh max-w-none overflow-hidden rounded-none border-0 p-0 sm:h-auto sm:max-h-[calc(100dvh-2rem)] sm:max-w-md sm:rounded-lg sm:border">
+         <DialogContent size="flush" className="sm:max-w-md">
             <div className="flex h-full min-h-0 flex-col gap-4 p-6">
                <DialogHeader>
                   <DialogTitle>{title}</DialogTitle>
@@ -57,17 +53,17 @@ export function LiveTournamentTeamSelectDialog({
                         <TableRow>
                            <TableHead>{t('team')}</TableHead>
                            <TableHead className="w-0 text-right">
-                              <LiveActionHeader label={tc('actions')} />
+                              <span className="sr-only">{tc('actions')}</span>
                            </TableHead>
                         </TableRow>
                      </TableHeader>
                      <TableBody>
                         {filteredTeams.length > 0 ? (
                            filteredTeams.map((team) => {
-                              const disabled = disabledIds.has(team.id);
+                              const disabled = disabledTeamIds.has(team.id);
                               return (
                                  <TableRow key={team.id} className="group/row">
-                                    <TableCell className="font-medium">{team.name}</TableCell>
+                                    <TableCell variant="strong">{team.name}</TableCell>
                                     <TableCell className="text-right">
                                        <LiveRowActions>
                                           <Button type="button" variant="outline" size="sm" onClick={() => onSelectAction(team)} disabled={disabled}>
@@ -80,7 +76,7 @@ export function LiveTournamentTeamSelectDialog({
                            })
                         ) : (
                            <TableRow>
-                              <TableCell colSpan={2} className="text-muted-foreground h-20 text-center">
+                              <TableCell colSpan={2} variant="empty">
                                  {t('noTeams')}
                               </TableCell>
                            </TableRow>

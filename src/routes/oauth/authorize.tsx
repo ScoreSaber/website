@@ -35,20 +35,6 @@ export const Route = createFileRoute('/oauth/authorize')({
    component: OAuthAuthorizeRoute
 });
 
-function parseAuthorizeRequest(search: ReturnType<typeof authorizeSearchSchema.parse>): AuthorizeRequest | null {
-   if (!search.client_id || !search.redirect_uri || !search.code_challenge || search.code_challenge_method !== 'S256') {
-      return null;
-   }
-
-   return {
-      client_id: search.client_id,
-      redirect_uri: search.redirect_uri,
-      scope: search.scope,
-      code_challenge: search.code_challenge,
-      code_challenge_method: 'S256'
-   };
-}
-
 function OAuthAuthorizeRoute() {
    return (
       <>
@@ -81,18 +67,22 @@ function ConsentPanel() {
 
    if (!user) {
       return (
-         <Card className="bg-background/35 gap-4 rounded-lg py-5 shadow-none">
-            <CardHeader className="px-5">
-               <CardTitle className="text-base">{t('oauth.consent.loginTitle')}</CardTitle>
+         <Card variant="settings" size="sm">
+            <CardHeader>
+               <CardTitle>{t('oauth.consent.loginTitle')}</CardTitle>
             </CardHeader>
-            <CardContent className="flex flex-col items-start gap-3 px-5">
-               <p className="text-muted-foreground text-sm text-pretty">{t('oauth.consent.loginDescription')}</p>
-               <Button asChild className="cursor-pointer">
-                  <loginRoute.Link search={{ redirectTo: getRouteHref(router, linkOptions({ to: '/oauth/authorize', search })) }}>
+            <CardContent>
+               <div className="flex flex-col items-start gap-3">
+                  <p className="text-muted-foreground text-sm text-pretty">{t('oauth.consent.loginDescription')}</p>
+                  <Button
+                     nativeButton={false}
+                     className="cursor-pointer"
+                     render={<loginRoute.Link search={{ redirectTo: getRouteHref(router, linkOptions({ to: '/oauth/authorize', search })) }} />}
+                  >
                      <LogIn data-icon="inline-start" />
                      {t('sidebar.logIn')}
-                  </loginRoute.Link>
-               </Button>
+                  </Button>
+               </div>
             </CardContent>
          </Card>
       );
@@ -154,48 +144,66 @@ function ConsentCard({ request, state }: { request: AuthorizeRequest; state?: st
    const info = infoQuery.data;
 
    return (
-      <Card className="bg-background/35 gap-4 rounded-lg py-5 shadow-none">
-         <CardHeader className="px-5">
+      <Card variant="settings" size="sm">
+         <CardHeader>
             <div className="flex items-center gap-3">
                <span className="border-border/60 bg-primary/10 text-primary flex size-10 shrink-0 items-center justify-center rounded-full border">
                   <AppWindow className="size-5" aria-hidden />
                </span>
-               <CardTitle className="text-base">{t('oauth.consent.title', { app: info.name })}</CardTitle>
+               <CardTitle>{t('oauth.consent.title', { app: info.name })}</CardTitle>
             </div>
          </CardHeader>
-         <CardContent className="flex flex-col gap-3 px-5">
-            {info.description && <p className="text-muted-foreground text-sm text-pretty">{info.description}</p>}
-            <p className="text-sm font-medium">{t('oauth.consent.scopesIntro')}</p>
-            <ul className="flex flex-col gap-1.5">
-               {info.scopes.map((scope) => (
-                  <li key={scope} className="text-muted-foreground flex items-center gap-2 text-sm">
-                     <Check className="text-primary size-4 shrink-0" aria-hidden />
-                     {scope === 'identity'
-                        ? t('oauth.consent.scopeIdentity')
-                        : scope === 'identity.providers'
-                          ? t('oauth.consent.scopeIdentityProviders')
-                          : scope}
-                  </li>
-               ))}
-            </ul>
-            {approveMutation.isError && (
-               <Alert variant="destructive">
-                  <TriangleAlert aria-hidden />
-                  <AlertTitle>{t('oauth.consent.approveFailed')}</AlertTitle>
-                  <AlertDescription>{approveMutation.error.message}</AlertDescription>
-               </Alert>
-            )}
+         <CardContent>
+            <div className="flex flex-col gap-3">
+               {info.description && <p className="text-muted-foreground text-sm text-pretty">{info.description}</p>}
+               <p className="text-sm font-medium">{t('oauth.consent.scopesIntro')}</p>
+               <ul className="flex flex-col gap-1.5">
+                  {info.scopes.map((scope) => (
+                     <li key={scope} className="text-muted-foreground flex items-center gap-2 text-sm">
+                        <Check className="text-primary size-4 shrink-0" aria-hidden />
+                        {scope === 'identity'
+                           ? t('oauth.consent.scopeIdentity')
+                           : scope === 'identity.providers'
+                             ? t('oauth.consent.scopeIdentityProviders')
+                             : scope}
+                     </li>
+                  ))}
+               </ul>
+               {approveMutation.isError && (
+                  <Alert variant="destructive">
+                     <TriangleAlert aria-hidden />
+                     <AlertTitle>{t('oauth.consent.approveFailed')}</AlertTitle>
+                     <AlertDescription>{approveMutation.error.message}</AlertDescription>
+                  </Alert>
+               )}
+            </div>
          </CardContent>
-         <CardFooter className="flex justify-end gap-2 px-5">
-            <Button type="button" variant="secondary" disabled={approveMutation.isPending} onClick={deny} className="cursor-pointer">
-               <X data-icon="inline-start" />
-               {t('oauth.consent.deny')}
-            </Button>
-            <Button type="button" disabled={approveMutation.isPending} onClick={() => approveMutation.mutate()} className="cursor-pointer">
-               {approveMutation.isPending ? <Loader2 data-icon="inline-start" className="animate-spin" /> : <Check data-icon="inline-start" />}
-               {t('oauth.consent.approve')}
-            </Button>
+         <CardFooter>
+            <div className="flex w-full justify-end gap-2">
+               <Button type="button" variant="secondary" disabled={approveMutation.isPending} onClick={deny} className="cursor-pointer">
+                  <X data-icon="inline-start" />
+                  {t('oauth.consent.deny')}
+               </Button>
+               <Button type="button" disabled={approveMutation.isPending} onClick={() => approveMutation.mutate()} className="cursor-pointer">
+                  {approveMutation.isPending ? <Loader2 data-icon="inline-start" className="animate-spin" /> : <Check data-icon="inline-start" />}
+                  {t('oauth.consent.approve')}
+               </Button>
+            </div>
          </CardFooter>
       </Card>
    );
+}
+
+function parseAuthorizeRequest(search: ReturnType<typeof authorizeSearchSchema.parse>): AuthorizeRequest | null {
+   if (!search.client_id || !search.redirect_uri || !search.code_challenge || search.code_challenge_method !== 'S256') {
+      return null;
+   }
+
+   return {
+      client_id: search.client_id,
+      redirect_uri: search.redirect_uri,
+      scope: search.scope,
+      code_challenge: search.code_challenge,
+      code_challenge_method: 'S256'
+   };
 }

@@ -13,14 +13,10 @@ export function SidebarSnowToggle() {
    return (
       <div className="flex flex-col gap-1.5">
          <p className="text-foreground text-xs font-medium">{tSidebar('snow')}</p>
-         <Tabs value={enabled ? 'on' : 'off'} onValueChange={(value) => setSnowEnabled(value === 'on')} className="gap-0">
+         <Tabs value={enabled ? 'on' : 'off'} onValueChange={(value) => setSnowEnabled(value === 'on')}>
             <TabsList variant="compact-pill">
-               <TabsTrigger value="on" className="px-0">
-                  {tSidebar('snowOn')}
-               </TabsTrigger>
-               <TabsTrigger value="off" className="px-0">
-                  {tSidebar('snowOff')}
-               </TabsTrigger>
+               <TabsTrigger value="on">{tSidebar('snowOn')}</TabsTrigger>
+               <TabsTrigger value="off">{tSidebar('snowOff')}</TabsTrigger>
             </TabsList>
          </Tabs>
       </div>

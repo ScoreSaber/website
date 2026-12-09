@@ -16,7 +16,6 @@ export function MapLeaderboardRouteContent({
 
    if (!result.ok) return <PageError status={result.status} />;
 
-   const currentPage = searchParams.page ?? 1;
    const { mapInfo, leaderboard, leaderboardScores, leaderboardId } = result.data;
    const buildLocation = (search?: LeaderboardSearchParams) =>
       buildMapLeaderboardLocation({ routeName: input.routeName, mapId: input.mapId, leaderboardId, search });
@@ -31,11 +30,6 @@ export function MapLeaderboardRouteContent({
                leaderboard={leaderboard}
                leaderboardScores={leaderboardScores}
                search={searchParams}
-               currentPage={currentPage}
-               currentSearch={searchParams.search}
-               highlight={searchParams.highlight}
-               rankRequest={mapInfo.rankRequest}
-               defaultTab={searchParams.tab}
                buildLocation={buildLocation}
                parseSearch={parseLeaderboardSearch}
             />

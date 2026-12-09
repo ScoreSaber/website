@@ -30,7 +30,7 @@ export function normalizeSearchRecord(search: SearchParamsRecord) {
    for (const [key, value] of Object.entries(search)) {
       const selected = Array.isArray(value) ? value.at(-1) : value;
       if (selected == null) continue;
-      params[key] = typeof selected === 'object' ? formatCountryRegionParam(selected) : String(selected);
+      params[key] = serializeSearchScalar(selected);
    }
 
    return params;
@@ -47,5 +47,9 @@ function appendSearchValue(searchParams: URLSearchParams, key: string, value: Se
       return;
    }
 
-   searchParams.append(key, typeof value === 'object' ? (formatCountryRegionParam(value) ?? '') : String(value));
+   searchParams.append(key, serializeSearchScalar(value) ?? '');
+}
+
+function serializeSearchScalar(value: Exclude<SearchParamValue, unknown[] | null | undefined>) {
+   return typeof value === 'object' ? formatCountryRegionParam(value) : String(value);
 }

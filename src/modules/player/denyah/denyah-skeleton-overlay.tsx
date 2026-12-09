@@ -1,16 +1,18 @@
 'use client';
 
-import { useEffect, useMemo, useRef, useState, type RefObject } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 
-import { computeDenyahSections } from '@/modules/player/chart/use-denyah-overlay';
+import { computeDenyahSections } from '@/modules/player/denyah/denyah';
 import { isDenyahFlipClearFor } from '@/modules/player/denyah/denyah-flip-schedule';
 import { useDenyahMode } from '@/modules/player/denyah/denyah-mode-context';
+import type { CssVariables } from '@/modules/player/shared/css-variables';
 import type { PlayerControllerGetPlayerHistoryItem } from '@/shared/api/generated/ApiParams';
+import { cn } from '@/shared/format/helpers';
 
 const VARIANTS = [
-   { src: '/images/denyah-skeleton-near.webp', durationMs: 1250, height: '78%', weight: 6 },
-   { src: '/images/denyah-skeleton-far.webp', durationMs: 2250, height: '78%', weight: 3 },
-   { src: '/images/denyah-skeleton-charge.webp', durationMs: 2600, height: '92%', weight: 1 }
+   { src: '/images/denyah-skeleton-near.webp', durationMs: 1250, heightClass: 'h-[78%]', weight: 6 },
+   { src: '/images/denyah-skeleton-far.webp', durationMs: 2250, heightClass: 'h-[78%]', weight: 3 },
+   { src: '/images/denyah-skeleton-charge.webp', durationMs: 2600, heightClass: 'h-[92%]', weight: 1 }
 ];
 
 const EYES = {
@@ -24,25 +26,7 @@ const BLOCKED_RETRY_MS = 1500;
 
 type Pass = { variant: (typeof VARIANTS)[number]; id: number };
 
-function pickVariant() {
-   const total = VARIANTS.reduce((sum, variant) => sum + variant.weight, 0);
-   let roll = Math.random() * total;
-   for (const variant of VARIANTS) {
-      roll -= variant.weight;
-      if (roll <= 0) return variant;
-   }
-   return VARIANTS[0];
-}
-
-export function DenyahSkeletonOverlay({
-   rankHistory,
-   showEyes,
-   faceOverlayRef
-}: {
-   rankHistory: PlayerControllerGetPlayerHistoryItem[];
-   showEyes: boolean;
-   faceOverlayRef: RefObject<HTMLDivElement | null>;
-}) {
+export function DenyahSkeletonOverlay({ rankHistory, rankVisible }: { rankHistory: PlayerControllerGetPlayerHistoryItem[]; rankVisible: boolean }) {
    const active = useDenyahMode();
    const [pass, setPass] = useState<Pass | null>(null);
    const rootRef = useRef<HTMLDivElement>(null);
@@ -88,50 +72,64 @@ export function DenyahSkeletonOverlay({
       return () => timers.forEach((timer) => window.clearTimeout(timer));
    }, [active]);
 
-   useEffect(() => {
-      const overlay = faceOverlayRef.current;
-      if (!overlay) return;
-      overlay.style.transition = 'filter 400ms ease';
-      overlay.style.filter = pass ? 'grayscale(1)' : '';
-      return () => {
-         overlay.style.filter = '';
-      };
-   }, [pass, faceOverlayRef]);
-
    const sections = useMemo(() => (active ? computeDenyahSections(rankHistory.map((entry) => entry.rank)) : []), [active, rankHistory]);
 
    if (!active) return null;
 
-   const tileWidth = sections.length > 0 ? 100 / sections.length + 1 : 0;
+   const tileWidth = 100 / sections.length + 1;
+   const faceVariables: CssVariables = {
+      '--denyah-faces': sections.map((section) => `url(/images/denyah-${section.isGood ? 'good' : 'bad'}.png)`).join(', '),
+      '--denyah-face-x': sections.map((section) => `${section.posPercent}%`).join(', '),
+      '--denyah-face-size': `${tileWidth}% 100%`
+   };
 
    return (
-      <div ref={rootRef} className="pointer-events-none absolute inset-0 z-20 overflow-hidden">
-         {pass &&
-            showEyes &&
-            sections.map((section, i) => {
-               const eye = section.isGood ? EYES.good : EYES.bad;
-               const left = (section.posPercent / 100) * (100 - tileWidth) + eye.x * tileWidth;
-               return (
-                  <span
-                     key={i}
-                     className="absolute text-3xl"
-                     style={{ left: `${left}%`, top: `${eye.y * 100}%`, transform: 'translate(-50%, -50%)' }}
-                  >
-                     👀
-                  </span>
-               );
-            })}
-         {pass && (
-            <img
-               key={pass.id}
-               src={`${pass.variant.src}#${pass.id}`}
-               alt=""
-               aria-hidden
-               className="absolute bottom-0 left-0 w-full"
-               style={{ height: pass.variant.height, objectFit: 'fill' }}
-               draggable={false}
+      <>
+         {rankVisible && sections.length > 0 && (
+            <div
+               className={cn(
+                  'bg-(image:--denyah-faces) bg-position-(--denyah-face-x) bg-size-(--denyah-face-size) pointer-events-none absolute inset-0 z-0 rounded-md bg-no-repeat opacity-10 transition duration-400',
+                  pass && 'grayscale'
+               )}
+               style={faceVariables}
             />
          )}
-      </div>
+         <div ref={rootRef} className="pointer-events-none absolute inset-0 z-20 overflow-hidden">
+            {pass &&
+               rankVisible &&
+               sections.map((section, i) => {
+                  const eye = section.isGood ? EYES.good : EYES.bad;
+                  const eyeVariables: CssVariables = {
+                     '--eye-x': `${(section.posPercent / 100) * (100 - tileWidth) + eye.x * tileWidth}%`,
+                     '--eye-y': `${eye.y * 100}%`
+                  };
+                  return (
+                     <span key={i} className="absolute top-(--eye-y) left-(--eye-x) -translate-1/2 text-3xl" style={eyeVariables}>
+                        👀
+                     </span>
+                  );
+               })}
+            {pass && (
+               <img
+                  key={pass.id}
+                  src={`${pass.variant.src}#${pass.id}`}
+                  alt=""
+                  aria-hidden
+                  className={cn('absolute bottom-0 left-0 w-full object-fill', pass.variant.heightClass)}
+                  draggable={false}
+               />
+            )}
+         </div>
+      </>
    );
+}
+
+function pickVariant() {
+   const total = VARIANTS.reduce((sum, variant) => sum + variant.weight, 0);
+   let roll = Math.random() * total;
+   for (const variant of VARIANTS) {
+      roll -= variant.weight;
+      if (roll <= 0) return variant;
+   }
+   return VARIANTS[0];
 }

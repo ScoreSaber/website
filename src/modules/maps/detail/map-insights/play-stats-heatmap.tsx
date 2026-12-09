@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useMemo, useState } from 'react';
+import { type CSSProperties, useEffect, useMemo, useState } from 'react';
 
 import { Result } from 'better-result';
 import { CategoryScale, Chart as ChartJS, Filler, LinearScale, LineController, LineElement, PointElement, Tooltip } from 'chart.js';
@@ -27,30 +27,23 @@ type HeatmapOutcome = OutcomeFromPlayKey<OutcomePlayKey>;
 type HeatmapColumn = { start: number } & Record<HeatmapOutcome, number>;
 type OutcomeLabelKey = 'score.historyFilterRestarts' | 'score.historyFilterQuits' | 'score.historyFilterFails';
 
+interface HeatmapOutcomeConfig {
+   outcome: HeatmapOutcome;
+   labelKey: OutcomeLabelKey;
+   playKey: OutcomePlayKey;
+   rgb: string;
+   dotClass: string;
+}
+
+const HEATMAP_OUTCOMES: HeatmapOutcomeConfig[] = [
+   { outcome: 'RESTART', labelKey: 'score.historyFilterRestarts', playKey: 'restartPlays', rgb: '14, 165, 233', dotClass: 'bg-outcome-restart' },
+   { outcome: 'QUIT', labelKey: 'score.historyFilterQuits', playKey: 'quitPlays', rgb: '245, 158, 11', dotClass: 'bg-outcome-quit' },
+   { outcome: 'FAIL', labelKey: 'score.historyFilterFails', playKey: 'failPlays', rgb: '239, 68, 68', dotClass: 'bg-score-combo-broken' }
+];
 const HEATMAP_OUTCOME_ORDER: HeatmapOutcome[] = ['RESTART', 'QUIT', 'FAIL'];
-
 const TRACKING_START = new Date('2026-06-09');
-
-const OUTCOME_META = {
-   RESTART: { labelKey: 'score.historyFilterRestarts', playKey: 'restartPlays', rgb: '14, 165, 233', dotClass: 'bg-sky-500' },
-   QUIT: { labelKey: 'score.historyFilterQuits', playKey: 'quitPlays', rgb: '245, 158, 11', dotClass: 'bg-amber-500' },
-   FAIL: { labelKey: 'score.historyFilterFails', playKey: 'failPlays', rgb: '239, 68, 68', dotClass: 'bg-score-combo-broken' }
-} satisfies Record<HeatmapOutcome, { labelKey: OutcomeLabelKey; playKey: OutcomePlayKey; rgb: string; dotClass: string }>;
-
 const OUTCOME_STORAGE_KEY = 'map-insights-heatmap-outcomes';
 const outcomeFiltersSchema = z.array(z.enum(HEATMAP_OUTCOME_ORDER));
-
-function outcomeFill(rgb: string) {
-   return (context: ScriptableContext<'line'>) => {
-      const { ctx, chartArea } = context.chart;
-      if (!chartArea) return `rgba(${rgb}, 0.16)`;
-      const gradient = ctx.createLinearGradient(0, chartArea.top, 0, chartArea.bottom);
-      gradient.addColorStop(0, `rgba(${rgb}, 0.35)`);
-      gradient.addColorStop(0.55, `rgba(${rgb}, 0.1)`);
-      gradient.addColorStop(1, `rgba(${rgb}, 0)`);
-      return gradient;
-   };
-}
 
 interface PlayStatsHeatmapProps {
    stats: PlayStats;
@@ -69,9 +62,10 @@ export function PlayStatsHeatmap({ stats }: PlayStatsHeatmapProps) {
       writeStorageJson(OUTCOME_STORAGE_KEY, Array.from(selected));
    }, [selected]);
 
-   const visibleOutcomes = HEATMAP_OUTCOME_ORDER.filter((outcome) => selected.has(outcome));
+   const visibleOutcomes = HEATMAP_OUTCOMES.filter(({ outcome }) => selected.has(outcome));
    const columns = useMemo(() => buildColumns(stats), [stats]);
    const successRate = stats.totalPlays > 0 ? stats.clearPlays / stats.totalPlays : 0;
+   const successBarStyle: CSSProperties & { '--success-rate': string } = { '--success-rate': `${successRate * 100}%` };
 
    function toggleOutcome(outcome: HeatmapOutcome, checked: boolean) {
       setSelected((prev) => {
@@ -92,12 +86,12 @@ export function PlayStatsHeatmap({ stats }: PlayStatsHeatmapProps) {
                </span>
             </div>
             <div className="bg-secondary h-2 w-full overflow-hidden rounded-full">
-               <div className="bg-score-combo-full h-full rounded-full transition-[width] duration-500" style={{ width: `${successRate * 100}%` }} />
+               <div className="bg-score-combo-full transition-width h-full w-(--success-rate) rounded-full duration-500" style={successBarStyle} />
             </div>
          </div>
 
          <div className="flex flex-wrap items-center gap-x-3 gap-y-0.5">
-            {HEATMAP_OUTCOME_ORDER.map((outcome) => {
+            {HEATMAP_OUTCOMES.map(({ outcome, labelKey, playKey, dotClass }) => {
                const checked = selected.has(outcome);
                return (
                   <label
@@ -112,9 +106,9 @@ export function PlayStatsHeatmap({ stats }: PlayStatsHeatmapProps) {
                         onCheckedChange={(value) => toggleOutcome(outcome, value === true)}
                         className="size-3.5 cursor-pointer"
                      />
-                     <span className={cn('size-2 rounded-full transition-opacity', OUTCOME_META[outcome].dotClass, !checked && 'opacity-30')} />
-                     {t(OUTCOME_META[outcome].labelKey)}
-                     <span className="text-muted-foreground tabular-nums">{format.number(stats[OUTCOME_META[outcome].playKey])}</span>
+                     <span className={cn('size-2 rounded-full transition-opacity', dotClass, !checked && 'opacity-30')} />
+                     {t(labelKey)}
+                     <span className="text-muted-foreground tabular-nums">{format.number(stats[playKey])}</span>
                   </label>
                );
             })}
@@ -129,16 +123,16 @@ export function PlayStatsHeatmap({ stats }: PlayStatsHeatmapProps) {
                <Line
                   data={{
                      labels: columns.map((column) => formatOutcomeTime(column.start)),
-                     datasets: visibleOutcomes.map((outcome) => ({
-                        label: t(OUTCOME_META[outcome].labelKey),
+                     datasets: visibleOutcomes.map(({ outcome, labelKey, rgb }) => ({
+                        label: t(labelKey),
                         data: columns.map((column) => column[outcome]),
-                        borderColor: `rgba(${OUTCOME_META[outcome].rgb}, 1)`,
-                        backgroundColor: outcomeFill(OUTCOME_META[outcome].rgb),
+                        borderColor: `rgba(${rgb}, 1)`,
+                        backgroundColor: outcomeFill(rgb),
                         borderWidth: 2,
                         pointRadius: 0,
                         pointHoverRadius: 4,
                         pointHitRadius: 8,
-                        pointHoverBackgroundColor: `rgba(${OUTCOME_META[outcome].rgb}, 1)`,
+                        pointHoverBackgroundColor: `rgba(${rgb}, 1)`,
                         pointHoverBorderColor: chartColors.pointHoverBorder,
                         pointHoverBorderWidth: 2,
                         tension: 0.4,
@@ -187,6 +181,18 @@ export function PlayStatsHeatmap({ stats }: PlayStatsHeatmapProps) {
    );
 }
 
+function outcomeFill(rgb: string) {
+   return (context: ScriptableContext<'line'>) => {
+      const { ctx, chartArea } = context.chart;
+      if (!chartArea) return `rgba(${rgb}, 0.16)`;
+      const gradient = ctx.createLinearGradient(0, chartArea.top, 0, chartArea.bottom);
+      gradient.addColorStop(0, `rgba(${rgb}, 0.35)`);
+      gradient.addColorStop(0.55, `rgba(${rgb}, 0.1)`);
+      gradient.addColorStop(1, `rgba(${rgb}, 0)`);
+      return gradient;
+   };
+}
+
 function buildColumns(stats: PlayStats) {
    if (stats.buckets.length === 0 || stats.bucketSizeSeconds <= 0) return [];
 
@@ -202,8 +208,8 @@ function buildColumns(stats: PlayStats) {
    for (const bucket of stats.buckets) {
       const column = columns[Math.floor(bucket.startSeconds / stats.bucketSizeSeconds)];
       if (!column) continue;
-      for (const outcome of HEATMAP_OUTCOME_ORDER) {
-         column[outcome] += bucket[OUTCOME_META[outcome].playKey];
+      for (const { outcome, playKey } of HEATMAP_OUTCOMES) {
+         column[outcome] += bucket[playKey];
       }
    }
 

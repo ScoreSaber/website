@@ -34,8 +34,12 @@ export function RankRequestComment({ comment, obfuscated, group, difficultyId }:
    const canModerateQatComment = group === 'QAT' && Permissions.checkPermissionNumber(userPermissions, Permissions.security.QATHead);
    const canModify = isOwner || canModerateAnyComment || canModerateQatComment;
 
+   const obfuscatedAvatarStyle: React.CSSProperties & { '--avatar-bg': string } = {
+      '--avatar-bg': hashToColor(comment.player.name)
+   };
+
    const avatarImage = obfuscated ? (
-      <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full" style={{ backgroundColor: hashToColor(comment.player.name) }}>
+      <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-(--avatar-bg)" style={obfuscatedAvatarStyle}>
          <User className="text-muted-foreground size-4" />
       </div>
    ) : (
@@ -54,7 +58,7 @@ export function RankRequestComment({ comment, obfuscated, group, difficultyId }:
          {avatarImage}
          <span
             className={cn(
-               'inline-flex w-8 items-center justify-center rounded px-1 py-0.5 text-[9px] leading-none font-semibold tracking-wide',
+               'text-4xs inline-flex w-8 items-center justify-center rounded px-1 py-0.5 leading-none font-semibold tracking-wide',
                COMMENT_GROUP_BADGE_CLASS[group]
             )}
             title={group === 'RT' ? 'Ranking Team' : 'Quality Assurance Team'}

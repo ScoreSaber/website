@@ -1,59 +1,63 @@
 import '@tanstack/react-start/server-only';
 
 import { getCookie, getRequest, setCookie } from '@tanstack/react-start/server';
-import { Result, TaggedError } from 'better-result';
+import { Result } from 'better-result';
 
-import { Api } from './generated/Api';
-import { addVisitorRateLimitHeaders } from './visitor-rate-limit';
-import { VISITOR_COOKIE_MAX_AGE, VISITOR_COOKIE_NAME, VISITOR_HEADER_NAME } from './visitor-rate-limit-constants';
+import { Api, type RequestParams } from './generated/Api';
 
 import { env } from '@/env';
 import { readAuthCookie } from '@/modules/auth/actions/session.server';
 
-const authenticatedFetchCache: RequestInit = { cache: 'no-store' };
-const publicFetchCache: RequestInit = {};
-const authenticatedCredentials: RequestCredentials = 'include';
-const publicCredentials: RequestCredentials = 'omit';
-const requestVisitorIds = new WeakMap<Request, string>();
+import { createHmac } from 'node:crypto';
+
+const VISITOR_COOKIE_NAME = 'ss_vid';
+const VISITOR_HEADER_NAME = 'x-scoresaber-visitor-id';
+const VISITOR_SIGNATURE_HEADER_NAME = 'x-scoresaber-visitor-signature';
+const VISITOR_COOKIE_MAX_AGE = 60 * 60 * 24 * 365;
 const VISITOR_ID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
-class SessionCookieReadError extends TaggedError('SessionCookieReadError')<{
-   message: string;
-   cause: unknown;
-}> {}
+const requestVisitorIds = new WeakMap<Request, string>();
 
-async function readSessionToken() {
-   const result = await Result.tryPromise({
-      try: async () => {
-         return readAuthCookie();
-      },
-      catch: (cause) =>
-         new SessionCookieReadError({
-            message: 'failed to read session cookie',
-            cause
-         })
-   });
+export const publicApi = new Api({
+   baseUrl: env.API_URL,
+   baseApiParams: { secure: true, credentials: 'omit' },
+   securityWorker: () => buildRequestSecurityParams(false),
+   customFetch: createServerFetch('omit')
+});
 
-   return Result.unwrapOr(result, null);
+export const api = new Api({
+   baseUrl: env.API_URL,
+   baseApiParams: { secure: true, credentials: 'include' },
+   securityWorker: () => buildRequestSecurityParams(true),
+   customFetch: createServerFetch('include')
+});
+
+function buildRequestSecurityParams(includeAuth: boolean): RequestParams {
+   const headers: Record<string, string> = {};
+   const visitorId = readOrCreateVisitorId();
+   const signature = env.VISITOR_RATE_LIMIT_SECRET ? createHmac('sha256', env.VISITOR_RATE_LIMIT_SECRET).update(visitorId).digest('hex') : null;
+
+   if (signature) {
+      headers[VISITOR_HEADER_NAME] = visitorId;
+      headers[VISITOR_SIGNATURE_HEADER_NAME] = signature;
+   }
+
+   if (includeAuth) {
+      const token = Result.unwrapOr(Result.try(readAuthCookie), null);
+      if (token) {
+         headers.Cookie = `token=${token}`;
+         return { headers, credentials: 'include' };
+      }
+   }
+
+   return Object.keys(headers).length > 0 ? { headers } : {};
 }
 
-async function readVisitorIdCookie() {
-   const result = await Result.tryPromise({
-      try: async () => {
-         return getCookie(VISITOR_COOKIE_NAME) ?? null;
-      },
-      catch: (cause) =>
-         new SessionCookieReadError({
-            message: 'failed to read visitor cookie',
-            cause
-         })
-   });
-
-   return Result.unwrapOr(result, null);
-}
-
-async function readOrCreateVisitorId() {
-   const existingVisitorId = await readVisitorIdCookie();
+function readOrCreateVisitorId() {
+   const existingVisitorId = Result.unwrapOr(
+      Result.try(() => getCookie(VISITOR_COOKIE_NAME) ?? null),
+      null
+   );
    if (existingVisitorId && VISITOR_ID_PATTERN.test(existingVisitorId)) return existingVisitorId;
 
    const request = getRequest();
@@ -73,24 +77,6 @@ async function readOrCreateVisitorId() {
    return visitorId;
 }
 
-function addCloudflareAccessHeaders(headers: Record<string, string>) {
-   if (!env.CF_ACCESS_CLIENT_ID || !env.CF_ACCESS_CLIENT_SECRET) return false;
-
-   headers['CF-Access-Client-Id'] = env.CF_ACCESS_CLIENT_ID;
-   headers['CF-Access-Client-Secret'] = env.CF_ACCESS_CLIENT_SECRET;
-   return true;
-}
-
-function getDefaultFetchCache(init?: RequestInit) {
-   if (init && 'cache' in init) return {};
-
-   const headers = new Headers(init?.headers);
-   const cookieHeader = headers.get('Cookie') ?? '';
-   const isAuthenticated = cookieHeader.includes('token=') && !cookieHeader.includes('token=null');
-   const isVisitorScoped = headers.has(VISITOR_HEADER_NAME);
-   return isAuthenticated || isVisitorScoped ? authenticatedFetchCache : publicFetchCache;
-}
-
 function createServerFetch(credentials: RequestCredentials) {
    return (input: RequestInfo | URL, init?: RequestInit) => {
       const headers = new Headers(init?.headers);
@@ -99,50 +85,15 @@ function createServerFetch(credentials: RequestCredentials) {
          headers.set('CF-Access-Client-Secret', env.CF_ACCESS_CLIENT_SECRET);
       }
 
-      return fetch(input, {
-         ...init,
-         headers,
-         credentials,
-         ...getDefaultFetchCache(init)
-      });
-   };
-}
-
-const authenticatedFetch = createServerFetch(authenticatedCredentials);
-const publicFetch = createServerFetch(publicCredentials);
-
-export const publicApi = new Api({
-   baseUrl: env.API_URL,
-   baseApiParams: { secure: true, credentials: publicCredentials },
-   securityWorker: async () => {
-      const publicHeaders: Record<string, string> = {};
-      const hasCloudflareAccessHeaders = addCloudflareAccessHeaders(publicHeaders);
-      const visitorId = await readOrCreateVisitorId();
-      const hasVisitorRateLimitHeaders = addVisitorRateLimitHeaders(publicHeaders, visitorId);
-
-      return hasCloudflareAccessHeaders || hasVisitorRateLimitHeaders ? { headers: publicHeaders } : {};
-   },
-   customFetch: publicFetch
-});
-
-export const api = new Api({
-   baseUrl: env.API_URL,
-   baseApiParams: { secure: true, credentials: authenticatedCredentials },
-   securityWorker: async () => {
-      const [token, visitorId] = await Promise.all([readSessionToken(), readOrCreateVisitorId()]);
-      const headers: Record<string, string> = {};
-      const hasCloudflareAccessHeaders = addCloudflareAccessHeaders(headers);
-      const hasVisitorRateLimitHeaders = addVisitorRateLimitHeaders(headers, visitorId);
-
-      if (!token) {
-         return hasCloudflareAccessHeaders || hasVisitorRateLimitHeaders ? { headers } : {};
+      const nextInit: RequestInit = { ...init, headers, credentials };
+      if (!init || !('cache' in init)) {
+         const cookieHeader = headers.get('Cookie') ?? '';
+         const isAuthenticated = cookieHeader.includes('token=') && !cookieHeader.includes('token=null');
+         if (isAuthenticated || headers.has(VISITOR_HEADER_NAME)) {
+            nextInit.cache = 'no-store';
+         }
       }
 
-      headers.Cookie = `token=${token}`;
-      return {
-         headers,
-         credentials: 'include'
-      };
-   },
-   customFetch: authenticatedFetch
-});
+      return fetch(input, nextInit);
+   };
+}

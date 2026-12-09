@@ -70,7 +70,7 @@ export function RankRequestFilters<TLocation>({
                   onFocus={() => preload(hideDownvotedUpdates)}
                   onMouseLeave={cancelPreload}
                   onBlur={cancelPreload}
-                  onClick={() => navigate({ hideDownvoted: currentHideDownvoted ? undefined : true })}
+                  onClick={() => navigate(hideDownvotedUpdates)}
                >
                   {t('rankRequest.hideDownvoted')}
                </FilterPill>

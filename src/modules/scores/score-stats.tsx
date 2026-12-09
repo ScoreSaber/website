@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, type ChangeEvent, type ReactNode } from 'react';
+import { useState, type ChangeEvent } from 'react';
 
 import { useQuery } from '@tanstack/react-query';
 import { Check, Clock, Info, Loader2, RotateCcw, Star, Target, X } from 'lucide-react';
@@ -61,16 +61,30 @@ export function ScoreStats({
    const accuracy = formatAccuracy(score.accuracy * 100);
    const missedTotal = score.missedNotes + score.badCuts;
    const isCompact = size === 'compact';
-   const statClassName = isCompact ? 'gap-1 rounded px-1.5 py-0.5 text-[10px]' : undefined;
+   const statClassName = isCompact ? 'gap-1 rounded px-1.5 py-0.5 text-3xs' : undefined;
    const iconClassName = isCompact ? 'size-2.5' : undefined;
    const hasMods = score.mods.length > 0;
    const showScoreStat = scoreStatMode === 'scoreAndMods' || hasMods;
+
+   const accuracyTrigger = (
+      <Stat
+         icon={Target}
+         className={cn(
+            statClassName,
+            'cursor-default',
+            legacyAccuracy ? 'border-muted-foreground/30 bg-muted/40' : 'border-status-warning/40 bg-status-warning/10'
+         )}
+         valueClassName={legacyAccuracy ? 'text-muted-foreground' : 'text-score-accuracy-good'}
+         iconClassName={iconClassName}
+      />
+   );
+   const scoreTrigger = <Stat className={cn(statClassName, 'cursor-default')} />;
 
    return (
       <div
          className={cn(
             'text-foreground flex cursor-default flex-wrap items-center justify-center gap-1',
-            isCompact ? 'text-[10px]' : 'flex-col text-sm',
+            isCompact ? 'text-3xs' : 'flex-col text-sm',
             !isCompact && (cq ? '@min-[600px]/scorecard:items-end' : 'lg:items-end'),
             className
          )}
@@ -80,22 +94,11 @@ export function ScoreStats({
          ) : showAccuracy ? (
             <div className={cn('flex', isCompact ? 'gap-1' : 'gap-2', !isCompact && (cq ? '@min-[600px]/scorecard:mb-1' : 'lg:mb-1'))}>
                <Tooltip>
-                  <TooltipTrigger asChild>
-                     <Stat
-                        icon={Target}
-                        className={cn(
-                           statClassName,
-                           'cursor-default',
-                           legacyAccuracy ? 'border-muted-foreground/30 bg-muted/40' : 'border-status-warning/40 bg-status-warning/10'
-                        )}
-                        valueClassName={legacyAccuracy ? 'text-muted-foreground' : 'text-score-accuracy-good'}
-                        iconClassName={iconClassName}
-                     >
-                        <span className="inline-flex items-center gap-1">
-                           {accuracy}
-                           {legacyAccuracy && <Info className={cn('opacity-70', isCompact ? 'size-2.5' : 'size-3')} />}
-                        </span>
-                     </Stat>
+                  <TooltipTrigger render={accuracyTrigger}>
+                     <span className="inline-flex items-center gap-1">
+                        {accuracy}
+                        {legacyAccuracy && <Info className={cn('opacity-70', isCompact ? 'size-2.5' : 'size-3')} />}
+                     </span>
                   </TooltipTrigger>
                   <TooltipContent>
                      <p>{legacyAccuracy ? t('score.legacyAccuracy') : t('common.accuracy')}</p>
@@ -108,21 +111,17 @@ export function ScoreStats({
                      iconClassName={cn(iconClassName, 'text-score-pp')}
                   >
                      {accuracyPPContext ? (
-                        <AccuracyPPPopover
-                           score={score}
-                           ppContext={accuracyPPContext}
-                           isCompact={isCompact}
-                           trigger={
-                              <button type="button" className="hover:text-score-pp cursor-pointer rounded-sm text-left">
-                                 {formatPP(score.pp)}pp
-                              </button>
-                           }
-                        />
+                        <Popover>
+                           <PopoverTrigger render={<button type="button" className="hover:text-score-pp cursor-pointer rounded-sm text-left" />}>
+                              {formatPP(score.pp)}pp
+                           </PopoverTrigger>
+                           <PopoverContent size="sm" className="w-64 cursor-default" align="end">
+                              <AccuracyPreview score={score} ppContext={accuracyPPContext} isCompact={isCompact} />
+                           </PopoverContent>
+                        </Popover>
                      ) : (
                         <Tooltip>
-                           <TooltipTrigger asChild>
-                              <span className="cursor-default">{formatPP(score.pp)}pp</span>
-                           </TooltipTrigger>
+                           <TooltipTrigger render={<span className="cursor-default" />}>{formatPP(score.pp)}pp</TooltipTrigger>
                            <TooltipContent>
                               <p>{t('common.performancePoints')}</p>
                            </TooltipContent>
@@ -130,10 +129,10 @@ export function ScoreStats({
                      )}
                      {weightedPP && weightedPercent && (
                         <Tooltip>
-                           <TooltipTrigger asChild>
-                              <span className={cn('cursor-default opacity-70', isCompact ? 'ml-1 text-[9px]' : 'ml-1.5 text-[10px]')}>
-                                 [{weightedPP}pp]
-                              </span>
+                           <TooltipTrigger
+                              render={<span className={cn('cursor-default opacity-70', isCompact ? 'text-4xs ml-1' : 'text-3xs ml-1.5')} />}
+                           >
+                              [{weightedPP}pp]
                            </TooltipTrigger>
                            <TooltipContent>
                               <p>{t('score.weighted', { weightedPercent })}</p>
@@ -148,17 +147,15 @@ export function ScoreStats({
          <div className={cn('flex items-center', isCompact ? 'gap-1' : 'gap-2')}>
             {showScoreStat && (
                <Tooltip>
-                  <TooltipTrigger asChild>
-                     <Stat className={cn(statClassName, 'cursor-default')}>
-                        {scoreStatMode === 'modsOnly' ? (
-                           <span className="font-semibold">{score.mods.join(', ')}</span>
-                        ) : (
-                           <span className="inline-flex items-baseline gap-1.5">
-                              {formatNumber(score.modifiedScore)}
-                              {hasMods && <span className="text-muted-foreground text-[10px] font-semibold">{score.mods.join(', ')}</span>}
-                           </span>
-                        )}
-                     </Stat>
+                  <TooltipTrigger render={scoreTrigger}>
+                     {scoreStatMode === 'modsOnly' ? (
+                        <span className="font-semibold">{score.mods.join(', ')}</span>
+                     ) : (
+                        <span className="inline-flex items-baseline gap-1.5">
+                           {formatNumber(score.modifiedScore)}
+                           {hasMods && <span className="text-muted-foreground text-3xs font-semibold">{score.mods.join(', ')}</span>}
+                        </span>
+                     )}
                   </TooltipTrigger>
                   <TooltipContent>
                      <p>{scoreStatMode === 'modsOnly' ? t('score.mods') : t('score.score')}</p>
@@ -189,25 +186,8 @@ export function ScoreStats({
    );
 }
 
-function AccuracyPPPopover({
-   score,
-   ppContext,
-   isCompact,
-   trigger
-}: {
-   score: ScoreStatsScore;
-   ppContext: ScorePPContext;
-   isCompact: boolean;
-   trigger: ReactNode;
-}) {
-   return (
-      <Popover>
-         <PopoverTrigger asChild>{trigger}</PopoverTrigger>
-         <PopoverContent className="w-64 cursor-default p-3" align="end">
-            <AccuracyPreview score={score} ppContext={ppContext} isCompact={isCompact} />
-         </PopoverContent>
-      </Popover>
-   );
+function isNumberArray(value: number | readonly number[]): value is readonly number[] {
+   return Array.isArray(value);
 }
 
 function AccuracyPreview({ score, ppContext, isCompact }: { score: ScoreStatsScore; ppContext: ScorePPContext; isCompact: boolean }) {
@@ -257,17 +237,18 @@ function AccuracyPreview({ score, ppContext, isCompact }: { score: ScoreStatsSco
 
          <div className="flex items-center gap-2">
             <Slider
-               value={[accuracyPercent]}
-               onValueChange={([value]) => setAccuracyPercent(value)}
+               value={accuracyPercent}
+               onValueChange={(value) => setAccuracyPercent(isNumberArray(value) ? value[0] : value)}
                min={0}
                max={maxAccuracyPercent}
                step={0.01}
                aria-label={t('score.accuracyPreview')}
                className="min-w-0 flex-1"
             />
-            <div className="relative w-24 shrink-0">
+            <div className="border-input dark:bg-input/30 focus-within:border-ring focus-within:ring-ring/50 flex h-7 w-24 shrink-0 items-center gap-1 rounded-md border bg-transparent px-2 text-xs shadow-xs transition-colors focus-within:ring-3">
                <Input
                   type="text"
+                  variant="bare"
                   inputMode="decimal"
                   value={accuracyDraft ?? accuracyPercent.toFixed(2)}
                   onChange={handleInputChange}
@@ -277,15 +258,15 @@ function AccuracyPreview({ score, ppContext, isCompact }: { score: ScoreStatsSco
                      if (event.key === 'Enter') event.currentTarget.blur();
                   }}
                   aria-label={t('score.accuracyPreview')}
-                  className="h-7 pr-6 text-right text-xs tabular-nums"
+                  className="min-w-0 flex-1 text-right"
                />
-               <span className="text-muted-foreground pointer-events-none absolute top-1/2 right-2 -translate-y-1/2 text-[10px]">%</span>
+               <span className="text-muted-foreground text-3xs pointer-events-none select-none">%</span>
             </div>
          </div>
 
          <div className="bg-secondary/35 flex items-center justify-between rounded border px-2 py-1.5">
-            <span className="text-muted-foreground text-[11px]">{t('common.pp')}</span>
-            <span className={cn('text-foreground inline-flex min-h-4 items-center text-xs font-semibold tabular-nums', isCompact && 'text-[11px]')}>
+            <span className="text-muted-foreground text-2xs">{t('common.pp')}</span>
+            <span className={cn('text-foreground inline-flex min-h-4 items-center text-xs font-semibold tabular-nums', isCompact && 'text-2xs')}>
                {isLoading && previewPP == null ? (
                   <Loader2 className="size-3 animate-spin opacity-60" />
                ) : previewPP == null ? (

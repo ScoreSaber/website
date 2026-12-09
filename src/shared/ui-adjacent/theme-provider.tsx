@@ -25,27 +25,6 @@ type ThemeContextValue = {
 
 const ThemeContext = createContext<ThemeContextValue | undefined>(undefined);
 
-function getSystemTheme(): ResolvedTheme {
-   if (globalThis.window === undefined) return 'dark';
-   return window.matchMedia(THEME_MEDIA_QUERY).matches ? 'dark' : 'light';
-}
-
-function getInitialTheme(): Theme {
-   if (globalThis.window === undefined) return 'system';
-   return parseTheme(Result.unwrapOr(readStorageValue(THEME_STORAGE_KEY), null));
-}
-
-function applyTheme(resolved: ResolvedTheme) {
-   const root = document.documentElement;
-   root.classList.remove('light', 'dark');
-   root.classList.add(resolved);
-   root.style.colorScheme = resolved;
-}
-
-function writeThemeCookie(theme: Theme) {
-   document.cookie = `${THEME_COOKIE_NAME}=${theme}; Path=/; Max-Age=31536000; SameSite=Lax`;
-}
-
 export function ThemeProvider({ children }: { children: React.ReactNode }) {
    const [theme, setThemeState] = useState<Theme>(getInitialTheme);
    const [systemTheme, setSystemTheme] = useState<ResolvedTheme>(getSystemTheme);
@@ -92,4 +71,25 @@ export function useTheme(): ThemeContextValue {
    const ctx = useContext(ThemeContext);
    if (!ctx) throw new Error('useTheme must be used within ThemeProvider');
    return ctx;
+}
+
+function getInitialTheme(): Theme {
+   if (globalThis.window === undefined) return 'system';
+   return parseTheme(Result.unwrapOr(readStorageValue(THEME_STORAGE_KEY), null));
+}
+
+function getSystemTheme(): ResolvedTheme {
+   if (globalThis.window === undefined) return 'dark';
+   return window.matchMedia(THEME_MEDIA_QUERY).matches ? 'dark' : 'light';
+}
+
+function applyTheme(resolved: ResolvedTheme) {
+   const root = document.documentElement;
+   root.classList.remove('light', 'dark');
+   root.classList.add(resolved);
+   root.style.colorScheme = resolved;
+}
+
+function writeThemeCookie(theme: Theme) {
+   document.cookie = `${THEME_COOKIE_NAME}=${theme}; Path=/; Max-Age=31536000; SameSite=Lax`;
 }

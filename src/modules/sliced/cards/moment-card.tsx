@@ -14,6 +14,7 @@ import type { Tone } from '@/modules/sliced/sliced-tone';
 import { getReplayLoopArcviewerUrl, type ReplayLoopKind } from '@/shared/arcviewer-url';
 
 type Moment = { scoreId: number; map: SlicedMap; songTimeSeconds: number; ppLost: number };
+type SectionProps<T> = { story: SlicedPlayer; slug: string; section: T };
 
 const MISS_CUTOFF_MS = 150;
 
@@ -26,6 +27,61 @@ const buttonRow = cx(
    '[&>button]:font-pixel [&>button]:font-medium [&>button]:text-sliced-control [&>button]:whitespace-nowrap [&>button]:text-sliced-fg [&>button]:uppercase',
    '[&>button]:disabled:cursor-default [&>button]:disabled:opacity-35'
 );
+
+export function CloseCallsCard({ story, slug, section }: SectionProps<NonNullable<SlicedPlayer['closeCalls']>>) {
+   const t = useTranslations('sliced');
+   const format = useFormatter();
+   const f = useSlicedFormat();
+
+   return (
+      <MomentCard
+         story={story}
+         tone="scoresaber"
+         seed={6}
+         kind="closeCall"
+         heading={t('closeCalls.label')}
+         count={section.good}
+         caption={t('closeCalls.within', { margin: format.number(section.marginDegrees, { maximumFractionDigits: 1 }) })}
+         moments={section.closest}
+         loopTitle={(moment) => t('closeCalls.loopTitle', { song: moment.map.songName })}
+         rows={(moment, index) => [
+            {
+               label: index === 0 ? t('closeCalls.closestCut') : t('closeCalls.nthCut', { n: index + 1 }),
+               value: f.angle(moment.deviationDegrees, moment.limitDegrees)
+            }
+         ]}
+         costLabel={t('closeCalls.wouldHaveCost')}
+         gifName={`sliced-${story.year}-${slug}-close-calls.gif`}
+      />
+   );
+}
+
+export function NearMissesCard({ story, slug, section }: SectionProps<NonNullable<SlicedPlayer['nearMisses']>>) {
+   const t = useTranslations('sliced');
+   const f = useSlicedFormat();
+
+   return (
+      <MomentCard
+         story={story}
+         tone="expert"
+         seed={22}
+         kind="nearMiss"
+         heading={t('nearMisses.label')}
+         count={section.count}
+         moments={section.latest}
+         loopTitle={(moment) => t('nearMisses.loopTitle', { song: moment.map.songName })}
+         rows={(moment, index) => [
+            {
+               label: index === 0 ? t('nearMisses.closestToMiss') : t('nearMisses.nthMiss', { n: index + 1 }),
+               value: t('nearMisses.msOfCutoff', { ms: f.int(moment.secondsLate * 1000), cutoff: MISS_CUTOFF_MS })
+            },
+            { label: t('nearMisses.cutScore'), value: t('nearMisses.cutScoreOf', { score: moment.cutScore }) }
+         ]}
+         costLabel={t('nearMisses.wouldHaveCost')}
+         gifName={`sliced-${story.year}-${slug}-near-misses.gif`}
+      />
+   );
+}
 
 function MomentCard<T extends Moment>({
    story,
@@ -148,62 +204,5 @@ function MomentCard<T extends Moment>({
             <Foot year={story.year} />
          </CardBottom>
       </SlicedCard>
-   );
-}
-
-type SectionProps<T> = { story: SlicedPlayer; slug: string; section: T };
-
-export function CloseCallsCard({ story, slug, section }: SectionProps<NonNullable<SlicedPlayer['closeCalls']>>) {
-   const t = useTranslations('sliced');
-   const format = useFormatter();
-   const f = useSlicedFormat();
-
-   return (
-      <MomentCard
-         story={story}
-         tone="scoresaber"
-         seed={6}
-         kind="closeCall"
-         heading={t('closeCalls.label')}
-         count={section.good}
-         caption={t('closeCalls.within', { margin: format.number(section.marginDegrees, { maximumFractionDigits: 1 }) })}
-         moments={section.closest}
-         loopTitle={(moment) => t('closeCalls.loopTitle', { song: moment.map.songName })}
-         rows={(moment, index) => [
-            {
-               label: index === 0 ? t('closeCalls.closestCut') : t('closeCalls.nthCut', { n: index + 1 }),
-               value: f.angle(moment.deviationDegrees, moment.limitDegrees)
-            }
-         ]}
-         costLabel={t('closeCalls.wouldHaveCost')}
-         gifName={`sliced-${story.year}-${slug}-close-calls.gif`}
-      />
-   );
-}
-
-export function NearMissesCard({ story, slug, section }: SectionProps<NonNullable<SlicedPlayer['nearMisses']>>) {
-   const t = useTranslations('sliced');
-   const f = useSlicedFormat();
-
-   return (
-      <MomentCard
-         story={story}
-         tone="expert"
-         seed={22}
-         kind="nearMiss"
-         heading={t('nearMisses.label')}
-         count={section.count}
-         moments={section.latest}
-         loopTitle={(moment) => t('nearMisses.loopTitle', { song: moment.map.songName })}
-         rows={(moment, index) => [
-            {
-               label: index === 0 ? t('nearMisses.closestToMiss') : t('nearMisses.nthMiss', { n: index + 1 }),
-               value: t('nearMisses.msOfCutoff', { ms: f.int(moment.secondsLate * 1000), cutoff: MISS_CUTOFF_MS })
-            },
-            { label: t('nearMisses.cutScore'), value: t('nearMisses.cutScoreOf', { score: moment.cutScore }) }
-         ]}
-         costLabel={t('nearMisses.wouldHaveCost')}
-         gifName={`sliced-${story.year}-${slug}-near-misses.gif`}
-      />
    );
 }

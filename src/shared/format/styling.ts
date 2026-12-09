@@ -68,15 +68,11 @@ export function isLeaderboardRanked(leaderboard: { realm: { leaderboardStatus: L
    return leaderboard.realm.leaderboardStatus === 'RANKED';
 }
 
+const STATUS_PRIORITY: LeaderboardStatus[] = ['RANKED', 'QUALIFIED', 'LOVED', 'UNRANKED'];
+
 // highest status across a collection of leaderboards
 export function getHighestStatus(leaderboards: MapLeaderboard[]): LeaderboardStatus {
-   const priority: LeaderboardStatus[] = ['RANKED', 'QUALIFIED', 'LOVED', 'UNRANKED'];
-   for (const status of priority) {
-      if (leaderboards.some((lb) => lb.realm.leaderboardStatus === status)) {
-         return status;
-      }
-   }
-   return 'UNRANKED';
+   return STATUS_PRIORITY.find((status) => leaderboards.some((lb) => lb.realm.leaderboardStatus === status)) ?? 'UNRANKED';
 }
 
 type RolePrefix = 'text' | 'bg';
@@ -156,58 +152,20 @@ export type PlayerRoleSource = {
    permissions: number;
 };
 
-function resolvePlayerRole(player: PlayerRoleSource): [RoleKey, string | null] {
-   if (Permissions.checkPermissionNumber(player.permissions, Permissions.security.PANDA)) {
-      return ['owner', 'Owner of ScoreSaber'];
-   }
-   if (Permissions.checkPermissionNumber(player.permissions, Permissions.security.ADMIN)) {
-      return ['admin', 'ScoreSaber Admin'];
-   }
-   if (Permissions.checkPermissionNumber(player.permissions, Permissions.security.QATHead)) {
-      return ['qat-head', 'Head of Quality Assurance'];
-   }
-   if (Permissions.checkPermissionNumber(player.permissions, Permissions.security.NAT)) {
-      return ['nat', 'Nomination Assessment Team'];
-   }
-   if (Permissions.checkPermissionNumber(player.permissions, Permissions.security.RT)) {
-      return ['rt', 'Ranking Team'];
-   }
-   if (Permissions.checkPermissionNumber(player.permissions, Permissions.security.RTR)) {
-      return ['rtr', 'Ranking Team Recruit'];
-   }
-   if (Permissions.checkPermissionNumber(player.permissions, Permissions.security.QAT)) {
-      return ['qat', 'Quality Assurance Team'];
-   }
-   if (Permissions.checkPermissionNumber(player.permissions, Permissions.security.CAT)) {
-      return ['cat', 'Criteria Assurance Team'];
-   }
-   if (Permissions.checkPermissionNumber(player.permissions, Permissions.security.PPV3)) {
-      return ['ppv3', 'PPv3 Developer'];
-   }
-   if (Permissions.checkPermissionNumber(player.permissions, Permissions.security.DEV)) {
-      return ['dev', 'A Developer for ScoreSaber'];
-   }
-   if (Permissions.checkPermissionNumber(player.permissions, Permissions.security.CCTHead)) {
-      return ['cct', 'Content Creation Lead'];
-   }
-   if (Permissions.checkPermissionNumber(player.permissions, Permissions.security.CCT)) {
-      return ['cct', 'Content Creation Team'];
-   }
-   if (Permissions.isSupporter(player.permissions)) {
-      return ['supporter', 'ScoreSaber Supporter'];
-   }
-
-   if (player.role) {
-      const roleText = normalizePlayerRoleText(player.role);
-      for (const role of ROLE_TEXT_PRIORITY) {
-         if (role.labels.some((label) => roleText === label || roleText.includes(label))) {
-            return [role.key, role.title];
-         }
-      }
-      return ['default', roleText];
-   }
-   return ['default', player.name];
-}
+const ROLE_PERMISSION_PRIORITY: readonly [permission: number, key: RoleKey, title: string][] = [
+   [Permissions.security.PANDA, 'owner', 'Owner of ScoreSaber'],
+   [Permissions.security.ADMIN, 'admin', 'ScoreSaber Admin'],
+   [Permissions.security.QATHead, 'qat-head', 'Head of Quality Assurance'],
+   [Permissions.security.NAT, 'nat', 'Nomination Assessment Team'],
+   [Permissions.security.RT, 'rt', 'Ranking Team'],
+   [Permissions.security.RTR, 'rtr', 'Ranking Team Recruit'],
+   [Permissions.security.QAT, 'qat', 'Quality Assurance Team'],
+   [Permissions.security.CAT, 'cat', 'Criteria Assurance Team'],
+   [Permissions.security.PPV3, 'ppv3', 'PPv3 Developer'],
+   [Permissions.security.DEV, 'dev', 'A Developer for ScoreSaber'],
+   [Permissions.security.CCTHead, 'cct', 'Content Creation Lead'],
+   [Permissions.security.CCT, 'cct', 'Content Creation Team']
+];
 
 export function getPlayerRoleStyleAndTitle(player: PlayerRoleSource | null, prefix: RolePrefix = 'text'): [string, string | null] {
    if (!player) {
@@ -218,4 +176,22 @@ export function getPlayerRoleStyleAndTitle(player: PlayerRoleSource | null, pref
    const clsName = PLAYER_OVERRIDE_CLASS_MAP[prefix].get(player.id) ?? ROLE_CLASS_MAP[prefix][roleKey];
 
    return [clsName, title];
+}
+
+function resolvePlayerRole(player: PlayerRoleSource): [RoleKey, string | null] {
+   for (const [permission, key, title] of ROLE_PERMISSION_PRIORITY) {
+      if (Permissions.checkPermissionNumber(player.permissions, permission)) {
+         return [key, title];
+      }
+   }
+   if (Permissions.isSupporter(player.permissions)) {
+      return ['supporter', 'ScoreSaber Supporter'];
+   }
+
+   if (player.role) {
+      const roleText = normalizePlayerRoleText(player.role);
+      const matched = ROLE_TEXT_PRIORITY.find((role) => role.labels.some((label) => roleText.includes(label)));
+      return matched ? [matched.key, matched.title] : ['default', roleText];
+   }
+   return ['default', player.name];
 }

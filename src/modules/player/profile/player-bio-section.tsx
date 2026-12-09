@@ -7,26 +7,26 @@ import { PlayerBio } from '@/modules/player/profile/player-bio';
 import { PlayerBioEditor } from '@/modules/player/profile/player-bio-editor';
 import Permissions from '@/shared/permissions';
 
-interface PlayerBioSectionProps {
+export function PlayerBioSection({
+   bio,
+   sanitizedBio,
+   playerId,
+   showSeparator
+}: {
    bio: string;
    sanitizedBio: string;
-   hasBioContent: boolean;
    playerId: string;
-   showSeparator?: boolean;
-}
-
-export function PlayerBioSection({ bio, sanitizedBio, hasBioContent, playerId, showSeparator = true }: PlayerBioSectionProps) {
+   showSeparator: boolean;
+}) {
    const { user } = useAuth();
-   const isOwnProfile = user?.id === playerId;
-   const userPerms = user?.permissions ?? 0;
-   const canEditBio = isOwnProfile && Permissions.isSupporter(userPerms);
+   const canEditBio = user?.id === playerId && Permissions.isSupporter(user.permissions);
 
-   if (!hasBioContent && !canEditBio) return null;
+   if (!sanitizedBio && !canEditBio) return null;
 
    return (
       <div className="py-4">
          {showSeparator && <Separator variant="gradient" className="mb-4" />}
-         {canEditBio ? <PlayerBioEditor bio={bio} /> : hasBioContent && <PlayerBio sanitizedBio={sanitizedBio} />}
+         {canEditBio ? <PlayerBioEditor bio={bio} /> : <PlayerBio sanitizedBio={sanitizedBio} />}
       </div>
    );
 }

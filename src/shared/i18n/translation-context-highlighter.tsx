@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react';
 
-import type { Messages } from '@/shared/i18n/messages';
+import { flattenMessages, type Messages } from '@/shared/i18n/messages';
 
 const contextParam = 'ssctx';
 const viewportParam = 'ssctxViewport';
@@ -12,7 +12,7 @@ const skippedSelectors = [
    '[data-slot="popover-content"]',
    '[data-slot="dropdown-menu-content"]',
    '[data-slot="command-dialog"]',
-   '[data-radix-popper-content-wrapper]',
+   '[data-base-ui-portal]',
    '[aria-hidden="true"]',
    'script',
    'style'
@@ -32,7 +32,7 @@ export function TranslationContextHighlighter({ messages }: { messages: Messages
          return;
       }
 
-      const message = getMessage(messages, key);
+      const message = flattenMessages(messages).get(key);
       if (!message) return;
 
       const target = findVisibleTextElement(message);
@@ -82,18 +82,6 @@ export function TranslationContextHighlighter({ messages }: { messages: Messages
          />
       </div>
    ) : null;
-}
-
-function getMessage(messages: Messages, key: string) {
-   let value: string | Messages = messages;
-   for (const segment of key.split('.')) {
-      if (typeof value === 'string') return null;
-      const next: string | Messages | undefined = value[segment];
-      if (next === undefined) return null;
-      value = next;
-   }
-
-   return typeof value === 'string' ? value : null;
 }
 
 function findVisibleTextElement(message: string) {

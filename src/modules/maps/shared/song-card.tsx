@@ -77,7 +77,7 @@ export function SongCard({
       >
          {accentTooltip ? (
             <Tooltip>
-               <TooltipTrigger asChild>{accent}</TooltipTrigger>
+               <TooltipTrigger render={accent} />
                <TooltipContent side="right">{accentTooltip}</TooltipContent>
             </Tooltip>
          ) : (
@@ -122,7 +122,7 @@ export function SongCard({
                )}
             >
                <div className="flex min-w-0 flex-1 flex-col justify-center">
-                  <h3 className={cn('min-w-0 leading-snug', compact ? 'text-sm' : 'text-base md:text-[15px]')}>
+                  <h3 className={cn('min-w-0 leading-snug', compact ? 'text-sm' : 'text-base md:text-sm')}>
                      <mapRoute.Link
                         params={linkParams}
                         search={linkSearchWithPage}
@@ -137,15 +137,19 @@ export function SongCard({
                      {compact ? (
                         <span className="text-foreground font-semibold">{songAuthorName}</span>
                      ) : (
-                        <LinkedNames className={NAV_CARD_ABOVE_OVERLAY} name={songAuthorName} />
+                        <span className={NAV_CARD_ABOVE_OVERLAY}>
+                           <LinkedNames name={songAuthorName} />
+                        </span>
                      )}
                   </p>
-                  <p className={cn('text-muted-foreground truncate', compact ? 'text-xs' : 'text-[13px] md:text-xs')}>
+                  <p className={cn('text-muted-foreground truncate', compact ? 'text-xs' : 'text-xs-plus md:text-xs')}>
                      {tc('mappedBy')}{' '}
                      {compact ? (
                         <span className="text-foreground font-semibold">{levelAuthorName}</span>
                      ) : (
-                        <LinkedNames className={NAV_CARD_ABOVE_OVERLAY} name={levelAuthorName} splitCommas />
+                        <span className={NAV_CARD_ABOVE_OVERLAY}>
+                           <LinkedNames name={levelAuthorName} splitCommas />
+                        </span>
                      )}
                      {showMappedAt && (
                         <>

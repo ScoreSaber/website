@@ -32,7 +32,7 @@ interface RouteUpdateOptions<TSearch extends SearchParamsRecord> {
    scroll?: boolean;
 }
 
-function usePersistedParams<TSearch extends SearchParamsRecord & { page?: number }, TLocation>({
+export function usePersistedParams<TSearch extends SearchParamsRecord & { page?: number }, TLocation>({
    storageKey,
    search,
    buildLocation,
@@ -143,5 +143,3 @@ function usePersistedParams<TSearch extends SearchParamsRecord & { page?: number
       saveStorage: (updates: Record<string, string | undefined>) => savePersistedSearchStorage(storageKey, updates)
    };
 }
-
-export { usePersistedParams };

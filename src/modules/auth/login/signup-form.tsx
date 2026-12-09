@@ -15,20 +15,13 @@ import { InputOTP, InputOTPGroup, InputOTPSlot } from '@/components/ui/input-otp
 import { Label } from '@/components/ui/label';
 
 import { useEmailChallenge } from '@/hooks/use-email-challenge';
-import { completeSignup, startSignup, type CredentialAuthActionValue } from '@/modules/auth/actions/credentials';
+import { completeSignup, startSignup } from '@/modules/auth/actions/credentials';
 import { unwrapAction } from '@/shared/result/action';
 
-interface ChallengeState {
-   challengeId: string;
-   expiresAt: string;
-   resendAvailableAt: string;
-}
-
-type FeedbackState = {
-   variant: 'default' | 'destructive';
-   title: string;
-   description?: string;
-} | null;
+type SignupStatus =
+   | { kind: 'idle' }
+   | { kind: 'feedback'; variant: 'default' | 'destructive'; title: string; description?: string }
+   | { kind: 'support-required' };
 
 const signupInfoStrong = (chunks: ReactNode) => <strong className="font-semibold">{chunks}</strong>;
 
@@ -37,37 +30,29 @@ export function SignupForm({ redirectTo, onSignInSelect }: { redirectTo: string;
    const router = useRouter();
    const [displayName, setDisplayName] = useState('');
    const [password, setPassword] = useState('');
-   const [feedback, setFeedback] = useState<FeedbackState>(null);
-   const [supportRequired, setSupportRequired] = useState(false);
+   const [status, setStatus] = useState<SignupStatus>({ kind: 'idle' });
 
-   const { email, setEmail, code, setCode, challenge, resendSeconds, expirySeconds, startMutation, verifyMutation } = useEmailChallenge<
-      ChallengeState,
-      CredentialAuthActionValue
-   >({
+   const { email, setEmail, code, setCode, challenge, resendSeconds, expirySeconds, startMutation, verifyMutation } = useEmailChallenge({
       start: async (email) => unwrapAction(await startSignup(email)),
       verify: async (challengeId, code, email) =>
          unwrapAction(await completeSignup({ email, challengeId, code, password, displayName: displayName.trim() })),
       missingChallengeMessage: t('login.email.missingChallenge'),
-      onStartMutate: () => {
-         setFeedback(null);
-         setSupportRequired(false);
-      },
+      onStartMutate: () => setStatus({ kind: 'idle' }),
       onStarted: () =>
-         setFeedback({
+         setStatus({
+            kind: 'feedback',
             variant: 'default',
             title: t('login.signup.sentToast'),
             description: t('login.signup.sentDescription')
          }),
       onStartError: (error) =>
-         setFeedback({
+         setStatus({
+            kind: 'feedback',
             variant: 'destructive',
             title: t('login.email.sendFailedToast'),
             description: error.message || t('login.email.sendFailedToast')
          }),
-      onVerifyMutate: () => {
-         setFeedback(null);
-         setSupportRequired(false);
-      },
+      onVerifyMutate: () => setStatus({ kind: 'idle' }),
       onVerified: async (value) => {
          if (value.status === 'authenticated') {
             await router.invalidate();
@@ -75,10 +60,11 @@ export function SignupForm({ redirectTo, onSignInSelect }: { redirectTo: string;
             return;
          }
 
-         setSupportRequired(true);
+         setStatus({ kind: 'support-required' });
       },
       onVerifyError: (error) =>
-         setFeedback({
+         setStatus({
+            kind: 'feedback',
             variant: 'destructive',
             title: t('login.signup.failedToast'),
             description: error.message || t('login.signup.failedToast')
@@ -103,8 +89,8 @@ export function SignupForm({ redirectTo, onSignInSelect }: { redirectTo: string;
          <Alert variant="info">
             <Info aria-hidden />
             <AlertTitle>{t('login.signup.returningPlayerTitle')}</AlertTitle>
-            <AlertDescription className="text-xs">
-               <ul className="list-disc pl-4 leading-relaxed">
+            <AlertDescription>
+               <ul className="list-disc pl-4 text-xs leading-relaxed">
                   <li>
                      {t.rich('login.signup.returningPlayerDescription', {
                         strong: signupInfoStrong,
@@ -149,15 +135,15 @@ export function SignupForm({ redirectTo, onSignInSelect }: { redirectTo: string;
             </div>
          </form>
 
-         {feedback && (
-            <Alert variant={feedback.variant}>
-               {feedback.variant === 'destructive' ? <TriangleAlert aria-hidden /> : <CircleCheck aria-hidden />}
-               <AlertTitle>{feedback.title}</AlertTitle>
-               {feedback.description && <AlertDescription>{feedback.description}</AlertDescription>}
+         {status.kind === 'feedback' && (
+            <Alert variant={status.variant}>
+               {status.variant === 'destructive' ? <TriangleAlert aria-hidden /> : <CircleCheck aria-hidden />}
+               <AlertTitle>{status.title}</AlertTitle>
+               {status.description && <AlertDescription>{status.description}</AlertDescription>}
             </Alert>
          )}
 
-         {supportRequired && (
+         {status.kind === 'support-required' && (
             <Alert variant="warning">
                <TriangleAlert aria-hidden />
                <AlertTitle>{t('login.email.supportTitle')}</AlertTitle>

@@ -183,10 +183,10 @@ function resolveTouchByHmd(hmd: string): ControllerPair {
    if (hmd === 'Rift CV1' || hmd === 'Rift DK2') {
       return { left: 'controller_oculus_touch_cv1_left.png', right: 'controller_oculus_touch_cv1_right.png' };
    }
-   if (hmd === 'Rift S' || hmd === 'Quest 1' || hmd.startsWith('Quest 1')) {
+   if (hmd === 'Rift S' || hmd.startsWith('Quest 1')) {
       return { left: 'controller_oculus_rift_s_left.png', right: 'controller_oculus_rift_s_right.png' };
    }
-   if (hmd === 'Quest 2' || hmd.startsWith('Quest 2')) {
+   if (hmd.startsWith('Quest 2')) {
       return { left: 'controller_oculus_touch_2_left.png', right: 'controller_oculus_touch_2_right.png' };
    }
    return { left: 'controller_oculus_touch_3_left.png', right: 'controller_oculus_touch_3_right.png' };
@@ -203,17 +203,7 @@ export function getControllerImage(name: string, side: 'left' | 'right', hmd: st
       return `${BASE}/${side === 'left' ? entry.left : entry.right}`;
    }
 
-   let entry = CONTROLLER_MAP.get(name);
-
-   if (!entry) {
-      for (const [test, e] of CONTROLLER_FAMILIES) {
-         if (test(name)) {
-            entry = e;
-            break;
-         }
-      }
-   }
-
+   const entry = CONTROLLER_MAP.get(name) ?? CONTROLLER_FAMILIES.find(([test]) => test(name))?.[1];
    if (!entry) return null;
 
    if ('single' in entry) return `${BASE}/${entry.single}`;

@@ -7,7 +7,7 @@ import { publicCacheControl } from '@/shared/cache-control';
 export const Route = createFileRoute('/quest/versions')({
    server: {
       handlers: {
-         GET: () => listQuestVersions()
+         GET: listQuestVersions
       }
    }
 });

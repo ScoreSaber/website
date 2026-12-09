@@ -12,8 +12,14 @@ function Table({ className, ...props }: React.ComponentProps<'table'>) {
    );
 }
 
-function TableHeader({ className, ...props }: React.ComponentProps<'thead'>) {
-   return <thead data-slot="table-header" className={cn('[&_tr]:border-b', className)} {...props} />;
+function TableHeader({ className, sticky = false, ...props }: React.ComponentProps<'thead'> & { sticky?: boolean }) {
+   return (
+      <thead
+         data-slot="table-header"
+         className={cn('[&_tr]:border-b', sticky && 'bg-background/85 sticky top-0 z-10 backdrop-blur-sm', className)}
+         {...props}
+      />
+   );
 }
 
 function TableBody({ className, ...props }: React.ComponentProps<'tbody'>) {
@@ -28,12 +34,13 @@ function TableRow({ className, ...props }: React.ComponentProps<'tr'>) {
    return <tr data-slot="table-row" className={cn('data-[state=selected]:bg-muted border-b transition-colors', className)} {...props} />;
 }
 
-function TableHead({ className, ...props }: React.ComponentProps<'th'>) {
+function TableHead({ className, muted = false, ...props }: React.ComponentProps<'th'> & { muted?: boolean }) {
    return (
       <th
          data-slot="table-head"
          className={cn(
-            'text-foreground h-10 px-2 text-left align-middle font-medium whitespace-nowrap [&:has([role=checkbox])]:pr-0 [&>[role=checkbox]]:translate-y-0.5',
+            'h-10 px-2 text-left align-middle font-medium whitespace-nowrap [&:has([role=checkbox])]:pr-0 [&>[role=checkbox]]:translate-y-0.5',
+            muted ? 'text-muted-foreground' : 'text-foreground',
             className
          )}
          {...props}
@@ -41,11 +48,23 @@ function TableHead({ className, ...props }: React.ComponentProps<'th'>) {
    );
 }
 
-function TableCell({ className, ...props }: React.ComponentProps<'td'>) {
+const tableCellVariants = {
+   default: '',
+   muted: 'text-muted-foreground',
+   strong: 'font-medium',
+   section: 'h-9 px-3 text-xs font-semibold text-muted-foreground',
+   empty: 'h-20 text-center text-muted-foreground'
+};
+
+function TableCell({ className, variant = 'default', ...props }: React.ComponentProps<'td'> & { variant?: keyof typeof tableCellVariants }) {
    return (
       <td
          data-slot="table-cell"
-         className={cn('p-2 align-middle whitespace-nowrap [&:has([role=checkbox])]:pr-0 [&>[role=checkbox]]:translate-y-0.5', className)}
+         className={cn(
+            'p-2 align-middle whitespace-nowrap [&:has([role=checkbox])]:pr-0 [&>[role=checkbox]]:translate-y-0.5',
+            tableCellVariants[variant],
+            className
+         )}
          {...props}
       />
    );

@@ -20,7 +20,7 @@ import { LiveRoomCodePill } from '@/modules/live/components/live-room-code-pill'
 import { LivePlayerCell } from '@/modules/live/components/live-room-player-list';
 import { LiveTournamentPlayerSelectDialog } from '@/modules/live/components/live-tournament-player-select-dialog';
 import { LiveTournamentTeamSelectDialog } from '@/modules/live/components/live-tournament-team-select-dialog';
-import { FormField, LiveActionHeader, LiveRowActions, LiveSection, LiveTableShell } from '@/modules/live/components/live-ui';
+import { FormField, LiveRowActions, LiveSection, LiveTableShell } from '@/modules/live/components/live-ui';
 import { getAddedTeamIds } from '@/modules/live/lib/room-management';
 import type { LudusRoomState } from '@/modules/live/ludus/packets/protobuf';
 import { useLudus } from '@/modules/live/ludus/use-ludus';
@@ -153,8 +153,8 @@ export function LiveRoomsPanel({
       setTeamPickerOpen(false);
    }
 
-   function setRosterModeValue(value: string) {
-      const nextRosterMode = options.roomRosterModes.find((mode) => mode === value);
+   function setRosterModeValue(values: string[]) {
+      const nextRosterMode = options.roomRosterModes.find((mode) => mode === values[0]);
       if (nextRosterMode) setRosterMode(nextRosterMode);
    }
 
@@ -218,11 +218,17 @@ export function LiveRoomsPanel({
                   <TableHeader>
                      <TableRow>
                         <TableHead className="w-[28%]">{t('room')}</TableHead>
-                        <TableHead className="w-[15%] truncate">{t('players')}</TableHead>
-                        <TableHead className="w-[18%] truncate">{t('connectedPlayers')}</TableHead>
-                        <TableHead className="truncate">{t('selectedSong')}</TableHead>
-                        <TableHead className="w-20 px-1 text-right">
-                           <LiveActionHeader label={tc('actions')} />
+                        <TableHead className="w-[15%]">
+                           <span className="block truncate">{t('players')}</span>
+                        </TableHead>
+                        <TableHead className="w-[18%]">
+                           <span className="block truncate">{t('connectedPlayers')}</span>
+                        </TableHead>
+                        <TableHead>
+                           <span className="block truncate">{t('selectedSong')}</span>
+                        </TableHead>
+                        <TableHead className="w-24 text-right">
+                           <span className="sr-only">{tc('actions')}</span>
                         </TableHead>
                      </TableRow>
                   </TableHeader>
@@ -257,10 +263,10 @@ export function LiveRoomsPanel({
                                  </TableCell>
                                  <TableCell>{t('playerCount', { count: getRoomPlayerCount(room) })}</TableCell>
                                  <TableCell>{formatNumber(connectedPlayerCount)}</TableCell>
-                                 <TableCell className="overflow-hidden pr-3" title={selectedSongName === '-' ? undefined : selectedSongName}>
+                                 <TableCell className="overflow-hidden" title={selectedSongName === '-' ? undefined : selectedSongName}>
                                     <span className="block truncate">{selectedSongName}</span>
                                  </TableCell>
-                                 <TableCell className="w-20 px-1 text-right">
+                                 <TableCell className="w-24 text-right">
                                     <LiveRowActions>
                                        {canFollowRooms ? (
                                           <Button
@@ -300,7 +306,7 @@ export function LiveRoomsPanel({
                         })
                      ) : (
                         <TableRow>
-                           <TableCell colSpan={5} className="text-muted-foreground h-20 text-center">
+                           <TableCell colSpan={5} variant="empty">
                               {t('noRooms')}
                            </TableCell>
                         </TableRow>
@@ -317,7 +323,7 @@ export function LiveRoomsPanel({
                if (!open) resetCreateState();
             }}
          >
-            <DialogContent className="h-dvh max-h-dvh max-w-none overflow-hidden rounded-none border-0 p-0 sm:h-auto sm:max-h-[calc(100dvh-2rem)] sm:max-w-xl sm:rounded-lg sm:border">
+            <DialogContent size="flush" className="sm:max-w-xl">
                <form className="flex h-full min-h-0 flex-col sm:max-h-[calc(100dvh-2rem)]" onSubmit={createRoom}>
                   <div className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto p-6">
                      <DialogHeader>
@@ -328,7 +334,7 @@ export function LiveRoomsPanel({
                      </FormField>
                      <div className="flex flex-col gap-2">
                         <h3 className="text-sm font-semibold">{t('roomMode')}</h3>
-                        <ToggleGroup type="single" value={rosterMode} onValueChange={setRosterModeValue} variant="outline" size="sm">
+                        <ToggleGroup value={[rosterMode]} onValueChange={setRosterModeValue} variant="outline" size="sm">
                            <ToggleGroupItem value="TEAM">{t('teamMode')}</ToggleGroupItem>
                            <ToggleGroupItem value="FLAT">{t('flatMode')}</ToggleGroupItem>
                         </ToggleGroup>
@@ -366,7 +372,7 @@ export function LiveRoomsPanel({
                                     <TableHead>{t('player')}</TableHead>
                                     <TableHead>{t('team')}</TableHead>
                                     <TableHead className="w-0 text-right">
-                                       <LiveActionHeader label={tc('actions')} />
+                                       <span className="sr-only">{tc('actions')}</span>
                                     </TableHead>
                                  </TableRow>
                               </TableHeader>
@@ -397,7 +403,7 @@ export function LiveRoomsPanel({
                                     ))
                                  ) : (
                                     <TableRow>
-                                       <TableCell colSpan={3} className="text-muted-foreground h-16 text-center">
+                                       <TableCell colSpan={3} variant="empty">
                                           {t('noRoomPlayers')}
                                        </TableCell>
                                     </TableRow>
@@ -407,7 +413,7 @@ export function LiveRoomsPanel({
                         </LiveTableShell>
                      </div>
                   </div>
-                  <DialogFooter className="bg-background border-t p-4 sm:p-6">
+                  <DialogFooter inset>
                      <Button type="button" variant="secondary" onClick={() => setCreateOpen(false)} disabled={pending}>
                         {tc('cancel')}
                      </Button>
@@ -425,7 +431,7 @@ export function LiveRoomsPanel({
             onOpenChangeAction={setPickerOpen}
             onSelectAction={addPlayer}
             players={authorizedPlayers}
-            disabledPlayerIds={players.map((player) => player.playerId)}
+            disabledPlayerIds={playerIds}
             title={t('addRoomPlayer')}
          />
          <LiveTournamentTeamSelectDialog

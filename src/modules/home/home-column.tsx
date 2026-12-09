@@ -9,7 +9,7 @@ export function HomeColumn({ title, action, children }: { title: string; action?
    return (
       <section className="flex min-w-0 flex-col lg:h-[22rem]">
          <div className="mb-3 flex h-9 items-center justify-between gap-4">
-            <h2 className="min-w-0 truncate text-[22px] leading-none font-bold">{title}</h2>
+            <h2 className="min-w-0 truncate text-2xl leading-none font-bold">{title}</h2>
             {action}
          </div>
          <div className="flex min-h-0 flex-1 flex-col">{children}</div>
@@ -30,7 +30,7 @@ export const HomeColumnLink = createLink(HomeColumnLinkAnchor);
 
 export function HomeColumnEmptyCard({ children }: { children: ReactNode }) {
    return (
-      <Card variant="settings" className="min-h-0 flex-1 py-0">
+      <Card variant="settings" size="flush" className="min-h-0 flex-1">
          <div className="text-muted-foreground flex flex-1 items-center justify-center p-6 text-center text-sm">{children}</div>
       </Card>
    );

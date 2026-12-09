@@ -18,17 +18,13 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
                <h1 className="text-xl font-semibold tracking-tight sm:text-2xl">{t('title')}</h1>
                <Tabs value={activeTab}>
                   <TabsList variant="pill">
-                     <TabsTrigger value="badges" asChild>
-                        <Link to="/admin/badges" resetScroll={false}>
-                           <Medal />
-                           {t('badges.title')}
-                        </Link>
+                     <TabsTrigger value="badges" nativeButton={false} render={<Link to="/admin/badges" resetScroll={false} />}>
+                        <Medal />
+                        {t('badges.title')}
                      </TabsTrigger>
-                     <TabsTrigger value="versions" asChild>
-                        <Link to="/admin/versions" resetScroll={false}>
-                           <Blocks />
-                           {t('versions.title')}
-                        </Link>
+                     <TabsTrigger value="versions" nativeButton={false} render={<Link to="/admin/versions" resetScroll={false} />}>
+                        <Blocks />
+                        {t('versions.title')}
                      </TabsTrigger>
                   </TabsList>
                </Tabs>

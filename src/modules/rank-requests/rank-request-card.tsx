@@ -35,17 +35,19 @@ export function RankRequestCard({ request, className, queuePosition }: RankReque
          coverClassName={readinessConfig.coverClassName}
          coverBadge={
             <Tooltip>
-               <TooltipTrigger asChild>
-                  <button
-                     type="button"
-                     className={cn(
-                        'inline-flex size-5 cursor-help items-center justify-center rounded-full border text-[10px] shadow-lg backdrop-blur focus-visible:outline-2 focus-visible:outline-offset-2',
-                        readinessConfig.badgeClassName
-                     )}
-                     aria-label={readinessLabel}
-                  >
-                     <ReadinessIcon className="size-2.5" aria-hidden="true" />
-                  </button>
+               <TooltipTrigger
+                  render={
+                     <button
+                        type="button"
+                        className={cn(
+                           'text-3xs inline-flex size-5 cursor-help items-center justify-center rounded-full border shadow-lg backdrop-blur focus-visible:outline-2 focus-visible:outline-offset-2',
+                           readinessConfig.badgeClassName
+                        )}
+                        aria-label={readinessLabel}
+                     />
+                  }
+               >
+                  <ReadinessIcon className="size-2.5" aria-hidden="true" />
                </TooltipTrigger>
                <TooltipContent>
                   <p>{readinessLabel}</p>
@@ -55,11 +57,11 @@ export function RankRequestCard({ request, className, queuePosition }: RankReque
          pills={
             <>
                {queuePosition !== undefined && (
-                  <span className="bg-score-pp/15 text-score-pp inline-flex items-center rounded px-1.5 py-0.5 text-[11px] font-bold tabular-nums">
+                  <span className="bg-score-pp/15 text-score-pp text-2xs inline-flex items-center rounded px-1.5 py-0.5 font-bold tabular-nums">
                      #{queuePosition}
                   </span>
                )}
-               <span className="bg-secondary/60 text-muted-foreground inline-flex items-center gap-1 rounded px-1.5 py-0.5 text-[11px] font-semibold">
+               <span className="bg-secondary/60 text-muted-foreground text-2xs inline-flex items-center gap-1 rounded px-1.5 py-0.5 font-semibold">
                   <FaLayerGroup className="size-2.5" />
                   {t('difficultyCount', { count: request.difficultyCount })}
                </span>
@@ -134,17 +136,17 @@ function VoteSummary({ label, up, down, neutral }: { label: string; up: number; 
    return (
       <span className="flex items-center gap-1.5">
          <span className="text-muted-foreground">{label}</span>
-         <span className="flex items-center gap-0.5 text-green-400">
+         <span className="text-vote-up flex items-center gap-0.5">
             <FaThumbsUp className="size-2.5" />
             {up}
          </span>
          {neutral !== undefined && (
-            <span className="flex items-center gap-0.5 text-yellow-400">
+            <span className="text-vote-neutral flex items-center gap-0.5">
                <FaCircleMinus className="size-2.5" />
                {neutral}
             </span>
          )}
-         <span className="flex items-center gap-0.5 text-red-400">
+         <span className="text-vote-down flex items-center gap-0.5">
             <FaThumbsDown className="size-2.5" />
             {down}
          </span>

@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { useState } from 'react';
 
 import { type MapCardLeaderboard, MapDifficultyChip } from '@/modules/maps/shared/map-difficulty-chip';
 
@@ -17,27 +17,15 @@ interface MapDifficultyChipsProps {
 }
 
 export function MapDifficultyChips({ mapId, leaderboards, expandLowest, starRange }: MapDifficultyChipsProps) {
-   const matchingLeaderboards = starRange ? leaderboards.filter((leaderboard) => matchesStarRange(leaderboard, starRange)) : [];
-   const defaultLeaderboards = starRange ? matchingLeaderboards : leaderboards;
+   const defaultLeaderboards = starRange ? leaderboards.filter((lb) => matchesStarRange(lb, starRange)) : leaderboards;
    const defaultChipId = (expandLowest ? defaultLeaderboards.at(0) : defaultLeaderboards.at(-1))?.id ?? null;
-   const [expandedChipId, setExpandedChipId] = useState<number | null>(defaultChipId);
    const starRangeKey = starRange ? `${starRange.min}-${starRange.max}` : '';
-   const previousStarRangeKey = useRef(starRangeKey);
+   const [selection, setSelection] = useState<{ chipId: number; starRangeKey: string } | null>(null);
 
-   useEffect(() => {
-      setExpandedChipId((current) => {
-         if (previousStarRangeKey.current !== starRangeKey) {
-            previousStarRangeKey.current = starRangeKey;
-            return defaultChipId;
-         }
-
-         if (current != null) {
-            const currentLeaderboard = leaderboards.find((leaderboard) => leaderboard.id === current);
-            if (currentLeaderboard && (!starRange || matchesStarRange(currentLeaderboard, starRange))) return current;
-         }
-         return defaultChipId;
-      });
-   }, [defaultChipId, leaderboards, starRange, starRangeKey]);
+   const selectedLeaderboard =
+      selection && selection.starRangeKey === starRangeKey ? leaderboards.find((lb) => lb.id === selection.chipId) : undefined;
+   const expandedChipId =
+      selectedLeaderboard && (!starRange || matchesStarRange(selectedLeaderboard, starRange)) ? selectedLeaderboard.id : defaultChipId;
 
    return (
       <div className="flex flex-nowrap items-center gap-1">
@@ -48,7 +36,7 @@ export function MapDifficultyChips({ mapId, leaderboards, expandLowest, starRang
                leaderboard={lb}
                isExpanded={expandedChipId === lb.id}
                isDimmed={!!starRange && !matchesStarRange(lb, starRange)}
-               onExpandAction={() => setExpandedChipId(lb.id)}
+               onExpandAction={() => setSelection({ chipId: lb.id, starRangeKey })}
             />
          ))}
       </div>

@@ -35,11 +35,9 @@ export function StepSignIn() {
    return (
       <div className="flex flex-col gap-4 text-sm">
          <p>{t('quest.step.2.signInPrompt')}</p>
-         <Button asChild className="w-fit cursor-pointer">
-            <loginRoute.Link search={{ redirectTo }}>
-               <LogIn data-icon="inline-start" />
-               {t('quest.step.2.signInButton')}
-            </loginRoute.Link>
+         <Button nativeButton={false} className="w-fit cursor-pointer" render={<loginRoute.Link search={{ redirectTo }} />}>
+            <LogIn data-icon="inline-start" />
+            {t('quest.step.2.signInButton')}
          </Button>
       </div>
    );

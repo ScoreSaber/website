@@ -6,6 +6,10 @@ import { useTranslations } from 'use-intl';
 
 import { exportCloseCallsGif, type GifProgress } from '@/modules/sliced/close-calls-gif';
 
+type ExportState = { phase: 'idle' } | GifProgress;
+
+const IDLE_STATE: ExportState = { phase: 'idle' };
+
 export function ExportGifButton({
    iframeRef,
    ready,
@@ -16,7 +20,7 @@ export function ExportGifButton({
    fileName: string;
 }) {
    const t = useTranslations('sliced');
-   const [progress, setProgress] = useState<GifProgress | null>(null);
+   const [state, setState] = useState<ExportState>(IDLE_STATE);
    const abortRef = useRef<AbortController>(null);
 
    useEffect(() => () => abortRef.current?.abort(), []);
@@ -26,11 +30,11 @@ export function ExportGifButton({
       if (!iframe) return;
       const controller = new AbortController();
       abortRef.current = controller;
-      setProgress({ phase: 'starting' });
+      setState({ phase: 'starting' });
 
-      const gif = await exportCloseCallsGif(iframe, controller.signal, setProgress);
+      const gif = await exportCloseCallsGif(iframe, controller.signal, setState);
       if (controller.signal.aborted) return;
-      setProgress(null);
+      setState(IDLE_STATE);
       if (Result.isError(gif)) {
          toast.error(t('exportGif.failed'));
          return;
@@ -45,14 +49,21 @@ export function ExportGifButton({
    }
 
    return (
-      <button type="button" disabled={!ready || progress !== null} onClick={() => void exportGif()}>
-         {progress === null
-            ? t('exportGif.label')
-            : progress.phase === 'starting'
-              ? t('exportGif.starting')
-              : progress.phase === 'encoding'
-                ? t('exportGif.encoding')
-                : t('exportGif.capturing', { done: progress.done, total: progress.total })}
+      <button type="button" disabled={!ready || state.phase !== 'idle'} onClick={() => void exportGif()}>
+         {exportLabel(state, t)}
       </button>
    );
+}
+
+function exportLabel(state: ExportState, t: ReturnType<typeof useTranslations<'sliced'>>) {
+   switch (state.phase) {
+      case 'idle':
+         return t('exportGif.label');
+      case 'starting':
+         return t('exportGif.starting');
+      case 'capturing':
+         return t('exportGif.capturing', { done: state.done, total: state.total });
+      case 'encoding':
+         return t('exportGif.encoding');
+   }
 }

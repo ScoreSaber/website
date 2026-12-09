@@ -3,6 +3,7 @@
 import type { ComponentProps } from 'react';
 
 import { getRouteApi } from '@tanstack/react-router';
+import { z } from 'zod';
 
 import { useAuth } from '@/modules/auth';
 import {
@@ -16,13 +17,13 @@ import { usePersistedSearch } from '@/shared/url-state/persisted/use-persisted-s
 import type { SearchParamsRecord } from '@/shared/url-state/search-params';
 import type { AppNavRoute } from '@/shell/nav-data';
 
-type MapsRouteSearch = SearchParamsRecord & {
-   page?: number;
-   verified?: 'true' | 'false';
-   sortBy?: (typeof MAP_CONTROLLER_GET_MAP_LISTINGS_SORT_BY)[number];
-   sortDirection?: (typeof MAP_CONTROLLER_GET_MAP_LISTINGS_SORT_DIRECTION)[number];
-   status?: string;
-};
+const mapsSearchSchema = z.object({
+   page: z.number().gt(1).optional().catch(undefined),
+   verified: z.literal('false').optional().catch(undefined),
+   sortBy: z.enum(MAP_CONTROLLER_GET_MAP_LISTINGS_SORT_BY).optional().catch(undefined),
+   sortDirection: z.enum(MAP_CONTROLLER_GET_MAP_LISTINGS_SORT_DIRECTION).optional().catch(undefined),
+   status: z.string().optional().catch(undefined)
+});
 
 type RankingsRouteSearch = SearchParamsRecord & {
    page: number;
@@ -36,7 +37,7 @@ type RankRequestsRouteSearch = SearchParamsRecord & {
    hideDownvoted?: true;
 };
 
-const defaultMapsSearch: MapsRouteSearch = {};
+const defaultMapsSearch = mapsSearchSchema.parse({});
 const defaultRankingsSearch: RankingsRouteSearch = { page: 1 };
 const defaultRankRequestsSearch: RankRequestsRouteSearch = { page: 1 };
 const homeRoute = getRouteApi('/');
@@ -54,9 +55,9 @@ type NavLinkProps = Omit<ComponentProps<'a'>, 'href'> & {
 
 export function NavLink({ route, ...props }: NavLinkProps) {
    const { user } = useAuth();
-   const mapsSearch = usePersistedSearch<MapsRouteSearch>({
+   const mapsSearch = usePersistedSearch({
       fallback: defaultMapsSearch,
-      parseSearch: parseMapsSearch,
+      parseSearch: (search) => mapsSearchSchema.parse(search),
       storageKey: mapFilterPreferences.storageKey,
       persistedKeys: mapFilterPreferences.persistedKeys
    });
@@ -83,18 +84,6 @@ export function NavLink({ route, ...props }: NavLinkProps) {
    if (route === 'support') return <supportRoute.Link {...props} />;
 
    return <homeRoute.Link {...props} />;
-}
-
-function parseMapsSearch(search: SearchParamsRecord): MapsRouteSearch {
-   const page = search.page;
-   const status = search.status;
-   return {
-      page: typeof page === 'number' && page > 1 ? page : undefined,
-      verified: search.verified === 'false' ? 'false' : undefined,
-      sortBy: MAP_CONTROLLER_GET_MAP_LISTINGS_SORT_BY.find((sortBy) => sortBy === search.sortBy),
-      sortDirection: MAP_CONTROLLER_GET_MAP_LISTINGS_SORT_DIRECTION.find((direction) => direction === search.sortDirection),
-      status: typeof status === 'string' ? status : undefined
-   };
 }
 
 function parseRankingsSearch(search: SearchParamsRecord): RankingsRouteSearch {

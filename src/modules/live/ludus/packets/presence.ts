@@ -1,5 +1,5 @@
 import type { LudusReplayScore, LudusRoomPlayerState, LudusRoomState } from '@/modules/live/ludus/packets/protobuf';
-import type { LudusState } from '@/modules/live/ludus/packets/types';
+import type { LudusState } from '@/modules/live/ludus/packets/state';
 
 export type LudusPlayerPresence = {
    matchId: string;

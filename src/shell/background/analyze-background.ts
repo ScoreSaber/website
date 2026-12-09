@@ -24,7 +24,7 @@ function regionBoost(xNorm: number) {
 }
 
 // structured pixel diagnostics surfaced in the dev panel
-export interface Diagnostics {
+interface Diagnostics {
    avgSaturation: number;
    avgLightness: number;
    hueBuckets: {
@@ -54,14 +54,20 @@ export interface Diagnostics {
    };
 }
 
-function emptyDiagnostics(): Diagnostics {
+export type ScoredImage = { url: string; score: number; intensity: number; diagnostics: Diagnostics };
+
+function unscoredImage() {
    return {
-      avgSaturation: 0,
-      avgLightness: 0,
-      hueBuckets: { bluePurple: 0, tealCyan: 0, redWarm: 0, orangeYellow: 0, other: 0 },
-      lightnessBuckets: { veryBright: 0, bright: 0, mid: 0, dark: 0, veryDark: 0 },
-      region: { positiveCoreShare: 0, avgBoostOnPositive: 1, brightInCoreShare: 0 },
-      post: { rawScore: 0, satGate: 1, hueConcentrationPenalty: 1 }
+      score: -1,
+      intensity: 1,
+      diagnostics: {
+         avgSaturation: 0,
+         avgLightness: 0,
+         hueBuckets: { bluePurple: 0, tealCyan: 0, redWarm: 0, orangeYellow: 0, other: 0 },
+         lightnessBuckets: { veryBright: 0, bright: 0, mid: 0, dark: 0, veryDark: 0 },
+         region: { positiveCoreShare: 0, avgBoostOnPositive: 1, brightInCoreShare: 0 },
+         post: { rawScore: 0, satGate: 1, hueConcentrationPenalty: 1 }
+      }
    };
 }
 
@@ -75,7 +81,7 @@ function lightnessToIntensity(l: number) {
 // score vibrancy of an image's top region and derive an opacity multiplier.
 // prefers saturated blues & purples, penalises grays/whites/blacks.
 export function analyzeImage(url: string) {
-   return new Promise<{ score: number; intensity: number; diagnostics: Diagnostics }>((resolve) => {
+   return new Promise<Omit<ScoredImage, 'url'>>((resolve) => {
       const img = new window.Image();
       img.crossOrigin = 'anonymous';
       img.onload = () => {
@@ -85,7 +91,7 @@ export function analyzeImage(url: string) {
          canvas.height = size;
          const ctx = canvas.getContext('2d');
          if (!ctx) {
-            resolve({ score: -1, intensity: 1, diagnostics: emptyDiagnostics() });
+            resolve(unscoredImage());
             return;
          }
          ctx.drawImage(img, 0, 0, size, size);
@@ -96,7 +102,7 @@ export function analyzeImage(url: string) {
             null
          );
          if (!data) {
-            resolve({ score: -1, intensity: 1, diagnostics: emptyDiagnostics() }); // cors blocked
+            resolve(unscoredImage()); // cors blocked
             return;
          }
 
@@ -143,25 +149,22 @@ export function analyzeImage(url: string) {
                hueBuckets.bluePurple++;
                isPositiveHue = true;
             } else if (hue >= 160 && hue < 200) {
-               px *= 1.5; // teals & cyans - bumped closer to blue, user prefers teal-heavy images
+               px *= 1.5; // teals & cyans
                hueBuckets.tealCyan++;
                isPositiveHue = true;
             } else if (hue < 30 || hue > 330) {
-               px *= 0.7; // reds - softened from 0.3, still penalised vs cool tones but doesn't crush diverse palettes
+               px *= 0.7; // reds, penalised vs cool tones without crushing diverse palettes
                hueBuckets.redWarm++;
             } else if (hue >= 30 && hue < 70) {
-               px *= 0.5; // oranges & yellows - softened from 0.2 for same reason
+               px *= 0.5; // oranges & yellows
                hueBuckets.orangeYellow++;
             } else {
                hueBuckets.other++;
             }
 
-            // bright blooms when blurred at low opacity; dark blurs cleanly and
-            // doesn't wash out ui - softened the dark penalties since they were
-            // tanking otherwise-good moody blue avatars.
-            // bright penalties are sat-aware: a vivid bright pixel (high sat teal
-            // at l=0.5) looks great blurred, but a desaturated bright pixel (low
-            // sat at l=0.5) creates a washed-out halo.
+            // bright blooms when blurred at low opacity, dark blurs cleanly.
+            // bright penalties are sat-aware: vivid bright pixels blur well but
+            // desaturated ones create a washed-out halo
             if (l > 0.6) {
                px *= 0.05 + s * 0.25; // 0.05 at s=0, 0.3 at s=1
                lightnessBuckets.veryBright++;
@@ -169,10 +172,10 @@ export function analyzeImage(url: string) {
                px *= 0.2 + s * 0.5; // 0.2 at s=0, 0.7 at s=1
                lightnessBuckets.bright++;
             } else if (l < 0.08) {
-               px *= 0.4; // was 0.1 - very dark isn't a halo risk
+               px *= 0.4; // very dark isn't a halo risk
                lightnessBuckets.veryDark++;
             } else if (l < 0.15) {
-               px *= 0.75; // was 0.4 - dark blues blur beautifully, don't punish
+               px *= 0.75;
                lightnessBuckets.dark++;
             } else {
                lightnessBuckets.mid++;
@@ -209,10 +212,7 @@ export function analyzeImage(url: string) {
          const avgLightness = totalLightness / count;
          const avgSaturation = totalSaturation / count;
 
-         // saturation gate: extends smoothly from 0% to 50% sat. images in the
-         // 30-50% range looked washed out / "white" even though they passed the
-         // old 30% threshold. gentler power curve (^0.8) avoids crushing subtle
-         // gradients at very low sat quite as hard as the old ^1.5 cliff.
+         // saturation gate: ramps from 0% to 50% sat so low-sat images don't wash out
          const satGate = avgSaturation >= 0.5 ? 1 : (avgSaturation / 0.5) ** 0.8;
 
          // hue concentration penalty: 100% single-hue distributions look too
@@ -262,12 +262,10 @@ export function analyzeImage(url: string) {
             }
          });
       };
-      img.onerror = () => resolve({ score: -1, intensity: 1, diagnostics: emptyDiagnostics() });
+      img.onerror = () => resolve(unscoredImage());
       img.src = getAnalysisImageUrl(url);
    });
 }
-
-export type ScoredImage = { url: string; score: number; intensity: number; diagnostics: Diagnostics };
 
 function getAnalysisImageUrl(url: string) {
    if (url.startsWith('blob:') || url.startsWith('data:')) {

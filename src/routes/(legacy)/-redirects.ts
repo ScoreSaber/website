@@ -43,33 +43,22 @@ const legacySearchParam = optionalQueryString.transform((value) => {
 
 const legacyRouteId = z.coerce.number().int().gt(0);
 
-const legacySortByParam = z
-   .preprocess(unwrapQueryValue, z.enum(['0', '1', '2', '3', '5']).optional())
-   .catch(undefined)
-   .transform((category) => {
-      switch (category) {
-         case '0':
-            return 'trending';
-         case '1':
-         case '5':
-            return 'latestRankedAt';
-         case '2':
-            return 'totalScores';
-         case '3':
-            return 'highestStars';
-         default:
-            return undefined;
-      }
-   });
+const LEGACY_SORT_BY = new Map<string, MapControllerGetMapListingsSortBy>([
+   ['0', 'trending'],
+   ['1', 'latestRankedAt'],
+   ['2', 'totalScores'],
+   ['3', 'highestStars'],
+   ['5', 'latestRankedAt']
+]);
 
-const legacySortDirectionParam = z
-   .preprocess(unwrapQueryValue, z.enum(['0', '1']).optional())
-   .catch(undefined)
-   .transform((sort) => {
-      if (sort === '1') return 'asc';
-      if (sort === '0') return 'desc';
-      return undefined;
-   });
+const LEGACY_SORT_DIRECTION = new Map<string, MapControllerGetMapListingsSortDirection>([
+   ['0', 'desc'],
+   ['1', 'asc']
+]);
+
+const legacySortByParam = optionalQueryString.transform((category) => (category ? LEGACY_SORT_BY.get(category) : undefined));
+
+const legacySortDirectionParam = optionalQueryString.transform((sort) => (sort ? LEGACY_SORT_DIRECTION.get(sort) : undefined));
 
 export const legacyLeaderboardsQuery = z
    .object({

@@ -12,7 +12,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@
 
 import { useActionMutation } from '@/hooks/use-action-mutation';
 import { deleteLiveTeam, upsertLiveTeam } from '@/modules/live/actions/admin';
-import { FormField, LiveActionHeader, LiveRowActions, LiveSection, LiveTableShell } from '@/modules/live/components/live-ui';
+import { FormField, LiveRowActions, LiveSection, LiveTableShell } from '@/modules/live/components/live-ui';
 import type { LiveTournamentRosterControllerListTeamsItem, LiveTournamentRosterControllerUpsertTeamResponse } from '@/shared/api/generated/ApiParams';
 import { ConfirmDialog } from '@/shared/components/confirm-dialog';
 
@@ -112,7 +112,7 @@ export function LiveTeamsPanel({ tournamentId, teams }: { tournamentId: string; 
                      <TableRow>
                         <TableHead>{t('name')}</TableHead>
                         <TableHead className="w-0 text-right">
-                           <LiveActionHeader label={tc('actions')} />
+                           <span className="sr-only">{tc('actions')}</span>
                         </TableHead>
                      </TableRow>
                   </TableHeader>
@@ -120,7 +120,7 @@ export function LiveTeamsPanel({ tournamentId, teams }: { tournamentId: string; 
                      {filteredTeams.length > 0 ? (
                         filteredTeams.map((team) => (
                            <TableRow key={team.id} className="group/row">
-                              <TableCell className="font-medium">{team.name}</TableCell>
+                              <TableCell variant="strong">{team.name}</TableCell>
                               <TableCell className="text-right">
                                  <LiveRowActions>
                                     <Button
@@ -151,7 +151,7 @@ export function LiveTeamsPanel({ tournamentId, teams }: { tournamentId: string; 
                         ))
                      ) : (
                         <TableRow>
-                           <TableCell colSpan={2} className="text-muted-foreground h-20 text-center">
+                           <TableCell colSpan={2} variant="empty">
                               {t('noTeams')}
                            </TableCell>
                         </TableRow>

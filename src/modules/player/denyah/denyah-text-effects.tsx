@@ -69,21 +69,13 @@ function createUpsideDownNumber(value: string) {
    const span = document.createElement('span');
    span.dataset.denyahNumberEffect = 'upside-down';
    span.ariaLabel = value;
-   Object.assign(span.style, {
-      display: 'inline-block',
-      whiteSpace: 'nowrap'
-   });
+   span.className = 'inline-block whitespace-nowrap';
 
    for (const character of value) {
       const flippedCharacter = document.createElement('span');
       flippedCharacter.ariaHidden = 'true';
       flippedCharacter.textContent = character;
-      Object.assign(flippedCharacter.style, {
-         display: 'inline-block',
-         lineHeight: 'inherit',
-         transform: 'rotate(180deg)',
-         transformOrigin: 'center'
-      });
+      flippedCharacter.className = 'inline-block rotate-180';
       span.append(flippedCharacter);
    }
 
@@ -95,7 +87,13 @@ function rewriteTextNode(node: Node, state: TextEffectState, renderedEffects: Re
    if (!text || state.rewrittenText.get(node) === text || node.parentElement?.closest(NUMBER_EFFECT_SELECTOR)) return;
 
    const value = text.replace(/(\d)pp\b/g, '$1 pee pee').replace(/\bpp\b/g, 'pee pee');
-   const parts: Array<string | HTMLSpanElement> = [];
+   const fragment = document.createDocumentFragment();
+   const appendText = (part: string) => {
+      if (!part) return;
+      const textNode = document.createTextNode(part);
+      state.rewrittenText.set(textNode, part);
+      fragment.append(textNode);
+   };
    const isVisible = (node.parentElement?.getClientRects().length ?? 0) > 0;
    let hasNumberEffect = false;
    let lastIndex = 0;
@@ -103,33 +101,30 @@ function rewriteTextNode(node: Node, state: TextEffectState, renderedEffects: Re
    for (const match of value.matchAll(NUMBER_PATTERN)) {
       const index = match.index;
       const number = match[0];
-      parts.push(value.slice(lastIndex, index));
+      appendText(value.slice(lastIndex, index));
       lastIndex = index + number.length;
 
       const romanNumber = toRomanNumber(number);
       const forceRoman = isVisible && !renderedEffects.roman && romanNumber !== null;
       const forceUpsideDown = isVisible && renderedEffects.roman && !renderedEffects.upsideDown;
       if (!forceRoman && !forceUpsideDown && Math.random() >= TAMPER_CHANCE) {
-         parts.push(number);
+         appendText(number);
          continue;
       }
 
+      hasNumberEffect = true;
       if (!forceUpsideDown && romanNumber !== null && (forceRoman || Math.random() < ROMAN_CHANCE)) {
          const roman = document.createElement('span');
          roman.dataset.denyahNumberEffect = 'roman';
          roman.textContent = romanNumber;
-         parts.push(roman);
-         hasNumberEffect = true;
+         fragment.append(roman);
          if (isVisible) renderedEffects.roman = true;
          continue;
       }
 
-      parts.push(createUpsideDownNumber(number));
-      hasNumberEffect = true;
+      fragment.append(createUpsideDownNumber(number));
       if (isVisible) renderedEffects.upsideDown = true;
    }
-
-   parts.push(value.slice(lastIndex));
 
    if (!hasNumberEffect) {
       state.rewrittenText.set(node, value);
@@ -137,17 +132,7 @@ function rewriteTextNode(node: Node, state: TextEffectState, renderedEffects: Re
       return;
    }
 
-   const fragment = document.createDocumentFragment();
-   for (const part of parts) {
-      if (typeof part === 'string') {
-         if (!part) continue;
-         const textNode = document.createTextNode(part);
-         state.rewrittenText.set(textNode, part);
-         fragment.append(textNode);
-      } else {
-         fragment.append(part);
-      }
-   }
+   appendText(value.slice(lastIndex));
    node.parentNode?.replaceChild(fragment, node);
 }
 

@@ -4,8 +4,7 @@ import { useState } from 'react';
 
 import { FaSearch, FaTimes } from 'react-icons/fa';
 
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
+import { InputGroup, InputGroupAddon, InputGroupButton, InputGroupInput } from '@/components/ui/input-group';
 
 import { useDebouncedCallback } from '@/hooks/use-debounced-callback';
 import { cn } from '@/shared/format/helpers';
@@ -50,35 +49,39 @@ export function DebouncedSearchInput({
    }
 
    return (
-      <div className={cn('relative w-full', className)}>
+      <div className={cn('w-full', className)}>
          {srLabel && (
             <label htmlFor={id} className="sr-only">
                {srLabel}
             </label>
          )}
-         <FaSearch className="text-muted-foreground absolute top-1/2 left-3 size-3.5 -translate-y-1/2" aria-hidden="true" />
-         <Input
-            id={id}
-            type="text"
-            name="search"
-            autoComplete="off"
-            value={searchValue}
-            onChange={(e) => handleChange(e.target.value)}
-            placeholder={placeholder}
-            className={cn('bg-secondary/40 focus:bg-secondary/60 pr-8 pl-9', inputClassName)}
-         />
-         {searchValue && (
-            <Button
-               type="button"
-               variant="ghost"
-               size="icon-xs"
-               aria-label={clearLabel}
-               onClick={() => handleChange('')}
-               className="text-muted-foreground hover:text-foreground absolute top-1/2 right-1.5 -translate-y-1/2 cursor-pointer"
-            >
-               <FaTimes aria-hidden="true" />
-            </Button>
-         )}
+         <InputGroup className={inputClassName}>
+            <InputGroupAddon>
+               <FaSearch className="size-3.5" aria-hidden="true" />
+            </InputGroupAddon>
+            <InputGroupInput
+               id={id}
+               type="text"
+               name="search"
+               autoComplete="off"
+               value={searchValue}
+               onChange={(e) => handleChange(e.target.value)}
+               placeholder={placeholder}
+            />
+            {searchValue && (
+               <InputGroupAddon align="inline-end">
+                  <InputGroupButton
+                     variant="muted"
+                     size="icon-xs"
+                     aria-label={clearLabel}
+                     onClick={() => handleChange('')}
+                     className="cursor-pointer"
+                  >
+                     <FaTimes aria-hidden="true" />
+                  </InputGroupButton>
+               </InputGroupAddon>
+            )}
+         </InputGroup>
       </div>
    );
 }

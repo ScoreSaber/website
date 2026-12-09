@@ -1,6 +1,6 @@
 import { createContext, useCallback, useContext, useSyncExternalStore, type ReactNode } from 'react';
 
-export const MOBILE_VIEWPORT_MEDIA_QUERY = '(max-width: 767px)';
+const MOBILE_VIEWPORT_MEDIA_QUERY = '(max-width: 767px)';
 
 const DESKTOP_MEDIA_QUERIES = {
    md: '(width >= 48rem)',

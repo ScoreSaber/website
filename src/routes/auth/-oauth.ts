@@ -2,14 +2,7 @@ import { getRouteApi } from '@tanstack/react-router';
 import { Result } from 'better-result';
 
 import { env } from '@/env';
-import {
-   authCookieMaxAge,
-   getApiOrigin,
-   getSiteUrl,
-   oauthIntentCookieName,
-   oauthRedirectCookieName,
-   safeSiteRedirect
-} from '@/modules/auth/lib/redirect';
+import { getApiOrigin, getSiteUrl, safeSiteRedirect } from '@/modules/auth/lib/redirect';
 import type {
    AuthControllerDiscordLoginIntent,
    AuthControllerPatreonLoginIntent,
@@ -20,6 +13,10 @@ import { apiResult } from '@/shared/result/api';
 import { stringifyUrlSearch } from '@/shared/url-state/search-serializer';
 
 type OAuthProvider = 'discord' | 'patreon';
+
+const authCookieMaxAge = 600;
+const oauthIntentCookieName = 'scoresaber_oauth_intent';
+const oauthRedirectCookieName = 'scoresaber_oauth_redirect_to';
 
 const discordAuthRoute = getRouteApi('/auth/discord');
 const homeRoute = getRouteApi('/');
@@ -74,13 +71,7 @@ export async function handleSteamLogin(
          appendApiCookies(redirect, response.headers);
          const state = getSteamState(response.data.redirectUrl);
          if (state) {
-            setCookie(redirect, 'steam-auth-state', state, {
-               httpOnly: true,
-               sameSite: 'lax',
-               secure: env.NODE_ENV === 'production',
-               path: '/',
-               maxAge: 600
-            });
+            setCookie(redirect, 'steam-auth-state', state, authCookieOptions('/'));
          }
 
          return redirect;
@@ -167,29 +158,12 @@ async function handleOAuthLogin({
          const redirect = createMutableRedirectResponse(response.data.redirectUrl);
          appendApiCookies(redirect, response.headers);
          const state = getOAuthState(response.data.redirectUrl);
+         const providerPath = oauthProviderRoutes[provider].id;
          if (state) {
-            setCookie(redirect, `${provider}-auth-state`, state, {
-               httpOnly: true,
-               sameSite: 'lax',
-               secure: env.NODE_ENV === 'production',
-               path: '/',
-               maxAge: authCookieMaxAge
-            });
+            setCookie(redirect, `${provider}-auth-state`, state, authCookieOptions('/'));
          }
-         setCookie(redirect, oauthIntentCookieName, intent, {
-            httpOnly: true,
-            sameSite: 'lax',
-            secure: env.NODE_ENV === 'production',
-            path: oauthProviderRoutes[provider].id,
-            maxAge: authCookieMaxAge
-         });
-         setCookie(redirect, oauthRedirectCookieName, redirectTo, {
-            httpOnly: true,
-            sameSite: 'lax',
-            secure: env.NODE_ENV === 'production',
-            path: oauthProviderRoutes[provider].id,
-            maxAge: authCookieMaxAge
-         });
+         setCookie(redirect, oauthIntentCookieName, intent, authCookieOptions(providerPath));
+         setCookie(redirect, oauthRedirectCookieName, redirectTo, authCookieOptions(providerPath));
          return redirect;
       },
       err: () => createMutableRedirectResponse(failedRedirect)
@@ -236,6 +210,16 @@ async function handleOAuthCallback({
    });
 }
 
+function authCookieOptions(path: string): CookieOptions {
+   return {
+      httpOnly: true,
+      sameSite: 'lax',
+      secure: env.NODE_ENV === 'production',
+      path,
+      maxAge: authCookieMaxAge
+   };
+}
+
 function appendApiCookies(redirect: Response, headers: Headers) {
    for (const setCookie of headers.getSetCookie()) {
       redirect.headers.append('set-cookie', setCookie);
@@ -274,7 +258,11 @@ function parseCookieHeader(header: string | null) {
    for (const part of header.split(';')) {
       const [name, ...valueParts] = part.trim().split('=');
       if (!name) continue;
-      cookies[name] = decodeURIComponent(valueParts.join('='));
+      const raw = valueParts.join('=');
+      cookies[name] = Result.unwrapOr(
+         Result.try(() => decodeURIComponent(raw)),
+         raw
+      );
    }
 
    return cookies;
@@ -282,10 +270,7 @@ function parseCookieHeader(header: string | null) {
 
 function getOAuthState(redirectUrl: string) {
    return Result.unwrapOr(
-      Result.try(() => {
-         const url = new URL(redirectUrl);
-         return url.searchParams.get('state');
-      }),
+      Result.try(() => new URL(redirectUrl).searchParams.get('state')),
       null
    );
 }
@@ -293,8 +278,7 @@ function getOAuthState(redirectUrl: string) {
 function getSteamState(redirectUrl: string) {
    return Result.unwrapOr(
       Result.try(() => {
-         const redirect = new URL(redirectUrl);
-         const returnTo = redirect.searchParams.get('openid.return_to');
+         const returnTo = new URL(redirectUrl).searchParams.get('openid.return_to');
          return returnTo ? new URL(returnTo).searchParams.get('state') : null;
       }),
       null

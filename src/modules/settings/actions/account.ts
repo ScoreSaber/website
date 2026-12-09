@@ -10,11 +10,31 @@ const avatarMaxSize = 10 * 1024 * 1024;
 
 const uploadAvatarFn = createServerFn({ method: 'POST' })
    .validator((formData: FormData) => formData)
-   .handler(({ data }) => uploadAvatarData(data));
+   .handler(({ data: formData }) => {
+      const avatar = formData.get('avatar');
+
+      if (!(avatar instanceof File) || avatar.size === 0) {
+         return actionFailure('Avatar is required');
+      }
+
+      if (avatar.size > avatarMaxSize) {
+         return actionFailure('Avatar must be 10MB or smaller');
+      }
+
+      return actionResultVoid(api.user.userControllerUploadAvatar({ avatar }));
+   });
 
 const updateBioFn = createServerFn({ method: 'POST' })
    .validator((bio: string) => bio)
-   .handler(({ data }) => updateBioData(data));
+   .handler(({ data: bio }) => {
+      const sanitizedBio = sanitizeRichTextHtml(bio);
+
+      if (sanitizedBio.length > bioMaxLength) {
+         return actionFailure('Bio is too long');
+      }
+
+      return actionResultVoid(api.user.userControllerUpdateBio({ bio: sanitizedBio }));
+   });
 
 const updateNameFn = createServerFn({ method: 'POST' })
    .validator((name: string) => name)
@@ -23,30 +43,6 @@ const updateNameFn = createServerFn({ method: 'POST' })
 const requestCountryResetFn = createServerFn({ method: 'POST' }).handler(() =>
    actionResultVoid(api.user.userControllerResetCountry({ headers: getClientRequestHeaders() }))
 );
-
-function uploadAvatarData(formData: FormData) {
-   const avatar = formData.get('avatar');
-
-   if (!(avatar instanceof File) || avatar.size === 0) {
-      return actionFailure('Avatar is required');
-   }
-
-   if (avatar.size > avatarMaxSize) {
-      return actionFailure('Avatar must be 10MB or smaller');
-   }
-
-   return actionResultVoid(api.user.userControllerUploadAvatar({ avatar }));
-}
-
-function updateBioData(bio: string) {
-   const sanitizedBio = sanitizeRichTextHtml(bio);
-
-   if (sanitizedBio.length > bioMaxLength) {
-      return actionFailure('Bio is too long');
-   }
-
-   return actionResultVoid(api.user.userControllerUpdateBio({ bio: sanitizedBio }));
-}
 
 export async function uploadAvatar(formData: FormData) {
    return uploadAvatarFn({ data: formData });

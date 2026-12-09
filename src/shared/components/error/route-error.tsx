@@ -34,8 +34,8 @@ export function RouteError({ error, reset }: ErrorComponentProps) {
          meta={digest && <span className="text-muted-foreground/50 font-mono text-xs">{errorMessages.errorId.replace('{digest}', digest)}</span>}
          actions={
             <>
-               <Button asChild size="sm" variant="secondary" className="cursor-pointer">
-                  <homeRoute.Link>{commonMessages.goHome}</homeRoute.Link>
+               <Button render={<homeRoute.Link />} nativeButton={false} size="sm" variant="secondary" className="cursor-pointer">
+                  {commonMessages.goHome}
                </Button>
                <Button size="sm" variant="default" onClick={handleRetry} className="cursor-pointer">
                   <RefreshCw data-icon="inline-start" className="size-3" />

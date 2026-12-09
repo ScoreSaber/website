@@ -116,9 +116,10 @@ export function ScoreHistory({ scoreId, leaderboard, mapName, onReadyAction }: S
                         )}
                      >
                         <Checkbox
+                           accent
                            checked={checked}
                            onCheckedChange={(value) => toggleOutcome(filter.value, value === true)}
-                           className="size-3.5 cursor-pointer data-[state=checked]:border-[color:var(--profile-accent,var(--primary))] data-[state=checked]:bg-[var(--profile-accent,var(--primary))] data-[state=checked]:text-[color:var(--profile-accent-foreground,var(--primary-foreground))] dark:data-[state=checked]:bg-[var(--profile-accent,var(--primary))]"
+                           className="size-3.5 cursor-pointer"
                         />
                         {t(filter.labelKey)}
                      </label>

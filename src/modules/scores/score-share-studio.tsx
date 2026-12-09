@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useLayoutEffect, useMemo, useState } from 'react';
+import { useCallback, useLayoutEffect, useMemo, useState, type CSSProperties } from 'react';
 
 import { Result } from 'better-result';
 import { Check, Copy, Download, ImageOff, Loader2 } from 'lucide-react';
@@ -15,6 +15,7 @@ import { Slider } from '@/components/ui/slider';
 import { ScoreCard } from '@/modules/scores/score-card';
 import type { PlayerControllerGetPlayerScoresDataItem } from '@/shared/api/generated/ApiParams';
 import { CopyButton } from '@/shared/components/copy-button';
+import { cn } from '@/shared/format/helpers';
 
 const CARD_WIDTH_MIN = 400;
 const CARD_WIDTH_MAX = 900;
@@ -22,7 +23,14 @@ const CARD_WIDTH_DEFAULT = 830;
 const PADDING_MIN = 0;
 const PADDING_MAX = 80;
 const PADDING_DEFAULT = 24;
-const PREVIEW_EMPTY = { scale: 1, width: 0, height: 0, measured: false };
+
+type PreviewState = { measured: false } | { measured: true; scale: number; width: number; height: number };
+
+const PREVIEW_UNMEASURED: PreviewState = { measured: false };
+
+function isNumberArray(value: number | readonly number[]): value is readonly number[] {
+   return Array.isArray(value);
+}
 
 interface ScoreShareStudioProps {
    open: boolean;
@@ -42,7 +50,7 @@ export function ScoreShareStudio({ open, onOpenChange, scores, initialScoreId }:
 
    const [stageElement, setStageElement] = useState<HTMLDivElement | null>(null);
    const [viewportElement, setViewportElement] = useState<HTMLDivElement | null>(null);
-   const [preview, setPreview] = useState(PREVIEW_EMPTY);
+   const [preview, setPreview] = useState<PreviewState>(PREVIEW_UNMEASURED);
 
    useLayoutEffect(() => {
       if (!open) return;
@@ -63,37 +71,35 @@ export function ScoreShareStudio({ open, onOpenChange, scores, initialScoreId }:
    }, []);
 
    const measure = useCallback(() => {
-      const stage = stageElement;
-      const viewport = viewportElement;
-      if (!stage || !viewport) {
-         setPreview(PREVIEW_EMPTY);
+      if (!stageElement || !viewportElement) {
+         setPreview(PREVIEW_UNMEASURED);
          return;
       }
 
-      const naturalWidth = stage.offsetWidth;
-      const naturalHeight = stage.offsetHeight;
-      const availableWidth = viewport.clientWidth;
+      const naturalWidth = stageElement.offsetWidth;
+      const naturalHeight = stageElement.offsetHeight;
+      const availableWidth = viewportElement.clientWidth;
       if (naturalWidth <= 0 || naturalHeight <= 0 || availableWidth <= 0) {
-         setPreview(PREVIEW_EMPTY);
+         setPreview(PREVIEW_UNMEASURED);
          return;
       }
 
-      const nextScale = Math.min(1, availableWidth / naturalWidth);
+      const scale = Math.min(1, availableWidth / naturalWidth);
       setPreview({
-         scale: nextScale,
-         width: naturalWidth * nextScale,
-         height: naturalHeight * nextScale,
-         measured: true
+         measured: true,
+         scale,
+         width: naturalWidth * scale,
+         height: naturalHeight * scale
       });
    }, [stageElement, viewportElement]);
 
    useLayoutEffect(() => {
       if (!open || !hasSelection) {
-         setPreview(PREVIEW_EMPTY);
+         setPreview(PREVIEW_UNMEASURED);
          return;
       }
 
-      setPreview(PREVIEW_EMPTY);
+      setPreview(PREVIEW_UNMEASURED);
       measure();
    }, [measure, selectedScores, cardWidth, padding, open, hasSelection]);
 
@@ -107,11 +113,10 @@ export function ScoreShareStudio({ open, onOpenChange, scores, initialScoreId }:
    }, [open, measure, hasSelection, stageElement, viewportElement]);
 
    const capture = useCallback(async () => {
-      const stage = stageElement;
-      if (!stage) throw new Error('nothing to capture');
+      if (!stageElement) throw new Error('nothing to capture');
       const { toBlob } = await import('html-to-image');
-      const backgroundColor = includeBackground ? getComputedStyle(stage).getPropertyValue('--background').trim() || undefined : undefined;
-      const blob = await toBlob(stage, { pixelRatio: 2, cacheBust: true, backgroundColor });
+      const backgroundColor = includeBackground ? getComputedStyle(stageElement).getPropertyValue('--background').trim() || undefined : undefined;
+      const blob = await toBlob(stageElement, { pixelRatio: 2, cacheBust: true, backgroundColor });
       if (!blob) throw new Error('capture produced no image');
       return blob;
    }, [includeBackground, stageElement]);
@@ -155,30 +160,46 @@ export function ScoreShareStudio({ open, onOpenChange, scores, initialScoreId }:
    }, [capture, fileName, t]);
 
    const actionsDisabled = !hasSelection || !preview.measured || saving;
+   const previewBoxStyle: (CSSProperties & { '--preview-w'?: string; '--preview-h'?: string }) | undefined = preview.measured
+      ? { '--preview-w': `${preview.width}px`, '--preview-h': `${preview.height}px` }
+      : undefined;
+   const previewScaleStyle: CSSProperties & { '--preview-scale': string } = {
+      '--preview-scale': String(preview.measured ? preview.scale : 1)
+   };
+   const stagePaddingStyle: CSSProperties & { '--stage-pad': string } = { '--stage-pad': `${padding}px` };
+   const stageCardWidthStyle: CSSProperties & { '--stage-card-w': string } = { '--stage-card-w': `${cardWidth}px` };
 
    return (
       <Dialog open={open} onOpenChange={onOpenChange}>
-         <DialogContent className="grid max-h-[calc(100dvh-2rem)] grid-rows-[auto_minmax(0,1fr)_auto] gap-0 overflow-hidden p-0 sm:max-w-3xl sm:gap-4 sm:p-6">
-            <DialogHeader className="px-4 pt-5 pb-3 text-left sm:px-0 sm:pt-0 sm:pb-0">
+         <DialogContent size="flush" className="grid grid-rows-[auto_minmax(0,1fr)_auto] sm:max-w-3xl">
+            <DialogHeader inset className="text-left">
                <DialogTitle>{t('score.share.title')}</DialogTitle>
-               <DialogDescription className="text-pretty">{t('score.share.description')}</DialogDescription>
+               <DialogDescription>
+                  <span className="text-pretty">{t('score.share.description')}</span>
+               </DialogDescription>
             </DialogHeader>
 
-            <div className="flex min-h-0 flex-col gap-4 overflow-y-auto px-4 pb-4 sm:px-0 sm:pb-0">
+            <div className="flex min-h-0 flex-col gap-4 overflow-y-auto px-6 pb-4">
                <div className="bg-muted/20 flex max-h-[22dvh] min-h-24 shrink-0 overflow-auto rounded-md border p-2 sm:max-h-[34vh] sm:min-h-32 sm:p-3">
                   {hasSelection ? (
                      <div ref={setViewportElement} className="flex min-h-full w-full">
-                        <div className="relative m-auto shrink-0" style={{ width: preview.width || undefined, height: preview.height || undefined }}>
+                        <div
+                           className={cn('relative m-auto shrink-0', preview.measured && 'h-(--preview-h) w-(--preview-w)')}
+                           style={previewBoxStyle}
+                        >
                            <div
-                              className="absolute top-0 left-0 origin-top-left"
-                              style={{ opacity: preview.measured ? 1 : 0, transform: `scale(${preview.scale})` }}
+                              className={cn(
+                                 'absolute top-0 left-0 origin-top-left scale-(--preview-scale)',
+                                 preview.measured ? 'opacity-100' : 'opacity-0'
+                              )}
+                              style={previewScaleStyle}
                            >
                               <div
                                  ref={setStageElement}
-                                 className="w-fit"
-                                 style={{ padding, backgroundColor: includeBackground ? 'var(--background)' : undefined }}
+                                 className={cn('w-fit p-(--stage-pad)', includeBackground && 'bg-background')}
+                                 style={stagePaddingStyle}
                               >
-                                 <div className="flex flex-col gap-2" style={{ width: cardWidth }}>
+                                 <div className="flex w-(--stage-card-w) flex-col gap-2" style={stageCardWidthStyle}>
                                     {selectedScores.map((entry) => (
                                        <ScoreCard key={entry.score.id} presentation playerScore={entry} className="p-3" />
                                     ))}
@@ -202,11 +223,11 @@ export function ScoreShareStudio({ open, onOpenChange, scores, initialScoreId }:
                         <span className="text-muted-foreground tabular-nums">{cardWidth}px</span>
                      </div>
                      <Slider
-                        value={[cardWidth]}
+                        value={cardWidth}
                         min={CARD_WIDTH_MIN}
                         max={CARD_WIDTH_MAX}
                         step={20}
-                        onValueChange={(value) => setCardWidth(value[0])}
+                        onValueChange={(value) => setCardWidth(isNumberArray(value) ? value[0] : value)}
                         aria-label={t('score.share.width')}
                      />
                   </div>
@@ -217,11 +238,11 @@ export function ScoreShareStudio({ open, onOpenChange, scores, initialScoreId }:
                         <span className="text-muted-foreground tabular-nums">{padding}px</span>
                      </div>
                      <Slider
-                        value={[padding]}
+                        value={padding}
                         min={PADDING_MIN}
                         max={PADDING_MAX}
                         step={4}
-                        onValueChange={(value) => setPadding(value[0])}
+                        onValueChange={(value) => setPadding(isNumberArray(value) ? value[0] : value)}
                         aria-label={t('score.share.padding')}
                      />
                   </div>
@@ -238,12 +259,11 @@ export function ScoreShareStudio({ open, onOpenChange, scores, initialScoreId }:
                      <Button
                         type="button"
                         variant="link"
-                        size="xs"
+                        size="bare"
                         disabled={allScoresSelected || scores.length === 0}
                         onClick={() => setSelectedIds(new Set(scores.map((entry) => entry.score.id)))}
-                        className="h-auto p-0 text-xs"
                      >
-                        {t('score.share.selectAll')}
+                        <span className="text-xs">{t('score.share.selectAll')}</span>
                      </Button>
                   </div>
                   <div className="min-h-0 flex-1 overflow-y-auto rounded-md border sm:max-h-44">
@@ -261,7 +281,7 @@ export function ScoreShareStudio({ open, onOpenChange, scores, initialScoreId }:
                </div>
             </div>
 
-            <DialogFooter className="bg-background border-t p-4 sm:border-t-0 sm:p-0">
+            <DialogFooter inset>
                <CopyButton copyAction={copyImage} disabled={actionsDisabled} errorMessage={t('score.share.copyFailed')}>
                   {({ buttonProps, copied }) => (
                      <Button variant="outline" {...buttonProps}>

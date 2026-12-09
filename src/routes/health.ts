@@ -1,13 +1,11 @@
 import { createFileRoute } from '@tanstack/react-router';
 
-type RequiredEnvKey = 'NEXT_PUBLIC_API_URL' | 'NEXT_PUBLIC_ARCVIEWER_URL';
-
-const requiredEnv: RequiredEnvKey[] = ['NEXT_PUBLIC_API_URL', 'NEXT_PUBLIC_ARCVIEWER_URL'];
+const requiredEnv = ['NEXT_PUBLIC_API_URL', 'NEXT_PUBLIC_ARCVIEWER_URL'];
 
 export const Route = createFileRoute('/health')({
    server: {
       handlers: {
-         GET: () => checkHealth()
+         GET: checkHealth
       }
    }
 });

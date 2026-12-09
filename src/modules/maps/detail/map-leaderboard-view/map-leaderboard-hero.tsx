@@ -1,6 +1,9 @@
 'use client';
 
+import type { ReactNode } from 'react';
+
 import { useLocation } from '@tanstack/react-router';
+import { Result } from 'better-result';
 import { Check, Hash } from 'lucide-react';
 import { FaClock, FaDrum, FaLink, FaMusic } from 'react-icons/fa';
 import { useTranslations } from 'use-intl';
@@ -21,9 +24,24 @@ import { cn, formatNumber } from '@/shared/format/helpers';
 import { getStatusAccentClass } from '@/shared/format/styling';
 import { isLeaderboardPersonalizationParam } from '@/shared/url-state/persisted-filter-preferences';
 
+interface MapLeaderboardHeroProps {
+   mapInfo: MapControllerGetMapByIdResponse;
+   leaderboard: MapLeaderboard;
+   linkSearchParams?: LeaderboardSearchParams;
+}
+
 export function MapLeaderboardHero({ mapInfo, leaderboard, linkSearchParams }: MapLeaderboardHeroProps) {
    const tc = useTranslations();
+   const location = useLocation();
    const status = leaderboard.realm.leaderboardStatus;
+
+   function getShareLink() {
+      const url = new URL(location.href, window.location.origin);
+      for (const key of Array.from(url.searchParams.keys()).filter(isLeaderboardPersonalizationParam)) {
+         url.searchParams.delete(key);
+      }
+      return url.toString();
+   }
 
    return (
       <div className="flex flex-col gap-1.5">
@@ -41,9 +59,8 @@ export function MapLeaderboardHero({ mapInfo, leaderboard, linkSearchParams }: M
                <div className="flex items-center gap-1.5">
                   <span
                      className={cn(
-                        'inline-flex w-fit items-center rounded-full px-2 py-0.5 text-[11px] font-semibold',
-                        getStatusAccentClass(status),
-                        'text-foreground'
+                        'text-foreground inline-flex w-fit items-center rounded-full px-2 py-0.5 text-2xs font-semibold',
+                        getStatusAccentClass(status)
                      )}
                   >
                      {status === 'RANKED'
@@ -54,14 +71,19 @@ export function MapLeaderboardHero({ mapInfo, leaderboard, linkSearchParams }: M
                             ? tc('map.statusLoved')
                             : tc('map.statusUnranked')}
                   </span>
-                  <ShareMapButton />
-                  <CopyMapHashButton hash={mapInfo.hash} />
-                  <MapReuploadVersionSelection
-                     mapInfo={mapInfo}
-                     activeLeaderboardId={leaderboard.id}
-                     linkSearchParams={linkSearchParams}
-                     triggerVariant="icon"
+                  <HeroCopyButton
+                     copyAction={() => Result.tryPromise(() => navigator.clipboard.writeText(getShareLink()))}
+                     icon={<FaLink className="size-2.5" />}
+                     label={tc('map.copyShareLink')}
+                     errorMessage={tc('map.shareLinkCopyFailed')}
                   />
+                  <HeroCopyButton
+                     value={mapInfo.hash}
+                     icon={<Hash className="size-2.5" />}
+                     label={tc('map.copyMapHash')}
+                     errorMessage={tc('map.mapHashCopyFailed')}
+                  />
+                  <MapReuploadVersionSelection mapInfo={mapInfo} activeLeaderboardId={leaderboard.id} linkSearchParams={linkSearchParams} />
                </div>
 
                <h1 className="min-w-0 text-base leading-tight text-pretty sm:text-lg md:text-xl">
@@ -78,18 +100,37 @@ export function MapLeaderboardHero({ mapInfo, leaderboard, linkSearchParams }: M
                   {tc('common.mappedBy')} <LinkedNames name={mapInfo.levelAuthorName} splitCommas />
                </p>
 
-               {/* stats inline on desktop */}
                <div className="mt-1 hidden md:block">
                   <MapStats mapInfo={mapInfo} />
                </div>
             </div>
          </div>
 
-         {/* stats below cover on mobile */}
          <div className="md:hidden">
             <MapStats mapInfo={mapInfo} />
          </div>
       </div>
+   );
+}
+
+type HeroCopyButtonProps = ({ value: string; copyAction?: never } | { value?: never; copyAction: () => Promise<Result<void, Error>> }) & {
+   icon: ReactNode;
+   label: string;
+   errorMessage: string;
+};
+
+function HeroCopyButton({ icon, label, errorMessage, ...source }: HeroCopyButtonProps) {
+   return (
+      <CopyButton {...source} icon={icon} copiedIcon={<Check className="size-2.5" />} aria-label={label} title={label} errorMessage={errorMessage}>
+         {({ buttonProps, icon: animatedIcon }) => (
+            <Tooltip>
+               <TooltipTrigger render={<Button {...buttonProps} variant="filter" size="icon-xs" pill className="cursor-pointer" />}>
+                  {animatedIcon}
+               </TooltipTrigger>
+               <TooltipContent>{label}</TooltipContent>
+            </Tooltip>
+         )}
+      </CopyButton>
    );
 }
 
@@ -109,84 +150,4 @@ function MapStats({ mapInfo }: { mapInfo: MapControllerGetMapByIdResponse }) {
          {mapInfo.bsid && <BeatSaverKeyPill beatSaverKey={mapInfo.bsid} variant="copy" size="sm" className="bg-secondary/35 rounded-md" />}
       </div>
    );
-}
-
-function ShareMapButton() {
-   const location = useLocation();
-   const t = useTranslations();
-
-   function getShareLink() {
-      const url = new URL(location.href, window.location.origin);
-      const personalizationKeys = Array.from(url.searchParams.keys()).filter(isLeaderboardPersonalizationParam);
-
-      for (const key of personalizationKeys) {
-         url.searchParams.delete(key);
-      }
-
-      return url.toString();
-   }
-
-   return (
-      <Tooltip>
-         <TooltipTrigger asChild>
-            <CopyButton
-               value={getShareLink}
-               icon={<FaLink className="size-2.5" />}
-               copiedIcon={<Check className="size-2.5" />}
-               aria-label={t('map.copyShareLink')}
-               title={t('map.copyShareLink')}
-               errorMessage={t('map.shareLinkCopyFailed')}
-            >
-               {({ buttonProps, icon }) => (
-                  <Button
-                     {...buttonProps}
-                     variant="secondary"
-                     size="icon-xs"
-                     className={cn('border-border/70 h-6 w-6 cursor-pointer rounded-full border', buttonProps.className)}
-                  >
-                     {icon}
-                  </Button>
-               )}
-            </CopyButton>
-         </TooltipTrigger>
-         <TooltipContent>{t('map.copyShareLink')}</TooltipContent>
-      </Tooltip>
-   );
-}
-
-function CopyMapHashButton({ hash }: { hash: string }) {
-   const t = useTranslations();
-
-   return (
-      <Tooltip>
-         <TooltipTrigger asChild>
-            <CopyButton
-               value={hash}
-               icon={<Hash className="size-2.5" />}
-               copiedIcon={<Check className="size-2.5" />}
-               aria-label={t('map.copyMapHash')}
-               title={t('map.copyMapHash')}
-               errorMessage={t('map.mapHashCopyFailed')}
-            >
-               {({ buttonProps, icon }) => (
-                  <Button
-                     {...buttonProps}
-                     variant="secondary"
-                     size="icon-xs"
-                     className={cn('border-border/70 h-6 w-6 cursor-pointer rounded-full border', buttonProps.className)}
-                  >
-                     {icon}
-                  </Button>
-               )}
-            </CopyButton>
-         </TooltipTrigger>
-         <TooltipContent>{t('map.copyMapHash')}</TooltipContent>
-      </Tooltip>
-   );
-}
-
-interface MapLeaderboardHeroProps {
-   mapInfo: MapControllerGetMapByIdResponse;
-   leaderboard: MapLeaderboard;
-   linkSearchParams?: LeaderboardSearchParams;
 }

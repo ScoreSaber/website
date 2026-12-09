@@ -11,7 +11,7 @@ import type { SearchParamsRecord } from '@/shared/url-state/search-params';
 
 const storageRecordSchema = z.record(z.string(), z.string());
 
-type PersistedSearchKey<TSearch extends SearchParamsRecord> = keyof TSearch & string;
+export type PersistedSearchKey<TSearch extends SearchParamsRecord> = keyof TSearch & string;
 
 interface ResolvePersistedSearchOptions<TSearch extends SearchParamsRecord> {
    search?: Partial<TSearch>;
@@ -21,17 +21,17 @@ interface ResolvePersistedSearchOptions<TSearch extends SearchParamsRecord> {
    legacyStorageKeys?: Partial<Record<PersistedSearchKey<TSearch>, string>>;
 }
 
-function loadPersistedSearchStorage(key: string): Record<string, string> {
+export function loadPersistedSearchStorage(key: string): Record<string, string> {
    return Result.unwrapOr(readStorageJson(key, storageRecordSchema), null) ?? {};
 }
 
-function writePersistedSearchCookie(key: string, value: Record<string, string>) {
+export function writePersistedSearchCookie(key: string, value: Record<string, string>) {
    if (globalThis.document === undefined) return;
 
    document.cookie = `${getPersistedSearchCookieName(key)}=${serializePersistedSearchCookieValue(value)}; max-age=${PERSISTED_SEARCH_COOKIE_MAX_AGE}; path=/; samesite=lax`;
 }
 
-function savePersistedSearchStorage(key: string, updates: Record<string, string | undefined>) {
+export function savePersistedSearchStorage(key: string, updates: Record<string, string | undefined>) {
    const existing = loadPersistedSearchStorage(key);
 
    for (const [k, v] of Object.entries(updates)) {
@@ -43,14 +43,14 @@ function savePersistedSearchStorage(key: string, updates: Record<string, string 
    writePersistedSearchCookie(key, existing);
 }
 
-function buildPersistedSearchStorageUpdates<TSearch extends SearchParamsRecord>(
+export function buildPersistedSearchStorageUpdates<TSearch extends SearchParamsRecord>(
    persistedKeys: readonly PersistedSearchKey<TSearch>[],
    getValue: (key: PersistedSearchKey<TSearch>) => string | undefined
 ) {
    return Object.fromEntries(persistedKeys.map((key) => [`active_${key}`, getValue(key)]));
 }
 
-function resolvePersistedSearch<TSearch extends SearchParamsRecord>({
+export function resolvePersistedSearch<TSearch extends SearchParamsRecord>({
    search,
    parseSearch,
    stored,
@@ -74,12 +74,3 @@ function resolvePersistedSearch<TSearch extends SearchParamsRecord>({
 
    return { updates, migrated };
 }
-
-export {
-   buildPersistedSearchStorageUpdates,
-   loadPersistedSearchStorage,
-   savePersistedSearchStorage,
-   type PersistedSearchKey,
-   resolvePersistedSearch,
-   writePersistedSearchCookie
-};

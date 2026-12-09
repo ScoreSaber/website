@@ -19,50 +19,6 @@ class SlicedFetchError extends TaggedError('SlicedFetchError')<{
    cause: unknown;
 }> {}
 
-function fetchSlicedJson<T>(url: string, schema: z.ZodType<T>) {
-   return Result.tryPromise({
-      try: async () => {
-         const response = await fetch(url, { signal: AbortSignal.timeout(FETCH_TIMEOUT_MS) });
-         if (!response.ok) {
-            throw new SlicedFetchError({ message: `failed to load ${url}`, status: response.status, cause: `responded ${response.status}` });
-         }
-         return schema.parse(await response.json());
-      },
-      catch: (cause) => (SlicedFetchError.is(cause) ? cause : new SlicedFetchError({ message: `failed to load ${url}`, status: null, cause }))
-   });
-}
-
-function slicedPageData<T>(result: Result<T, SlicedFetchError>): PageDataResult<T> {
-   if (Result.isOk(result)) return pageDataOk(result.value);
-   if (result.error.status === 404) throw notFound();
-   console.warn(`[sliced] ${result.error.message}`, result.error.cause);
-   return { ok: false, status: null, message: result.error.message };
-}
-
-function slicedBaseUrl() {
-   if (!env.SLICED_URL) throw notFound();
-   return env.SLICED_URL;
-}
-
-const playerFileUrl = (base: string, year: number, playerId: string) => `${base}/${year}/players/${playerId}.json`;
-
-async function hasSlicedFile(url: string) {
-   const response = await Result.tryPromise(() => fetch(url, { method: 'HEAD', signal: AbortSignal.timeout(FETCH_TIMEOUT_MS) }));
-   return Result.isOk(response) && response.value.ok;
-}
-
-async function availableYears(base: string, playerId: string, years: number[]) {
-   const checked = await Promise.all(years.map(async (year) => ((await hasSlicedFile(playerFileUrl(base, year, playerId))) ? year : null)));
-   return checked.filter((year) => year !== null).toSorted((a, b) => a - b);
-}
-
-async function notEligible(base: string, year: number, name: string) {
-   const meta = await fetchSlicedJson(`${base}/${year}/meta.json`, slicedMetaSchema);
-   if (Result.isError(meta)) return notFound();
-   const data: z.infer<typeof slicedNotEligibleSchema> = { name, year, minimumPlays: meta.value.minimumPlays };
-   return notFound({ data });
-}
-
 export async function loadSlicedStory(playerParam: string, requestedYear: number | null) {
    const base = slicedBaseUrl();
    const [player, yearsResult] = await Promise.all([
@@ -95,13 +51,6 @@ export async function loadSlicedLinkCard(playerId: string, year: number) {
    return slicedPageData(await fetchSlicedJson(playerFileUrl(slicedBaseUrl(), year, playerId), slicedPlayerSchema));
 }
 
-async function latestRelease() {
-   const base = env.SLICED_URL;
-   if (!base) return null;
-   const years = await fetchSlicedJson(`${base}/years.json`, slicedYearsSchema);
-   return Result.isOk(years) ? { base, year: Math.max(...years.value.years) } : null;
-}
-
 export async function loadSlicedPromo() {
    const release = await latestRelease();
    if (!release) return null;
@@ -130,4 +79,57 @@ export async function loadSlicedHome() {
    const available = await availableYears(base, me.id, years.data.years);
    if (available.length === 0) throw await notEligible(base, Math.max(...years.data.years), me.name);
    return pageDataOk({ slug: me.vanity ?? me.id, years: available.toReversed() });
+}
+
+function slicedBaseUrl() {
+   if (!env.SLICED_URL) throw notFound();
+   return env.SLICED_URL;
+}
+
+function playerFileUrl(base: string, year: number, playerId: string) {
+   return `${base}/${year}/players/${playerId}.json`;
+}
+
+async function latestRelease() {
+   const base = env.SLICED_URL;
+   if (!base) return null;
+   const years = await fetchSlicedJson(`${base}/years.json`, slicedYearsSchema);
+   return Result.isOk(years) ? { base, year: Math.max(...years.value.years) } : null;
+}
+
+async function availableYears(base: string, playerId: string, years: number[]) {
+   const checked = await Promise.all(years.map(async (year) => ((await hasSlicedFile(playerFileUrl(base, year, playerId))) ? year : null)));
+   return checked.filter((year) => year !== null).toSorted((a, b) => a - b);
+}
+
+async function notEligible(base: string, year: number, name: string) {
+   const meta = await fetchSlicedJson(`${base}/${year}/meta.json`, slicedMetaSchema);
+   if (Result.isError(meta)) return notFound();
+   const data: z.infer<typeof slicedNotEligibleSchema> = { name, year, minimumPlays: meta.value.minimumPlays };
+   return notFound({ data });
+}
+
+function fetchSlicedJson<T>(url: string, schema: z.ZodType<T>) {
+   return Result.tryPromise({
+      try: async () => {
+         const response = await fetch(url, { signal: AbortSignal.timeout(FETCH_TIMEOUT_MS) });
+         if (!response.ok) {
+            throw new SlicedFetchError({ message: `failed to load ${url}`, status: response.status, cause: `responded ${response.status}` });
+         }
+         return schema.parse(await response.json());
+      },
+      catch: (cause) => (SlicedFetchError.is(cause) ? cause : new SlicedFetchError({ message: `failed to load ${url}`, status: null, cause }))
+   });
+}
+
+function slicedPageData<T>(result: Result<T, SlicedFetchError>): PageDataResult<T> {
+   if (Result.isOk(result)) return pageDataOk(result.value);
+   if (result.error.status === 404) throw notFound();
+   console.warn(`[sliced] ${result.error.message}`, result.error.cause);
+   return { ok: false, status: null, message: result.error.message };
+}
+
+async function hasSlicedFile(url: string) {
+   const response = await Result.tryPromise(() => fetch(url, { method: 'HEAD', signal: AbortSignal.timeout(FETCH_TIMEOUT_MS) }));
+   return Result.isOk(response) && response.value.ok;
 }

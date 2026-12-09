@@ -60,11 +60,11 @@ export function ScoreDetailsInline({ score, fcPPContext, leaderboard, onReadyAct
          {detailsContent && leaderboardContent ? (
             <Tabs defaultValue="details">
                <TabsList variant="accent-pill" className="mx-auto w-fit">
-                  <TabsTrigger value="details" className="px-4">
-                     {t('score.detailsTab')}
+                  <TabsTrigger value="details">
+                     <span className="px-2">{t('score.detailsTab')}</span>
                   </TabsTrigger>
-                  <TabsTrigger value="leaderboard" className="px-4">
-                     {t('score.leaderboardTab')}
+                  <TabsTrigger value="leaderboard">
+                     <span className="px-2">{t('score.leaderboardTab')}</span>
                   </TabsTrigger>
                </TabsList>
                <TabsContent value="details" className="mt-3">

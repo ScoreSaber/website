@@ -24,6 +24,10 @@ interface MapDownloadActionsProps {
 const DEFAULT_PLAYLIST_LIMIT = 100;
 const MAX_PLAYLIST_LIMIT = 200;
 
+function isNumberArray(value: number | readonly number[]): value is readonly number[] {
+   return Array.isArray(value);
+}
+
 export function MapDownloadActions({ search }: MapDownloadActionsProps) {
    const t = useTranslations();
    const { user } = useAuth();
@@ -39,10 +43,8 @@ export function MapDownloadActions({ search }: MapDownloadActionsProps) {
       setOpen(nextOpen);
       if (!nextOpen) return;
 
-      const nextLimit = search.limit ?? DEFAULT_PLAYLIST_LIMIT;
-      const nextTitle = getMapPlaylistTitle(search);
-      setLimit(nextLimit);
-      setPlaylistTitle(nextTitle);
+      setLimit(search.limit ?? DEFAULT_PLAYLIST_LIMIT);
+      setPlaylistTitle(getMapPlaylistTitle(search));
       setPlaylistDescription(search.playlistDescription ?? '');
    }
 
@@ -73,25 +75,26 @@ export function MapDownloadActions({ search }: MapDownloadActionsProps) {
    return (
       <Dialog open={open} onOpenChange={handleOpenChange}>
          <Tooltip>
-            <TooltipTrigger asChild>
-               <Button
-                  type="button"
-                  variant="ghost-icon"
-                  size="icon-sm"
-                  aria-label={t('map.downloadPlaylist')}
-                  onClick={() => handleOpenChange(true)}
-                  disabled={pending}
-               >
-                  <Download data-icon />
-               </Button>
+            <TooltipTrigger
+               render={
+                  <Button
+                     type="button"
+                     variant="ghost-icon"
+                     size="icon-sm"
+                     aria-label={t('map.downloadPlaylist')}
+                     onClick={() => handleOpenChange(true)}
+                     disabled={pending}
+                  />
+               }
+            >
+               <Download data-icon />
             </TooltipTrigger>
             <TooltipContent>{t('map.downloadPlaylist')}</TooltipContent>
          </Tooltip>
 
          <DialogContent
             className="sm:max-w-md"
-            onOpenAutoFocus={(event) => {
-               event.preventDefault();
+            initialFocus={() => {
                requestAnimationFrame(() => {
                   const input = titleInputRef.current;
                   if (!input) return;
@@ -99,6 +102,7 @@ export function MapDownloadActions({ search }: MapDownloadActionsProps) {
                   input.focus({ preventScroll: true });
                   input.setSelectionRange(input.value.length, input.value.length);
                });
+               return false;
             }}
          >
             <DialogHeader>
@@ -137,22 +141,18 @@ export function MapDownloadActions({ search }: MapDownloadActionsProps) {
                </div>
                <Slider
                   id="playlist-limit"
-                  value={[limit]}
+                  value={limit}
                   min={1}
                   max={MAX_PLAYLIST_LIMIT}
                   step={1}
                   aria-label={t('map.playlistMapLimit')}
-                  onValueChange={(value) => setLimit(value[0])}
+                  onValueChange={(value) => setLimit(isNumberArray(value) ? value[0] : value)}
                   disabled={pending}
                />
             </div>
 
             <DialogFooter>
-               <DialogClose asChild>
-                  <Button type="button" variant="outline" disabled={pending}>
-                     {t('common.cancel')}
-                  </Button>
-               </DialogClose>
+               <DialogClose render={<Button type="button" variant="outline" disabled={pending} />}>{t('common.cancel')}</DialogClose>
                <Button type="button" className="cursor-pointer" onClick={handleDownloadPlaylist} disabled={pending || !canDownload}>
                   {pending ? <Loader2 data-icon="inline-start" className="animate-spin" /> : <Download data-icon="inline-start" />}
                   {t('map.downloadPlaylistAction')}

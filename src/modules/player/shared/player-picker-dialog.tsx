@@ -92,9 +92,9 @@ export function PlayerPickerDialog({
 
    return (
       <Dialog open={open} onOpenChange={onOpenChangeAction}>
-         <DialogContent className="h-dvh max-h-dvh max-w-none overflow-hidden rounded-none border-0 p-0 sm:h-auto sm:max-h-[calc(100dvh-2rem)] sm:max-w-lg sm:rounded-lg sm:border">
+         <DialogContent size="flush">
             <div className="flex h-full min-h-0 flex-col">
-               <DialogHeader className="p-6 pb-3">
+               <DialogHeader inset>
                   <DialogTitle>{title}</DialogTitle>
                   {description && <DialogDescription className="sr-only">{description}</DialogDescription>}
                </DialogHeader>
@@ -109,7 +109,8 @@ export function PlayerPickerDialog({
                      value={query}
                      onChange={(event) => handleQueryChange(event.target.value)}
                      placeholder={t('playerPickerPlaceholder')}
-                     className="h-auto flex-1 rounded-none border-0 bg-transparent px-0 py-0 shadow-none focus-visible:ring-0 dark:bg-transparent"
+                     variant="bare"
+                     className="flex-1"
                      autoComplete="off"
                      spellCheck={false}
                   />

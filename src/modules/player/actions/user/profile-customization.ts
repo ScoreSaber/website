@@ -4,24 +4,13 @@ import type { UserControllerUpdateProfileCustomizationPayload } from '@/shared/a
 import { api } from '@/shared/api/server-api';
 import { actionApiData, actionFailure, actionResultVoid } from '@/shared/result/action';
 
-interface UpdatePinnedScoresInput {
-   pinnedScores: {
-      scoreId: number;
-      comment: string;
-   }[];
-}
+type UpdatePinnedScoresInput = Parameters<typeof api.user.userControllerUpdatePinnedScores>[0];
 
-const backgroundMaxSize = 10 * 1024 * 1024;
+const BACKGROUND_MAX_SIZE = 10 * 1024 * 1024;
 
 const updatePinnedScoresFn = createServerFn({ method: 'POST' })
    .validator((data: UpdatePinnedScoresInput) => data)
-   .handler(({ data }) =>
-      actionResultVoid(
-         api.user.userControllerUpdatePinnedScores({
-            pinnedScores: data.pinnedScores
-         })
-      )
-   );
+   .handler(({ data }) => actionResultVoid(api.user.userControllerUpdatePinnedScores(data)));
 
 const updateProfileCustomizationFn = createServerFn({ method: 'POST' })
    .validator((data: UserControllerUpdateProfileCustomizationPayload) => data)
@@ -29,29 +18,17 @@ const updateProfileCustomizationFn = createServerFn({ method: 'POST' })
 
 const uploadProfileBackgroundFn = createServerFn({ method: 'POST' })
    .validator((formData: FormData) => formData)
-   .handler(({ data }) => uploadProfileBackgroundData(data));
+   .handler(({ data }) => {
+      const backgroundImage = data.get('backgroundImage');
+      if (!(backgroundImage instanceof File) || backgroundImage.size === 0) return actionFailure('Background image is required');
+      if (backgroundImage.size > BACKGROUND_MAX_SIZE) return actionFailure('Background image must be 10MB or smaller');
+
+      return actionApiData(api.user.userControllerUploadProfileCustomizationBackground({ backgroundImage }));
+   });
 
 const resetProfileBackgroundFn = createServerFn({ method: 'POST' }).handler(() =>
    actionApiData(api.user.userControllerResetProfileCustomizationBackground())
 );
-
-function uploadProfileBackgroundData(formData: FormData) {
-   const backgroundImage = formData.get('backgroundImage');
-
-   if (!(backgroundImage instanceof File) || backgroundImage.size === 0) {
-      return actionFailure('Background image is required');
-   }
-
-   if (backgroundImage.size > backgroundMaxSize) {
-      return actionFailure('Background image must be 10MB or smaller');
-   }
-
-   return actionApiData(
-      api.user.userControllerUploadProfileCustomizationBackground({
-         backgroundImage
-      })
-   );
-}
 
 export async function updatePinnedScores(input: UpdatePinnedScoresInput) {
    return updatePinnedScoresFn({ data: input });

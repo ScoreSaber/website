@@ -31,11 +31,8 @@ export function LoginScreen({ params }: { params: LoginSearchParams }) {
    const absoluteRedirectTo = getSiteUrl(redirectTo);
    const initialPanel: LoginPanel = params.mode === 'password-reset' ? 'password' : params.mode === 'signup' ? 'signup' : 'providers';
    const [activePanel, setActivePanel] = useState<LoginPanel>(initialPanel);
-   const showIntro = activePanel === 'providers';
-   const providerLabels = {
-      scoresaber: t('common.scoreSaber'),
+   const failedProviderLabels = {
       steam: t('common.providers.STEAM'),
-      meta: t('common.providers.OCULUS'),
       patreon: t('common.providers.PATREON'),
       discord: t('common.providers.DISCORD')
    };
@@ -43,7 +40,7 @@ export function LoginScreen({ params }: { params: LoginSearchParams }) {
    return (
       <div className="relative flex min-h-dvh flex-1 items-center justify-center overflow-hidden px-4 pt-10 pb-28">
          <section className="relative z-10 flex w-full max-w-xl flex-col items-center gap-6 text-center">
-            {showIntro && (
+            {activePanel === 'providers' && (
                <div className="flex flex-col gap-2">
                   <h1 className="text-2xl font-semibold text-balance">
                      {t('login.titlePrefix')}{' '}
@@ -60,7 +57,7 @@ export function LoginScreen({ params }: { params: LoginSearchParams }) {
                   <TriangleAlert aria-hidden />
                   <AlertTitle>
                      {t('login.oauth.failedTitle', {
-                        provider: providerLabels[failedProvider]
+                        provider: failedProviderLabels[failedProvider]
                      })}
                   </AlertTitle>
                   <AlertDescription>{t('login.oauth.failedDescription')}</AlertDescription>
@@ -75,16 +72,9 @@ export function LoginScreen({ params }: { params: LoginSearchParams }) {
                patreonHref={getRouteHref(router, linkOptions({ to: '/auth/patreon', search: { intent: 'login', redirectTo: absoluteRedirectTo } }))}
                discordHref={getRouteHref(router, linkOptions({ to: '/auth/discord', search: { intent: 'login', redirectTo: absoluteRedirectTo } }))}
                redirectTo={redirectTo}
-               labels={providerLabels}
-               metaTooltip={t('login.metaProviderTooltip')}
-               showOtherMethodsLabel={t('login.showOtherMethods')}
-               hideOtherMethodsLabel={t('login.hideOtherMethods')}
-               secondaryDescription={t('login.secondaryDescription')}
-               backLabel={t('common.back')}
-               metaTitle={t('login.email.title')}
-               initialPanel={initialPanel}
-               passwordInitialMode={params.mode === 'password-reset' ? 'reset' : 'login'}
+               activePanel={activePanel}
                onPanelChange={setActivePanel}
+               passwordInitialMode={params.mode === 'password-reset' ? 'reset' : 'login'}
             />
          </section>
       </div>

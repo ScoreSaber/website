@@ -31,12 +31,7 @@ const group_permissions = {
       permissions.CCTHead |
       permissions.CAT |
       permissions.RTR |
-      permissions.TOURNAMENT_ORGANIZER,
-   ADMIN: permissions.RT | permissions.QAT | permissions.QATHead | permissions.NAT | permissions.ADMIN,
-   NAT: permissions.RT | permissions.NAT,
-   QATHead: permissions.QAT | permissions.QATHead,
-   QAT: permissions.QAT,
-   RT: permissions.RT
+      permissions.TOURNAMENT_ORGANIZER
 };
 
 function checkPermissionNumber(userPermissions: number, permission: number) {

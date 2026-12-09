@@ -153,7 +153,6 @@ function LeaderboardScoreCard({
          >
             {!desktop && (
                <div className="md:hidden">
-                  {/* top bar: rank / player / devices */}
                   <div className="mb-1 flex w-full items-center justify-between text-sm">
                      <span className="flex items-center">
                         <FaGlobeAmericas className="text-muted-foreground mr-1 size-4" />
@@ -176,7 +175,6 @@ function LeaderboardScoreCard({
                      {deviceIcons ?? <span />}
                   </div>
 
-                  {/* stats */}
                   <ScoreStats
                      score={score}
                      showAccuracy={showAccuracy}
@@ -197,7 +195,7 @@ function LeaderboardScoreCard({
                            <FaGlobeAmericas className="text-muted-foreground size-3" />
                            {rankDisplay}
                         </span>
-                        <span className="text-muted-foreground text-[11px]">
+                        <span className="text-muted-foreground text-2xs">
                            <Time
                               short
                               date={score.createdAt}

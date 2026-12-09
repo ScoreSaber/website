@@ -4,8 +4,8 @@ import type { SubmitEvent } from 'react';
 import { useEffect, useRef, useState } from 'react';
 
 import { startRegistration } from '@simplewebauthn/browser';
+import { useMutation } from '@tanstack/react-query';
 import { getRouteApi, useRouter } from '@tanstack/react-router';
-import { Result } from 'better-result';
 import { REGEXP_ONLY_DIGITS } from 'input-otp';
 import { ChevronRight, Fingerprint, Gamepad2, KeyRound, Loader2, Mail, Pencil, Plus, Save, ShieldCheck, Trash2 } from 'lucide-react';
 import { toast } from 'sonner';
@@ -52,11 +52,11 @@ export function SecuritySection({ passkeys, credential, openPasswordSetup }: Sec
    }
 
    return (
-      <Card variant="settings" className="gap-4 py-5">
-         <CardHeader className="px-5">
-            <CardTitle className="text-base">{t('settings.security.title')}</CardTitle>
+      <Card variant="settings" size="sm">
+         <CardHeader>
+            <CardTitle>{t('settings.security.title')}</CardTitle>
          </CardHeader>
-         <CardContent className="flex flex-col px-5">
+         <CardContent className="flex flex-col">
             {credential?.hasPassword ? <ChangePasswordRow /> : <SetPasswordLoginRow autoOpen={openPasswordSetup} />}
             <PasskeysRow passkeys={passkeys ?? []} />
             <DeviceLoginRow />
@@ -74,7 +74,7 @@ function SetPasswordLoginRow({ autoOpen }: { autoOpen?: boolean }) {
    const [password, setPassword] = useState('');
 
    const { email, setEmail, code, setCode, challenge, clearChallenge, resendSeconds, expirySeconds, startMutation, verifyMutation } =
-      useEmailChallenge<{ challengeId: string; expiresAt: string; resendAvailableAt: string }, void>({
+      useEmailChallenge({
          start: async (email) => unwrapAction(await startPasswordSetup(email)),
          verify: async (challengeId, code, email) => unwrapAction(await completePasswordSetup({ email, challengeId, code, password })),
          missingChallengeMessage: t('login.email.missingChallenge'),
@@ -114,11 +114,15 @@ function SetPasswordLoginRow({ autoOpen }: { autoOpen?: boolean }) {
    }
 
    return (
-      <Collapsible ref={rowRef} open={open} onOpenChange={setOpen} className="border-border/70 border-b pb-2">
-         <CollapsibleTrigger asChild>
-            <button
-               type="button"
-               className="hover:bg-accent/30 -mx-3 flex w-[calc(100%+1.5rem)] items-center justify-between gap-4 rounded-md px-3 py-3 text-left transition-colors"
+      <div ref={rowRef} className="border-border/70 border-b pb-2">
+         <Collapsible open={open} onOpenChange={setOpen}>
+            <CollapsibleTrigger
+               render={
+                  <button
+                     type="button"
+                     className="hover:bg-accent/30 -mx-3 flex w-[calc(100%+1.5rem)] items-center justify-between gap-4 rounded-md px-3 py-3 text-left transition-colors"
+                  />
+               }
             >
                <div className="flex min-w-0 gap-4">
                   <span className={iconClass}>
@@ -130,81 +134,87 @@ function SetPasswordLoginRow({ autoOpen }: { autoOpen?: boolean }) {
                   </div>
                </div>
                <ChevronRight className={cn('text-muted-foreground size-4 shrink-0 transition-transform', open && 'rotate-90')} aria-hidden />
-            </button>
-         </CollapsibleTrigger>
-         <CollapsibleContent className="data-[state=closed]:animate-collapsible-up data-[state=open]:animate-collapsible-down overflow-hidden">
-            <div className="flex max-w-xl flex-col gap-3 px-1 pt-2 pb-3">
-               <form className="flex flex-col gap-2" onSubmit={submitEmail}>
-                  <Label htmlFor="security-setup-email">{t('login.email.emailLabel')}</Label>
-                  <div className="flex gap-2">
-                     <Input
-                        id="security-setup-email"
-                        type="email"
-                        value={email}
-                        autoComplete="email"
-                        placeholder={t('login.email.emailPlaceholder')}
-                        disabled={pending}
-                        onChange={(event) => setEmail(event.target.value)}
-                     />
-                     <Button type="submit" variant="outline" disabled={!email || pending || resendSeconds > 0} className="cursor-pointer">
-                        {startMutation.isPending ? <Loader2 data-icon="inline-start" className="animate-spin" /> : <Mail data-icon="inline-start" />}
-                        {challenge
-                           ? resendSeconds > 0
-                              ? t('login.email.resendIn', { seconds: resendSeconds })
-                              : t('login.email.resendCode')
-                           : t('login.email.sendCode')}
-                     </Button>
-                  </div>
-               </form>
-
-               {challenge && (
-                  <form className="flex flex-col gap-3" onSubmit={submitSetup}>
-                     <div className="flex w-full items-center justify-between gap-3">
-                        <Label htmlFor="security-setup-code">{t('login.email.codeLabel')}</Label>
-                        <span className="text-muted-foreground text-xs tabular-nums">{t('login.email.expiresIn', { seconds: expirySeconds })}</span>
-                     </div>
-                     <InputOTP
-                        id="security-setup-code"
-                        maxLength={6}
-                        pattern={REGEXP_ONLY_DIGITS}
-                        value={code}
-                        onChange={setCode}
-                        disabled={verifyMutation.isPending}
-                        containerClassName="justify-center"
-                     >
-                        <InputOTPGroup>
-                           {Array.from({ length: 6 }).map((_, index) => (
-                              <InputOTPSlot key={index} index={index} />
-                           ))}
-                        </InputOTPGroup>
-                     </InputOTP>
-                     <div className="flex flex-col gap-2">
-                        <Label htmlFor="security-setup-password">{t('settings.security.newPassword')}</Label>
+            </CollapsibleTrigger>
+            <CollapsibleContent animated>
+               <div className="flex max-w-xl flex-col gap-3 px-1 pt-2 pb-3">
+                  <form className="flex flex-col gap-2" onSubmit={submitEmail}>
+                     <Label htmlFor="security-setup-email">{t('login.email.emailLabel')}</Label>
+                     <div className="flex gap-2">
                         <Input
-                           id="security-setup-password"
-                           type="password"
-                           value={password}
-                           autoComplete="new-password"
-                           minLength={10}
-                           maxLength={128}
+                           id="security-setup-email"
+                           type="email"
+                           value={email}
+                           autoComplete="email"
+                           placeholder={t('login.email.emailPlaceholder')}
                            disabled={pending}
-                           onChange={(event) => setPassword(event.target.value)}
+                           onChange={(event) => setEmail(event.target.value)}
                         />
-                        <p className="text-muted-foreground text-xs">{t('login.password.passwordHelp')}</p>
+                        <Button type="submit" variant="outline" disabled={!email || pending || resendSeconds > 0} className="cursor-pointer">
+                           {startMutation.isPending ? (
+                              <Loader2 data-icon="inline-start" className="animate-spin" />
+                           ) : (
+                              <Mail data-icon="inline-start" />
+                           )}
+                           {challenge
+                              ? resendSeconds > 0
+                                 ? t('login.email.resendIn', { seconds: resendSeconds })
+                                 : t('login.email.resendCode')
+                              : t('login.email.sendCode')}
+                        </Button>
                      </div>
-                     <Button type="submit" disabled={completeDisabled} className="w-fit cursor-pointer">
-                        {verifyMutation.isPending ? (
-                           <Loader2 data-icon="inline-start" className="animate-spin" />
-                        ) : (
-                           <ShieldCheck data-icon="inline-start" />
-                        )}
-                        {t('settings.security.setPasswordSubmit')}
-                     </Button>
                   </form>
-               )}
-            </div>
-         </CollapsibleContent>
-      </Collapsible>
+
+                  {challenge && (
+                     <form className="flex flex-col gap-3" onSubmit={submitSetup}>
+                        <div className="flex w-full items-center justify-between gap-3">
+                           <Label htmlFor="security-setup-code">{t('login.email.codeLabel')}</Label>
+                           <span className="text-muted-foreground text-xs tabular-nums">
+                              {t('login.email.expiresIn', { seconds: expirySeconds })}
+                           </span>
+                        </div>
+                        <InputOTP
+                           id="security-setup-code"
+                           maxLength={6}
+                           pattern={REGEXP_ONLY_DIGITS}
+                           value={code}
+                           onChange={setCode}
+                           disabled={verifyMutation.isPending}
+                           containerClassName="justify-center"
+                        >
+                           <InputOTPGroup>
+                              {Array.from({ length: 6 }).map((_, index) => (
+                                 <InputOTPSlot key={index} index={index} />
+                              ))}
+                           </InputOTPGroup>
+                        </InputOTP>
+                        <div className="flex flex-col gap-2">
+                           <Label htmlFor="security-setup-password">{t('settings.security.newPassword')}</Label>
+                           <Input
+                              id="security-setup-password"
+                              type="password"
+                              value={password}
+                              autoComplete="new-password"
+                              minLength={10}
+                              maxLength={128}
+                              disabled={pending}
+                              onChange={(event) => setPassword(event.target.value)}
+                           />
+                           <p className="text-muted-foreground text-xs">{t('login.password.passwordHelp')}</p>
+                        </div>
+                        <Button type="submit" disabled={completeDisabled} className="w-fit cursor-pointer">
+                           {verifyMutation.isPending ? (
+                              <Loader2 data-icon="inline-start" className="animate-spin" />
+                           ) : (
+                              <ShieldCheck data-icon="inline-start" />
+                           )}
+                           {t('settings.security.setPasswordSubmit')}
+                        </Button>
+                     </form>
+                  )}
+               </div>
+            </CollapsibleContent>
+         </Collapsible>
+      </div>
    );
 }
 
@@ -238,11 +248,15 @@ function ChangePasswordRow() {
    }
 
    return (
-      <Collapsible open={open} onOpenChange={setOpen} className="border-border/70 border-b pb-2">
-         <CollapsibleTrigger asChild>
-            <button
-               type="button"
-               className="hover:bg-accent/30 -mx-3 flex w-[calc(100%+1.5rem)] items-center justify-between gap-4 rounded-md px-3 py-3 text-left transition-colors"
+      <div className="border-border/70 border-b pb-2">
+         <Collapsible open={open} onOpenChange={setOpen}>
+            <CollapsibleTrigger
+               render={
+                  <button
+                     type="button"
+                     className="hover:bg-accent/30 -mx-3 flex w-[calc(100%+1.5rem)] items-center justify-between gap-4 rounded-md px-3 py-3 text-left transition-colors"
+                  />
+               }
             >
                <div className="flex min-w-0 gap-4">
                   <span className={iconClass}>
@@ -254,106 +268,108 @@ function ChangePasswordRow() {
                   </div>
                </div>
                <ChevronRight className={cn('text-muted-foreground size-4 shrink-0 transition-transform', open && 'rotate-90')} aria-hidden />
-            </button>
-         </CollapsibleTrigger>
-         <CollapsibleContent className="data-[state=closed]:animate-collapsible-up data-[state=open]:animate-collapsible-down overflow-hidden">
-            <form className="flex max-w-xl flex-col gap-3 px-1 pt-2 pb-3" onSubmit={submit}>
-               <div className="flex flex-col gap-2">
-                  <div className="flex items-center justify-between gap-3">
-                     <Label htmlFor="security-current-password">{t('settings.security.currentPassword')}</Label>
-                     <loginRoute.Link
-                        search={{ mode: 'password-reset', redirectTo: settingsAccountRoute.id }}
-                        className="text-muted-foreground hover:text-foreground text-xs underline-offset-4 hover:underline"
-                     >
-                        {t('settings.security.forgotPassword')}
-                     </loginRoute.Link>
+            </CollapsibleTrigger>
+            <CollapsibleContent animated>
+               <form className="flex max-w-xl flex-col gap-3 px-1 pt-2 pb-3" onSubmit={submit}>
+                  <div className="flex flex-col gap-2">
+                     <div className="flex items-center justify-between gap-3">
+                        <Label htmlFor="security-current-password">{t('settings.security.currentPassword')}</Label>
+                        <loginRoute.Link
+                           search={{ mode: 'password-reset', redirectTo: settingsAccountRoute.id }}
+                           className="text-muted-foreground hover:text-foreground text-xs underline-offset-4 hover:underline"
+                        >
+                           {t('settings.security.forgotPassword')}
+                        </loginRoute.Link>
+                     </div>
+                     <Input
+                        id="security-current-password"
+                        type="password"
+                        value={currentPassword}
+                        autoComplete="current-password"
+                        disabled={pending}
+                        onChange={(event) => setCurrentPassword(event.target.value)}
+                     />
                   </div>
-                  <Input
-                     id="security-current-password"
-                     type="password"
-                     value={currentPassword}
-                     autoComplete="current-password"
-                     disabled={pending}
-                     onChange={(event) => setCurrentPassword(event.target.value)}
-                  />
-               </div>
-               <div className="flex flex-col gap-2">
-                  <Label htmlFor="security-new-password">{t('settings.security.newPassword')}</Label>
-                  <Input
-                     id="security-new-password"
-                     type="password"
-                     value={newPassword}
-                     autoComplete="new-password"
-                     minLength={10}
-                     maxLength={128}
-                     disabled={pending}
-                     onChange={(event) => setNewPassword(event.target.value)}
-                  />
-                  <p className="text-muted-foreground text-xs">{t('login.password.passwordHelp')}</p>
-               </div>
-               <Button type="submit" disabled={saveDisabled} className="w-fit cursor-pointer">
-                  {pending ? <Loader2 data-icon="inline-start" className="animate-spin" /> : <Save data-icon="inline-start" />}
-                  {t('common.save')}
-               </Button>
-            </form>
-         </CollapsibleContent>
-      </Collapsible>
+                  <div className="flex flex-col gap-2">
+                     <Label htmlFor="security-new-password">{t('settings.security.newPassword')}</Label>
+                     <Input
+                        id="security-new-password"
+                        type="password"
+                        value={newPassword}
+                        autoComplete="new-password"
+                        minLength={10}
+                        maxLength={128}
+                        disabled={pending}
+                        onChange={(event) => setNewPassword(event.target.value)}
+                     />
+                     <p className="text-muted-foreground text-xs">{t('login.password.passwordHelp')}</p>
+                  </div>
+                  <Button type="submit" disabled={saveDisabled} className="w-fit cursor-pointer">
+                     {pending ? <Loader2 data-icon="inline-start" className="animate-spin" /> : <Save data-icon="inline-start" />}
+                     {t('common.save')}
+                  </Button>
+               </form>
+            </CollapsibleContent>
+         </Collapsible>
+      </div>
    );
 }
+
+type PasskeyDialogState = { mode: 'rename'; passkey: PasskeySummary; label: string } | { mode: 'delete'; passkey: PasskeySummary } | null;
 
 function PasskeysRow({ passkeys }: { passkeys: PasskeySummary[] }) {
    const t = useTranslations();
    const router = useRouter();
    const mutation = useActionMutation();
-   const [addPending, setAddPending] = useState(false);
-   const [renameTarget, setRenameTarget] = useState<PasskeySummary | null>(null);
-   const [renameValue, setRenameValue] = useState('');
-   const [deleteTarget, setDeleteTarget] = useState<PasskeySummary | null>(null);
+   const [dialog, setDialog] = useState<PasskeyDialogState>(null);
 
-   const addPasskey = async () => {
-      setAddPending(true);
-      const result = await Result.tryPromise(async () => {
+   const addPasskeyMutation = useMutation({
+      mutationFn: async () => {
          const options = unwrapAction(await getPasskeyRegistrationOptions());
          const response = await startRegistration({ optionsJSON: options });
          unwrapAction(await verifyPasskeyRegistration({ response }));
-      });
-
-      if (Result.isOk(result)) {
+      },
+      onSuccess: () => {
          toast.success(t('settings.security.passkeyAdded'));
          void router.invalidate();
-      } else if (!(result.error instanceof Error) || result.error.name !== 'NotAllowedError') {
+      },
+      onError: (error) => {
          // user dismissing the browser prompt is not an error
-         toast.error(t('settings.security.passkeyAddFailed'), { description: result.error instanceof Error ? result.error.message : undefined });
-      }
+         if (error.name === 'NotAllowedError') {
+            return;
+         }
 
-      setAddPending(false);
-   };
+         toast.error(t('settings.security.passkeyAddFailed'), { description: error.message });
+      }
+   });
 
    const submitRename = () => {
-      if (!renameTarget || !renameValue.trim()) {
+      if (dialog?.mode !== 'rename' || !dialog.label.trim()) {
          return;
       }
 
+      const { passkey, label } = dialog;
       mutation.runKeyed(
          'passkey-rename',
-         () => renamePasskey(renameTarget.id, renameValue.trim()),
+         () => renamePasskey(passkey.id, label.trim()),
          t('settings.security.passkeyRenamed'),
          t('settings.security.passkeyRenameFailed'),
-         () => setRenameTarget(null)
+         () => setDialog(null)
       );
    };
 
    const submitDelete = () => {
-      if (!deleteTarget) {
+      if (dialog?.mode !== 'delete') {
          return;
       }
 
+      const { passkey } = dialog;
       mutation.runKeyed(
          'passkey-delete',
-         () => deletePasskey(deleteTarget.id),
+         () => deletePasskey(passkey.id),
          t('settings.security.passkeyDeleted'),
          t('settings.security.passkeyDeleteFailed'),
-         () => setDeleteTarget(null)
+         () => setDialog(null)
       );
    };
 
@@ -370,8 +386,14 @@ function PasskeysRow({ passkeys }: { passkeys: PasskeySummary[] }) {
                      <p className="text-muted-foreground text-sm">{t('settings.security.passkeysHelper')}</p>
                   </div>
                </div>
-               <Button type="button" variant="outline" disabled={addPending} onClick={() => void addPasskey()} className="w-fit cursor-pointer">
-                  {addPending ? <Loader2 data-icon="inline-start" className="animate-spin" /> : <Plus data-icon="inline-start" />}
+               <Button
+                  type="button"
+                  variant="outline"
+                  disabled={addPasskeyMutation.isPending}
+                  onClick={() => addPasskeyMutation.mutate()}
+                  className="w-fit cursor-pointer"
+               >
+                  {addPasskeyMutation.isPending ? <Loader2 data-icon="inline-start" className="animate-spin" /> : <Plus data-icon="inline-start" />}
                   {t('settings.security.addPasskey')}
                </Button>
             </div>
@@ -401,21 +423,18 @@ function PasskeysRow({ passkeys }: { passkeys: PasskeySummary[] }) {
                               variant="ghost"
                               size="icon-sm"
                               aria-label={t('settings.security.renamePasskey')}
-                              onClick={() => {
-                                 setRenameTarget(passkey);
-                                 setRenameValue(passkey.label);
-                              }}
+                              onClick={() => setDialog({ mode: 'rename', passkey, label: passkey.label })}
                               className="cursor-pointer"
                            >
                               <Pencil data-icon />
                            </Button>
                            <Button
                               type="button"
-                              variant="ghost"
+                              variant="destructive-ghost"
                               size="icon-sm"
                               aria-label={t('settings.security.deletePasskey')}
-                              onClick={() => setDeleteTarget(passkey)}
-                              className="text-destructive hover:text-destructive cursor-pointer"
+                              onClick={() => setDialog({ mode: 'delete', passkey })}
+                              className="cursor-pointer"
                            >
                               <Trash2 data-icon />
                            </Button>
@@ -427,26 +446,26 @@ function PasskeysRow({ passkeys }: { passkeys: PasskeySummary[] }) {
          </div>
 
          <ConfirmDialog
-            open={renameTarget !== null}
-            onOpenChangeAction={(open) => !open && setRenameTarget(null)}
+            open={dialog?.mode === 'rename'}
+            onOpenChangeAction={(open) => !open && setDialog(null)}
             title={t('settings.security.renamePasskey')}
             description={t('settings.security.renamePasskeyDesc')}
             confirmLabel={t('common.save')}
             pending={mutation.isPendingKey('passkey-rename')}
             textInput={{
                label: t('settings.security.passkeyLabel'),
-               value: renameValue,
-               onValueChangeAction: setRenameValue,
+               value: dialog?.mode === 'rename' ? dialog.label : '',
+               onValueChangeAction: (label) => setDialog((current) => (current?.mode === 'rename' ? { ...current, label } : current)),
                required: true
             }}
             onConfirmAction={submitRename}
          />
 
          <ConfirmDialog
-            open={deleteTarget !== null}
-            onOpenChangeAction={(open) => !open && setDeleteTarget(null)}
+            open={dialog?.mode === 'delete'}
+            onOpenChangeAction={(open) => !open && setDialog(null)}
             title={t('settings.security.deletePasskey')}
-            description={t('settings.security.deletePasskeyDesc', { label: deleteTarget?.label ?? '' })}
+            description={t('settings.security.deletePasskeyDesc', { label: dialog?.mode === 'delete' ? dialog.passkey.label : '' })}
             confirmLabel={t('settings.security.deletePasskey')}
             pending={mutation.isPendingKey('passkey-delete')}
             variant="destructive"
@@ -489,9 +508,7 @@ function DeviceLoginRow() {
                   <DeviceCodePanel
                      autoStart
                      onStartErrorAction={(error) => {
-                        toast.error(t('settings.security.deviceCodeFailed'), {
-                           description: error instanceof Error ? error.message : undefined
-                        });
+                        toast.error(t('settings.security.deviceCodeFailed'), { description: error.message });
                         setDialogOpen(false);
                      }}
                   />

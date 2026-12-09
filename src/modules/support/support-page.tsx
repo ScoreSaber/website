@@ -25,7 +25,7 @@ import {
 import { useTranslations } from 'use-intl';
 
 import { Button } from '@/components/ui/button';
-import { Card } from '@/components/ui/card';
+import { Card, CardContent } from '@/components/ui/card';
 import { Separator } from '@/components/ui/separator';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 
@@ -35,9 +35,6 @@ import { Image } from '@/shared/components/image';
 import { cn } from '@/shared/format/helpers';
 
 const PATREON_URL = 'https://patreon.com/scoresaber/membership';
-
-const SUPPORTER_ACCENT = 'var(--role-supporter)';
-const PP_FARMER_ACCENT = 'var(--score-pp)';
 
 const routeApi = getRouteApi('/support');
 const connectionsRoute = getRouteApi('/settings/connections');
@@ -63,7 +60,7 @@ function SupportHero() {
 
    return (
       <section className="flex flex-col items-center gap-6 pt-6 text-center">
-         <Image src="/scoresaber.svg" alt={t('logoAlt')} width={76} height={76} priority className="drop-shadow-[0_14px_36px_hsl(0_0%_0%/0.6)]" />
+         <Image src="/scoresaber.svg" alt={t('logoAlt')} width={76} height={76} priority className="drop-shadow-2xl" />
          <div className="flex flex-col gap-4">
             <h1 className="text-3xl font-bold tracking-tight text-balance sm:text-4xl md:text-5xl">{t('title')}</h1>
             <p className="text-muted-foreground mx-auto max-w-2xl text-base leading-relaxed text-pretty sm:text-lg">{t('subtitle')}</p>
@@ -78,11 +75,9 @@ function SupportCta({ showConnect = true }: { showConnect?: boolean }) {
 
    return (
       <div className="flex flex-col items-center gap-3">
-         <Button asChild size="lg" className="cursor-pointer">
-            <a href={PATREON_URL} target="_blank" rel="noreferrer">
-               <Icons.patreon className="size-4 fill-current" aria-hidden />
-               {t('supportCta')}
-            </a>
+         <Button size="lg" nativeButton={false} className="cursor-pointer" render={<a href={PATREON_URL} target="_blank" rel="noreferrer" />}>
+            <Icons.patreon className="size-4 fill-current" aria-hidden />
+            {t('supportCta')}
          </Button>
          {showConnect ? (
             <p className="text-muted-foreground text-sm">
@@ -132,14 +127,18 @@ function ReasonCard({ reason, className }: { reason: Perk; className?: string })
    const { Icon } = reason;
 
    return (
-      <Card variant="settings" className={cn('flex flex-row items-center gap-4 border-white/10 p-5', className)}>
-         <span className="bg-primary/10 text-primary flex size-11 shrink-0 items-center justify-center rounded-lg">
-            <Icon className="size-5" aria-hidden />
-         </span>
-         <div className="flex flex-col gap-1">
-            <h3 className="font-semibold tracking-tight">{reason.title}</h3>
-            <p className="text-muted-foreground text-sm leading-relaxed text-pretty">{reason.description}</p>
-         </div>
+      <Card variant="settings" size="sm" className={className}>
+         <CardContent>
+            <div className="flex items-center gap-4">
+               <span className="bg-primary/10 text-primary flex size-11 shrink-0 items-center justify-center rounded-lg">
+                  <Icon className="size-5" aria-hidden />
+               </span>
+               <div className="flex flex-col gap-1">
+                  <h3 className="font-semibold tracking-tight">{reason.title}</h3>
+                  <p className="text-muted-foreground text-sm leading-relaxed text-pretty">{reason.description}</p>
+               </div>
+            </div>
+         </CardContent>
       </Card>
    );
 }
@@ -176,7 +175,7 @@ function SupportTiers() {
                name={t('tiers.supporter.name')}
                subtitle={supporterPrice}
                TierIcon={Star}
-               accent={SUPPORTER_ACCENT}
+               accentClassName="text-role-supporter"
                perks={supporterPerks}
                align="end"
                className="md:flex-1 md:pr-4"
@@ -187,7 +186,7 @@ function SupportTiers() {
                subtitle={ppFarmerPrice}
                TierIcon={Crown}
                tierIconClassName="-translate-y-px"
-               accent={PP_FARMER_ACCENT}
+               accentClassName="text-score-pp"
                perks={ppFarmerPerks}
                inheritsLabel={t('tiers.everythingIn')}
                className="md:flex-1 md:pl-4"
@@ -202,7 +201,7 @@ type TierColumnProps = {
    name: string;
    TierIcon: LucideIcon;
    tierIconClassName?: string;
-   accent: string;
+   accentClassName: string;
    perks: Perk[];
    subtitle?: string;
    inheritsLabel?: string;
@@ -210,7 +209,17 @@ type TierColumnProps = {
    className?: string;
 };
 
-function TierColumn({ name, TierIcon, tierIconClassName, accent, perks, subtitle, inheritsLabel, align = 'start', className }: TierColumnProps) {
+function TierColumn({
+   name,
+   TierIcon,
+   tierIconClassName,
+   accentClassName,
+   perks,
+   subtitle,
+   inheritsLabel,
+   align = 'start',
+   className
+}: TierColumnProps) {
    return (
       <div className={className}>
          <div
@@ -220,7 +229,7 @@ function TierColumn({ name, TierIcon, tierIconClassName, accent, perks, subtitle
             )}
          >
             <div className={cn('flex min-w-0 flex-col items-center justify-center gap-3', align === 'end' ? 'md:flex-row-reverse' : 'md:flex-row')}>
-               <TierIcon className={cn('size-6', tierIconClassName)} style={{ color: accent }} aria-hidden />
+               <TierIcon className={cn('size-6', accentClassName, tierIconClassName)} aria-hidden />
                <div className={cn('flex min-w-0 flex-col items-center gap-0.5', align === 'end' ? 'md:items-end' : 'md:items-start')}>
                   <h3
                      className={cn(
@@ -229,14 +238,14 @@ function TierColumn({ name, TierIcon, tierIconClassName, accent, perks, subtitle
                      )}
                   >
                      <span>{name}</span>
-                     {inheritsLabel ? <span className="text-muted-foreground/70 text-[0.6875rem] font-normal">{inheritsLabel}</span> : null}
+                     {inheritsLabel ? <span className="text-muted-foreground/70 text-2xs font-normal">{inheritsLabel}</span> : null}
                   </h3>
                   {subtitle ? <p className="text-muted-foreground/70 text-xs leading-none font-medium">{subtitle}</p> : null}
                </div>
             </div>
             <ul className={cn('flex w-full flex-col items-center gap-4', align === 'end' ? 'md:items-end' : 'md:items-start')}>
                {perks.map((perk) => (
-                  <PerkRow key={perk.title} perk={perk} accent={accent} align={align} />
+                  <PerkRow key={perk.title} perk={perk} accentClassName={accentClassName} align={align} />
                ))}
             </ul>
          </div>
@@ -244,9 +253,19 @@ function TierColumn({ name, TierIcon, tierIconClassName, accent, perks, subtitle
    );
 }
 
-function PerkRow({ perk, accent, align }: { perk: Perk; accent: string; align: 'start' | 'end' }) {
+function PerkRow({ perk, accentClassName, align }: { perk: Perk; accentClassName: string; align: 'start' | 'end' }) {
    const { Icon } = perk;
    const [descriptionOpen, setDescriptionOpen] = useState(false);
+   const descriptionTrigger = perk.description ? (
+      <button
+         type="button"
+         className="text-muted-foreground hover:text-foreground focus-visible:ring-ring inline-flex size-4 cursor-default items-center justify-center rounded-full transition-colors focus-visible:ring-2 focus-visible:outline-none"
+         aria-label={perk.description}
+         onClick={() => setDescriptionOpen((current) => !current)}
+      >
+         <Info className="size-3.5" aria-hidden />
+      </button>
+   ) : null;
 
    return (
       <li
@@ -256,7 +275,7 @@ function PerkRow({ perk, accent, align }: { perk: Perk; accent: string; align: '
          )}
       >
          <span className="flex size-6 shrink-0 items-start justify-center pt-0.5">
-            <Icon className="size-4" style={{ color: accent }} aria-hidden />
+            <Icon className={cn('size-4', accentClassName)} aria-hidden />
          </span>
          <div className={cn('flex min-w-0 flex-col items-center gap-0.5', align === 'end' ? 'md:items-end' : 'md:items-start')}>
             <span
@@ -266,18 +285,9 @@ function PerkRow({ perk, accent, align }: { perk: Perk; accent: string; align: '
                )}
             >
                <span>{perk.title}</span>
-               {perk.description ? (
+               {perk.description && descriptionTrigger ? (
                   <Tooltip open={descriptionOpen} onOpenChange={setDescriptionOpen}>
-                     <TooltipTrigger asChild>
-                        <button
-                           type="button"
-                           className="text-muted-foreground hover:text-foreground focus-visible:ring-ring inline-flex size-4 cursor-default items-center justify-center rounded-full transition-colors focus-visible:ring-2 focus-visible:outline-none"
-                           aria-label={perk.description}
-                           onClick={() => setDescriptionOpen((current) => !current)}
-                        >
-                           <Info className="size-3.5" aria-hidden />
-                        </button>
-                     </TooltipTrigger>
+                     <TooltipTrigger render={descriptionTrigger} />
                      <TooltipContent side="bottom" sideOffset={6} className="max-w-64 text-center">
                         <p>{perk.description}</p>
                      </TooltipContent>

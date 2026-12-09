@@ -18,7 +18,7 @@ const sitemapPaths = [
 export const Route = createFileRoute('/sitemap.xml')({
    server: {
       handlers: {
-         GET: () => getSitemapXml()
+         GET: getSitemapXml
       }
    }
 });

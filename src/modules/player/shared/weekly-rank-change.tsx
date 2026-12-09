@@ -15,17 +15,19 @@ export function WeeklyRankChange({ change, className }: { change: number | null;
 
    return (
       <Tooltip>
-         <TooltipTrigger asChild>
-            <span
-               className={cn(
-                  'inline-flex items-center gap-0.5 align-middle text-xs leading-none font-semibold tabular-nums',
-                  climbed ? 'text-status-success' : 'text-status-error',
-                  className
-               )}
-            >
-               <Icon className="size-2.5 shrink-0" aria-hidden />
-               {formatNumber(Math.abs(change))}
-            </span>
+         <TooltipTrigger
+            render={
+               <span
+                  className={cn(
+                     'inline-flex items-center gap-0.5 align-middle text-xs leading-none font-semibold tabular-nums',
+                     climbed ? 'text-status-success' : 'text-status-error',
+                     className
+                  )}
+               />
+            }
+         >
+            <Icon className="size-2.5 shrink-0" aria-hidden />
+            {formatNumber(Math.abs(change))}
          </TooltipTrigger>
          <TooltipContent>{t('player.weeklyRankChangeTooltip')}</TooltipContent>
       </Tooltip>

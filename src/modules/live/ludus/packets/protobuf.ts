@@ -4,8 +4,7 @@ import { Result } from 'better-result';
 import {
    LiveChatMessageKind,
    LiveChatMessageRequestSchema,
-   type LiveChatMessage,
-   type LiveChatSnapshot
+   type LiveChatMessage
 } from '@/modules/live/ludus/generated/proto/scoresaber/live/v1/chat_pb';
 import { LudusCommandType, type PromptResponse, type ServerCommand } from '@/modules/live/ludus/generated/proto/scoresaber/live/v1/commands_pb';
 import {
@@ -17,28 +16,9 @@ import {
 } from '@/modules/live/ludus/generated/proto/scoresaber/live/v1/common_pb';
 import { LudusEnvelopeSchema, type LudusEnvelope as ProtoLudusEnvelope } from '@/modules/live/ludus/generated/proto/scoresaber/live/v1/ludus_pb';
 import { ReplayStreamState } from '@/modules/live/ludus/generated/proto/scoresaber/live/v1/replay_stream_pb';
-import {
-   FollowRoomRequestSchema,
-   LudusRoomContextType,
-   type RoomContextUpdated
-} from '@/modules/live/ludus/generated/proto/scoresaber/live/v1/room_actions_pb';
-import {
-   LivePlaybackPolicy,
-   type LivePlaybackBuffer,
-   type LiveMatchRoomState,
-   type LiveRoomReplayState,
-   type LiveRoomStreamSnapshot,
-   type LiveTournamentStreamSnapshot,
-   type RoomSnapshot
-} from '@/modules/live/ludus/generated/proto/scoresaber/live/v1/room_state_pb';
-import {
-   ConnectRequestSchema,
-   HeartbeatSchema,
-   SetClientTypeRequestSchema,
-   type ConnectAccepted,
-   type ErrorResponse,
-   type ReconnectRequested
-} from '@/modules/live/ludus/generated/proto/scoresaber/live/v1/session_pb';
+import { FollowRoomRequestSchema, LudusRoomContextType } from '@/modules/live/ludus/generated/proto/scoresaber/live/v1/room_actions_pb';
+import type { LiveMatchRoomState, LiveRoomReplayState } from '@/modules/live/ludus/generated/proto/scoresaber/live/v1/room_state_pb';
+import { ConnectRequestSchema, HeartbeatSchema } from '@/modules/live/ludus/generated/proto/scoresaber/live/v1/session_pb';
 
 const protocolVersion = 1;
 
@@ -46,86 +26,28 @@ export type LudusClientKind = 'ORGANIZER' | 'SPECTATOR' | 'WEBSITE' | 'CASTER';
 export type LudusRoomContext = 'CORE' | 'PUBLIC_PRESENCE' | 'TOURNAMENT';
 
 export type LudusEnvelope =
-   | {
-        type: 'CONNECT_ACCEPTED';
-        connectionId: string;
-        roomContext: LudusRoomContext;
-        tournamentId: string;
-        currentMatchId: string;
-        clientType: LudusClientKind | 'UNSPECIFIED';
-        heartbeatIntervalMs: number;
-     }
-   | {
-        type: 'ROOM_CONTEXT_UPDATED';
-        roomContext: LudusRoomContext;
-        tournamentId: string;
-        currentMatchId: string;
-        clientType: LudusClientKind | 'UNSPECIFIED';
-     }
-   | {
-        type: 'RECONNECT_REQUESTED';
-        websocketUrl: string;
-        reason: string;
-        retryAfterMs: number;
-     }
-   | {
-        type: 'ROOM_SNAPSHOT';
-        rooms: LudusRoomState[];
-     }
-   | {
-        type: 'STREAM_SNAPSHOT';
-        snapshot: LudusStreamSnapshot;
-     }
-   | {
-        type: 'START_MAP_COMMAND';
-        command: LudusStartMapCommand;
-     }
-   | {
-        type: 'RETURN_TO_MENU_COMMAND';
-        matchId: string;
-     }
-   | {
-        type: 'PROMPT_RESPONSE';
-        response: LudusPromptResponse;
-     }
-   | {
-        type: 'CHAT_MESSAGE';
-        message: LudusChatMessage;
-     }
-   | {
-        type: 'CHAT_SNAPSHOT';
-        tournamentId: string;
-        matchId: string;
-        messages: LudusChatMessage[];
-     }
-   | {
-        type: 'ERROR';
-        code: string;
-        message: string;
-        retryable: boolean;
-     }
-   | {
-        type: 'UNKNOWN';
-        label: string;
-     };
+   | { type: 'CONNECT_ACCEPTED'; heartbeatIntervalMs: number }
+   | { type: 'RECONNECT_REQUESTED'; websocketUrl: string; retryAfterMs: number }
+   | { type: 'ROOM_SNAPSHOT'; rooms: LudusRoomState[] }
+   | { type: 'STREAM_SNAPSHOT'; rooms: LudusRoomState[]; scores: LudusReplayScore[] }
+   | { type: 'START_MAP_COMMAND'; command: LudusStartMapCommand }
+   | { type: 'RETURN_TO_MENU_COMMAND'; matchId: string }
+   | { type: 'PROMPT_RESPONSE'; response: LudusPromptResponse }
+   | { type: 'CHAT_MESSAGE'; message: LudusChatMessage }
+   | { type: 'CHAT_SNAPSHOT'; matchId: string; messages: LudusChatMessage[] }
+   | { type: 'ERROR'; message: string; retryable: boolean };
 
 export type LudusRoomState = {
    matchId: string;
    roomId: string;
-   playStatus: LudusRoomPlayStatus;
+   playing: boolean;
    loadedSong: boolean;
-   loadedSongHash: string;
    loadedSongName: string;
    playerIds: string[];
    playerStates: LudusRoomPlayerState[];
-   viewerCount: number;
-   viewers: LudusRoomViewerState[];
 };
 
-export type LudusRoomPlayStatus = 'IDLE' | 'PLAYING';
-
 export type LudusStartMapCommand = {
-   commandId: string;
    matchId: string;
    startTimeUnixMs: number;
    countdownMs: number;
@@ -141,11 +63,6 @@ export type LudusRoomPlayerState = {
    errorMessage: string;
 };
 
-export type LudusRoomViewerState = {
-   playerId: string;
-   clientType: LudusClientKind | 'UNSPECIFIED';
-};
-
 export type LudusReplayScore = {
    matchId: string;
    playerId: string;
@@ -155,33 +72,11 @@ export type LudusReplayScore = {
    accuracy: number | null;
    combo: number | null;
    notesMissed: number;
-   fullCombo: boolean;
    songPositionMs: number;
    sourceStreamId: string;
    sourceSequence: string;
    sourceServerTimeUnixMs: number;
    sourceReceivedAtUnixMs: number;
-};
-
-export type LudusStreamSnapshot = {
-   tournamentId: string;
-   sequence: string;
-   serverTimeUnixMs: number;
-   rooms: LudusRoomStreamSnapshot[];
-};
-
-export type LudusRoomStreamSnapshot = {
-   room: LudusRoomState;
-   scores: LudusReplayScore[];
-   liveEdgeSongTimeMs: number;
-   playbackBuffer: LudusPlaybackBuffer | null;
-};
-
-export type LudusPlaybackBuffer = {
-   policy: 'LOW_LATENCY' | 'SYNCED_ROOM' | 'UNKNOWN';
-   recommendedDelayMs: number;
-   minDelayMs: number;
-   maxDelayMs: number;
 };
 
 export type LudusPromptResponse = {
@@ -195,35 +90,14 @@ export type LudusPromptResponse = {
 
 export type LudusChatMessage = {
    messageId: string;
-   tournamentId: string;
    matchId: string;
-   roomId: string;
-   senderConnectionId: string;
    senderPlayerId: string;
    senderDisplayName: string;
-   senderClientType: LudusClientKind | 'UNSPECIFIED';
    kind: 'CHAT' | 'LOG' | 'SYSTEM' | 'UNKNOWN';
    text: string;
    createdAtUnixMs: number;
    roomSequence: string;
 };
-
-type ProtoEnvelopeBody = ProtoLudusEnvelope['body'];
-type ServerCommandDecoder = (command: ServerCommand) => LudusEnvelope;
-
-const unknownEnvelope: LudusEnvelope = {
-   type: 'UNKNOWN',
-   label: 'unknown ludus frame'
-};
-const unknownCommandEnvelope: LudusEnvelope = {
-   type: 'UNKNOWN',
-   label: 'unknown ludus command'
-};
-
-const serverCommandDecoders = new Map<LudusCommandType, ServerCommandDecoder>([
-   [LudusCommandType.START_MAP, decodeStartMapCommand],
-   [LudusCommandType.RETURN_TO_MENU, decodeReturnToMenuCommand]
-]);
 
 const replayStreamStates = new Map<ReplayStreamState, LudusReplayScore['streamState']>([
    [ReplayStreamState.STARTING, 'STARTING'],
@@ -232,11 +106,6 @@ const replayStreamStates = new Map<ReplayStreamState, LudusReplayScore['streamSt
    [ReplayStreamState.RESUMING, 'RESUMING'],
    [ReplayStreamState.ENDED, 'ENDED'],
    [ReplayStreamState.FAILED, 'FAILED']
-]);
-
-const playbackPolicies = new Map<LivePlaybackPolicy, LudusPlaybackBuffer['policy']>([
-   [LivePlaybackPolicy.LOW_LATENCY, 'LOW_LATENCY'],
-   [LivePlaybackPolicy.SYNCED_ROOM, 'SYNCED_ROOM']
 ]);
 
 const playStates = new Map<LudusPlayState, LudusRoomPlayerState['playState']>([
@@ -255,6 +124,25 @@ const downloadStates = new Map<LudusDownloadState, LudusRoomPlayerState['downloa
    [LudusDownloadState.DOWNLOADED, 'DOWNLOADED'],
    [LudusDownloadState.ERROR, 'ERROR']
 ]);
+
+const chatMessageKinds = new Map<LiveChatMessageKind, LudusChatMessage['kind']>([
+   [LiveChatMessageKind.CHAT, 'CHAT'],
+   [LiveChatMessageKind.LOG, 'LOG'],
+   [LiveChatMessageKind.SYSTEM, 'SYSTEM']
+]);
+
+const clientTypes = {
+   ORGANIZER: LudusClientType.ORGANIZER,
+   SPECTATOR: LudusClientType.SPECTATOR,
+   WEBSITE: LudusClientType.WEBSITE,
+   CASTER: LudusClientType.CASTER
+};
+
+const roomContexts = {
+   CORE: LudusRoomContextType.CORE,
+   PUBLIC_PRESENCE: LudusRoomContextType.PUBLIC_PRESENCE,
+   TOURNAMENT: LudusRoomContextType.TOURNAMENT
+};
 
 export function getLudusWebSocketUrl(baseUrl: string | null | undefined) {
    if (!baseUrl || !URL.canParse(baseUrl)) return null;
@@ -287,187 +175,83 @@ export function encodeConnectEnvelope(input: {
          tournamentId: input.tournamentId,
          platform: LivePlayerPlatform.UNSPECIFIED,
          playerId: input.playerId,
-         clientType: ludusClientTypeValue(input.clientType),
-         initialRoomContext: ludusRoomContextValue(input.roomContext)
+         clientType: clientTypes[input.clientType],
+         initialRoomContext: roomContexts[input.roomContext]
       })
    });
 }
 
-export function encodeHeartbeatEnvelope(lastReceivedSequence: string) {
-   return encodeLudusEnvelope({
-      case: 'heartbeat',
-      value: create(HeartbeatSchema, {
-         lastReceivedSequence: BigInt(lastReceivedSequence || '0')
-      })
-   });
-}
-
-export function encodeSetClientTypeEnvelope(clientType: LudusClientKind) {
-   return encodeLudusEnvelope({
-      case: 'setClientTypeRequest',
-      value: create(SetClientTypeRequestSchema, {
-         clientType: ludusClientTypeValue(clientType)
-      })
-   });
+export function encodeHeartbeatEnvelope() {
+   return encodeLudusEnvelope({ case: 'heartbeat', value: create(HeartbeatSchema, { lastReceivedSequence: 0n }) });
 }
 
 export function encodeFollowRoomEnvelope(matchId: string) {
-   return encodeLudusEnvelope({
-      case: 'followRoomRequest',
-      value: create(FollowRoomRequestSchema, {
-         matchId
-      })
-   });
+   return encodeLudusEnvelope({ case: 'followRoomRequest', value: create(FollowRoomRequestSchema, { matchId }) });
 }
 
 export function encodeChatMessageEnvelope(input: { matchId: string; text: string; senderDisplayName?: string }) {
-   return encodeLudusEnvelope({
-      case: 'chatMessageRequest',
-      value: create(LiveChatMessageRequestSchema, {
-         matchId: input.matchId,
-         text: input.text,
-         senderDisplayName: input.senderDisplayName
-      })
-   });
+   return encodeLudusEnvelope({ case: 'chatMessageRequest', value: create(LiveChatMessageRequestSchema, input) });
 }
 
-export function decodeLudusEnvelope(bytes: ArrayBuffer) {
+export function decodeLudusEnvelope(bytes: ArrayBuffer): LudusEnvelope | null {
    const envelope = Result.unwrapOr(
       Result.try(() => fromBinary(LudusEnvelopeSchema, new Uint8Array(bytes))),
       null
    );
-   if (!envelope) return null;
+   const body = envelope?.body;
 
-   return decodeEnvelopeBody(envelope.body);
-}
-
-function decodeEnvelopeBody(body: ProtoEnvelopeBody): LudusEnvelope {
-   switch (body.case) {
+   switch (body?.case) {
       case 'connectAccepted':
-         return decodeConnectAcceptedEnvelope(body.value);
-      case 'roomContextUpdated':
-         return decodeRoomContextUpdatedEnvelope(body.value);
+         return { type: 'CONNECT_ACCEPTED', heartbeatIntervalMs: body.value.heartbeatIntervalMs };
+      case 'reconnectRequested':
+         return {
+            type: 'RECONNECT_REQUESTED',
+            websocketUrl: getLudusWebSocketUrl(body.value.websocketUrl) ?? body.value.websocketUrl,
+            retryAfterMs: body.value.retryAfterMs
+         };
       case 'serverCommand':
          return decodeServerCommand(body.value);
       case 'roomSnapshot':
-         return decodeRoomSnapshotEnvelope(body.value);
-      case 'streamSnapshot':
-         return decodeStreamSnapshotEnvelope(body.value);
-      case 'reconnectRequested':
-         return decodeReconnectRequestedEnvelope(body.value);
-      case 'error':
-         return decodeErrorEnvelope(body.value);
+         return { type: 'ROOM_SNAPSHOT', rooms: body.value.rooms.map(decodeRoomState) };
+      case 'streamSnapshot': {
+         const receivedAtUnixMs = Date.now();
+         const rooms = body.value.rooms.flatMap((snapshot) => {
+            if (!snapshot.room) return [];
+            const room = decodeRoomState(snapshot.room);
+            return [{ room, scores: snapshot.replayStates.map((state) => decodeReplayState(room.matchId, state, receivedAtUnixMs)) }];
+         });
+         return { type: 'STREAM_SNAPSHOT', rooms: rooms.map(({ room }) => room), scores: rooms.flatMap(({ scores }) => scores) };
+      }
       case 'promptResponse':
-         return decodePromptResponseEnvelope(body.value);
+         return { type: 'PROMPT_RESPONSE', response: decodePromptResponse(body.value) };
       case 'chatMessage':
-         return decodeChatMessageEnvelope(body.value);
+         return { type: 'CHAT_MESSAGE', message: decodeChatMessage(body.value) };
       case 'chatSnapshot':
-         return decodeChatSnapshotEnvelope(body.value);
+         return { type: 'CHAT_SNAPSHOT', matchId: body.value.matchId, messages: body.value.messages.map(decodeChatMessage) };
+      case 'error':
+         return { type: 'ERROR', message: body.value.message || body.value.code, retryable: body.value.retryable };
       default:
-         return unknownEnvelope;
+         return null;
    }
 }
 
-function decodeConnectAcceptedEnvelope(value: ConnectAccepted): LudusEnvelope {
-   return {
-      type: 'CONNECT_ACCEPTED',
-      connectionId: value.connectionId,
-      roomContext: decodeRoomContext(value.roomContext),
-      tournamentId: value.tournamentId,
-      currentMatchId: value.currentMatchId,
-      clientType: decodeClientType(value.clientType),
-      heartbeatIntervalMs: value.heartbeatIntervalMs
-   };
-}
-
-function decodeRoomContextUpdatedEnvelope(value: RoomContextUpdated): LudusEnvelope {
-   return {
-      type: 'ROOM_CONTEXT_UPDATED',
-      roomContext: decodeRoomContext(value.roomContext),
-      tournamentId: value.tournamentId,
-      currentMatchId: value.currentMatchId,
-      clientType: decodeClientType(value.clientType)
-   };
-}
-
-function decodeReconnectRequestedEnvelope(value: ReconnectRequested): LudusEnvelope {
-   return {
-      type: 'RECONNECT_REQUESTED',
-      websocketUrl: getLudusWebSocketUrl(value.websocketUrl) ?? value.websocketUrl,
-      reason: value.reason,
-      retryAfterMs: value.retryAfterMs
-   };
-}
-
-function decodeRoomSnapshotEnvelope(value: RoomSnapshot): LudusEnvelope {
-   return {
-      type: 'ROOM_SNAPSHOT',
-      rooms: value.rooms.map(decodeRoomState)
-   };
-}
-
-function decodeStreamSnapshotEnvelope(value: LiveTournamentStreamSnapshot): LudusEnvelope {
-   return {
-      type: 'STREAM_SNAPSHOT',
-      snapshot: decodeStreamSnapshot(value)
-   };
-}
-
-function decodeErrorEnvelope(value: ErrorResponse): LudusEnvelope {
-   return {
-      type: 'ERROR',
-      code: value.code,
-      message: value.message,
-      retryable: value.retryable
-   };
-}
-
-function decodePromptResponseEnvelope(value: PromptResponse): LudusEnvelope {
-   return {
-      type: 'PROMPT_RESPONSE',
-      response: decodePromptResponse(value)
-   };
-}
-
-function decodeChatMessageEnvelope(value: LiveChatMessage): LudusEnvelope {
-   return {
-      type: 'CHAT_MESSAGE',
-      message: decodeChatMessage(value)
-   };
-}
-
-function decodeChatSnapshotEnvelope(value: LiveChatSnapshot): LudusEnvelope {
-   return {
-      type: 'CHAT_SNAPSHOT',
-      tournamentId: value.tournamentId,
-      matchId: value.matchId,
-      messages: value.messages.map(decodeChatMessage)
-   };
-}
-
-function decodeServerCommand(command: ServerCommand): LudusEnvelope {
-   return serverCommandDecoders.get(command.type)?.(command) ?? unknownCommandEnvelope;
-}
-
-function decodeStartMapCommand(command: ServerCommand): LudusEnvelope {
-   const countdownMs = command.countdownMs;
-   return {
-      type: 'START_MAP_COMMAND',
-      command: {
-         commandId: command.commandId,
-         matchId: command.matchId,
-         startTimeUnixMs: Number(command.startTimeUnixMs || BigInt(Date.now() + countdownMs)),
-         countdownMs,
-         forceStart: command.forceStart
-      }
-   };
-}
-
-function decodeReturnToMenuCommand(command: ServerCommand): LudusEnvelope {
-   return {
-      type: 'RETURN_TO_MENU_COMMAND',
-      matchId: command.matchId
-   };
+function decodeServerCommand(command: ServerCommand): LudusEnvelope | null {
+   switch (command.type) {
+      case LudusCommandType.START_MAP:
+         return {
+            type: 'START_MAP_COMMAND',
+            command: {
+               matchId: command.matchId,
+               startTimeUnixMs: Number(command.startTimeUnixMs || BigInt(Date.now() + command.countdownMs)),
+               countdownMs: command.countdownMs,
+               forceStart: command.forceStart
+            }
+         };
+      case LudusCommandType.RETURN_TO_MENU:
+         return { type: 'RETURN_TO_MENU_COMMAND', matchId: command.matchId };
+      default:
+         return null;
+   }
 }
 
 function encodeLudusEnvelope(body: ProtoLudusEnvelope['body']) {
@@ -485,9 +269,9 @@ function encodeLudusEnvelope(body: ProtoLudusEnvelope['body']) {
 function decodeRoomState(room: LiveMatchRoomState): LudusRoomState {
    const playerStates = room.playerStates.map((player) => ({
       playerId: player.playerId,
-      playState: decodePlayState(player.playState),
-      downloadState: decodeDownloadState(player.downloadState),
-      readyState: decodeReadyState(player.readyState),
+      playState: playStates.get(player.playState) ?? 'IDLE',
+      downloadState: downloadStates.get(player.downloadState) ?? 'NONE',
+      readyState: readyStates.get(player.readyState) ?? 'NOT_READY',
       isBot: player.isBot,
       errorMessage: player.errorMessage
    }));
@@ -495,53 +279,11 @@ function decodeRoomState(room: LiveMatchRoomState): LudusRoomState {
    return {
       matchId: room.matchId,
       roomId: room.roomId,
-      playStatus: getRoomPlayStatus(playerStates),
+      playing: playerStates.some((player) => player.playState === 'PLAYING'),
       loadedSong: room.loadedSong,
-      loadedSongHash: room.loadedSongHash,
       loadedSongName: room.loadedSongName,
       playerIds: room.playerIds,
-      playerStates,
-      viewerCount: room.viewerCount,
-      viewers: room.viewers.map((viewer) => ({
-         playerId: viewer.playerId,
-         clientType: decodeClientType(viewer.clientType)
-      }))
-   };
-}
-
-function decodeStreamSnapshot(snapshot: LiveTournamentStreamSnapshot): LudusStreamSnapshot {
-   const receivedAtUnixMs = Date.now();
-   return {
-      tournamentId: snapshot.tournamentId,
-      sequence: snapshot.sequence.toString(),
-      serverTimeUnixMs: Number(snapshot.serverTimeUnixMs),
-      rooms: snapshot.rooms.flatMap((room) => {
-         const decoded = decodeRoomStreamSnapshot(room, receivedAtUnixMs);
-         return decoded ? [decoded] : [];
-      })
-   };
-}
-
-function decodeRoomStreamSnapshot(snapshot: LiveRoomStreamSnapshot, receivedAtUnixMs: number): LudusRoomStreamSnapshot | null {
-   if (!snapshot.room) return null;
-
-   const room = decodeRoomState(snapshot.room);
-   return {
-      room,
-      scores: snapshot.replayStates.map((state) => decodeReplayState(room.matchId, state, receivedAtUnixMs)),
-      liveEdgeSongTimeMs: Number(snapshot.liveEdgeSongTimeMs),
-      playbackBuffer: decodePlaybackBuffer(snapshot.playbackBuffer)
-   };
-}
-
-function decodePlaybackBuffer(buffer: LivePlaybackBuffer | undefined): LudusPlaybackBuffer | null {
-   if (!buffer) return null;
-
-   return {
-      policy: playbackPolicies.get(buffer.policy) ?? 'UNKNOWN',
-      recommendedDelayMs: buffer.recommendedDelayMs,
-      minDelayMs: buffer.minDelayMs,
-      maxDelayMs: buffer.maxDelayMs
+      playerStates
    };
 }
 
@@ -549,40 +291,18 @@ function decodeReplayState(matchId: string, state: LiveRoomReplayState, received
    return {
       matchId,
       playerId: state.playerId,
-      streamState: decodeReplayStreamState(state.streamState),
-      rank: state.rank || 0,
+      streamState: replayStreamStates.get(state.streamState) ?? 'UNKNOWN',
+      rank: state.rank,
       score: state.score,
       accuracy: state.accuracy ?? null,
       combo: state.combo ?? null,
       notesMissed: state.notesMissed,
-      fullCombo: state.fullCombo,
       songPositionMs: Number(state.songTimeMs),
       sourceStreamId: state.streamId,
       sourceSequence: state.sequence.toString(),
       sourceServerTimeUnixMs: Number(state.serverTimeUnixMs),
       sourceReceivedAtUnixMs: receivedAtUnixMs
    };
-}
-
-function decodeReplayStreamState(state: ReplayStreamState): LudusReplayScore['streamState'] {
-   return replayStreamStates.get(state) ?? 'UNKNOWN';
-}
-
-function getRoomPlayStatus(playerStates: LudusRoomPlayerState[]): LudusRoomPlayStatus {
-   if (playerStates.some((player) => player.playState === 'PLAYING')) return 'PLAYING';
-   return 'IDLE';
-}
-
-function decodePlayState(state: LudusPlayState): LudusRoomPlayerState['playState'] {
-   return playStates.get(state) ?? 'IDLE';
-}
-
-function decodeReadyState(state: LudusReadyState): LudusRoomPlayerState['readyState'] {
-   return readyStates.get(state) ?? 'NOT_READY';
-}
-
-function decodeDownloadState(state: LudusDownloadState): LudusRoomPlayerState['downloadState'] {
-   return downloadStates.get(state) ?? 'NONE';
 }
 
 function decodePromptResponse(response: PromptResponse): LudusPromptResponse {
@@ -599,51 +319,12 @@ function decodePromptResponse(response: PromptResponse): LudusPromptResponse {
 function decodeChatMessage(message: LiveChatMessage): LudusChatMessage {
    return {
       messageId: message.messageId,
-      tournamentId: message.tournamentId,
       matchId: message.matchId,
-      roomId: message.roomId,
-      senderConnectionId: message.senderConnectionId,
       senderPlayerId: message.senderPlayerId,
       senderDisplayName: message.senderDisplayName,
-      senderClientType: decodeClientType(message.senderClientType),
-      kind: decodeChatMessageKind(message.kind),
+      kind: chatMessageKinds.get(message.kind) ?? 'UNKNOWN',
       text: message.text,
       createdAtUnixMs: Number(message.createdAtUnixMs),
       roomSequence: message.roomSequence.toString()
    };
-}
-
-function decodeChatMessageKind(kind: LiveChatMessageKind): LudusChatMessage['kind'] {
-   if (kind === LiveChatMessageKind.CHAT) return 'CHAT';
-   if (kind === LiveChatMessageKind.LOG) return 'LOG';
-   if (kind === LiveChatMessageKind.SYSTEM) return 'SYSTEM';
-   return 'UNKNOWN';
-}
-
-function ludusClientTypeValue(clientType: LudusClientKind) {
-   if (clientType === 'SPECTATOR') return LudusClientType.SPECTATOR;
-   if (clientType === 'ORGANIZER') return LudusClientType.ORGANIZER;
-   if (clientType === 'WEBSITE') return LudusClientType.WEBSITE;
-   if (clientType === 'CASTER') return LudusClientType.CASTER;
-   return LudusClientType.UNSPECIFIED;
-}
-
-function decodeClientType(clientType: LudusClientType): LudusRoomViewerState['clientType'] {
-   if (clientType === LudusClientType.SPECTATOR) return 'SPECTATOR';
-   if (clientType === LudusClientType.ORGANIZER) return 'ORGANIZER';
-   if (clientType === LudusClientType.WEBSITE) return 'WEBSITE';
-   if (clientType === LudusClientType.CASTER) return 'CASTER';
-   return 'UNSPECIFIED';
-}
-
-function ludusRoomContextValue(roomContext: LudusRoomContext) {
-   if (roomContext === 'TOURNAMENT') return LudusRoomContextType.TOURNAMENT;
-   if (roomContext === 'CORE') return LudusRoomContextType.CORE;
-   return LudusRoomContextType.PUBLIC_PRESENCE;
-}
-
-function decodeRoomContext(roomContext: LudusRoomContextType): LudusRoomContext {
-   if (roomContext === LudusRoomContextType.TOURNAMENT) return 'TOURNAMENT';
-   if (roomContext === LudusRoomContextType.CORE) return 'CORE';
-   return 'PUBLIC_PRESENCE';
 }

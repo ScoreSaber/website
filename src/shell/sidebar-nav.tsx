@@ -1,6 +1,6 @@
 'use client';
 
-import { memo, useEffect, useState } from 'react';
+import { memo } from 'react';
 
 import { getRouteApi, useLocation, useRouter } from '@tanstack/react-router';
 import { Check, ChevronsUpDown, CircleEllipsis, CircleHelp, EllipsisVertical, ExternalLink, LogIn, LogOut, Plus, Search } from 'lucide-react';
@@ -11,19 +11,16 @@ import { Button } from '@/components/ui/button';
 import { Kbd } from '@/components/ui/kbd';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { Separator } from '@/components/ui/separator';
-import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 
 import { useAuth } from '@/modules/auth';
-import { canUseLivePlatform } from '@/modules/live/lib/permissions';
 import { PlayerAvatar } from '@/modules/player/shared/player-avatar';
 import { useOmniSearch } from '@/modules/search/search-provider';
 import { CountryImage } from '@/shared/components/country-image';
 import { parseCountryRegionParam } from '@/shared/country-region';
 import { cn, formatNumber, rankToPage } from '@/shared/format/helpers';
 import { getPlayerRoleStyleAndTitle } from '@/shared/format/styling';
-import Permissions from '@/shared/permissions';
-import { isNavActive, navItems, secondaryItems, socialLinks } from '@/shell/nav-data';
-import { SidebarNavLink } from '@/shell/sidebar-nav-link';
+import { isNavActive, socialLinks, visibleNavItems } from '@/shell/nav-data';
+import { NavLink } from '@/shell/nav-link';
 import { useSidebar } from '@/shell/sidebar-provider';
 import { SidebarFooterSeparator } from '@/shell/sidebar/sidebar-footer-separator';
 import { SidebarMoreMenu } from '@/shell/sidebar/sidebar-more-menu';
@@ -33,12 +30,6 @@ const homeRoute = getRouteApi('/');
 const loginRoute = getRouteApi('/login');
 const playerRoute = getRouteApi('/u/$playerId');
 const rankingsRoute = getRouteApi('/rankings');
-
-const navLinkClass =
-   'flex touch-manipulation items-center gap-3 rounded-md px-3 py-2 text-sm font-medium transition-[color,background-color,scale] duration-150 active:scale-[0.96]';
-const activeClass = 'bg-primary text-primary-foreground dark:bg-accent dark:text-primary';
-const inactiveClass = 'text-muted-foreground hover:bg-accent/50 hover:text-primary';
-const disabledClass = 'cursor-not-allowed text-muted-foreground/45';
 
 const SidebarBrand = memo(function SidebarBrand({ alt, onNavigateAction }: { alt: string; onNavigateAction?: () => void }) {
    const router = useRouter();
@@ -68,71 +59,62 @@ export function SidebarNav({ onNavigateAction }: { onNavigateAction?: () => void
    const { user } = useAuth();
    const { setOpen: setSearchOpen } = useOmniSearch();
    const { isMac } = useSidebar();
-   const [mounted, setMounted] = useState(false);
    const t = useTranslations();
    const tNav = useTranslations('nav');
    const [playerNameClass] = getPlayerRoleStyleAndTitle(user);
-   const currentPath = location.href;
-   const visibleNavItems = navItems.filter((item) => item.route !== 'live' || canUseLivePlatform(user?.permissions));
-   const visibleSecondaryItems = secondaryItems.filter((item) => item.key !== 'support' || !Permissions.isSupporter(user?.permissions ?? 0));
-
-   const realmSwitcherTrigger = (
-      <Button variant="ghost" size="icon-xs" className="text-muted-foreground" aria-label={t('sidebar.switchRealm')}>
-         <ChevronsUpDown data-icon />
-      </Button>
-   );
-
-   useEffect(() => {
-      setMounted(true);
-   }, []);
+   const items = visibleNavItems(user?.permissions);
 
    return (
-      <div
-         className="flex h-full flex-col"
-         style={{ paddingTop: 'env(safe-area-inset-top, 0px)', paddingBottom: 'env(safe-area-inset-bottom, 0px)' }}
-      >
+      <div className="pt-safe pb-safe flex h-full flex-col">
          {/* logo + realm switcher */}
          <div className="p-4">
             <div className="flex items-center gap-2.5">
                <SidebarBrand alt={t('common.scoreSaberLogo')} onNavigateAction={onNavigateAction} />
                <div className="-mr-2 ml-auto flex shrink-0 items-center gap-0.5 xl:mr-0">
-                  {/* avoid radix id drift on fresh loads:
-                      https://github.com/radix-ui/primitives/issues/3700
-                      https://github.com/shadcn-ui/ui/issues/1018 */}
-                  {!mounted && realmSwitcherTrigger}
-                  {mounted && (
-                     <Popover>
-                        <PopoverTrigger asChild>{realmSwitcherTrigger}</PopoverTrigger>
-                        <PopoverContent side="right" align="start" avoidCollisions={false} collisionPadding={16} className="w-44 p-3 xl:w-56">
-                           <div className="mb-2 flex items-center justify-between">
-                              <p className="text-muted-foreground cursor-default text-xs font-medium select-none">{t('sidebar.activeRealm')}</p>
-                              <Button asChild variant="ghost" size="icon-xs" className="text-muted-foreground cursor-pointer">
-                                 <a href="https://www.patreon.com/posts/157688806" target="_blank" rel="noreferrer">
-                                    <CircleHelp data-icon />
-                                 </a>
+                  <Popover>
+                     <PopoverTrigger render={<Button variant="muted" size="icon-xs" aria-label={t('sidebar.switchRealm')} />}>
+                        <ChevronsUpDown data-icon />
+                     </PopoverTrigger>
+                     <PopoverContent
+                        side="right"
+                        align="start"
+                        collisionAvoidance={{ side: 'none', align: 'none', fallbackAxisSide: 'none' }}
+                        collisionPadding={16}
+                        size="sm"
+                        className="w-44 xl:w-56"
+                     >
+                        <div className="mb-2 flex items-center justify-between">
+                           <p className="text-muted-foreground cursor-default text-xs font-medium select-none">{t('sidebar.activeRealm')}</p>
+                           <Button
+                              render={<a href="https://www.patreon.com/posts/157688806" target="_blank" rel="noreferrer" />}
+                              nativeButton={false}
+                              variant="muted"
+                              size="icon-xs"
+                              className="cursor-pointer"
+                           >
+                              <CircleHelp data-icon />
+                           </Button>
+                        </div>
+                        <div className="flex flex-col gap-1">
+                           <div className="flex cursor-default items-center gap-2 rounded-md px-2 py-1.5 text-sm">
+                              <Check className="text-primary size-4 shrink-0" />
+                              <span className="flex-1 font-medium select-none">Main</span>
+                              <Button variant="ghost" size="icon-xs" disabled className="shrink-0">
+                                 <LogOut data-icon />
                               </Button>
                            </div>
-                           <div className="flex flex-col gap-1">
-                              <div className="flex cursor-default items-center gap-2 rounded-md px-2 py-1.5 text-sm">
-                                 <Check className="text-primary size-4 shrink-0" />
-                                 <span className="flex-1 font-medium select-none">Main</span>
-                                 <Button variant="ghost" size="icon-xs" disabled className="shrink-0 cursor-pointer opacity-30">
-                                    <LogOut data-icon />
-                                 </Button>
-                              </div>
-                              <div className="flex cursor-default items-center gap-2 rounded-md px-2 py-1.5 text-sm opacity-50">
-                                 <div className="size-4 shrink-0" />
-                                 <span className="flex-1 select-none">{t('sidebar.comingSoon')}</span>
-                              </div>
+                           <div className="flex cursor-default items-center gap-2 rounded-md px-2 py-1.5 text-sm opacity-50">
+                              <div className="size-4 shrink-0" />
+                              <span className="flex-1 select-none">{t('sidebar.comingSoon')}</span>
                            </div>
-                           <Separator className="my-3" />
-                           <Button variant="ghost" size="sm" disabled className="w-full justify-start">
-                              <Plus data-icon />
-                              {t('sidebar.joinRealm')}
-                           </Button>
-                        </PopoverContent>
-                     </Popover>
-                  )}
+                        </div>
+                        <Separator className="my-3" />
+                        <Button variant="ghost" size="sm" disabled className="w-full justify-start">
+                           <Plus data-icon />
+                           {t('sidebar.joinRealm')}
+                        </Button>
+                     </PopoverContent>
+                  </Popover>
                </div>
             </div>
 
@@ -157,12 +139,7 @@ export function SidebarNav({ onNavigateAction }: { onNavigateAction?: () => void
 
          {/* search */}
          <div className="px-3 pt-3">
-            <Button
-               variant="outline"
-               size="sm"
-               onClick={() => setSearchOpen(true)}
-               className="bg-secondary/50 text-muted-foreground hover:bg-secondary/80 hover:text-muted-foreground w-full justify-start gap-2 font-normal shadow-none"
-            >
+            <Button variant="filter" size="sm" onClick={() => setSearchOpen(true)} className="w-full justify-start">
                <Search data-icon />
                <span className="flex-1 text-left">{t('common.searchPlaceholder')}</span>
                <Kbd>{isMac ? '⌘K' : 'Ctrl+K'}</Kbd>
@@ -171,47 +148,43 @@ export function SidebarNav({ onNavigateAction }: { onNavigateAction?: () => void
 
          {/* main nav */}
          <nav className="flex flex-1 flex-col gap-1 overflow-y-auto p-3">
-            {visibleNavItems.map((item) => {
-               if (item.disabled) {
-                  return (
-                     <Tooltip key={item.key}>
-                        <TooltipTrigger asChild>
-                           <span className={cn(navLinkClass, disabledClass)} aria-disabled="true">
-                              {item.icon}
-                              {tNav(item.key)}
-                           </span>
-                        </TooltipTrigger>
-                        <TooltipContent>{tNav('comingSoon')}</TooltipContent>
-                     </Tooltip>
-                  );
-               }
-
-               return (
-                  <SidebarNavLink
-                     key={item.key}
-                     route={item.route}
-                     className={cn(navLinkClass, isNavActive(pathname, item.route) ? activeClass : inactiveClass)}
-                     onNavigateAction={onNavigateAction}
-                  >
-                     {item.icon}
-                     {tNav(item.key)}
-                  </SidebarNavLink>
-               );
-            })}
+            {items.primary.map((item) => (
+               <Button
+                  key={item.key}
+                  render={<NavLink route={item.route} onClick={onNavigateAction} />}
+                  nativeButton={false}
+                  variant="nav"
+                  size="nav"
+                  data-state={isNavActive(pathname, item.route) ? 'active' : undefined}
+                  className="cursor-pointer justify-start"
+               >
+                  {item.icon}
+                  {tNav(item.key)}
+               </Button>
+            ))}
 
             <Separator className="my-2" />
 
-            {visibleSecondaryItems.map((item) => (
-               <SidebarNavLink
+            {items.secondary.map((item) => (
+               <Button
                   key={item.key}
-                  {...(item.external ? { external: true, href: item.href } : { route: item.route })}
-                  className={cn(navLinkClass, !item.external && isNavActive(pathname, item.route) ? activeClass : inactiveClass)}
-                  onNavigateAction={onNavigateAction}
+                  render={
+                     item.external ? (
+                        <a href={item.href} target="_blank" rel="noreferrer" onClick={onNavigateAction} />
+                     ) : (
+                        <NavLink route={item.route} onClick={onNavigateAction} />
+                     )
+                  }
+                  nativeButton={false}
+                  variant="nav"
+                  size="nav"
+                  data-state={!item.external && isNavActive(pathname, item.route) ? 'active' : undefined}
+                  className="cursor-pointer justify-start"
                >
                   {item.icon}
                   <span className="flex-1">{tNav(item.key)}</span>
                   {item.external && <ExternalLink data-icon className="ml-auto size-3" aria-hidden="true" />}
-               </SidebarNavLink>
+               </Button>
             ))}
          </nav>
 
@@ -242,7 +215,7 @@ export function SidebarNav({ onNavigateAction }: { onNavigateAction?: () => void
                               <span className={cn(playerNameClass, 'block truncate text-sm font-medium')}>{user.name}</span>
                            </playerRoute.Link>
                            {!user.banned && !user.inactive && (
-                              <div className="text-muted-foreground mt-0.5 flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-[11px] leading-none sm:text-xs">
+                              <div className="text-muted-foreground text-2xs mt-0.5 flex flex-wrap items-center gap-x-1.5 gap-y-0.5 leading-none sm:text-xs">
                                  <rankingsRoute.Link
                                     search={{ page: rankToPage(user.stats.rank, 50), highlight: user.id, includeInactive: 'false' }}
                                     onClick={onNavigateAction}
@@ -272,35 +245,34 @@ export function SidebarNav({ onNavigateAction }: { onNavigateAction?: () => void
                   <SidebarMoreMenu
                      side="top"
                      trigger={
-                        <Button
-                           variant="ghost"
-                           size="icon-sm"
-                           className="text-muted-foreground hover:bg-accent/70 hover:text-foreground rounded-full"
-                           aria-label={t('sidebar.more')}
-                        >
+                        <Button variant="muted" size="icon-sm" pill aria-label={t('sidebar.more')}>
                            <EllipsisVertical data-icon />
                         </Button>
                      }
                   />
                </div>
             ) : (
-               <Button asChild variant="ghost" className={cn(navLinkClass, inactiveClass, 'w-full cursor-pointer justify-start')}>
-                  <loginRoute.Link search={pathname === loginRoute.id ? {} : { redirectTo: currentPath }} onClick={onNavigateAction}>
+               <>
+                  <Button
+                     render={<loginRoute.Link search={pathname === loginRoute.id ? {} : { redirectTo: location.href }} onClick={onNavigateAction} />}
+                     nativeButton={false}
+                     variant="nav"
+                     size="nav"
+                     className="w-full cursor-pointer justify-start"
+                  >
                      <LogIn data-icon />
                      {t('sidebar.logIn')}
-                  </loginRoute.Link>
-               </Button>
-            )}
-            {!user && (
-               <SidebarMoreMenu
-                  side="top"
-                  trigger={
-                     <Button variant="ghost" className={cn(navLinkClass, inactiveClass, 'w-full justify-start')} aria-label={t('sidebar.more')}>
-                        <CircleEllipsis data-icon />
-                        {t('sidebar.more')}
-                     </Button>
-                  }
-               />
+                  </Button>
+                  <SidebarMoreMenu
+                     side="top"
+                     trigger={
+                        <Button variant="nav" size="nav" className="w-full justify-start" aria-label={t('sidebar.more')}>
+                           <CircleEllipsis data-icon />
+                           {t('sidebar.more')}
+                        </Button>
+                     }
+                  />
+               </>
             )}
          </div>
       </div>

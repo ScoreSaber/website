@@ -50,6 +50,22 @@ const SCORESABER_PLAYLIST_IMAGE =
 
 const MAP_LISTING_API_LIMIT = 100;
 
+export async function downloadMapPlaylist(input: PlaylistInput) {
+   return downloadMapPlaylistFn({ data: input });
+}
+
+export function getMapPlaylistTitle(input: PlaylistInput) {
+   if (input.playlistTitle) return input.playlistTitle;
+   if (input.sortBy === 'latestRankedAt') return 'ScoreSaber recent ranked maps';
+   if (input.minStars != null || input.maxStars != null) {
+      const min = input.minStars?.toFixed(1) ?? '0.0';
+      const max = input.maxStars?.toFixed(1) ?? '16.0';
+      return `ScoreSaber ${min}-${max} star maps`;
+   }
+   if (input.search) return `ScoreSaber maps for ${input.search}`;
+   return 'ScoreSaber maps';
+}
+
 const downloadMapPlaylistFn = createServerFn({ method: 'POST' })
    .validator((input: PlaylistInput) => playlistInputSchema.parse(input))
    .handler(async ({ data }) => {
@@ -77,42 +93,39 @@ const downloadMapPlaylistFn = createServerFn({ method: 'POST' })
       );
 
       const seenKeys = new Set<string>();
-      const songs = responses
-         .flatMap((response) => response.data.data)
-         .reduce<BeatSaberPlaylistSong[]>((result, map) => {
-            if (!map.bsid || seenKeys.has(map.bsid)) return result;
+      const songs: BeatSaberPlaylistSong[] = [];
+      for (const response of responses) {
+         for (const map of response.data.data) {
+            if (!map.bsid || seenKeys.has(map.bsid)) continue;
             seenKeys.add(map.bsid);
-            result.push({
+            songs.push({
                key: map.bsid,
                hash: map.hash,
                songName: map.songSubName ? `${map.songName} ${map.songSubName}` : map.songName,
                levelAuthorName: map.levelAuthorName
             });
-            return result;
-         }, []);
+         }
+      }
 
       if (songs.length === 0) {
          return actionFailure('No BeatSaver-linked maps found for the current filters');
       }
 
+      const playlistTitle = getMapPlaylistTitle(data);
       const playlist: BeatSaberPlaylist = {
-         playlistTitle: getMapPlaylistTitle(data),
+         playlistTitle,
          playlistAuthor: data.playlistAuthor ?? 'ScoreSaber',
-         playlistDescription: data.playlistDescription ?? getPlaylistDescription(data, songs.length),
+         playlistDescription: data.playlistDescription ?? `${playlistTitle} exported from scoresaber.com/maps (${songs.length} maps)`,
          image: SCORESABER_PLAYLIST_IMAGE,
          songs
       };
 
       return actionSuccess({
          count: songs.length,
-         fileName: getPlaylistFileName(data),
+         fileName: getPlaylistFileName(playlistTitle),
          content: JSON.stringify(playlist, null, 2)
       });
    });
-
-export async function downloadMapPlaylist(input: PlaylistInput) {
-   return downloadMapPlaylistFn({ data: input });
-}
 
 function parseMapListingStatuses(status?: string) {
    const statuses = mapStatusesSchema.parse(status?.split(',').filter(Boolean) ?? []);
@@ -127,25 +140,8 @@ function getImplicitRankedStatuses(input: PlaylistInput): MapControllerGetMapLis
    return undefined;
 }
 
-export function getMapPlaylistTitle(input: PlaylistInput) {
-   if (input.playlistTitle) return input.playlistTitle;
-   if (input.sortBy === 'latestRankedAt') return 'ScoreSaber recent ranked maps';
-   if (input.minStars != null || input.maxStars != null) {
-      const min = input.minStars?.toFixed(1) ?? '0.0';
-      const max = input.maxStars?.toFixed(1) ?? '16.0';
-      return `ScoreSaber ${min}-${max} star maps`;
-   }
-   if (input.search) return `ScoreSaber maps for ${input.search}`;
-   return 'ScoreSaber maps';
-}
-
-function getPlaylistDescription(input: PlaylistInput, count: number) {
-   const title = getMapPlaylistTitle(input);
-   return `${title} exported from scoresaber.com/maps (${count} maps)`;
-}
-
-function getPlaylistFileName(input: PlaylistInput) {
-   const slug = getMapPlaylistTitle(input)
+function getPlaylistFileName(title: string) {
+   const slug = title
       .toLowerCase()
       .replace(/[^a-z0-9]+/g, '-')
       .replace(/^-|-$/g, '');

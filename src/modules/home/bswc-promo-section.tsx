@@ -24,6 +24,7 @@ type CountdownPart = {
    key: CountdownPartKey;
    value: number;
 };
+type LiveNoticeDismissal = { status: 'loading' } | { status: 'ready'; dismissedMatchId: string | null };
 
 const SECOND_MS = 1000;
 const MINUTE_MS = 60 * SECOND_MS;
@@ -32,6 +33,12 @@ const DAY_MS = 24 * HOUR_MS;
 const BSWC_PROMO_IMAGE_URL = '/images/bswc-2026-promo.webp';
 const BSWC_LIVE_NOTICE_DISMISSED_MATCH_STORAGE_KEY = 'scoresaber-bswc-live-notice-dismissed-match';
 const TWITCH_EMBED_WARMUP_MS = 15 * SECOND_MS;
+const DURATION_UNIT_KEYS = new Map<string, CountdownPartKey>([
+   ['day', 'days'],
+   ['hour', 'hours'],
+   ['minute', 'minutes'],
+   ['second', 'seconds']
+]);
 
 export function BswcPromoSection({ promo, previewLive = false }: { promo: HomeBswcPromo | null; previewLive?: boolean }) {
    const t = useTranslations('home');
@@ -49,23 +56,23 @@ export function BswcPromoSection({ promo, previewLive = false }: { promo: HomeBs
    if (!promo) return null;
 
    return (
-      <Card variant="settings" className="gap-0 overflow-hidden border-white/20 py-0 md:flex-row">
+      <Card variant="settings" size="flush" className="overflow-hidden md:flex-row">
          <BswcMedia promo={promo} live={live} />
 
          <div className="relative flex flex-1 flex-col justify-start gap-3 p-3 pt-2 pb-7 sm:p-5 sm:pt-4 sm:pb-7 lg:p-6 lg:pt-5 lg:pb-6">
             <div className="flex flex-col gap-1.5">
                <h2 className="text-2xl leading-tight font-bold sm:text-3xl">{promo.name}</h2>
-               <p className="text-muted-foreground max-w-3xl text-center text-sm leading-relaxed sm:text-[15px] md:text-left">
+               <p className="text-muted-foreground max-w-3xl text-center text-sm leading-relaxed sm:text-base md:text-left">
                   {promo.summary ?? t('bswc.description')}
                </p>
             </div>
 
             {featuredMatch ? (
                <div className="flex flex-col">
-                  <Separator variant="fade" className="from-white/20 via-white/20" />
+                  <Separator variant="fade" />
                   <div className={cn('grid gap-3 py-2', live ? 'justify-items-center' : 'md:grid-cols-[minmax(0,1fr)_auto_9rem] md:items-center')}>
                      <div className={cn('flex min-w-0 flex-col items-center gap-2 text-center', !live && 'md:items-start md:text-left')}>
-                        <div className="text-primary text-xs font-semibold tracking-[0.12em] uppercase">
+                        <div className="text-primary text-xs font-semibold tracking-widest uppercase">
                            {live ? t('bswc.liveNow') : t('bswc.nextUp')}
                         </div>
                         <BswcMatchupLine match={featuredMatch} className={live ? undefined : 'md:justify-start'} />
@@ -93,7 +100,7 @@ export function BswcPromoSection({ promo, previewLive = false }: { promo: HomeBs
 
             <BswcActions promo={promo} live={live} />
 
-            <div className="text-muted-foreground/45 absolute bottom-2 left-1/2 w-[calc(100%-1.5rem)] -translate-x-1/2 truncate text-center text-[10px] leading-none md:left-5 md:w-auto md:translate-x-0 md:text-left md:text-[11px] lg:left-6">
+            <div className="text-muted-foreground/45 text-3xs md:text-2xs absolute bottom-2 left-1/2 w-[calc(100%-1.5rem)] -translate-x-1/2 truncate text-center leading-none md:left-5 md:w-auto md:translate-x-0 md:text-left lg:left-6">
                {t('bswc.poweredBy')}
             </div>
          </div>
@@ -105,41 +112,40 @@ export function BswcLiveNotice({ promo, previewLive = false }: { promo: HomeBswc
    const t = useTranslations('home');
    const pathname = useLocation({ select: (location) => location.pathname });
    const { featuredMatch, live } = getBswcPromoState(promo, previewLive);
-   const liveMatchId = live && featuredMatch ? featuredMatch.id : null;
-   const [open, setOpen] = useState(false);
-   const [dismissedMatchId, setDismissedMatchId] = useState(() =>
-      Result.unwrapOr(readStorageValue(BSWC_LIVE_NOTICE_DISMISSED_MATCH_STORAGE_KEY), null)
-   );
+   const [dismissal, setDismissal] = useState<LiveNoticeDismissal>({ status: 'loading' });
 
    useEffect(() => {
-      if (pathname === '/' || !liveMatchId) {
-         setOpen(false);
-         return;
-      }
+      setDismissal({
+         status: 'ready',
+         dismissedMatchId: Result.unwrapOr(readStorageValue(BSWC_LIVE_NOTICE_DISMISSED_MATCH_STORAGE_KEY), null)
+      });
+   }, []);
 
-      setOpen(dismissedMatchId !== liveMatchId);
-   }, [dismissedMatchId, liveMatchId, pathname]);
+   const visible =
+      pathname !== '/' &&
+      promo != null &&
+      featuredMatch != null &&
+      live &&
+      dismissal.status === 'ready' &&
+      dismissal.dismissedMatchId !== featuredMatch.id;
 
-   if (pathname === '/' || !promo || !featuredMatch || !live || !open) return null;
+   if (!visible) return null;
 
    return (
       <Card
-         variant="settings"
-         className="bg-card/95 fixed right-3 bottom-[calc(var(--content-offset-bottom)+0.75rem)] z-[1600] w-[min(22rem,calc(100vw-1.5rem))] gap-0 overflow-hidden border-white/20 py-0 shadow-2xl shadow-black/20 backdrop-blur sm:right-4 sm:bottom-4"
+         size="flush"
+         className="fixed right-3 bottom-[calc(var(--content-offset-bottom)+0.75rem)] z-[1600] w-[min(22rem,calc(100vw-1.5rem))] overflow-hidden sm:right-4 sm:bottom-4"
       >
          <div className="relative aspect-video overflow-hidden">
             <BswcPromoImage promo={promo} linked={false} />
             <Button
                size="icon-xs"
-               variant="ghost-icon"
-               className="bg-background/65 text-foreground/80 hover:bg-background/80 absolute top-2 right-2 cursor-pointer backdrop-blur"
+               variant="overlay"
+               className="absolute top-2 right-2 cursor-pointer"
                aria-label={t('bswc.liveNotice.dismiss')}
                onClick={() => {
-                  setOpen(false);
-                  if (liveMatchId) {
-                     setDismissedMatchId(liveMatchId);
-                     writeStorageValue(BSWC_LIVE_NOTICE_DISMISSED_MATCH_STORAGE_KEY, liveMatchId);
-                  }
+                  setDismissal({ status: 'ready', dismissedMatchId: featuredMatch.id });
+                  writeStorageValue(BSWC_LIVE_NOTICE_DISMISSED_MATCH_STORAGE_KEY, featuredMatch.id);
                }}
             >
                <X />
@@ -148,23 +154,27 @@ export function BswcLiveNotice({ promo, previewLive = false }: { promo: HomeBswc
 
          <div className="flex flex-col items-center gap-3 p-4 text-center">
             <div className="flex flex-col items-center gap-1.5">
-               <div className="text-primary text-xs font-semibold tracking-[0.12em] uppercase">{t('bswc.liveNow')}</div>
+               <div className="text-primary text-xs font-semibold tracking-widest uppercase">{t('bswc.liveNow')}</div>
                <BswcMatchupLine match={featuredMatch} />
             </div>
 
-            <Button asChild size="sm" variant="twitch" className="w-full">
-               <a href={promo.twitchHref} target="_blank" rel="noreferrer">
-                  <FaTwitch data-icon />
-                  {t('bswc.liveNotice.watch')}
-                  <ExternalLink data-icon />
-               </a>
+            <Button
+               size="sm"
+               variant="twitch"
+               nativeButton={false}
+               className="w-full"
+               render={<a href={promo.twitchHref} target="_blank" rel="noreferrer" />}
+            >
+               <FaTwitch data-icon />
+               {t('bswc.liveNotice.watch')}
+               <ExternalLink data-icon />
             </Button>
          </div>
       </Card>
    );
 }
 
-function BswcMedia({ promo, live, className }: { promo: HomeBswcPromo; live: boolean; className?: string }) {
+function BswcMedia({ promo, live }: { promo: HomeBswcPromo; live: boolean }) {
    const t = useTranslations('home');
    const [parent, setParent] = useState<string | null>(null);
    const [showTwitch, setShowTwitch] = useState(false);
@@ -187,13 +197,7 @@ function BswcMedia({ promo, live, className }: { promo: HomeBswcPromo; live: boo
    }, [live, twitchSrc]);
 
    return (
-      <div
-         className={cn(
-            'relative aspect-video shrink-0 overflow-hidden md:aspect-auto md:basis-[42%]',
-            live ? 'min-h-[300px]' : 'md:min-h-64',
-            className
-         )}
-      >
+      <div className={cn('relative aspect-video shrink-0 overflow-hidden md:aspect-auto md:basis-[42%]', live ? 'min-h-[300px]' : 'md:min-h-64')}>
          {live && twitchSrc ? (
             <>
                <iframe
@@ -222,7 +226,7 @@ function BswcPromoImage({ promo, linked = true }: { promo: HomeBswcPromo; linked
 
    return (
       <>
-         <div className="absolute inset-0 bg-cover bg-center" style={{ backgroundImage: `url('${BSWC_PROMO_IMAGE_URL}')` }} />
+         <img src={BSWC_PROMO_IMAGE_URL} alt="" className="absolute inset-0 size-full object-cover object-center" />
          {linked && <a href={promo.infoHref} target="_blank" rel="noreferrer" aria-label={t('bswc.infoAction')} className="absolute inset-0" />}
       </>
    );
@@ -256,44 +260,38 @@ function BswcActions({ promo, live }: { promo: HomeBswcPromo; live: boolean }) {
 
    return (
       <div className="grid gap-2 pt-1 sm:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)]">
-         <Button asChild size="sm" className="cursor-pointer">
-            <a href={promo.infoHref} target="_blank" rel="noreferrer">
-               <Trophy data-icon />
-               {t('bswc.infoAction')}
-               <ExternalLink data-icon />
-            </a>
+         <Button size="sm" nativeButton={false} className="cursor-pointer" render={<a href={promo.infoHref} target="_blank" rel="noreferrer" />}>
+            <Trophy data-icon />
+            {t('bswc.infoAction')}
+            <ExternalLink data-icon />
          </Button>
-         <Button asChild size="sm" variant="menu-filled" className="cursor-pointer border-white/20">
-            <a href={promo.scheduleHref} target="_blank" rel="noreferrer">
-               <CalendarDays data-icon />
-               {t('bswc.scheduleAction')}
-               <ExternalLink data-icon />
-            </a>
+         <Button
+            size="sm"
+            variant="menu-filled"
+            nativeButton={false}
+            className="cursor-pointer"
+            render={<a href={promo.scheduleHref} target="_blank" rel="noreferrer" />}
+         >
+            <CalendarDays data-icon />
+            {t('bswc.scheduleAction')}
+            <ExternalLink data-icon />
          </Button>
-         <Button asChild size="sm" variant="twitch">
-            <a href={promo.twitchHref} target="_blank" rel="noreferrer">
-               <FaTwitch data-icon />
-               {live ? t('bswc.twitchAction') : t('bswc.twitchFollowAction')}
-               <ExternalLink data-icon />
-            </a>
+         <Button size="sm" variant="twitch" nativeButton={false} render={<a href={promo.twitchHref} target="_blank" rel="noreferrer" />}>
+            <FaTwitch data-icon />
+            {live ? t('bswc.twitchAction') : t('bswc.twitchFollowAction')}
+            <ExternalLink data-icon />
          </Button>
       </div>
    );
 }
 
-function getBswcPromoState(promo: HomeBswcPromo | null, previewLive: boolean) {
-   if (!promo) return { featuredMatch: null, live: false };
-
-   return {
-      featuredMatch: promo.liveMatch ?? promo.nextMatch,
-      live: !!promo.liveMatch || previewLive
-   };
-}
-
 function MatchStartDate({ startsAt }: { startsAt: string }) {
    const locale = useLocale();
-   const timeZone = useBrowserTimeZone();
-   const date = new Date(startsAt);
+   const [timeZone, setTimeZone] = useState<string | null>(null);
+
+   useEffect(() => {
+      setTimeZone(Intl.DateTimeFormat().resolvedOptions().timeZone ?? null);
+   }, []);
 
    if (!timeZone) {
       return <span className="min-w-0 truncate text-xs font-semibold opacity-0">...</span>;
@@ -305,23 +303,13 @@ function MatchStartDate({ startsAt }: { startsAt: string }) {
       day: 'numeric',
       month: 'short',
       hour: 'numeric'
-   }).format(date);
+   }).format(new Date(startsAt));
 
    return (
       <span className="min-w-0 truncate text-xs font-semibold" suppressHydrationWarning>
          {dateText}
       </span>
    );
-}
-
-function useBrowserTimeZone() {
-   const [timeZone, setTimeZone] = useState<string | null>(null);
-
-   useEffect(() => {
-      setTimeZone(Intl.DateTimeFormat().resolvedOptions().timeZone ?? null);
-   }, []);
-
-   return timeZone;
 }
 
 function CountdownLine({ parts }: { parts: CountdownPart[] }) {
@@ -356,29 +344,14 @@ function CountdownLine({ parts }: { parts: CountdownPart[] }) {
    );
 }
 
-function formatCountdownDurationParts(locale: string, parts: CountdownPart[]) {
-   const DurationFormat = Intl.DurationFormat;
-   if (!DurationFormat) return null;
+function getBswcPromoState(promo: HomeBswcPromo | null, previewLive: boolean) {
+   if (!promo) return { featuredMatch: null, live: false };
 
-   return new DurationFormat(locale, getDurationFormatOptions(parts)).formatToParts(Object.fromEntries(parts.map(({ key, value }) => [key, value])));
+   return {
+      featuredMatch: promo.liveMatch ?? promo.nextMatch,
+      live: promo.liveMatch != null || previewLive
+   };
 }
-
-function getDurationFormatOptions(parts: CountdownPart[]) {
-   const options: Intl.DurationFormatOptions = { style: 'narrow' };
-   for (const { key } of parts) options[`${key}Display`] = 'always';
-   return options;
-}
-
-function getCountdownUnitLabel(parts: Intl.DurationFormatPart[] | null, key: CountdownPartKey) {
-   return parts?.find((part) => part.type === 'unit' && part.unit && DURATION_UNIT_KEYS.get(part.unit) === key)?.value;
-}
-
-const DURATION_UNIT_KEYS = new Map([
-   ['day', 'days'],
-   ['hour', 'hours'],
-   ['minute', 'minutes'],
-   ['second', 'seconds']
-]);
 
 function getCountdownParts(startsAt: string | undefined, now: number): CountdownPart[] {
    const startsAtMs = startsAt ? Date.parse(startsAt) : 0;
@@ -390,6 +363,20 @@ function getCountdownParts(startsAt: string | undefined, now: number): Countdown
       { key: 'minutes', value: Math.floor((remaining % HOUR_MS) / MINUTE_MS) },
       { key: 'seconds', value: Math.floor((remaining % MINUTE_MS) / SECOND_MS) }
    ];
+}
+
+function formatCountdownDurationParts(locale: string, parts: CountdownPart[]) {
+   const DurationFormat = Intl.DurationFormat;
+   if (!DurationFormat) return null;
+
+   const options: Intl.DurationFormatOptions = { style: 'narrow' };
+   for (const { key } of parts) options[`${key}Display`] = 'always';
+
+   return new DurationFormat(locale, options).formatToParts(Object.fromEntries(parts.map(({ key, value }) => [key, value])));
+}
+
+function getCountdownUnitLabel(parts: Intl.DurationFormatPart[] | null, key: CountdownPartKey) {
+   return parts?.find((part) => part.type === 'unit' && part.unit && DURATION_UNIT_KEYS.get(part.unit) === key)?.value;
 }
 
 function twitchEmbedUrl(channel: string, parent: string) {

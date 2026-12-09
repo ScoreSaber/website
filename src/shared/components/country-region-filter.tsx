@@ -1,6 +1,6 @@
 'use client';
 
-import { useRef, useState } from 'react';
+import { useRef, useState, type CSSProperties } from 'react';
 
 import { FaCheck, FaChevronDown, FaFlag, FaGlobe, FaTimes } from 'react-icons/fa';
 import { useTranslations } from 'use-intl';
@@ -42,6 +42,7 @@ export function CountryRegionFilter({ value, onChangeAction, disabled, compact, 
    const [draftRegion, setDraftRegion] = useState<RegionCode | undefined>(undefined);
    const confirmedRegionRef = useRef(false);
 
+   const listStyle: CSSProperties & { '--country-list-max-height'?: string } = { '--country-list-max-height': countryListMaxHeight };
    const activeRegion = getCountryRegionRegion(value);
    const selectedCodes = getCountryRegionCountries(value);
 
@@ -117,21 +118,19 @@ export function CountryRegionFilter({ value, onChangeAction, disabled, compact, 
       <div className={cn('flex items-center gap-1.5', className)}>
          {/* country */}
          <Popover open={countryOpen} onOpenChange={handleCountryOpenChange}>
-            <PopoverTrigger asChild>
-               <Button variant={selectedCodes.length > 0 ? 'default' : 'filter'} size="filter" disabled={disabled}>
-                  <FaFlag className="size-2.5 shrink-0 opacity-70" />
-                  {compact ? (
-                     t('common.country')
-                  ) : (
-                     <>
-                        <span className="md:hidden">{t('common.country')}</span>
-                        <span className="hidden md:inline">{t('common.filterByCountry')}</span>
-                     </>
-                  )}
-                  <FaChevronDown className="size-2.5 shrink-0 opacity-70" />
-               </Button>
+            <PopoverTrigger render={<Button variant={selectedCodes.length > 0 ? 'default' : 'filter'} size="filter" disabled={disabled} />}>
+               <FaFlag className="size-2.5 shrink-0 opacity-70" />
+               {compact ? (
+                  t('common.country')
+               ) : (
+                  <>
+                     <span className="md:hidden">{t('common.country')}</span>
+                     <span className="hidden md:inline">{t('common.filterByCountry')}</span>
+                  </>
+               )}
+               <FaChevronDown className="size-2.5 shrink-0 opacity-70" />
             </PopoverTrigger>
-            <PopoverContent className="flex w-64 flex-col p-0" align="start" onOpenAutoFocus={(e) => e.preventDefault()}>
+            <PopoverContent size="flush" className="flex w-64 flex-col" align="start" initialFocus={false}>
                <Command>
                   <CommandInput placeholder={t('common.searchCountries')} />
                   {displayCodes.length > 0 && (
@@ -146,7 +145,8 @@ export function CountryRegionFilter({ value, onChangeAction, disabled, compact, 
                                  disabled={disabled}
                                  variant="outline"
                                  size="xs"
-                                 className="bg-secondary/60 hover:border-destructive/40 hover:bg-destructive/20 cursor-pointer rounded-full py-0.5 pr-1.5 pl-1 text-xs"
+                                 pill
+                                 className="cursor-pointer"
                               >
                                  <FadeInImage src={generateFlagUrl(code)} alt={code} width={14} height={14} className="max-w-none" />
                                  <span>{getCountryName(code)}</span>
@@ -157,11 +157,11 @@ export function CountryRegionFilter({ value, onChangeAction, disabled, compact, 
                         <Separator />
                      </>
                   )}
-                  <CommandList style={countryListMaxHeight ? { maxHeight: countryListMaxHeight } : undefined}>
+                  <CommandList style={listStyle} className={countryListMaxHeight ? 'max-h-(--country-list-max-height)' : undefined}>
                      <CommandEmpty>{t('common.noCountryFound')}</CommandEmpty>
                      <CommandGroup>
                         {COUNTRIES.map(({ code, name }) => (
-                           <CommandItem key={code} value={name} onSelect={() => handleCountryToggle(code)} className="cursor-pointer gap-2">
+                           <CommandItem key={code} value={name} onSelect={() => handleCountryToggle(code)} className="cursor-pointer">
                               <FadeInImage src={generateFlagUrl(code)} alt={code} width={18} height={18} className="max-w-none" />
                               <span className={cn(displaySet.has(code) && 'font-medium')}>{name}</span>
                               {displaySet.has(code) && <span className="text-primary ml-auto text-xs">&#10003;</span>}
@@ -170,7 +170,6 @@ export function CountryRegionFilter({ value, onChangeAction, disabled, compact, 
                      </CommandGroup>
                   </CommandList>
                </Command>
-               {/* sticky confirm */}
                <div className="border-t p-2">
                   <Button
                      type="button"
@@ -187,43 +186,42 @@ export function CountryRegionFilter({ value, onChangeAction, disabled, compact, 
 
          {/* region */}
          <Popover open={regionOpen} onOpenChange={handleRegionOpenChange}>
-            <PopoverTrigger asChild>
-               <Button variant={activeRegion ? 'default' : 'filter'} size="filter" disabled={disabled}>
-                  <FaGlobe className="size-2.5 shrink-0 opacity-70" />
-                  {regionLabel}
-                  <FaChevronDown className="size-2.5 shrink-0 opacity-70" />
-               </Button>
+            <PopoverTrigger render={<Button variant={activeRegion ? 'default' : 'filter'} size="filter" disabled={disabled} />}>
+               <FaGlobe className="size-2.5 shrink-0 opacity-70" />
+               {regionLabel}
+               <FaChevronDown className="size-2.5 shrink-0 opacity-70" />
             </PopoverTrigger>
-            <PopoverContent className="w-48 p-1" align="start">
-               <div className="text-muted-foreground px-2 py-1.5 text-xs">{t('common.region')}</div>
-               {REGIONS.map((region) => {
-                  const isActive = displayRegion?.code === region.code;
-                  return (
-                     <button
-                        key={region.code}
+            <PopoverContent size="flush" className="w-48" align="start">
+               <div className="p-1">
+                  <div className="text-muted-foreground px-2 py-1.5 text-xs">{t('common.region')}</div>
+                  {REGIONS.map((region) => {
+                     const isActive = displayRegion?.code === region.code;
+                     return (
+                        <button
+                           key={region.code}
+                           type="button"
+                           onClick={() => handleRegionSelect(region)}
+                           className={cn(
+                              'hover:bg-accent hover:text-accent-foreground relative flex w-full cursor-pointer items-center rounded-sm px-2 py-1.5 text-sm outline-hidden select-none',
+                              isActive && 'font-medium'
+                           )}
+                        >
+                           {region.label}
+                           {isActive && <FaCheck className="text-primary ml-auto size-3" />}
+                        </button>
+                     );
+                  })}
+                  <div className="border-t p-1 pt-2">
+                     <Button
                         type="button"
-                        onClick={() => handleRegionSelect(region)}
-                        className={cn(
-                           'hover:bg-accent hover:text-accent-foreground relative flex w-full cursor-pointer items-center rounded-sm px-2 py-1.5 text-sm outline-hidden select-none',
-                           isActive && 'font-medium'
-                        )}
+                        size="xs"
+                        className="w-full cursor-pointer"
+                        disabled={disabled || !hasDraftRegionChanges}
+                        onClick={handleRegionConfirm}
                      >
-                        {region.label}
-                        {isActive && <FaCheck className="text-primary ml-auto size-3" />}
-                     </button>
-                  );
-               })}
-               {/* sticky confirm */}
-               <div className="border-t p-1 pt-2">
-                  <Button
-                     type="button"
-                     size="xs"
-                     className="w-full cursor-pointer"
-                     disabled={disabled || !hasDraftRegionChanges}
-                     onClick={handleRegionConfirm}
-                  >
-                     {t('common.applyFilter')}
-                  </Button>
+                        {t('common.applyFilter')}
+                     </Button>
+                  </div>
                </div>
             </PopoverContent>
          </Popover>

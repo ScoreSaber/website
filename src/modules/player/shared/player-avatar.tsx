@@ -1,34 +1,34 @@
 'use client';
 
-import { type ComponentProps, useState } from 'react';
+import { useState, type ComponentProps } from 'react';
 
+import type { CssVariables } from '@/modules/player/shared/css-variables';
 import { FadeInImage } from '@/shared/components/fade-in-image';
 import { cn } from '@/shared/format/helpers';
-
-type PlayerAvatarProps = Omit<ComponentProps<typeof FadeInImage>, 'onError'> & {
-   version?: number;
-};
 
 export function versionedImageUrl(src: string, version?: number | null) {
    return version ? `${src}?v=${version}` : src;
 }
 
-export function PlayerAvatar({ className, alt, src, version, ...props }: PlayerAvatarProps) {
+export function PlayerAvatar({
+   className,
+   src,
+   version,
+   width,
+   height,
+   ...imageProps
+}: Omit<ComponentProps<typeof FadeInImage>, 'onError'> & { version?: number }) {
    const [hasError, setHasError] = useState(false);
+   const boxClassName = cn('relative inline-flex h-(--avatar-height) w-(--avatar-width) shrink-0 overflow-hidden rounded-full', className);
+   const boxStyle: CssVariables = { '--avatar-width': width ? `${width}px` : undefined, '--avatar-height': height ? `${height}px` : undefined };
 
-   const { style, width, height, ...imageProps } = props;
-   const boxStyle = { width: width ?? undefined, height: height ?? undefined, ...style };
-
-   if (hasError) {
-      return <div className={cn('bg-muted shrink-0 overflow-hidden rounded-full', className)} style={boxStyle} />;
-   }
+   if (hasError) return <div className={cn(boxClassName, 'bg-muted')} style={boxStyle} />;
 
    return (
-      <span className={cn('relative inline-flex shrink-0 overflow-hidden rounded-full', className)} style={boxStyle}>
+      <span className={boxClassName} style={boxStyle}>
          <FadeInImage
             {...imageProps}
-            src={src === undefined ? undefined : versionedImageUrl(src, version)}
-            alt={alt}
+            src={src && versionedImageUrl(src, version)}
             width={width}
             height={height}
             fill

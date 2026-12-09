@@ -70,10 +70,6 @@ const replacePlayerBadgeAssignmentsFn = createServerFn({ method: 'POST' })
       actionApiData(api.adminBadge.adminBadgeControllerReplacePlayerBadges({ playerId: data.playerId }, { badges: data.badges }))
    );
 
-const getActiveBanFn = createServerFn({ method: 'GET' })
-   .validator((playerId: string) => playerId)
-   .handler(({ data }) => actionApiData(api.adminUser.adminUserControllerGetActiveBan({ id: toInt64PathParam(data) }, { cache: 'no-store' })));
-
 const mergePlayerFn = createServerFn({ method: 'POST' })
    .validator((data: { targetPlayerId: string; sourcePlayerId: string; reason: string }) => data)
    .handler(({ data }) =>
@@ -115,10 +111,6 @@ export async function getPlayerBadgeAssignments(playerId: string) {
 
 export async function replacePlayerBadgeAssignments(playerId: string, badges: { badgeId: number; descriptionOverride: string | null }[]) {
    return replacePlayerBadgeAssignmentsFn({ data: { playerId, badges } });
-}
-
-export async function getActiveBan(playerId: string) {
-   return getActiveBanFn({ data: playerId });
 }
 
 export async function mergePlayer(targetPlayerId: string, sourcePlayerId: string, reason: string) {

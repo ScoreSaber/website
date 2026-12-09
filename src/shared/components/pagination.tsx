@@ -75,29 +75,14 @@ export function Pagination<TLocation>({
             }
 
             const key = option.type === 'number' ? `num-${option.value}` : `sym-${option.symbol}`;
-            const atBounds =
+            const disabled =
                option.type === 'symbol' &&
                ((option.symbol === 'NEXT_PAGE' && currentPage >= totalPages) || (option.symbol === 'PREVIOUS_PAGE' && currentPage <= 1));
-            const disabled = atBounds;
             const label = option.type === 'number' ? formatNumber(option.value) : option.symbol === 'PREVIOUS_PAGE' ? '<' : '>';
             const active = option.type === 'number' && option.value === currentPage;
             const loading = isLoading && pendingPage?.value === option.value && pendingPage?.type === option.type;
             const location = getPageLocation(option.value);
             const href = getHref(location);
-            const activeStyle =
-               active || loading
-                  ? {
-                       borderColor: 'var(--profile-accent, var(--primary))',
-                       backgroundColor: 'var(--profile-accent, var(--primary))',
-                       color: 'var(--profile-accent-active-foreground, var(--profile-accent-foreground, var(--primary-foreground)))'
-                    }
-                  : undefined;
-            const inactiveStyle =
-               !active && !loading && !disabled
-                  ? {
-                       color: 'var(--profile-accent-foreground)'
-                    }
-                  : undefined;
 
             function handleClick(event: MouseEvent<HTMLAnchorElement>) {
                if (disabled) {
@@ -122,16 +107,17 @@ export function Pagination<TLocation>({
                   onMouseLeave={cancelPreload}
                   onBlur={cancelPreload}
                   onTouchStart={() => !disabled && preloadNow(location)}
-                  className={disabled ? 'pointer-events-none' : ''}
+                  aria-disabled={disabled || undefined}
+                  aria-current={active ? 'page' : undefined}
+                  className={cn(
+                     'inline-flex h-9 min-w-8 cursor-pointer items-center justify-center rounded-md border p-1 text-sm font-medium transition-colors',
+                     active || loading
+                        ? 'border-profile-accent bg-profile-accent text-profile-accent-active-foreground'
+                        : 'bg-secondary/60 hover:bg-secondary/40 text-(--profile-accent-foreground)',
+                     disabled && 'pointer-events-none opacity-50'
+                  )}
                >
-                  <Button
-                     disabled={disabled}
-                     variant="secondary"
-                     className={cn('min-w-8 cursor-pointer items-center border p-1', (active || loading) && 'border-primary/85 bg-card')}
-                     style={activeStyle ?? inactiveStyle}
-                  >
-                     {loading ? <Icons.spinner data-icon className="size-4 animate-spin" /> : label}
-                  </Button>
+                  {loading ? <Icons.spinner className="size-4 animate-spin" /> : label}
                </a>
             );
          })}
@@ -155,7 +141,7 @@ export function PaginationArrow<TLocation>({ direction, page, disabled, getPageL
 
    if (buttonDisabled) {
       return (
-         <Button variant="secondary" size="icon" disabled className="cursor-pointer">
+         <Button variant="secondary" size="icon" disabled>
             {loading ? <Icons.spinner data-icon className="size-4 animate-spin" /> : <Icon data-icon />}
          </Button>
       );
@@ -175,11 +161,9 @@ export function PaginationArrow<TLocation>({ direction, page, disabled, getPageL
          onMouseLeave={cancelPreload}
          onBlur={cancelPreload}
          onTouchStart={() => preloadNow(location)}
-         className={loading ? 'pointer-events-none' : ''}
+         className="bg-secondary/60 hover:bg-secondary/40 inline-flex size-9 cursor-pointer items-center justify-center rounded-md text-(--profile-accent-foreground) transition-colors"
       >
-         <Button variant="secondary" size="icon" className="cursor-pointer" style={{ color: 'var(--profile-accent-foreground)' }}>
-            {loading ? <Icons.spinner data-icon className="size-4 animate-spin" /> : <Icon data-icon />}
-         </Button>
+         <Icon className="size-4" />
       </a>
    );
 }
@@ -213,12 +197,8 @@ function EllipsisPageJump({ totalPages, onNavigate }: { totalPages: number; onNa
             if (!open) setInput('');
          }}
       >
-         <PopoverTrigger asChild>
-            <Button variant="ghost" size="icon-sm" className="text-muted-foreground hover:text-foreground" aria-label={t('common.goToPage')}>
-               &hellip;
-            </Button>
-         </PopoverTrigger>
-         <PopoverContent className="w-auto p-2" sideOffset={8}>
+         <PopoverTrigger render={<Button variant="muted" size="icon-sm" aria-label={t('common.goToPage')} />}>&hellip;</PopoverTrigger>
+         <PopoverContent size="xs" className="w-auto" sideOffset={8}>
             <div className="flex items-center gap-1.5">
                <Input
                   type="number"

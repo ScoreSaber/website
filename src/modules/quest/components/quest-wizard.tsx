@@ -1,6 +1,6 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { useState } from 'react';
 
 import { getRouteApi } from '@tanstack/react-router';
 import { ArrowLeft, ArrowRight, CheckCircle2 } from 'lucide-react';
@@ -20,54 +20,44 @@ import type { QuestRelease } from '@/modules/quest/lib/releases';
 import { Icons } from '@/shared/components/icons';
 import { cn } from '@/shared/format/helpers';
 
+export type QuestStep = 1 | 2 | 3 | 4;
+
+const QUEST_STEPS: { step: QuestStep; titleKey: 'quest.step.1.title' | 'quest.step.2.title' | 'quest.step.3.title' | 'quest.step.4.title' }[] = [
+   { step: 1, titleKey: 'quest.step.1.title' },
+   { step: 2, titleKey: 'quest.step.2.title' },
+   { step: 3, titleKey: 'quest.step.3.title' },
+   { step: 4, titleKey: 'quest.step.4.title' }
+];
+
 const questRoute = getRouteApi('/quest');
 const supportRoute = getRouteApi('/support');
 
-type QuestStep = 1 | 2 | 3 | 4;
-type QuestSearchParams = {
-   step?: QuestStep;
-};
-
-const QUEST_STEPS: QuestStep[] = [1, 2, 3, 4];
-const TOTAL_STEPS = QUEST_STEPS.length;
-
-function clampQuestStep(step: number): QuestStep {
-   const clamped = Math.min(Math.max(step, QUEST_STEPS[0]), QUEST_STEPS[QUEST_STEPS.length - 1]);
-   return QUEST_STEPS.find((questStep) => questStep === clamped) ?? QUEST_STEPS[0];
+export function clampQuestStep(step: number): QuestStep {
+   if (step <= 1) return 1;
+   if (step === 2) return 2;
+   if (step === 3) return 3;
+   return 4;
 }
 
-export function QuestWizard({ search, releases, loadError }: { search: QuestSearchParams; releases: QuestRelease[]; loadError: string | null }) {
+export function QuestWizard({ step, releases, loadError }: { step: QuestStep; releases: QuestRelease[]; loadError: string | null }) {
    const t = useTranslations();
    const { user } = useAuth();
    const [showPrereleases, setShowPrereleases] = useState(false);
 
-   const step = clampQuestStep(search.step ?? 1);
-   const previousStep = clampQuestStep(step - 1);
-   const nextStep = clampQuestStep(step + 1);
+   const previousStep = step > 1 ? clampQuestStep(step - 1) : null;
+   const nextStep = step < QUEST_STEPS.length ? clampQuestStep(step + 1) : null;
+   const canAdvance = step !== 2 || Boolean(user);
 
-   const hasPrereleases = useMemo(() => releases.some((r) => r.prerelease), [releases]);
-   const visibleReleases = useMemo(() => (showPrereleases ? releases : releases.filter((r) => !r.prerelease)), [releases, showPrereleases]);
-
-   const canAdvance = step === 2 ? Boolean(user) : true;
-   const prevDisabled = step === 1;
-   const isFinalStep = step === TOTAL_STEPS;
-   const nextDisabled = !canAdvance;
+   const hasPrereleases = releases.some((r) => r.prerelease);
+   const visibleReleases = showPrereleases ? releases : releases.filter((r) => !r.prerelease);
 
    return (
       <div className="flex flex-col gap-6">
          <div className="flex flex-col gap-4">
             <div className="flex items-baseline justify-between gap-3">
-               <h1 className="text-xl font-semibold tracking-tight sm:text-2xl">
-                  {step === 1
-                     ? t('quest.step.1.title')
-                     : step === 2
-                       ? t('quest.step.2.title')
-                       : step === 3
-                         ? t('quest.step.3.title')
-                         : t('quest.step.4.title')}
-               </h1>
+               <h1 className="text-xl font-semibold tracking-tight sm:text-2xl">{t(QUEST_STEPS[step - 1].titleKey)}</h1>
                <span className="text-muted-foreground text-xs whitespace-nowrap tabular-nums">
-                  {t('quest.progress', { current: step, total: TOTAL_STEPS })}
+                  {t('quest.progress', { current: step, total: QUEST_STEPS.length })}
                </span>
             </div>
             <Stepper currentStep={step} />
@@ -99,31 +89,31 @@ export function QuestWizard({ search, releases, loadError }: { search: QuestSear
          <Separator variant="gradient" />
 
          <div className="flex items-center justify-between">
-            {prevDisabled ? (
+            {previousStep === null ? (
                <Button variant="secondary" disabled>
                   <ArrowLeft className="size-4" />
                   {t('quest.action.previous')}
                </Button>
             ) : (
-               <questRoute.Link search={{ step: previousStep > 1 ? previousStep : undefined }} resetScroll={false}>
-                  <Button variant="secondary">
-                     <ArrowLeft className="size-4" />
-                     {t('quest.action.previous')}
-                  </Button>
-               </questRoute.Link>
+               <Button
+                  variant="secondary"
+                  nativeButton={false}
+                  render={<questRoute.Link search={{ step: previousStep > 1 ? previousStep : undefined }} resetScroll={false} />}
+               >
+                  <ArrowLeft className="size-4" />
+                  {t('quest.action.previous')}
+               </Button>
             )}
-            {isFinalStep ? null : nextDisabled ? (
+            {nextStep === null ? null : !canAdvance ? (
                <Button disabled>
                   {t('quest.action.next')}
                   <ArrowRight className="size-4" />
                </Button>
             ) : (
-               <questRoute.Link search={{ step: nextStep > 1 ? nextStep : undefined }} resetScroll={false}>
-                  <Button>
-                     {t('quest.action.next')}
-                     <ArrowRight className="size-4" />
-                  </Button>
-               </questRoute.Link>
+               <Button nativeButton={false} render={<questRoute.Link search={{ step: nextStep }} resetScroll={false} />}>
+                  {t('quest.action.next')}
+                  <ArrowRight className="size-4" />
+               </Button>
             )}
          </div>
 
@@ -134,9 +124,10 @@ export function QuestWizard({ search, releases, loadError }: { search: QuestSear
 
 function Stepper({ currentStep }: { currentStep: QuestStep }) {
    const t = useTranslations();
+
    return (
       <ol className="flex items-center gap-2">
-         {QUEST_STEPS.map((stepIndex, i) => {
+         {QUEST_STEPS.map(({ step: stepIndex, titleKey }, i) => {
             const isComplete = stepIndex < currentStep;
             const isCurrent = stepIndex === currentStep;
             return (
@@ -151,15 +142,7 @@ function Stepper({ currentStep }: { currentStep: QuestStep }) {
                      )}
                   >
                      {isComplete ? <CheckCircle2 className="size-4" /> : stepIndex}
-                     <span className="sr-only">
-                        {stepIndex === 1
-                           ? t('quest.step.1.title')
-                           : stepIndex === 2
-                             ? t('quest.step.2.title')
-                             : stepIndex === 3
-                               ? t('quest.step.3.title')
-                               : t('quest.step.4.title')}
-                     </span>
+                     <span className="sr-only">{t(titleKey)}</span>
                   </div>
                   {i < QUEST_STEPS.length - 1 ? (
                      <div className={cn('bg-border h-px flex-1 transition-colors', stepIndex < currentStep && 'bg-primary')} />
@@ -173,6 +156,7 @@ function Stepper({ currentStep }: { currentStep: QuestStep }) {
 
 function WizardFooter() {
    const t = useTranslations();
+
    return (
       <div className="text-muted-foreground flex flex-col items-center gap-2 pt-4 text-center text-xs">
          <p>{t('quest.footer.patreonPerks')}</p>

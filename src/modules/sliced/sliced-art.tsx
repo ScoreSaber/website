@@ -5,61 +5,9 @@ import { cx } from 'class-variance-authority';
 type Point = [number, number];
 type Corner = (lift: number) => [Point, Point, Point, Point];
 type Column = { i: number; j: number; h: number; className?: string; w?: number; opacity?: number; props?: SVGProps<SVGGElement> };
+type Swatch = { key: string; value: number; swatch: string; text?: string };
 
-function random(seed: number) {
-   let state = seed;
-   return () => {
-      state = (state * 1103515245 + 12345) % 2147483648;
-      return state / 2147483648;
-   };
-}
-
-const pointList = (points: Point[]) => points.map((point) => point.map((n) => n.toFixed(2)).join(',')).join(' ');
-
-function Faces({ corner, lift, opacity = 1 }: { corner: Corner; lift: number; opacity?: number }) {
-   const [back, right, front, left] = corner(lift);
-   const [, rightBase, frontBase, leftBase] = corner(0);
-   const faces: [Point[], string | null, number][] = [
-      [[left, front, frontBase, leftBase], null, 0],
-      [[front, right, rightBase, frontBase], '#000', 0.36],
-      [[back, right, front, left], '#fff', 0.3]
-   ];
-
-   return faces.map(([points, shade, shadeOpacity]) => {
-      const list = pointList(points);
-      return (
-         <g key={list}>
-            <polygon points={list} fill="currentColor" opacity={opacity} />
-            {shade && <polygon points={list} fill={shade} opacity={shadeOpacity * opacity} />}
-         </g>
-      );
-   });
-}
-
-function IsoColumns({ columns, className }: { columns: Column[]; className: string }) {
-   const at = (i: number, j: number, z: number): Point => [(i - j) * 0.866, (i + j) * 0.5 - z];
-   const drawn = columns
-      .toSorted((a, b) => a.i + a.j - (b.i + b.j))
-      .map((column) => {
-         const { i, j, w = 1 } = column;
-         const corner: Corner = (z) => [at(i, j, z), at(i + w, j, z), at(i + w, j + w, z), at(i, j + w, z)];
-         return { column, corner, points: [...corner(column.h), ...corner(0)] };
-      });
-   const xs = drawn.flatMap((entry) => entry.points.map((point) => point[0]));
-   const ys = drawn.flatMap((entry) => entry.points.map((point) => point[1]));
-   const [minX, minY] = [Math.min(...xs), Math.min(...ys)];
-   const viewBox = `${minX - 0.1} ${minY - 0.1} ${Math.max(...xs) - minX + 0.2} ${Math.max(...ys) - minY + 0.2}`;
-
-   return (
-      <svg className={cx('block self-center text-tone', className)} viewBox={viewBox} aria-hidden={!columns.some((column) => column.props)}>
-         {drawn.map(({ column, corner }) => (
-            <g key={`${column.i}:${column.j}`} {...column.props} className={cx(column.className, column.props?.className)}>
-               <Faces corner={corner} lift={column.h} opacity={column.opacity} />
-            </g>
-         ))}
-      </svg>
-   );
-}
+const HEAT_LEVELS = [0.08, 0.38, 0.68, 1];
 
 export function Sky({
    rows,
@@ -148,8 +96,6 @@ export function Seg({ value, average, className }: { value: number; average?: nu
    );
 }
 
-const HEAT_LEVELS = [0.08, 0.38, 0.68, 1];
-
 export function Heat({ from, plays, landscape = false }: { from: string; plays: number[]; landscape?: boolean }) {
    const busy = plays.filter((count) => count > 0).toSorted((a, b) => a - b);
    const cap = busy[Math.floor(busy.length * 0.9)] ?? 1;
@@ -201,8 +147,6 @@ export function Stair({ values }: { values: number[] }) {
    );
 }
 
-type Swatch = { key: string; value: number; swatch: string; text?: string };
-
 export function Split({ parts }: { parts: Swatch[] }) {
    return (
       <div className={cx('mb-2 flex gap-0.8 font-pixel text-sliced-key uppercase', parts.some((part) => part.text) ? 'h-6' : 'h-4')}>
@@ -233,4 +177,61 @@ export function Keys({ keys, centred = false }: { keys: { key: string; label: st
          ))}
       </div>
    );
+}
+
+function IsoColumns({ columns, className }: { columns: Column[]; className: string }) {
+   const at = (i: number, j: number, z: number): Point => [(i - j) * 0.866, (i + j) * 0.5 - z];
+   const drawn = columns
+      .toSorted((a, b) => a.i + a.j - (b.i + b.j))
+      .map((column) => {
+         const { i, j, w = 1 } = column;
+         const corner: Corner = (z) => [at(i, j, z), at(i + w, j, z), at(i + w, j + w, z), at(i, j + w, z)];
+         return { column, corner, points: [...corner(column.h), ...corner(0)] };
+      });
+   const xs = drawn.flatMap((entry) => entry.points.map((point) => point[0]));
+   const ys = drawn.flatMap((entry) => entry.points.map((point) => point[1]));
+   const [minX, minY] = [Math.min(...xs), Math.min(...ys)];
+   const viewBox = `${minX - 0.1} ${minY - 0.1} ${Math.max(...xs) - minX + 0.2} ${Math.max(...ys) - minY + 0.2}`;
+
+   return (
+      <svg className={cx('block self-center text-tone', className)} viewBox={viewBox} aria-hidden={!columns.some((column) => column.props)}>
+         {drawn.map(({ column, corner }) => (
+            <g key={`${column.i}:${column.j}`} {...column.props} className={cx(column.className, column.props?.className)}>
+               <Faces corner={corner} lift={column.h} opacity={column.opacity} />
+            </g>
+         ))}
+      </svg>
+   );
+}
+
+function Faces({ corner, lift, opacity = 1 }: { corner: Corner; lift: number; opacity?: number }) {
+   const [back, right, front, left] = corner(lift);
+   const [, rightBase, frontBase, leftBase] = corner(0);
+   const faces: [Point[], string | null, number][] = [
+      [[left, front, frontBase, leftBase], null, 0],
+      [[front, right, rightBase, frontBase], '#000', 0.36],
+      [[back, right, front, left], '#fff', 0.3]
+   ];
+
+   return faces.map(([points, shade, shadeOpacity]) => {
+      const list = pointList(points);
+      return (
+         <g key={list}>
+            <polygon points={list} fill="currentColor" opacity={opacity} />
+            {shade && <polygon points={list} fill={shade} opacity={shadeOpacity * opacity} />}
+         </g>
+      );
+   });
+}
+
+function pointList(points: Point[]) {
+   return points.map((point) => point.map((n) => n.toFixed(2)).join(',')).join(' ');
+}
+
+function random(seed: number) {
+   let state = seed;
+   return () => {
+      state = (state * 1103515245 + 12345) % 2147483648;
+      return state / 2147483648;
+   };
 }

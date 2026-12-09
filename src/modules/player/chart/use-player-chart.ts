@@ -17,7 +17,6 @@ import {
    getTimeRangePlayerHistory,
    getVisibleChartDayCount
 } from '@/modules/player/chart/player-chart-model';
-import { useDenyahOverlay } from '@/modules/player/chart/use-denyah-overlay';
 import { useLongPress } from '@/modules/player/chart/use-long-press';
 import type { PlayerControllerGetPlayerHistoryItem } from '@/shared/api/generated/ApiParams';
 import { useChartColors } from '@/shared/components/chart/use-chart-colors';
@@ -76,22 +75,18 @@ function formatDaysAgo(formatters: ReturnType<typeof createRelativeTimeFormatter
    return formatter.format(-daysAgo, 'day');
 }
 
-export function usePlayerChart(
-   playerId: string,
-   stats: PlayerChartStats,
-   history: PlayerControllerGetPlayerHistoryItem[],
-   enabledMetrics: MetricKey[] = [...METRIC_KEYS]
-) {
+export function usePlayerChart(stats: PlayerChartStats, history: PlayerControllerGetPlayerHistoryItem[], enabledMetrics: MetricKey[]) {
    const locale = useLocale();
    const t = useTranslations('player');
    const tc = useTranslations('common');
    const initialPrefs = useRef(loadPrefs()).current;
-   const enabledMetricKeys = useMemo(() => normalizeEnabledMetrics(enabledMetrics), [enabledMetrics]);
-   const enabledMetricSet = useMemo(() => new Set(enabledMetricKeys), [enabledMetricKeys]);
-   const [activeMetrics, setActiveMetrics] = useState<Set<MetricKey>>(() => {
-      const initialActive = initialPrefs.activeMetrics.filter((key) => enabledMetricKeys.includes(key));
-      return new Set(initialActive.length > 0 ? initialActive : enabledMetricKeys.slice(0, 1));
-   });
+   const enabledMetricKeys = useMemo(() => METRIC_KEYS.filter((key) => enabledMetrics.includes(key)), [enabledMetrics]);
+   const [selectedMetrics, setSelectedMetrics] = useState(() => new Set(initialPrefs.activeMetrics));
+   const activeKeys = useMemo(() => {
+      const selected = enabledMetricKeys.filter((key) => selectedMetrics.has(key));
+      return selected.length > 0 ? selected : enabledMetricKeys.slice(0, 1);
+   }, [enabledMetricKeys, selectedMetrics]);
+   const activeMetrics = useMemo(() => new Set(activeKeys), [activeKeys]);
    const [isShowingEstimated, setIsShowingEstimated] = useState(initialPrefs.isShowingEstimated);
    const [isInfoOpen, setIsInfoOpen] = useState(false);
    const [timeRange, setTimeRange] = useState<TimeRange>(initialPrefs.timeRange);
@@ -99,7 +94,6 @@ export function usePlayerChart(
    const pulseRef = useRef<HTMLDivElement>(null);
    const nowIndexRef = useRef(0);
    const isSingleRef = useRef(true);
-   const denyahOverlayRef = useRef<HTMLDivElement>(null);
    const isFirstRender = useRef(true);
 
    const metricLabels = useMemo<Record<MetricKey, MetricLabel>>(
@@ -140,46 +134,26 @@ export function usePlayerChart(
    );
 
    useEffect(() => {
-      setActiveMetrics((current) => {
-         const next = new Set([...current].filter((key) => enabledMetricSet.has(key)));
-         if (next.size === 0 && enabledMetricKeys[0]) next.add(enabledMetricKeys[0]);
-         return next;
-      });
-   }, [enabledMetricKeys, enabledMetricSet]);
-
-   useEffect(() => {
       if (isFirstRender.current) {
          isFirstRender.current = false;
          return;
       }
-      const data = {
-         activeMetrics: Array.from(activeMetrics),
-         isShowingEstimated,
-         timeRange
-      };
-      writeStorageJson(STORAGE_KEY, data);
-   }, [activeMetrics, isShowingEstimated, timeRange]);
+      writeStorageJson(STORAGE_KEY, { activeMetrics: activeKeys, isShowingEstimated, timeRange });
+   }, [activeKeys, isShowingEstimated, timeRange]);
 
    const handleMetricClick = useCallback(
       (key: MetricKey, isMultiSelect: boolean) => {
-         if (!enabledMetricSet.has(key)) return;
-
          if (!isMultiSelect) {
-            setActiveMetrics(new Set([key]));
+            setSelectedMetrics(new Set([key]));
             return;
          }
 
-         setActiveMetrics((prev) => {
-            const next = new Set(prev);
-            if (next.has(key)) {
-               if (next.size > 1) next.delete(key);
-               return next;
-            }
-            next.add(key);
-            return next;
-         });
+         const next = new Set(activeKeys);
+         if (!next.has(key)) next.add(key);
+         else if (next.size > 1) next.delete(key);
+         setSelectedMetrics(next);
       },
-      [enabledMetricSet]
+      [activeKeys]
    );
 
    const { handlePointerDown, handlePointerUp, handlePointerCancel } = useLongPress<MetricKey>(handleMetricClick);
@@ -210,12 +184,6 @@ export function usePlayerChart(
 
    nowIndexRef.current = chartPadding + sortedHistory.length;
 
-   const labels = useMemo(() => [], []);
-
-   const activeKeys = useMemo(
-      () => METRIC_KEYS.filter((key) => activeMetrics.has(key) && enabledMetricSet.has(key)),
-      [activeMetrics, enabledMetricSet]
-   );
    const isSingle = activeKeys.length === 1;
    isSingleRef.current = isSingle;
 
@@ -300,12 +268,6 @@ export function usePlayerChart(
       });
    }, [activeKeys, sortedHistory, fullHistory, isShowingEstimated, nowValues, nowTime, avgPerDayLabel]);
 
-   const rankDataValues = useMemo(() => sortedHistory.map((entry) => entry.rank), [sortedHistory]);
-
-   useDenyahOverlay(playerId, activeMetrics, rankDataValues, denyahOverlayRef);
-
-   const primaryColor = activeKeys.length > 0 ? chartColors.metricBorder[activeKeys[0]] : '#888';
-
    const tooltipCallbacks = useMemo(
       () => ({
          title: (context: { parsed: { x: number | null } }[]) => {
@@ -344,29 +306,17 @@ export function usePlayerChart(
       handlePointerDown,
       handlePointerUp,
       handlePointerCancel,
-
-      labels,
       datasets,
       scales,
       metricStats,
       activeKeys,
-      isSingle,
       hasEstimated,
       sortedHistory,
       chartColors,
-      primaryColor,
       nowPulsePlugin,
       tooltipCallbacks,
-
       metricLabels,
       timeRangeLabels,
-
-      pulseRef,
-      denyahOverlayRef
+      pulseRef
    };
-}
-
-function normalizeEnabledMetrics(metrics: MetricKey[]) {
-   const enabled = new Set(metrics);
-   return METRIC_KEYS.filter((key) => enabled.has(key));
 }

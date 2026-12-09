@@ -14,53 +14,37 @@ import { updateBio } from '@/modules/settings/actions/account';
 import { dynamic } from '@/shared/components/dynamic';
 import { sanitizeRichTextHtml } from '@/shared/rich-text';
 
-interface PlayerBioEditorProps {
-   bio: string;
-}
-
-const bioMaxLength = 4096;
+const BIO_MAX_LENGTH = 4096;
 const BioEditorForm = dynamic(() => import('@/shared/components/bio-editor-form').then((mod) => mod.BioEditorForm));
 
-export function PlayerBioEditor({ bio }: PlayerBioEditorProps) {
+export function PlayerBioEditor({ bio }: { bio: string }) {
    const t = useTranslations();
-   const tc = useTranslations();
-   const ts = useTranslations();
    const [editing, setEditing] = useState(false);
    const [value, setValue] = useState(bio);
-
    const mutation = useActionMutation();
-
-   function handleCancel() {
-      setValue(bio);
-      mutation.reset();
-      setEditing(false);
-   }
 
    if (!editing) {
       return (
          <div className="group relative">
             {bio ? <PlayerBio sanitizedBio={sanitizeRichTextHtml(bio)} /> : <p className="text-muted-foreground text-sm">{t('player.noBioSet')}</p>}
-            <Button
-               variant="ghost"
-               size="icon-xs"
-               onClick={() => setEditing(true)}
-               className="absolute top-0 right-0 opacity-0 transition-opacity group-hover:opacity-100"
-            >
-               <FaPen data-icon />
-            </Button>
+            <span className="absolute top-0 right-0 opacity-0 transition-opacity group-hover:opacity-100 focus-within:opacity-100">
+               <Button variant="ghost" size="icon-xs" aria-label={t('common.edit')} onClick={() => setEditing(true)}>
+                  <FaPen data-icon />
+               </Button>
+            </span>
          </div>
       );
    }
 
-   const invalid = value.length > bioMaxLength;
+   const invalid = value.length > BIO_MAX_LENGTH;
 
    return (
       <BioEditorForm
          value={value}
          onValueChangeAction={setValue}
          placeholder={t('player.writeBio')}
-         countLabel={ts('settings.account.bioCount', { count: value.length, max: bioMaxLength })}
-         saveLabel={tc('common.save')}
+         countLabel={t('settings.account.bioCount', { count: value.length, max: BIO_MAX_LENGTH })}
+         saveLabel={t('common.save')}
          saveDisabled={mutation.isPending || invalid}
          savePending={mutation.isPending}
          onSaveAction={() =>
@@ -72,8 +56,12 @@ export function PlayerBioEditor({ bio }: PlayerBioEditorProps) {
             })
          }
          invalid={invalid}
-         cancelLabel={tc('common.cancel')}
-         onCancelAction={handleCancel}
+         cancelLabel={t('common.cancel')}
+         onCancelAction={() => {
+            setValue(bio);
+            mutation.reset();
+            setEditing(false);
+         }}
          error={mutation.error}
       />
    );

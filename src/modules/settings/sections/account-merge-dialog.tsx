@@ -1,7 +1,7 @@
 'use client';
 
 import type { SubmitEvent } from 'react';
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { getRouteApi, linkOptions, useRouter } from '@tanstack/react-router';
@@ -44,7 +44,6 @@ interface AccountMergeDialogProps {
 
 type MergeProvider = Extract<UserControllerGetConnectionsItem['provider'], 'STEAM' | 'OCULUS'>;
 type MergeChallenge = UserControllerGetAccountMergeChallengeResponse;
-type OculusEmailChallenge = { challengeId: string; expiresAt: string; resendAvailableAt: string };
 type ConfirmMergeResult = Extract<Awaited<ReturnType<typeof confirmAccountMerge>>, { ok: true }>['value'];
 type FeedbackMessage = {
    variant: 'default' | 'destructive';
@@ -56,24 +55,9 @@ type Feedback = FeedbackMessage | null;
 export function AccountMergeDialog({ open, onOpenChange, proofProvider, initialChallengeId, steamFailed, onMerged }: AccountMergeDialogProps) {
    const t = useTranslations();
    const router = useRouter();
-   const [mergeChallenge, setMergeChallenge] = useState<MergeChallenge | null>(null);
-   const [feedback, setFeedback] = useState<Feedback>(null);
-
-   useEffect(() => {
-      if (!open) {
-         setMergeChallenge(null);
-         setFeedback(null);
-         return;
-      }
-
-      if (!steamFailed) return;
-
-      setFeedback({
-         variant: 'destructive',
-         title: t('settings.connections.merge.steamFailedTitle'),
-         description: t('settings.connections.merge.steamFailedDescription')
-      });
-   }, [open, steamFailed, t]);
+   const [manualChallenge, setManualChallenge] = useState<MergeChallenge | null>(null);
+   const [manualFeedback, setManualFeedback] = useState<Feedback>(null);
+   const [dismissedInitial, setDismissedInitial] = useState(false);
 
    const challengeQuery = useQuery({
       queryKey: ['accountMergeChallenge', initialChallengeId],
@@ -82,34 +66,47 @@ export function AccountMergeDialog({ open, onOpenChange, proofProvider, initialC
       retry: false
    });
 
-   useEffect(() => {
-      if (!open || !challengeQuery.isFetching) return;
-      setFeedback(null);
-   }, [challengeQuery.isFetching, open]);
+   const mergeChallenge = manualChallenge ?? (dismissedInitial ? null : (challengeQuery.data ?? null));
+   const feedback: Feedback =
+      manualFeedback ??
+      (dismissedInitial || challengeQuery.isFetching
+         ? null
+         : challengeQuery.error
+           ? toFeedback(
+                challengeQuery.error,
+                t('settings.connections.merge.challengeLoadFailedTitle'),
+                t('settings.connections.merge.challengeLoadFailedDescription')
+             )
+           : steamFailed
+             ? {
+                  variant: 'destructive',
+                  title: t('settings.connections.merge.steamFailedTitle'),
+                  description: t('settings.connections.merge.steamFailedDescription')
+               }
+             : null);
 
-   useEffect(() => {
-      if (!open || !challengeQuery.data) return;
-      setMergeChallenge(challengeQuery.data);
-   }, [challengeQuery.data, open]);
+   function handleOpenChange(nextOpen: boolean) {
+      if (!nextOpen) {
+         setManualChallenge(null);
+         setManualFeedback(null);
+         setDismissedInitial(false);
+      }
+      onOpenChange(nextOpen);
+   }
 
-   useEffect(() => {
-      if (!open || !challengeQuery.error) return;
-      setFeedback(
-         toFeedback(
-            challengeQuery.error,
-            t('settings.connections.merge.challengeLoadFailedTitle'),
-            t('settings.connections.merge.challengeLoadFailedDescription')
-         )
-      );
-   }, [challengeQuery.error, open, t]);
+   function handleFeedback(next: Feedback) {
+      setDismissedInitial(true);
+      setManualFeedback(next);
+   }
 
    function resetMergeFlow() {
-      setMergeChallenge(null);
-      setFeedback(null);
+      setManualChallenge(null);
+      setManualFeedback(null);
+      setDismissedInitial(true);
    }
 
    return (
-      <Dialog open={open} onOpenChange={onOpenChange}>
+      <Dialog open={open} onOpenChange={handleOpenChange}>
          <DialogContent className="max-h-[calc(100dvh-2rem)] w-[min(calc(100%-2rem),34rem)] max-w-none overflow-y-auto sm:max-w-none">
             <DialogHeader>
                <DialogTitle>{t('settings.connections.merge.title')}</DialogTitle>
@@ -135,27 +132,30 @@ export function AccountMergeDialog({ open, onOpenChange, proofProvider, initialC
                {mergeChallenge ? (
                   <MergePreview
                      challenge={mergeChallenge}
-                     onCancel={proofProvider ? resetMergeFlow : () => onOpenChange(false)}
+                     onCancel={proofProvider ? resetMergeFlow : () => handleOpenChange(false)}
                      onConfirmed={() => {
                         onMerged(mergeChallenge);
-                        setMergeChallenge(null);
-                        onOpenChange(false);
+                        handleOpenChange(false);
                      }}
-                     onFeedback={setFeedback}
+                     onFeedback={handleFeedback}
                   />
                ) : proofProvider === 'OCULUS' ? (
-                  <OculusProofForm onChallenge={setMergeChallenge} onFeedback={setFeedback} />
+                  <OculusProofForm onChallenge={setManualChallenge} onFeedback={handleFeedback} />
                ) : proofProvider === 'STEAM' ? (
-                  <Button asChild className="w-fit cursor-pointer">
-                     <a
-                        href={getRouteHref(
-                           router,
-                           linkOptions({ to: '/auth/steam', search: { intent: 'merge', redirectTo: settingsConnectionsRoute.id } })
-                        )}
-                     >
-                        <ShieldCheck data-icon="inline-start" />
-                        {t('settings.connections.merge.proveSteam')}
-                     </a>
+                  <Button
+                     nativeButton={false}
+                     className="w-fit cursor-pointer"
+                     render={
+                        <a
+                           href={getRouteHref(
+                              router,
+                              linkOptions({ to: '/auth/steam', search: { intent: 'merge', redirectTo: settingsConnectionsRoute.id } })
+                           )}
+                        />
+                     }
+                  >
+                     <ShieldCheck data-icon="inline-start" />
+                     {t('settings.connections.merge.proveSteam')}
                   </Button>
                ) : null}
 
@@ -181,7 +181,7 @@ function OculusProofForm({
 }) {
    const t = useTranslations();
    const { email, setEmail, code, setCode, challenge, clearChallenge, resendSeconds, expirySeconds, startMutation, verifyMutation } =
-      useEmailChallenge<OculusEmailChallenge, MergeChallenge>({
+      useEmailChallenge({
          start: async (email) => unwrapAction(await startOculusAccountMerge(email)),
          verify: async (challengeId, code) => unwrapAction(await verifyOculusAccountMerge(challengeId, code)),
          missingChallengeMessage: t('settings.connections.merge.missingOculusChallenge'),

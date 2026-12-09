@@ -17,7 +17,7 @@ import { DirtyNavigationBlocker } from '@/hooks/use-dirty-navigation-blocker';
 import { syncLiveAuthorizedPlayers, upsertLiveTeam } from '@/modules/live/actions/admin';
 import { LivePlayerCsvExportDialog, LivePlayerCsvImportDialog, type LivePlayerCsvRow } from '@/modules/live/components/live-player-csv-dialog';
 import { LivePlayerCell } from '@/modules/live/components/live-room-player-list';
-import { LiveActionHeader, LiveRowActions, LiveSection, LiveTableShell } from '@/modules/live/components/live-ui';
+import { LiveRowActions, LiveSection, LiveTableShell } from '@/modules/live/components/live-ui';
 import { PlayerPickerDialog, type PlayerPickerSelection } from '@/modules/player/shared/player-picker-dialog';
 import type {
    LiveTournamentRosterControllerListAuthorizedPlayersItem,
@@ -57,6 +57,18 @@ export function LivePlayersPanel({
    const [teamFilter, setTeamFilter] = useState('all');
    const pending = mutation.isPending || importPending;
    const isDirty = getPlayersFingerprint(players) !== getPlayersFingerprint(savedPlayers);
+   const teamFilterItems = useMemo(
+      () => [
+         { value: 'all', label: t('allTeams') },
+         { value: 'none', label: t('noTeam') },
+         ...teamRows.map((team) => ({ value: team.id.toString(), label: team.name }))
+      ],
+      [t, teamRows]
+   );
+   const playerTeamItems = useMemo(
+      () => [{ value: 'none', label: t('noTeam') }, ...teamRows.map((team) => ({ value: team.id.toString(), label: team.name }))],
+      [t, teamRows]
+   );
    const filteredPlayers = useMemo(() => {
       const needle = query.trim().toLowerCase();
 
@@ -231,7 +243,7 @@ export function LivePlayersPanel({
          >
             <div className="grid min-w-0 gap-2 sm:grid-cols-[minmax(0,1fr)_14rem] lg:max-w-2xl">
                <Input value={query} onChange={(event) => setQuery(event.target.value)} placeholder={t('filterPlayers')} />
-               <Select value={teamFilter} onValueChange={setTeamFilter}>
+               <Select value={teamFilter} onValueChange={(value) => value && setTeamFilter(value)} items={teamFilterItems}>
                   <SelectTrigger className="cursor-pointer">
                      <SelectValue />
                   </SelectTrigger>
@@ -253,7 +265,7 @@ export function LivePlayersPanel({
                         <TableHead>{t('player')}</TableHead>
                         <TableHead>{t('team')}</TableHead>
                         <TableHead className="w-0 text-right">
-                           <LiveActionHeader label={tc('actions')} />
+                           <span className="sr-only">{tc('actions')}</span>
                         </TableHead>
                      </TableRow>
                   </TableHeader>
@@ -265,7 +277,13 @@ export function LivePlayersPanel({
                                  <LivePlayerCell player={player.player} unknownLabel={t('unknownPlayer')} />
                               </TableCell>
                               <TableCell>
-                                 <Select value={player.teamId?.toString() ?? 'none'} onValueChange={(value) => setPlayerTeam(player.playerId, value)}>
+                                 <Select
+                                    value={player.teamId?.toString() ?? 'none'}
+                                    onValueChange={(value) => {
+                                       if (value) setPlayerTeam(player.playerId, value);
+                                    }}
+                                    items={playerTeamItems}
+                                 >
                                     <SelectTrigger className="min-w-36">
                                        <SelectValue />
                                     </SelectTrigger>
@@ -297,7 +315,7 @@ export function LivePlayersPanel({
                         ))
                      ) : (
                         <TableRow>
-                           <TableCell colSpan={3} className="text-muted-foreground h-20 text-center">
+                           <TableCell colSpan={3} variant="empty">
                               {t('noAuthorizedPlayers')}
                            </TableCell>
                         </TableRow>

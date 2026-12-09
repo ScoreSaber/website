@@ -4,7 +4,6 @@ import { env } from '@/env';
 
 export const SITE_NAME = 'ScoreSaber';
 const SITE_TITLE = 'ScoreSaber!';
-const SITE_SOCIAL_TITLE = 'ScoreSaber';
 export const SITE_DESCRIPTION = "Beat Saber's largest leaderboard system for custom songs, earn PP from ranked maps, and compare scores with others";
 
 const DEFAULT_IMAGE_PATH = '/icon-512.png';
@@ -34,12 +33,12 @@ export function buildSeoHead({
    description = SITE_DESCRIPTION,
    path,
    image = DEFAULT_IMAGE_PATH,
-   imageAlt = 'ScoreSaber',
+   imageAlt = SITE_NAME,
    twitterCard = 'summary',
    noindex = false
 }: PageHeadOptions = {}) {
    const pageTitle = title ? `${title} | ${SITE_TITLE}` : SITE_TITLE;
-   const socialTitle = title ?? SITE_SOCIAL_TITLE;
+   const socialTitle = title ?? SITE_NAME;
    const canonicalUrl = path ? absoluteSiteUrl(path) : undefined;
    const imageUrl = absoluteSiteUrl(image);
    const robots = noindex ? 'noindex, nofollow' : 'index, follow';

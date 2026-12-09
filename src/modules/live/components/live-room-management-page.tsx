@@ -65,8 +65,9 @@ import { LiveTournamentPlayerSelectDialog } from '@/modules/live/components/live
 import { LiveTournamentTeamSelectDialog } from '@/modules/live/components/live-tournament-team-select-dialog';
 import { CheckboxRow, LiveTableShell } from '@/modules/live/components/live-ui';
 import { getAddedTeamIds, getRoomPlayback, getRoomPlayerRows, type RoomMember, type RoomPlayerDraft } from '@/modules/live/lib/room-management';
+import type { LudusPromptResponse, LudusRoomState } from '@/modules/live/ludus/packets/protobuf';
 import { useLudus } from '@/modules/live/ludus/use-ludus';
-import type { LiveMatchRoomControllerSetRoomSongPayload } from '@/shared/api/generated/Api';
+import type { LiveMatchRoomControllerSetRoomMembersPayload, LiveMatchRoomControllerSetRoomSongPayload } from '@/shared/api/generated/Api';
 import type {
    LiveMatchRoomControllerGetRoomViewResponse,
    LiveMatchRoomControllerListRoomsItem,
@@ -82,16 +83,17 @@ import { Time } from '@/shared/components/time';
 import { cn } from '@/shared/format/helpers';
 import { readStorageValue, writeStorageValue } from '@/shared/result/storage';
 
-const liveRoomShowExtraInfoStorageKey = 'live-room:show-extra-info';
-const liveRoomLiveRankSortStorageKey = 'live-room:live-rank-sort';
+const showExtraInfoStorageKey = 'live-room:show-extra-info';
+const liveRankSortStorageKey = 'live-room:live-rank-sort';
 
 type RoomRosterMode = LiveMatchRoomControllerListRoomsItem['rosterMode'];
-type RoomFinalScore = LiveMatchRoomControllerGetRoomViewResponse['finalScores'][number];
-type LiveWorkflowOptions = LiveMatchRoomControllerGetRoomViewResponse['options'];
-type LiveWorkflowAccess = LiveMatchRoomControllerGetRoomViewResponse['access'];
-type LudusPromptResponses = ReturnType<typeof useLudus>['promptResponses'];
-type LudusChatMessage = ReturnType<typeof useLudus>['chatMessages'][number];
-type LudusRoom = ReturnType<typeof useLudus>['rooms'][number];
+type AuthorizedPlayer = LiveTournamentRosterControllerListAuthorizedPlayersItem;
+type RoomMemberPayload = LiveMatchRoomControllerSetRoomMembersPayload['members'][number];
+type RoomDialog =
+   | { kind: 'song' | 'player-picker' | 'team-picker' | 'start-confirm' | 'delete' }
+   | { kind: 'prompt-history' | 'remove'; playerId: string }
+   | { kind: 'prompt'; playerId: string; message: string }
+   | { kind: 'bottify'; playerId: string | null; autoReady: boolean; erratic: boolean };
 
 export function LiveRoomManagementPage({
    tournamentId,
@@ -104,55 +106,31 @@ export function LiveRoomManagementPage({
    liveConnectionUrl
 }: {
    tournamentId: string;
-   access: LiveWorkflowAccess;
+   access: LiveMatchRoomControllerGetRoomViewResponse['access'];
    room: LiveMatchRoomControllerListRoomsItem;
-   finalScores: RoomFinalScore[];
-   authorizedPlayers: LiveTournamentRosterControllerListAuthorizedPlayersItem[];
+   finalScores: LiveMatchRoomControllerGetRoomViewResponse['finalScores'];
+   authorizedPlayers: AuthorizedPlayer[];
    teams: LiveTournamentRosterControllerListTeamsItem[];
-   options: LiveWorkflowOptions;
+   options: LiveMatchRoomControllerGetRoomViewResponse['options'];
    liveConnectionUrl: string | null;
 }) {
    const t = useTranslations('live');
-   const tc = useTranslations('common');
    const router = useRouter();
    const { user } = useAuth();
    const membersMutation = useActionMutation<LiveMatchRoomControllerSetRoomMembersResponse>();
    const songMutation = useActionMutation<LiveMatchRoomControllerSetRoomSongResponse>();
-   const closeMutation = useActionMutation();
    const reopenMutation = useActionMutation<LiveMatchRoomControllerUpsertRoomResponse>();
-   const deleteMutation = useActionMutation();
-   const startMutation = useActionMutation();
-   const stopMutation = useActionMutation();
-   const promptMutation = useActionMutation();
-   const bottifyMutation = useActionMutation();
-   const bottifyAllMutation = useActionMutation<{ count: number }>();
-   const unbottifyMutation = useActionMutation();
+   const commandMutation = useActionMutation();
    const [room, setRoom] = useState(initialRoom);
-   const [roomPlayers, setRoomPlayers] = useState(() => getRoomPlayerDrafts(initialRoom.members, authorizedPlayers));
-   const [rosterMode, setRosterMode] = useState<RoomRosterMode>(initialRoom.rosterMode);
    const [countdownSeconds, setCountdownSeconds] = useState('10');
    const [forceStart, setForceStart] = useState(false);
    const [promptMessage, setPromptMessage] = useState('');
    const [promptTarget, setPromptTarget] = useState('all');
-   const [playerPickerOpen, setPlayerPickerOpen] = useState(false);
-   const [teamPickerOpen, setTeamPickerOpen] = useState(false);
-   const [songDialogOpen, setSongDialogOpen] = useState(false);
+   const [dialog, setDialog] = useState<RoomDialog | null>(null);
    const [controlsOpen, setControlsOpen] = useState(false);
    const [chatOpen, setChatOpen] = useState(false);
-   const [showExtraInfo, setShowExtraInfo] = useState(() => Result.unwrapOr(readStorageValue(liveRoomShowExtraInfoStorageKey), 'false') === 'true');
-   const [liveSortByRank, setLiveSortByRank] = useState(() => Result.unwrapOr(readStorageValue(liveRoomLiveRankSortStorageKey), 'false') === 'true');
-   const [promptHistoryPlayerId, setPromptHistoryPlayerId] = useState<string | null>(null);
-   const [singlePromptPlayerId, setSinglePromptPlayerId] = useState<string | null>(null);
-   const [singlePromptMessage, setSinglePromptMessage] = useState('');
-   const [bottifyPlayerId, setBottifyPlayerId] = useState<string | null>(null);
-   const [bottifyAutoReady, setBottifyAutoReady] = useState(true);
-   const [bottifyErratic, setBottifyErratic] = useState(false);
-   const [bottifyAllOpen, setBottifyAllOpen] = useState(false);
-   const [bottifyAllAutoReady, setBottifyAllAutoReady] = useState(true);
-   const [bottifyAllErratic, setBottifyAllErratic] = useState(false);
-   const [removePlayerId, setRemovePlayerId] = useState<string | null>(null);
-   const [startConfirmOpen, setStartConfirmOpen] = useState(false);
-   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
+   const [showExtraInfo, setShowExtraInfo] = useState(() => Result.unwrapOr(readStorageValue(showExtraInfoStorageKey), 'false') === 'true');
+   const [liveSortByRank, setLiveSortByRank] = useState(() => Result.unwrapOr(readStorageValue(liveRankSortStorageKey), 'false') === 'true');
    const [nowMs, setNowMs] = useState(() => Date.now());
    const [resultsRefreshing, setResultsRefreshing] = useState(false);
    const pendingResultRefreshKey = useRef<string | null>(null);
@@ -160,9 +138,11 @@ export function LiveRoomManagementPage({
    const canManageRoomPlayers = access.permissions.includes('MANAGE_MATCH_ROOMS');
    const canPromptPlayers = access.permissions.includes('COORDINATE_MATCHES');
    const canCastMatches = access.permissions.includes('CAST_MATCHES');
-   const canUsePlayerActions = canManageRoomPlayers || canPromptPlayers || canCastMatches;
    const canUseOrganizerSocket = canPromptPlayers || canCastMatches;
+   const rosterMode = room.rosterMode;
+   const roomPlayers = useMemo(() => getRoomPlayerDrafts(room.members, authorizedPlayers), [authorizedPlayers, room.members]);
    const roomPlayerIds = useMemo(() => new Set(roomPlayers.map((player) => player.playerId)), [roomPlayers]);
+   const effectivePromptTarget = roomPlayerIds.has(promptTarget) ? promptTarget : 'all';
    const addedTeamIds = useMemo(() => getAddedTeamIds(teams, authorizedPlayers, roomPlayerIds), [authorizedPlayers, roomPlayerIds, teams]);
    const ludus = useLudus({
       enabled: Boolean(liveConnectionUrl && user),
@@ -175,7 +155,7 @@ export function LiveRoomManagementPage({
    const ludusRoom = useMemo(() => ludus.rooms.find((ludusRoom) => ludusRoom.matchId === room.matchId) ?? null, [ludus.rooms, room.matchId]);
    const roomScores = useMemo(() => ludus.scores.filter((score) => score.matchId === room.matchId), [ludus.scores, room.matchId]);
    const roomChatMessages = useMemo(
-      () => ludus.chatMessages.filter((message) => message.matchId === room.matchId).sort(compareLudusChatMessages),
+      () => ludus.chatMessages.filter((message) => message.matchId === room.matchId),
       [ludus.chatMessages, room.matchId]
    );
    const activeRoomCountdown = useMemo(
@@ -189,28 +169,28 @@ export function LiveRoomManagementPage({
       () => getRoomPlayerRows(roomPlayers, room.members, ludusRoom, roomScores, t('connected'), roomCountdownLabel),
       [ludusRoom, room.members, roomCountdownLabel, roomPlayers, roomScores, t]
    );
-   const activePlayerRows = useMemo(() => managedPlayerRows.filter((player) => player.active ?? true), [managedPlayerRows]);
-   const inactivePlayerRows = useMemo(() => managedPlayerRows.filter((player) => !(player.active ?? true)), [managedPlayerRows]);
-   const bottifiablePlayerRows = useMemo(() => activePlayerRows.filter((player) => !player.isBot), [activePlayerRows]);
-   const unreadyPlayerRows = useMemo(() => activePlayerRows.filter((player) => player.readyState !== 'READY'), [activePlayerRows]);
+   const activePlayerRows = managedPlayerRows.filter((player) => player.active);
+   const bottifiablePlayerRows = activePlayerRows.filter((player) => !player.isBot);
+   const unreadyPlayerRows = activePlayerRows.filter((player) => player.readyState !== 'READY');
    const roomPlayback = useMemo(() => getRoomPlayback(ludusRoom, roomScores, nowMs), [ludusRoom, nowMs, roomScores]);
+   const ludusErrorLabel =
+      ludus.error?.kind === 'not-configured'
+         ? t('liveServiceUnavailableDescription')
+         : ludus.error?.kind === 'socket-error'
+           ? t('liveSocketErrorDescription')
+           : ludus.error?.message;
    const roomStatusLabel =
-      ludus.error != null
-         ? getLudusErrorDescription(ludus.error)
-         : roomCountdownLabel != null
-           ? roomCountdownLabel
-           : roomPlayback.playing
-             ? `${t('roomStatusPlaying')}${roomPlayback.songPositionMs == null ? '' : ` (${formatSongPosition(roomPlayback.songPositionMs)})`}`
-             : t('roomStatusIdle');
+      ludusErrorLabel ??
+      roomCountdownLabel ??
+      (roomPlayback.playing
+         ? `${t('roomStatusPlaying')}${roomPlayback.songPositionMs == null ? '' : ` (${formatSongPosition(roomPlayback.songPositionMs)})`}`
+         : t('roomStatusIdle'));
    const promptResponsesByPlayer = useMemo(
       () => getPromptResponsesByPlayer(room.matchId, ludus.promptResponses),
       [ludus.promptResponses, room.matchId]
    );
-   const promptHistoryRow = promptHistoryPlayerId ? (managedPlayerRows.find((row) => row.playerId === promptHistoryPlayerId) ?? null) : null;
-   const promptHistoryResponses = promptHistoryPlayerId ? (promptResponsesByPlayer.get(promptHistoryPlayerId) ?? []) : [];
-   const singlePromptPlayer = singlePromptPlayerId ? (managedPlayerRows.find((row) => row.playerId === singlePromptPlayerId) ?? null) : null;
-   const bottifyPlayer = bottifyPlayerId ? (managedPlayerRows.find((row) => row.playerId === bottifyPlayerId) ?? null) : null;
-   const removePlayer = removePlayerId ? (managedPlayerRows.find((row) => row.playerId === removePlayerId) ?? null) : null;
+   const dialogPlayer = dialog && 'playerId' in dialog ? (managedPlayerRows.find((row) => row.playerId === dialog.playerId) ?? null) : null;
+   const dialogPlayerName = dialogPlayer ? getRoomPlayerName(dialogPlayer) : '-';
    const liveScoreKey = useMemo(
       () =>
          roomScores
@@ -219,61 +199,11 @@ export function LiveRoomManagementPage({
             .join('|'),
       [roomScores]
    );
-   const playerListLabels = {
-      player: t('player'),
-      state: t('state'),
-      lastSeen: t('lastSeen'),
-      role: t('role'),
-      participation: t('participation'),
-      rank: t('rank'),
-      score: t('score'),
-      accuracy: tc('accuracy'),
-      combo: t('combo'),
-      misses: tc('misses'),
-      lastPromptResponse: t('lastPromptResponse'),
-      actions: tc('actions'),
-      noTeam: t('noTeam'),
-      unknownPlayer: t('unknownPlayer'),
-      connected: t('connected'),
-      notConnected: t('notConnected'),
-      active: t('active'),
-      inactive: t('inactive'),
-      ready: t('ready'),
-      notReady: t('notReady'),
-      afk: t('afk')
-   };
-   const pending =
-      membersMutation.isPending ||
-      songMutation.isPending ||
-      closeMutation.isPending ||
-      reopenMutation.isPending ||
-      deleteMutation.isPending ||
-      startMutation.isPending ||
-      stopMutation.isPending ||
-      promptMutation.isPending ||
-      bottifyMutation.isPending ||
-      bottifyAllMutation.isPending ||
-      unbottifyMutation.isPending;
+   const pending = membersMutation.isPending || songMutation.isPending || reopenMutation.isPending || commandMutation.isPending;
 
    useEffect(() => {
       setRoom(initialRoom);
-      setRoomPlayers(getRoomPlayerDrafts(initialRoom.members, authorizedPlayers));
-      setRosterMode(initialRoom.rosterMode);
-   }, [initialRoom, authorizedPlayers]);
-
-   useEffect(() => {
-      if (promptTarget !== 'all' && !roomPlayers.some((player) => player.playerId === promptTarget)) {
-         setPromptTarget('all');
-      }
-   }, [promptTarget, roomPlayers]);
-
-   useEffect(() => {
-      writeStorageValue(liveRoomShowExtraInfoStorageKey, String(showExtraInfo));
-   }, [showExtraInfo]);
-
-   useEffect(() => {
-      writeStorageValue(liveRoomLiveRankSortStorageKey, String(liveSortByRank));
-   }, [liveSortByRank]);
+   }, [initialRoom]);
 
    useEffect(() => {
       if (ludus.roomCountdowns.some((countdown) => countdown.matchId === room.matchId)) {
@@ -326,9 +256,16 @@ export function LiveRoomManagementPage({
       return () => document.removeEventListener('keydown', handleRoomMenuShortcut);
    }, [router, tournamentId]);
 
-   function addPlayer(selection: LiveTournamentRosterControllerListAuthorizedPlayersItem) {
-      const playerId = selection.playerId;
-      if (roomPlayerIds.has(playerId)) {
+   function closeDialog() {
+      setDialog(null);
+   }
+
+   function dismissDialog(open: boolean) {
+      if (!open) setDialog(null);
+   }
+
+   function addPlayer(selection: AuthorizedPlayer) {
+      if (roomPlayerIds.has(selection.playerId)) {
          toast.error(t('playerAlreadyInRoom'));
          return;
       }
@@ -343,21 +280,8 @@ export function LiveRoomManagementPage({
          return;
       }
 
-      const byId = new Map(roomPlayers.map((player) => [player.playerId, player]));
-      for (const player of teamPlayers) {
-         if (!byId.has(player.playerId)) byId.set(player.playerId, toRoomPlayerDraft(player));
-      }
-
-      persistRoomPlayers([...byId.values()], rosterMode, t('roomPlayersSaved'), () => setTeamPickerOpen(false));
-   }
-
-   function removePlayerFromRoom(playerId: string) {
-      persistRoomPlayers(
-         roomPlayers.filter((player) => player.playerId !== playerId),
-         rosterMode,
-         t('playerRemovedFromRoom'),
-         () => setRemovePlayerId(null)
-      );
+      const newPlayers = teamPlayers.filter((player) => !roomPlayerIds.has(player.playerId)).map(toRoomPlayerDraft);
+      persistRoomPlayers([...roomPlayers, ...newPlayers], rosterMode, t('roomPlayersSaved'), closeDialog);
    }
 
    function persistRoomPlayers(nextRoomPlayers: RoomPlayerDraft[], nextRosterMode: RoomRosterMode, successLabel: string, onSuccess?: () => void) {
@@ -365,75 +289,14 @@ export function LiveRoomManagementPage({
          () =>
             setLiveRoomMembers(tournamentId, room.matchId, {
                members: toRoomMemberPayload(nextRoomPlayers, room.members),
-               activePlayerIds: getActivePlayerIds(nextRoomPlayers),
+               activePlayerIds: nextRoomPlayers.filter((player) => player.active).map((player) => player.playerId),
                rosterMode: nextRosterMode
             }),
          successLabel,
          t('membersSaveFailed'),
          (nextRoom) => {
             setRoom(nextRoom);
-            setRoomPlayers(getRoomPlayerDrafts(nextRoom.members, authorizedPlayers));
-            setRosterMode(nextRoom.rosterMode);
             onSuccess?.();
-         }
-      );
-   }
-
-   function openPromptForPlayer(playerId: string) {
-      setSinglePromptPlayerId(playerId);
-      setSinglePromptMessage('');
-   }
-
-   function openBottifyForPlayer(playerId: string) {
-      setBottifyPlayerId(playerId);
-      setBottifyAutoReady(true);
-   }
-
-   function openBottifyAll() {
-      if (bottifiablePlayerRows.length === 0) {
-         toast.error(t('noPlayersToBottify'));
-         return;
-      }
-
-      setBottifyAllAutoReady(true);
-      setBottifyAllOpen(true);
-   }
-
-   function changeSong(song: LiveMatchRoomControllerSetRoomSongPayload) {
-      songMutation.run(
-         () => setLiveRoomSong(tournamentId, room.matchId, song),
-         t('songLoadQueued'),
-         t('songLoadFailed'),
-         (result) => setRoom(result.room)
-      );
-   }
-
-   function closeRoom() {
-      closeMutation.run(
-         () => closeLiveRoom(tournamentId, room.matchId),
-         t('roomClosed'),
-         t('roomCloseFailed'),
-         () => {
-            const closedAt = new Date().toISOString();
-            setRoom((current) => ({ ...current, state: 'CLOSED', closedAt, updatedAt: closedAt }));
-         }
-      );
-   }
-
-   function reopenRoom() {
-      reopenMutation.run(
-         () =>
-            upsertLiveRoom(tournamentId, {
-               matchId: room.matchId,
-               rosterMode,
-               members: toRoomMemberPayload(roomPlayers, room.members),
-               activePlayerIds: getActivePlayerIds(roomPlayers)
-            }),
-         t('roomReopened'),
-         t('roomReopenFailed'),
-         (nextRoom) => {
-            setRoom(nextRoom);
-            setRosterMode(nextRoom.rosterMode);
          }
       );
    }
@@ -453,14 +316,59 @@ export function LiveRoomManagementPage({
       );
    }
 
+   function openBottifyAll() {
+      if (bottifiablePlayerRows.length === 0) {
+         toast.error(t('noPlayersToBottify'));
+         return;
+      }
+
+      setDialog({ kind: 'bottify', playerId: null, autoReady: true, erratic: false });
+   }
+
+   function changeSong(song: LiveMatchRoomControllerSetRoomSongPayload) {
+      songMutation.run(
+         () => setLiveRoomSong(tournamentId, room.matchId, song),
+         t('songLoadQueued'),
+         t('songLoadFailed'),
+         (result) => setRoom(result.room)
+      );
+   }
+
+   function closeRoom() {
+      commandMutation.runKeyed(
+         'close',
+         () => closeLiveRoom(tournamentId, room.matchId),
+         t('roomClosed'),
+         t('roomCloseFailed'),
+         () => {
+            const closedAt = new Date().toISOString();
+            setRoom((current) => ({ ...current, state: 'CLOSED', closedAt, updatedAt: closedAt }));
+         }
+      );
+   }
+
+   function reopenRoom() {
+      reopenMutation.run(
+         () =>
+            upsertLiveRoom(tournamentId, {
+               matchId: room.matchId,
+               rosterMode,
+               members: toRoomMemberPayload(roomPlayers, room.members),
+               activePlayerIds: roomPlayers.filter((player) => player.active).map((player) => player.playerId)
+            }),
+         t('roomReopened'),
+         t('roomReopenFailed'),
+         setRoom
+      );
+   }
+
    function removeRoom() {
-      deleteMutation.run(
+      commandMutation.runKeyed(
+         'delete',
          () => deleteLiveRoom(tournamentId, room.matchId),
          t('roomDeleted'),
          t('roomDeleteFailed'),
          () => {
-            setRoomPlayers(getRoomPlayerDrafts(room.members, authorizedPlayers));
-            setRosterMode(room.rosterMode);
             void router.invalidate().then(() => router.navigate({ to: '/live/$tournamentId/rooms', params: { tournamentId } }));
          }
       );
@@ -468,7 +376,7 @@ export function LiveRoomManagementPage({
 
    function requestStartMap() {
       if (unreadyPlayerRows.length > 0) {
-         setStartConfirmOpen(true);
+         setDialog({ kind: 'start-confirm' });
          return;
       }
 
@@ -479,37 +387,33 @@ export function LiveRoomManagementPage({
       const seconds = Number(countdownSeconds);
       const countdownMs = forceStart ? 0 : Math.max(0, Math.min(120, Number.isFinite(seconds) ? seconds : 0)) * 1000;
 
-      startMutation.run(
-         () =>
-            startLiveRoomMap(tournamentId, room.matchId, {
-               withSync: true,
-               countdownMs,
-               forceStart
-            }),
+      commandMutation.runKeyed(
+         'start',
+         () => startLiveRoomMap(tournamentId, room.matchId, { withSync: true, countdownMs, forceStart }),
          t('startCommandSent'),
          t('commandFailed'),
-         () => setStartConfirmOpen(false)
+         closeDialog
       );
    }
 
    function stopMap() {
-      stopMutation.run(() => returnLiveRoomToMenu(tournamentId, room.matchId), t('returnCommandSent'), t('commandFailed'));
+      commandMutation.runKeyed('stop', () => returnLiveRoomToMenu(tournamentId, room.matchId), t('returnCommandSent'), t('commandFailed'));
    }
 
-   function sendPrompt(target = promptTarget, rawMessage = promptMessage, onSuccess?: () => void) {
+   function sendPrompt(playerIds: string[], rawMessage: string, onSuccess: () => void) {
       const message = rawMessage.trim();
       if (!message) {
          toast.error(t('promptRequired'));
          return;
       }
 
-      const playerIds = target === 'all' ? roomPlayers.map((player) => player.playerId) : [target];
       if (playerIds.length === 0) {
          toast.error(t('noRoomPlayers'));
          return;
       }
 
-      promptMutation.run(
+      commandMutation.runKeyed(
+         'prompt',
          () =>
             promptLiveRoom(tournamentId, room.matchId, {
                playerIds,
@@ -520,10 +424,7 @@ export function LiveRoomManagementPage({
             }),
          t('promptSent'),
          t('promptFailed'),
-         () => {
-            setPromptMessage('');
-            onSuccess?.();
-         }
+         onSuccess
       );
    }
 
@@ -541,48 +442,43 @@ export function LiveRoomManagementPage({
       return true;
    }
 
-   function sendSinglePrompt() {
-      if (!singlePromptPlayerId) return;
-      sendPrompt(singlePromptPlayerId, singlePromptMessage, () => {
-         setSinglePromptMessage('');
-         setSinglePromptPlayerId(null);
-      });
-   }
+   function submitBottify(bottify: Extract<RoomDialog, { kind: 'bottify' }>) {
+      const payload = { autoReady: bottify.autoReady, erratic: bottify.erratic };
 
-   function submitBottify() {
-      if (!bottifyPlayerId) return;
+      if (bottify.playerId) {
+         const { playerId } = bottify;
+         commandMutation.runKeyed(
+            'bottify',
+            () => bottifyLivePlayer(tournamentId, room.matchId, playerId, payload),
+            t('bottifyQueued'),
+            t('bottifyFailed'),
+            closeDialog
+         );
+         return;
+      }
 
-      bottifyMutation.run(
-         () => bottifyLivePlayer(tournamentId, room.matchId, bottifyPlayerId, { autoReady: bottifyAutoReady, erratic: bottifyErratic }),
-         t('bottifyQueued'),
-         t('bottifyFailed'),
-         () => setBottifyPlayerId(null)
-      );
-   }
-
-   function submitBottifyAll() {
       const playerIds = bottifiablePlayerRows.map((player) => player.playerId);
       if (playerIds.length === 0) {
          toast.error(t('noPlayersToBottify'));
          return;
       }
 
-      bottifyAllMutation.run(
-         () => bottifyLivePlayers(tournamentId, room.matchId, playerIds, { autoReady: bottifyAllAutoReady, erratic: bottifyAllErratic }),
+      commandMutation.runKeyed(
+         'bottify-all',
+         () => bottifyLivePlayers(tournamentId, room.matchId, playerIds, payload),
          t('bottifyAllQueued'),
          t('bottifyAllFailed'),
-         () => setBottifyAllOpen(false)
+         closeDialog
       );
    }
 
    function unbottifyPlayer(playerId: string) {
-      unbottifyMutation.run(() => unbottifyLivePlayer(tournamentId, room.matchId, playerId), t('unbottifyQueued'), t('unbottifyFailed'));
-   }
-
-   function getLudusErrorDescription(error: string) {
-      if (error === 'not-configured') return t('liveServiceUnavailableDescription');
-      if (error === 'socket-error') return t('liveSocketErrorDescription');
-      return error;
+      commandMutation.runKeyed(
+         'unbottify',
+         () => unbottifyLivePlayer(tournamentId, room.matchId, playerId),
+         t('unbottifyQueued'),
+         t('unbottifyFailed')
+      );
    }
 
    function formatPromptAge(respondedAtUnixMs: number) {
@@ -600,64 +496,78 @@ export function LiveRoomManagementPage({
    }
 
    function renderLastPromptResponse(player: LiveRoomPlayerListRow) {
-      const responses = promptResponsesByPlayer.get(player.playerId) ?? [];
-      const latestResponse = responses[0];
+      const latestResponse = promptResponsesByPlayer.get(player.playerId)?.[0];
       if (!latestResponse) return '-';
 
       return (
-         <Button
-            type="button"
-            variant="link"
-            size="sm"
-            className="h-auto p-0 text-xs font-medium"
-            onClick={() => setPromptHistoryPlayerId(player.playerId)}
-         >
-            {latestResponse.accepted ? t('promptResponseYes') : t('promptResponseNo')} ({formatPromptAge(latestResponse.respondedAtUnixMs)})
+         <Button type="button" variant="link" size="bare" onClick={() => setDialog({ kind: 'prompt-history', playerId: player.playerId })}>
+            <span className="text-xs">
+               {latestResponse.accepted ? t('promptResponseYes') : t('promptResponseNo')} ({formatPromptAge(latestResponse.respondedAtUnixMs)})
+            </span>
          </Button>
       );
    }
 
-   const controls = (
-      <LiveRoomControlsSheet
-         open={controlsOpen}
-         room={room}
-         roomPlayers={roomPlayers}
-         pending={pending}
-         canPromptPlayers={canPromptPlayers}
-         bottifiablePlayerCount={bottifiablePlayerRows.length}
-         countdownSeconds={countdownSeconds}
-         forceStart={forceStart}
-         promptTarget={promptTarget}
-         promptMessage={promptMessage}
-         songPending={songMutation.isPending}
-         startPending={startMutation.isPending}
-         stopPending={stopMutation.isPending}
-         promptPending={promptMutation.isPending}
-         bottifyAllPending={bottifyAllMutation.isPending}
-         onOpenChangeAction={setControlsOpen}
-         onCountdownSecondsChangeAction={setCountdownSeconds}
-         onForceStartChangeAction={setForceStart}
-         onPromptTargetChangeAction={setPromptTarget}
-         onPromptMessageChangeAction={setPromptMessage}
-         onOpenSongDialogAction={() => setSongDialogOpen(true)}
-         onRequestStartMapAction={requestStartMap}
-         onStopMapAction={stopMap}
-         onSendPromptAction={() => sendPrompt()}
-         onOpenBottifyAllAction={openBottifyAll}
-         onCloseRoomAction={closeRoom}
-         onReopenRoomAction={reopenRoom}
-         onOpenDeleteDialogAction={() => setDeleteDialogOpen(true)}
-      />
-   );
-   const chat = (
-      <LiveRoomChatSheet
-         open={chatOpen}
-         onOpenChangeAction={setChatOpen}
-         messages={roomChatMessages}
-         disabled={!ludus.canSendChat}
-         onSendAction={sendRoomChatMessage}
-      />
-   );
+   function renderPlayerActions(player: LiveRoomPlayerListRow) {
+      const arcviewerUrl = canCastMatches ? getLivePlayerArcviewerUrl(player, tournamentId, ludusRoom) : null;
+      if (!arcviewerUrl && !canPromptPlayers && !canManageRoomPlayers) return null;
+
+      return (
+         <DropdownMenu>
+            <DropdownMenuTrigger render={<Button type="button" variant="ghost-icon" size="icon-sm" disabled={pending} title={t('playerActions')} />}>
+               <MoreHorizontal data-icon />
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end">
+               <DropdownMenuGroup>
+                  {arcviewerUrl ? (
+                     <DropdownMenuItem render={<a href={arcviewerUrl} target="_blank" rel="noopener noreferrer" />}>
+                        <Play />
+                        {t('watchLivePlayer')}
+                     </DropdownMenuItem>
+                  ) : null}
+                  {canPromptPlayers ? (
+                     <>
+                        <DropdownMenuItem onClick={() => setDialog({ kind: 'prompt', playerId: player.playerId, message: '' })} disabled={pending}>
+                           <MessageSquare />
+                           {t('promptPlayer')}
+                        </DropdownMenuItem>
+                        {player.isBot ? (
+                           <DropdownMenuItem onClick={() => unbottifyPlayer(player.playerId)} disabled={pending}>
+                              <RotateCcw />
+                              {t('unbottifyPlayer')}
+                           </DropdownMenuItem>
+                        ) : (
+                           <DropdownMenuItem
+                              onClick={() => setDialog({ kind: 'bottify', playerId: player.playerId, autoReady: true, erratic: false })}
+                              disabled={pending}
+                           >
+                              <Bot />
+                              {t('bottifyPlayer')}
+                           </DropdownMenuItem>
+                        )}
+                     </>
+                  ) : null}
+                  {canManageRoomPlayers ? (
+                     <>
+                        <DropdownMenuItem onClick={() => setPlayerActive(player.playerId, !player.active)} disabled={pending}>
+                           {player.active ? <UserX /> : <UserCheck />}
+                           {player.active ? t('markPlayerInactive') : t('markPlayerActive')}
+                        </DropdownMenuItem>
+                        <DropdownMenuItem
+                           variant="destructive"
+                           onClick={() => setDialog({ kind: 'remove', playerId: player.playerId })}
+                           disabled={pending}
+                        >
+                           <Trash2 />
+                           {t('removePlayerFromRoom')}
+                        </DropdownMenuItem>
+                     </>
+                  ) : null}
+               </DropdownMenuGroup>
+            </DropdownMenuContent>
+         </DropdownMenu>
+      );
+   }
 
    return (
       <div className="relative z-10 flex h-[calc(100dvh-var(--content-offset-top)-var(--content-offset-bottom))] w-full flex-col gap-3 overflow-x-hidden overflow-y-auto px-3 py-3 md:px-4 lg:h-dvh">
@@ -666,7 +576,7 @@ export function LiveRoomManagementPage({
                <Link
                   to="/live/$tournamentId/rooms"
                   params={{ tournamentId }}
-                  className="focus-visible:border-ring focus-visible:ring-ring/50 group grid max-w-full min-w-0 cursor-pointer grid-cols-[auto_minmax(0,1fr)] items-center gap-x-2 rounded-md px-2 py-1 transition-colors focus-visible:ring-[3px] focus-visible:outline-hidden"
+                  className="focus-visible:border-ring focus-visible:ring-ring/50 group grid max-w-full min-w-0 cursor-pointer grid-cols-[auto_minmax(0,1fr)] items-center gap-x-2 rounded-md px-2 py-1 transition-colors focus-visible:ring-3 focus-visible:outline-hidden"
                >
                   <ArrowLeft
                      data-icon
@@ -688,16 +598,53 @@ export function LiveRoomManagementPage({
             </div>
 
             <div className="flex w-full flex-wrap items-end justify-end gap-2 xl:w-auto">
-               <Button type="button" variant="outline" onClick={() => setPlayerPickerOpen(true)} disabled={pending}>
+               <Button type="button" variant="outline" onClick={() => setDialog({ kind: 'player-picker' })} disabled={pending}>
                   <UserPlus data-icon="inline-start" />
                   {t('addPlayer')}
                </Button>
-               <Button type="button" variant="outline" onClick={() => setTeamPickerOpen(true)} disabled={pending}>
+               <Button type="button" variant="outline" onClick={() => setDialog({ kind: 'team-picker' })} disabled={pending}>
                   <Users data-icon="inline-start" />
                   {t('addTeam')}
                </Button>
-               {chat}
-               {controls}
+               <LiveRoomChatSheet
+                  open={chatOpen}
+                  onOpenChangeAction={setChatOpen}
+                  messages={roomChatMessages}
+                  disabled={!ludus.canSendChat}
+                  onSendAction={sendRoomChatMessage}
+               />
+               <LiveRoomControlsSheet
+                  open={controlsOpen}
+                  room={room}
+                  roomPlayers={roomPlayers}
+                  pending={pending}
+                  pendingAction={songMutation.isPending ? 'song' : commandMutation.pendingKey}
+                  canPromptPlayers={canPromptPlayers}
+                  bottifiablePlayerCount={bottifiablePlayerRows.length}
+                  countdownSeconds={countdownSeconds}
+                  forceStart={forceStart}
+                  promptTarget={effectivePromptTarget}
+                  promptMessage={promptMessage}
+                  onOpenChangeAction={setControlsOpen}
+                  onCountdownSecondsChangeAction={setCountdownSeconds}
+                  onForceStartChangeAction={setForceStart}
+                  onPromptTargetChangeAction={setPromptTarget}
+                  onPromptMessageChangeAction={setPromptMessage}
+                  onOpenSongDialogAction={() => setDialog({ kind: 'song' })}
+                  onRequestStartMapAction={requestStartMap}
+                  onStopMapAction={stopMap}
+                  onSendPromptAction={() =>
+                     sendPrompt(
+                        effectivePromptTarget === 'all' ? roomPlayers.map((player) => player.playerId) : [effectivePromptTarget],
+                        promptMessage,
+                        () => setPromptMessage('')
+                     )
+                  }
+                  onOpenBottifyAllAction={openBottifyAll}
+                  onCloseRoomAction={closeRoom}
+                  onReopenRoomAction={reopenRoom}
+                  onOpenDeleteDialogAction={() => setDialog({ kind: 'delete' })}
+               />
             </div>
          </div>
          <Separator variant="fade" />
@@ -713,19 +660,17 @@ export function LiveRoomManagementPage({
             <p className="text-muted-foreground flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1 text-sm">
                <span>
                   <span className="text-foreground font-medium">{t('status')}:</span>{' '}
-                  <span className={cn(ludus.error != null && 'text-destructive')}>{roomStatusLabel}</span>
+                  <span className={cn(ludusErrorLabel != null && 'text-destructive')}>{roomStatusLabel}</span>
                </span>
                <span>
                   <span className="text-foreground font-medium">{t('participation')}:</span>{' '}
-                  {t('activeInactiveSummary', { active: activePlayerRows.length, inactive: inactivePlayerRows.length })}
+                  {t('activeInactiveSummary', { active: activePlayerRows.length, inactive: managedPlayerRows.length - activePlayerRows.length })}
                </span>
             </p>
             <DropdownMenu>
-               <DropdownMenuTrigger asChild>
-                  <Button type="button" variant="secondary" size="icon-sm" title={t('roomTableSettings')}>
-                     <Settings data-icon />
-                     <span className="sr-only">{t('roomTableSettings')}</span>
-                  </Button>
+               <DropdownMenuTrigger render={<Button type="button" variant="secondary" size="icon-sm" title={t('roomTableSettings')} />}>
+                  <Settings data-icon />
+                  <span className="sr-only">{t('roomTableSettings')}</span>
                </DropdownMenuTrigger>
                <DropdownMenuContent align="end">
                   <DropdownMenuGroup>
@@ -742,10 +687,22 @@ export function LiveRoomManagementPage({
                   <DropdownMenuSeparator />
                   <DropdownMenuGroup>
                      <DropdownMenuLabel>{t('displayOptions')}</DropdownMenuLabel>
-                     <DropdownMenuCheckboxItem checked={showExtraInfo} onCheckedChange={(checked) => setShowExtraInfo(checked === true)}>
+                     <DropdownMenuCheckboxItem
+                        checked={showExtraInfo}
+                        onCheckedChange={(checked) => {
+                           setShowExtraInfo(checked);
+                           writeStorageValue(showExtraInfoStorageKey, String(checked));
+                        }}
+                     >
                         {t('extraInfo')}
                      </DropdownMenuCheckboxItem>
-                     <DropdownMenuCheckboxItem checked={liveSortByRank} onCheckedChange={(checked) => setLiveSortByRank(checked === true)}>
+                     <DropdownMenuCheckboxItem
+                        checked={liveSortByRank}
+                        onCheckedChange={(checked) => {
+                           setLiveSortByRank(checked);
+                           writeStorageValue(liveRankSortStorageKey, String(checked));
+                        }}
+                     >
                         {t('liveRankSort')}
                      </DropdownMenuCheckboxItem>
                   </DropdownMenuGroup>
@@ -757,84 +714,10 @@ export function LiveRoomManagementPage({
             <LiveRoomPlayerList
                rows={managedPlayerRows}
                mode={rosterMode}
-               labels={playerListLabels}
-               emptyLabel={t('noRoomPlayers')}
-               maxHeightClassName="shrink-0 min-h-[34rem] max-h-[72dvh]"
-               showState
-               showParticipation
-               showLastSeen
-               showAccuracy
-               showLastPromptResponse
                showExtraInfo={showExtraInfo}
                sortMode={liveSortByRank ? 'song-rank' : 'name'}
                renderLastPromptResponse={renderLastPromptResponse}
-               rowAction={
-                  canUsePlayerActions
-                     ? (player) => {
-                          const arcviewerUrl = canCastMatches ? getLivePlayerArcviewerUrl(player, tournamentId, ludusRoom) : null;
-                          if (!arcviewerUrl && !canPromptPlayers && !canManageRoomPlayers) return null;
-
-                          return (
-                             <DropdownMenu>
-                                <DropdownMenuTrigger asChild>
-                                   <Button type="button" variant="ghost-icon" size="icon-sm" disabled={pending} title={t('playerActions')}>
-                                      <MoreHorizontal data-icon />
-                                   </Button>
-                                </DropdownMenuTrigger>
-                                <DropdownMenuContent align="end">
-                                   <DropdownMenuGroup>
-                                      {arcviewerUrl ? (
-                                         <DropdownMenuItem asChild>
-                                            <a href={arcviewerUrl} target="_blank" rel="noopener noreferrer">
-                                               <Play />
-                                               {t('watchLivePlayer')}
-                                            </a>
-                                         </DropdownMenuItem>
-                                      ) : null}
-                                      {canPromptPlayers ? (
-                                         <DropdownMenuItem onClick={() => openPromptForPlayer(player.playerId)} disabled={pending}>
-                                            <MessageSquare />
-                                            {t('promptPlayer')}
-                                         </DropdownMenuItem>
-                                      ) : null}
-                                      {canPromptPlayers && player.isBot ? (
-                                         <DropdownMenuItem onClick={() => unbottifyPlayer(player.playerId)} disabled={pending}>
-                                            <RotateCcw />
-                                            {t('unbottifyPlayer')}
-                                         </DropdownMenuItem>
-                                      ) : null}
-                                      {canPromptPlayers && !player.isBot ? (
-                                         <DropdownMenuItem onClick={() => openBottifyForPlayer(player.playerId)} disabled={pending}>
-                                            <Bot />
-                                            {t('bottifyPlayer')}
-                                         </DropdownMenuItem>
-                                      ) : null}
-                                      {canManageRoomPlayers ? (
-                                         <DropdownMenuItem
-                                            onClick={() => setPlayerActive(player.playerId, !(player.active ?? true))}
-                                            disabled={pending}
-                                         >
-                                            {(player.active ?? true) ? <UserX /> : <UserCheck />}
-                                            {(player.active ?? true) ? t('markPlayerInactive') : t('markPlayerActive')}
-                                         </DropdownMenuItem>
-                                      ) : null}
-                                      {canManageRoomPlayers ? (
-                                         <DropdownMenuItem
-                                            variant="destructive"
-                                            onClick={() => setRemovePlayerId(player.playerId)}
-                                            disabled={pending}
-                                         >
-                                            <Trash2 />
-                                            {t('removePlayerFromRoom')}
-                                         </DropdownMenuItem>
-                                      ) : null}
-                                   </DropdownMenuGroup>
-                                </DropdownMenuContent>
-                             </DropdownMenu>
-                          );
-                       }
-                     : undefined
-               }
+               rowAction={canManageRoomPlayers || canPromptPlayers || canCastMatches ? renderPlayerActions : undefined}
             />
 
             <section className="flex min-h-0 flex-col gap-2">
@@ -847,30 +730,14 @@ export function LiveRoomManagementPage({
                      </span>
                   ) : null}
                </div>
-               <LiveRoomFinalScoresTable
-                  scores={finalScores}
-                  emptyLabel={t('noRecentResults')}
-                  labels={{
-                     player: t('player'),
-                     rank: t('rank'),
-                     score: t('score'),
-                     accuracy: tc('accuracy'),
-                     misses: tc('misses'),
-                     completion: t('completion'),
-                     reportedAt: t('reportedAt'),
-                     unknownMap: t('unknownMap'),
-                     unknownPlayer: t('unknownPlayer')
-                  }}
-               />
+               <LiveRoomFinalScoresTable scores={finalScores} />
             </section>
          </div>
 
-         <Dialog open={promptHistoryRow != null} onOpenChange={(open) => !open && setPromptHistoryPlayerId(null)}>
+         <Dialog open={dialog?.kind === 'prompt-history' && dialogPlayer != null} onOpenChange={dismissDialog}>
             <DialogContent className="max-w-xl">
                <DialogHeader>
-                  <DialogTitle>
-                     {t('promptResponseHistoryForPlayer', { player: promptHistoryRow ? getRoomPlayerName(promptHistoryRow) : '-' })}
-                  </DialogTitle>
+                  <DialogTitle>{t('promptResponseHistoryForPlayer', { player: dialogPlayerName })}</DialogTitle>
                </DialogHeader>
                <LiveTableShell className="max-h-96">
                   <Table>
@@ -882,7 +749,7 @@ export function LiveRoomManagementPage({
                         </TableRow>
                      </TableHeader>
                      <TableBody>
-                        {promptHistoryResponses.map((response) => (
+                        {(dialogPlayer ? (promptResponsesByPlayer.get(dialogPlayer.playerId) ?? []) : []).map((response) => (
                            <TableRow key={`${response.commandId}-${response.respondedAtUnixMs}`}>
                               <TableCell className="max-w-80 break-words whitespace-normal">{response.promptMessage}</TableCell>
                               <TableCell>{response.accepted ? t('promptResponseYes') : t('promptResponseNo')}</TableCell>
@@ -898,128 +765,61 @@ export function LiveRoomManagementPage({
          </Dialog>
 
          <ConfirmDialog
-            open={singlePromptPlayer != null}
-            onOpenChangeAction={(open) => {
-               if (!open) {
-                  setSinglePromptPlayerId(null);
-                  setSinglePromptMessage('');
-               }
-            }}
+            open={dialog?.kind === 'prompt' && dialogPlayer != null}
+            onOpenChangeAction={dismissDialog}
             title={t('promptPlayer')}
-            description={t('promptPlayerDescription', { player: singlePromptPlayer ? getRoomPlayerName(singlePromptPlayer) : '-' })}
+            description={t('promptPlayerDescription', { player: dialogPlayerName })}
             confirmLabel={t('sendPrompt')}
-            pending={promptMutation.isPending}
+            pending={commandMutation.isPendingKey('prompt')}
             textInput={{
                label: t('promptPlayerMessage'),
-               value: singlePromptMessage,
-               onValueChangeAction: setSinglePromptMessage,
+               value: dialog?.kind === 'prompt' ? dialog.message : '',
+               onValueChangeAction: (message) => setDialog((current) => (current?.kind === 'prompt' ? { ...current, message } : current)),
                placeholder: t('promptPlaceholder'),
                required: true,
-               disabled: promptMutation.isPending
+               disabled: commandMutation.isPendingKey('prompt')
             }}
-            onConfirmAction={sendSinglePrompt}
+            onConfirmAction={() => {
+               if (dialog?.kind === 'prompt') sendPrompt([dialog.playerId], dialog.message, closeDialog);
+            }}
          />
 
          <ConfirmDialog
-            open={removePlayer != null}
-            onOpenChangeAction={(open) => !open && setRemovePlayerId(null)}
+            open={dialog?.kind === 'remove' && dialogPlayer != null}
+            onOpenChangeAction={dismissDialog}
             title={t('removePlayerFromRoom')}
-            description={t('removePlayerFromRoomDescription', { player: removePlayer ? getRoomPlayerName(removePlayer) : '-' })}
+            description={t('removePlayerFromRoomDescription', { player: dialogPlayerName })}
             confirmLabel={t('removePlayerFromRoom')}
             variant="destructive"
             pending={membersMutation.isPending}
             onConfirmAction={() => {
-               if (removePlayerId) removePlayerFromRoom(removePlayerId);
+               if (dialog?.kind !== 'remove') return;
+               const { playerId } = dialog;
+               persistRoomPlayers(
+                  roomPlayers.filter((player) => player.playerId !== playerId),
+                  rosterMode,
+                  t('playerRemovedFromRoom'),
+                  closeDialog
+               );
             }}
          />
 
-         <Dialog
-            open={bottifyPlayer != null}
-            onOpenChange={(open) => {
-               if (!open) {
-                  setBottifyPlayerId(null);
-                  setBottifyAutoReady(true);
-                  setBottifyErratic(false);
-               }
-            }}
-         >
-            <DialogContent className="max-w-md">
-               <DialogHeader>
-                  <DialogTitle>{t('bottifyPlayer')}</DialogTitle>
-                  <DialogDescription>
-                     {t('bottifyPlayerDescription', { player: bottifyPlayer ? getRoomPlayerName(bottifyPlayer) : '-' })}
-                  </DialogDescription>
-               </DialogHeader>
-               <CheckboxRow
-                  label={t('bottifyAutoReady')}
-                  checked={bottifyAutoReady}
-                  onCheckedChangeAction={setBottifyAutoReady}
-                  disabled={bottifyMutation.isPending}
-               />
-               <CheckboxRow
-                  label={t('bottifyErratic')}
-                  checked={bottifyErratic}
-                  onCheckedChangeAction={setBottifyErratic}
-                  disabled={bottifyMutation.isPending}
-               />
-               <DialogFooter>
-                  <Button type="button" variant="outline" onClick={() => setBottifyPlayerId(null)} disabled={bottifyMutation.isPending}>
-                     {tc('cancel')}
-                  </Button>
-                  <Button type="button" onClick={submitBottify} disabled={bottifyMutation.isPending}>
-                     {bottifyMutation.isPending ? <Loader2 data-icon="inline-start" className="animate-spin" /> : null}
-                     {t('bottifyPlayer')}
-                  </Button>
-               </DialogFooter>
-            </DialogContent>
-         </Dialog>
-
-         <Dialog
-            open={bottifyAllOpen}
-            onOpenChange={(open) => {
-               setBottifyAllOpen(open);
-               if (!open) {
-                  setBottifyAllAutoReady(true);
-                  setBottifyAllErratic(false);
-               }
-            }}
-         >
-            <DialogContent className="max-w-md">
-               <DialogHeader>
-                  <DialogTitle>{t('bottifyAllPlayers')}</DialogTitle>
-                  <DialogDescription>{t('bottifyAllPlayersDescription', { count: bottifiablePlayerRows.length })}</DialogDescription>
-               </DialogHeader>
-               <CheckboxRow
-                  label={t('bottifyAutoReady')}
-                  checked={bottifyAllAutoReady}
-                  onCheckedChangeAction={setBottifyAllAutoReady}
-                  disabled={bottifyAllMutation.isPending}
-               />
-               <CheckboxRow
-                  label={t('bottifyErratic')}
-                  checked={bottifyAllErratic}
-                  onCheckedChangeAction={setBottifyAllErratic}
-                  disabled={bottifyAllMutation.isPending}
-               />
-               <DialogFooter>
-                  <Button type="button" variant="outline" onClick={() => setBottifyAllOpen(false)} disabled={bottifyAllMutation.isPending}>
-                     {tc('cancel')}
-                  </Button>
-                  <Button type="button" onClick={submitBottifyAll} disabled={bottifyAllMutation.isPending || bottifiablePlayerRows.length === 0}>
-                     {bottifyAllMutation.isPending ? <Loader2 data-icon="inline-start" className="animate-spin" /> : null}
-                     {t('bottifyAllPlayers')}
-                  </Button>
-               </DialogFooter>
-            </DialogContent>
-         </Dialog>
+         <BottifyDialog
+            dialog={dialog?.kind === 'bottify' && (dialog.playerId == null || dialogPlayer != null) ? dialog : null}
+            playerName={dialogPlayerName}
+            playerCount={bottifiablePlayerRows.length}
+            pending={commandMutation.isPendingKey('bottify') || commandMutation.isPendingKey('bottify-all')}
+            onChangeAction={setDialog}
+            onSubmitAction={submitBottify}
+         />
 
          <ConfirmDialog
-            open={startConfirmOpen}
-            onOpenChangeAction={setStartConfirmOpen}
+            open={dialog?.kind === 'start-confirm'}
+            onOpenChangeAction={dismissDialog}
             title={t('startMapNotReadyTitle')}
             description={t('startMapNotReadyDescription', { count: unreadyPlayerRows.length })}
             confirmLabel={t('startAnyway')}
-            pending={startMutation.isPending}
+            pending={commandMutation.isPendingKey('start')}
             onConfirmAction={startMap}
          >
             <div className="flex flex-col gap-2">
@@ -1038,35 +838,35 @@ export function LiveRoomManagementPage({
          </ConfirmDialog>
 
          <ConfirmDialog
-            open={deleteDialogOpen}
-            onOpenChangeAction={setDeleteDialogOpen}
+            open={dialog?.kind === 'delete'}
+            onOpenChangeAction={dismissDialog}
             title={t('deleteRoom')}
             description={t('deleteRoomDescription', { room: room.matchId })}
             confirmLabel={t('deleteRoom')}
             variant="destructive"
-            pending={deleteMutation.isPending}
+            pending={commandMutation.isPendingKey('delete')}
             confirmationText={room.matchId}
             onConfirmAction={removeRoom}
          />
 
          <LiveSongSelectDialog
-            open={songDialogOpen}
+            open={dialog?.kind === 'song'}
             pending={songMutation.isPending}
-            onOpenChangeAction={setSongDialogOpen}
+            onOpenChangeAction={dismissDialog}
             onSelectAction={changeSong}
          />
 
          <LiveTournamentPlayerSelectDialog
-            open={playerPickerOpen}
-            onOpenChangeAction={setPlayerPickerOpen}
+            open={dialog?.kind === 'player-picker'}
+            onOpenChangeAction={dismissDialog}
             onSelectAction={addPlayer}
             players={authorizedPlayers}
-            disabledPlayerIds={roomPlayers.map((player) => player.playerId)}
+            disabledPlayerIds={roomPlayerIds}
             title={t('addRoomPlayer')}
          />
          <LiveTournamentTeamSelectDialog
-            open={teamPickerOpen}
-            onOpenChangeAction={setTeamPickerOpen}
+            open={dialog?.kind === 'team-picker'}
+            onOpenChangeAction={dismissDialog}
             onSelectAction={addTeam}
             teams={teams}
             disabledTeamIds={addedTeamIds}
@@ -1076,7 +876,68 @@ export function LiveRoomManagementPage({
    );
 }
 
-function getRoomPlayerDrafts(members: RoomMember[], authorizedPlayers: LiveTournamentRosterControllerListAuthorizedPlayersItem[]): RoomPlayerDraft[] {
+function BottifyDialog({
+   dialog,
+   playerName,
+   playerCount,
+   pending,
+   onChangeAction,
+   onSubmitAction
+}: {
+   dialog: Extract<RoomDialog, { kind: 'bottify' }> | null;
+   playerName: string;
+   playerCount: number;
+   pending: boolean;
+   onChangeAction: (dialog: RoomDialog | null) => void;
+   onSubmitAction: (dialog: Extract<RoomDialog, { kind: 'bottify' }>) => void;
+}) {
+   const t = useTranslations('live');
+   const tc = useTranslations('common');
+   const [shown, setShown] = useState(dialog);
+   if (dialog && dialog !== shown) setShown(dialog);
+   const single = shown?.playerId != null;
+   const title = single ? t('bottifyPlayer') : t('bottifyAllPlayers');
+
+   return (
+      <Dialog open={dialog != null} onOpenChange={(open) => !open && onChangeAction(null)}>
+         <DialogContent className="max-w-md">
+            <DialogHeader>
+               <DialogTitle>{title}</DialogTitle>
+               <DialogDescription>
+                  {single ? t('bottifyPlayerDescription', { player: playerName }) : t('bottifyAllPlayersDescription', { count: playerCount })}
+               </DialogDescription>
+            </DialogHeader>
+            {shown ? (
+               <>
+                  <CheckboxRow
+                     label={t('bottifyAutoReady')}
+                     checked={shown.autoReady}
+                     onCheckedChangeAction={(autoReady) => onChangeAction({ ...shown, autoReady })}
+                     disabled={pending}
+                  />
+                  <CheckboxRow
+                     label={t('bottifyErratic')}
+                     checked={shown.erratic}
+                     onCheckedChangeAction={(erratic) => onChangeAction({ ...shown, erratic })}
+                     disabled={pending}
+                  />
+                  <DialogFooter>
+                     <Button type="button" variant="outline" onClick={() => onChangeAction(null)} disabled={pending}>
+                        {tc('cancel')}
+                     </Button>
+                     <Button type="button" onClick={() => onSubmitAction(shown)} disabled={pending || (!single && playerCount === 0)}>
+                        {pending ? <Loader2 data-icon="inline-start" className="animate-spin" /> : null}
+                        {title}
+                     </Button>
+                  </DialogFooter>
+               </>
+            ) : null}
+         </DialogContent>
+      </Dialog>
+   );
+}
+
+function getRoomPlayerDrafts(members: RoomMember[], authorizedPlayers: AuthorizedPlayer[]): RoomPlayerDraft[] {
    const authorizedPlayersById = new Map(authorizedPlayers.map((player) => [player.playerId, player]));
 
    return members.flatMap((member) => {
@@ -1088,69 +949,35 @@ function getRoomPlayerDrafts(members: RoomMember[], authorizedPlayers: LiveTourn
             playerId: member.playerId,
             player: authorizedPlayer?.player ?? null,
             teamName: authorizedPlayer?.teamName ?? null,
-            role: 'PLAYER',
             active: member.active ?? true
          }
       ];
    });
 }
 
-function compareLudusChatMessages(left: LudusChatMessage, right: LudusChatMessage) {
-   const diff = BigInt(left.roomSequence || '0') - BigInt(right.roomSequence || '0');
-   if (diff < 0n) return -1;
-   if (diff > 0n) return 1;
-   return 0;
-}
-
-function toRoomPlayerDraft(player: LiveTournamentRosterControllerListAuthorizedPlayersItem): RoomPlayerDraft {
-   return {
-      playerId: player.playerId,
-      player: player.player,
-      teamName: player.teamName,
-      role: 'PLAYER',
-      active: true
-   };
+function toRoomPlayerDraft(player: AuthorizedPlayer): RoomPlayerDraft {
+   return { playerId: player.playerId, player: player.player, teamName: player.teamName, active: true };
 }
 
 function toRoomMemberPayload(players: RoomPlayerDraft[], currentMembers: RoomMember[]) {
    const playerIds = new Set(players.map((player) => player.playerId));
 
    return [
-      ...players.map((player) => ({
-         playerId: player.playerId,
-         role: player.role
-      })),
-      ...currentMembers.flatMap((member) => {
-         if (member.role === 'PLAYER' || playerIds.has(member.playerId)) return [];
-
-         return [
-            {
-               playerId: member.playerId,
-               role: member.role
-            }
-         ];
-      })
+      ...players.map((player): RoomMemberPayload => ({ playerId: player.playerId, role: 'PLAYER' })),
+      ...currentMembers
+         .filter((member) => member.role !== 'PLAYER' && !playerIds.has(member.playerId))
+         .map((member) => ({ playerId: member.playerId, role: member.role }))
    ];
 }
 
-function getActivePlayerIds(players: RoomPlayerDraft[]) {
-   return players.flatMap((player) => (player.active ? [player.playerId] : []));
-}
+function getPromptResponsesByPlayer(matchId: string, responses: LudusPromptResponse[]) {
+   const responsesByPlayer = new Map<string, LudusPromptResponse[]>();
+   const roomResponses = responses
+      .filter((response) => response.matchId === matchId)
+      .toSorted((left, right) => right.respondedAtUnixMs - left.respondedAtUnixMs);
 
-function getPromptResponsesByPlayer(matchId: string, responses: LudusPromptResponses) {
-   const responsesByPlayer = new Map<string, LudusPromptResponses>();
-
-   for (const response of responses) {
-      if (response.matchId === matchId) {
-         responsesByPlayer.set(response.playerId, [...(responsesByPlayer.get(response.playerId) ?? []), response]);
-      }
-   }
-
-   for (const [playerId, playerResponses] of responsesByPlayer) {
-      responsesByPlayer.set(
-         playerId,
-         playerResponses.toSorted((left, right) => right.respondedAtUnixMs - left.respondedAtUnixMs)
-      );
+   for (const response of roomResponses) {
+      responsesByPlayer.set(response.playerId, [...(responsesByPlayer.get(response.playerId) ?? []), response]);
    }
 
    return responsesByPlayer;
@@ -1161,20 +988,14 @@ function getRoomPlayerName(player: LiveRoomPlayerListRow) {
    return player.isBot ? `${name} [BOT]` : name;
 }
 
-function getLivePlayerArcviewerUrl(player: LiveRoomPlayerListRow, tournamentId: string, ludusRoom: LudusRoom | null) {
+function getLivePlayerArcviewerUrl(player: LiveRoomPlayerListRow, tournamentId: string, ludusRoom: LudusRoomState | null) {
    if (!ludusRoom || !player.member?.connected || (player.playState !== 'PLAYING' && player.playState !== 'IN_GAME')) return null;
 
-   return getArcviewerUrl({
-      playerId: player.member.playerId,
-      tournamentId,
-      roomId: ludusRoom.roomId
-   });
+   return getArcviewerUrl({ playerId: player.member.playerId, tournamentId, roomId: ludusRoom.roomId });
 }
 
 function formatSongPosition(ms: number) {
    if (!Number.isFinite(ms)) return '-';
    const seconds = Math.max(0, Math.floor(ms / 1000));
-   const minutes = Math.floor(seconds / 60);
-   const remainingSeconds = seconds % 60;
-   return `${minutes}:${remainingSeconds.toString().padStart(2, '0')}`;
+   return `${Math.floor(seconds / 60)}:${(seconds % 60).toString().padStart(2, '0')}`;
 }

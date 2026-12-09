@@ -2,9 +2,7 @@
 
 import { useEffect, useState } from 'react';
 
-type CountdownTarget = string | null | undefined;
-
-export function useCountdownSeconds(target: CountdownTarget) {
+export function useCountdownSeconds(target: string | null | undefined) {
    const [now, setNow] = useState(() => Date.now());
    const targetMs = target ? Date.parse(target) || 0 : 0;
 

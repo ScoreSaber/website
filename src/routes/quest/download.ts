@@ -52,12 +52,12 @@ async function streamReleaseAsset(releases: QuestRelease[], tag: string) {
       return Response.json({ error: 'failed to fetch release asset' }, { status: 502 });
    }
 
-   return new Response(assetResponse.body, {
-      status: 200,
-      headers: {
-         'Content-Type': 'application/octet-stream',
-         'Content-Length': assetResponse.headers.get('content-length') ?? '',
-         'Cache-Control': publicCacheControl({ sMaxAge: 86400, staleWhileRevalidate: 86400 })
-      }
+   const headers = new Headers({
+      'Content-Type': 'application/octet-stream',
+      'Cache-Control': publicCacheControl({ sMaxAge: 86400, staleWhileRevalidate: 86400 })
    });
+   const contentLength = assetResponse.headers.get('content-length');
+   if (contentLength) headers.set('Content-Length', contentLength);
+
+   return new Response(assetResponse.body, { status: 200, headers });
 }

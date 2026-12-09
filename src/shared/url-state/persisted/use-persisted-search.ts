@@ -16,7 +16,7 @@ interface UsePersistedSearchOptions<TSearch extends SearchParamsRecord> {
    legacyStorageKeys?: Partial<Record<PersistedSearchKey<TSearch>, string>>;
 }
 
-function usePersistedSearch<TSearch extends SearchParamsRecord>({
+export function usePersistedSearch<TSearch extends SearchParamsRecord>({
    search,
    fallback,
    parseSearch,
@@ -31,14 +31,8 @@ function usePersistedSearch<TSearch extends SearchParamsRecord>({
       const { updates } = resolvePersistedSearch({ search, parseSearch, stored, persistedKeys, legacyStorageKeys });
 
       const nextSearch = parseSearch(updateSearchParams(search, updates)) ?? fallback;
-      setResolvedSearch((current) => (areSearchRecordsEqual(current, nextSearch) ? current : nextSearch));
+      setResolvedSearch((current) => (JSON.stringify(current) === JSON.stringify(nextSearch) ? current : nextSearch));
    }, [fallback, legacyStorageKeys, parseSearch, persistedKeys, search, storageKey]);
 
    return resolvedSearch;
 }
-
-function areSearchRecordsEqual(left: SearchParamsRecord, right: SearchParamsRecord) {
-   return JSON.stringify(left) === JSON.stringify(right);
-}
-
-export { usePersistedSearch };

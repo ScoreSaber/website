@@ -14,38 +14,37 @@ interface MapGameModeSelectionProps {
    mapInfo: MapControllerGetMapByIdResponse;
    activeGameMode: string;
    linkSearchParams?: LeaderboardSearchParams;
-   className?: string;
 }
 
-export function MapGameModeSelection({ mapInfo, activeGameMode, linkSearchParams, className }: MapGameModeSelectionProps) {
+export function MapGameModeSelection({ mapInfo, activeGameMode, linkSearchParams }: MapGameModeSelectionProps) {
    const t = useTranslations();
    const router = useRouter();
    const gameModes = getAvailableGameModes(mapInfo.leaderboards);
    const linkSearch = { ...linkSearchParams, page: linkSearchParams?.page ?? 1 };
 
-   if (gameModes.length <= 1) {
-      return null;
-   }
+   if (gameModes.length <= 1) return null;
 
    return (
       <Select
          value={activeGameMode}
-         onValueChange={(mode) =>
-            router.navigate({
+         items={gameModes.map((mode) => ({ value: mode, label: getGameModeLabel(mode) }))}
+         onValueChange={(mode) => {
+            if (!mode) return;
+            void router.navigate({
                to: '/map/$id/difficulty/$leaderboardId',
                params: { id: mapInfo.id, leaderboardId: getDefaultLeaderboardId(mapInfo.leaderboards, mode) },
                search: linkSearch
-            })
-         }
+            });
+         }}
       >
-         <SelectTrigger variant="filter" size="compact" className={className}>
+         <SelectTrigger variant="filter" size="compact">
             <SelectValue aria-label={getGameModeLabel(activeGameMode)}>{getGameModeLabel(activeGameMode)}</SelectValue>
          </SelectTrigger>
-         <SelectContent position="popper" align="start">
+         <SelectContent alignItemWithTrigger={false} align="start">
             <SelectGroup>
                <SelectLabel>{t('map.gameMode')}</SelectLabel>
                {gameModes.map((mode) => (
-                  <SelectItem key={mode} value={mode} className="cursor-pointer">
+                  <SelectItem key={mode} value={mode} label={getGameModeLabel(mode)} className="cursor-pointer">
                      {getGameModeLabel(mode)}
                   </SelectItem>
                ))}

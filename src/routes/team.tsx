@@ -1,5 +1,3 @@
-import type { ComponentType, CSSProperties } from 'react';
-
 import { createFileRoute } from '@tanstack/react-router';
 import { createServerFn } from '@tanstack/react-start';
 import { Result } from 'better-result';
@@ -8,8 +6,8 @@ import { FaTwitch } from 'react-icons/fa';
 import { useTranslations } from 'use-intl';
 
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 
+import type { TeamData, TeamKey, TeamMember } from '@/modules/team/lib/team';
 import { Icons } from '@/shared/components/icons';
 import { Image } from '@/shared/components/image';
 import { cn } from '@/shared/format/helpers';
@@ -17,75 +15,111 @@ import { BLURRED_BG_IMAGE_CLASSES, CARD_GRADIENT_CLASSES } from '@/shared/format
 import { buildSeoHead } from '@/shared/seo/metadata';
 import { SetPageBackground } from '@/shell/background/page-background-provider';
 
-type TeamKey = 'Backend' | 'Admin' | 'NAT' | 'RT' | 'QAT' | 'CAT' | 'CCT' | 'Frontend' | 'Mod' | 'PPv3';
 type TeamTone = 'owner' | 'admin' | 'nat' | 'rt' | 'qat' | 'cat' | 'cct' | 'dev' | 'ppv3' | 'mod';
 type SocialKey = 'discord' | 'twitter' | 'twitch' | 'youtube' | 'github';
-type TeamMember = {
-   Name: string;
-   ProfilePicture: string;
-   Discord?: string | null;
-   GitHub?: string | null;
-   Twitch?: string | null;
-   Twitter?: string | null;
-   YouTube?: string | null;
-};
-type TeamData = {
-   TeamMembers: Record<TeamKey, TeamMember[]>;
-};
 type TeamPageData = { ok: true; team: TeamData } | { ok: false };
-type SocialMetadata = {
-   [Social in SocialKey]: {
-      Icon: ComponentType<{ className?: string; 'aria-hidden'?: boolean | 'true' }>;
-      href: (value: string) => string;
-   };
-};
+type TeamSectionTitleKey =
+   | 'sections.backend'
+   | 'sections.admin'
+   | 'sections.nat'
+   | 'sections.rt'
+   | 'sections.qat'
+   | 'sections.cat'
+   | 'sections.cct'
+   | 'sections.frontend'
+   | 'sections.mod'
+   | 'sections.ppv3';
 
 const TEAM_IMAGE_BASE_URL = 'https://raw.githubusercontent.com/ScoreSaber/scoresaber-team/main/images';
 
-const teamSections: {
-   key: TeamKey;
-   tone: TeamTone;
-   removeUmbra?: boolean;
-}[] = [
-   { key: 'Backend', tone: 'owner' },
-   { key: 'Admin', tone: 'admin', removeUmbra: true },
-   { key: 'NAT', tone: 'nat' },
-   { key: 'RT', tone: 'rt' },
-   { key: 'QAT', tone: 'qat' },
-   { key: 'CAT', tone: 'cat' },
-   { key: 'CCT', tone: 'cct', removeUmbra: true },
-   { key: 'Frontend', tone: 'dev' },
-   { key: 'Mod', tone: 'mod' },
-   { key: 'PPv3', tone: 'ppv3', removeUmbra: true }
+const TEAM_SECTIONS: { key: TeamKey; titleKey: TeamSectionTitleKey; tone: TeamTone; removeUmbra?: boolean }[] = [
+   { key: 'Backend', titleKey: 'sections.backend', tone: 'owner' },
+   { key: 'Admin', titleKey: 'sections.admin', tone: 'admin', removeUmbra: true },
+   { key: 'NAT', titleKey: 'sections.nat', tone: 'nat' },
+   { key: 'RT', titleKey: 'sections.rt', tone: 'rt' },
+   { key: 'QAT', titleKey: 'sections.qat', tone: 'qat' },
+   { key: 'CAT', titleKey: 'sections.cat', tone: 'cat' },
+   { key: 'CCT', titleKey: 'sections.cct', tone: 'cct', removeUmbra: true },
+   { key: 'Frontend', titleKey: 'sections.frontend', tone: 'dev' },
+   { key: 'Mod', titleKey: 'sections.mod', tone: 'mod' },
+   { key: 'PPv3', titleKey: 'sections.ppv3', tone: 'ppv3', removeUmbra: true }
 ];
 
-const toneColor = {
-   owner: 'var(--role-owner)',
-   admin: 'var(--role-admin)',
-   nat: 'var(--role-nat)',
-   rt: 'var(--role-rt)',
-   qat: 'var(--role-qat)',
-   cat: 'var(--role-cat)',
-   cct: 'var(--role-cct)',
-   dev: 'var(--role-dev)',
-   ppv3: 'var(--role-ppv3)',
-   mod: 'var(--primary)'
+const TONE_STYLES = {
+   owner: {
+      hoverBorder: 'hover:border-role-owner',
+      groupHoverBorder: 'group-hover:border-role-owner',
+      text: 'text-role-owner',
+      hoverText: 'hover:text-role-owner'
+   },
+   admin: {
+      hoverBorder: 'hover:border-role-admin',
+      groupHoverBorder: 'group-hover:border-role-admin',
+      text: 'text-role-admin',
+      hoverText: 'hover:text-role-admin'
+   },
+   nat: {
+      hoverBorder: 'hover:border-role-nat',
+      groupHoverBorder: 'group-hover:border-role-nat',
+      text: 'text-role-nat',
+      hoverText: 'hover:text-role-nat'
+   },
+   rt: {
+      hoverBorder: 'hover:border-role-rt',
+      groupHoverBorder: 'group-hover:border-role-rt',
+      text: 'text-role-rt',
+      hoverText: 'hover:text-role-rt'
+   },
+   qat: {
+      hoverBorder: 'hover:border-role-qat',
+      groupHoverBorder: 'group-hover:border-role-qat',
+      text: 'text-role-qat',
+      hoverText: 'hover:text-role-qat'
+   },
+   cat: {
+      hoverBorder: 'hover:border-role-cat',
+      groupHoverBorder: 'group-hover:border-role-cat',
+      text: 'text-role-cat',
+      hoverText: 'hover:text-role-cat'
+   },
+   cct: {
+      hoverBorder: 'hover:border-role-cct',
+      groupHoverBorder: 'group-hover:border-role-cct',
+      text: 'text-role-cct',
+      hoverText: 'hover:text-role-cct'
+   },
+   dev: {
+      hoverBorder: 'hover:border-role-dev',
+      groupHoverBorder: 'group-hover:border-role-dev',
+      text: 'text-foreground',
+      hoverText: 'hover:text-role-dev'
+   },
+   ppv3: {
+      hoverBorder: 'hover:border-role-ppv3',
+      groupHoverBorder: 'group-hover:border-role-ppv3',
+      text: 'text-role-ppv3',
+      hoverText: 'hover:text-role-ppv3'
+   },
+   mod: {
+      hoverBorder: 'hover:border-primary',
+      groupHoverBorder: 'group-hover:border-primary',
+      text: 'text-primary',
+      hoverText: 'hover:text-primary'
+   }
 };
 
-const textToneColor = new Map<TeamTone, string>([['dev', 'var(--foreground)']]);
-
-const memberToneOverrides = new Map<string, TeamTone | 'rainbow'>([
+const MEMBER_TONE_OVERRIDES = new Map<string, TeamTone | 'rainbow'>([
    ['umbranox', 'owner'],
    ['qwasyx', 'rainbow'],
    ['williums', 'rainbow']
 ]);
 
-const socialMeta: SocialMetadata = {
-   discord: { Icon: Icons.discord, href: (value) => `https://discordapp.com/users/${value}` },
-   twitter: { Icon: Icons.twitter, href: (value) => `https://twitter.com/${value}` },
-   twitch: { Icon: FaTwitch, href: (value) => `https://twitch.tv/${value}` },
-   youtube: { Icon: Icons.youtube, href: (value) => `https://youtube.com/channel/${value}` },
-   github: { Icon: Icons.github, href: (value) => `https://github.com/${value}` }
+const SOCIAL_META = {
+   discord: { Icon: Icons.discord, href: (value: string) => `https://discordapp.com/users/${value}` },
+   twitter: { Icon: Icons.twitter, href: (value: string) => `https://twitter.com/${value}` },
+   twitch: { Icon: FaTwitch, href: (value: string) => `https://twitch.tv/${value}` },
+   youtube: { Icon: Icons.youtube, href: (value: string) => `https://youtube.com/channel/${value}` },
+   github: { Icon: Icons.github, href: (value: string) => `https://github.com/${value}` }
 };
 
 const getTeamPageData = createServerFn({ method: 'GET' }).handler(async (): Promise<TeamPageData> => {
@@ -128,6 +162,13 @@ function TeamRoute() {
    const imageCandidates = Array.from(
       new Set(Object.values(team.TeamMembers).flatMap((members) => members.map((member) => getTeamImageUrl(member.ProfilePicture))))
    );
+   const socialLabels = {
+      discord: t('social.discord'),
+      twitter: t('social.twitter'),
+      twitch: t('social.twitch'),
+      youtube: t('social.youtube'),
+      github: t('social.github')
+   };
 
    return (
       <div className="relative flex-1 overflow-hidden">
@@ -135,24 +176,12 @@ function TeamRoute() {
 
          <main className="app-container relative z-10 flex flex-col gap-6 p-4 md:p-8">
             <div className="flex flex-col gap-5">
-               {teamSections.map((section) => {
+               {TEAM_SECTIONS.map((section) => {
                   const members = team.TeamMembers[section.key].filter((member) => !(section.removeUmbra && member.Name === 'Umbranox'));
                   if (members.length === 0) return null;
 
                   return (
-                     <TeamSection
-                        key={section.key}
-                        title={getTeamSectionTitle(t, section.key)}
-                        tone={section.tone}
-                        members={members}
-                        socialLabels={{
-                           discord: t('social.discord'),
-                           twitter: t('social.twitter'),
-                           twitch: t('social.twitch'),
-                           youtube: t('social.youtube'),
-                           github: t('social.github')
-                        }}
-                     />
+                     <TeamSection key={section.key} title={t(section.titleKey)} tone={section.tone} members={members} socialLabels={socialLabels} />
                   );
                })}
             </div>
@@ -188,27 +217,24 @@ function TeamSection({
 }
 
 function TeamMemberCard({ member, tone, socialLabels }: { member: TeamMember; tone: TeamTone; socialLabels: Record<SocialKey, string> }) {
-   const override = memberToneOverrides.get(member.Name.toLowerCase());
+   const override = MEMBER_TONE_OVERRIDES.get(member.Name.toLowerCase());
    const isRainbow = override === 'rainbow';
-   const color = override && override !== 'rainbow' ? toneColor[override] : toneColor[tone];
-   const textColor = override && override !== 'rainbow' ? toneColor[override] : (textToneColor.get(tone) ?? toneColor[tone]);
+   const toneStyle = TONE_STYLES[override && override !== 'rainbow' ? override : tone];
    const socials: { key: SocialKey; href: string }[] = [];
-   if (member.Discord) socials.push({ key: 'discord', href: socialMeta.discord.href(member.Discord) });
-   if (member.Twitter) socials.push({ key: 'twitter', href: socialMeta.twitter.href(member.Twitter) });
-   if (member.Twitch) socials.push({ key: 'twitch', href: socialMeta.twitch.href(member.Twitch) });
-   if (member.YouTube) socials.push({ key: 'youtube', href: socialMeta.youtube.href(member.YouTube) });
-   if (member.GitHub) socials.push({ key: 'github', href: socialMeta.github.href(member.GitHub) });
+   if (member.Discord) socials.push({ key: 'discord', href: SOCIAL_META.discord.href(member.Discord) });
+   if (member.Twitter) socials.push({ key: 'twitter', href: SOCIAL_META.twitter.href(member.Twitter) });
+   if (member.Twitch) socials.push({ key: 'twitch', href: SOCIAL_META.twitch.href(member.Twitch) });
+   if (member.YouTube) socials.push({ key: 'youtube', href: SOCIAL_META.youtube.href(member.YouTube) });
+   if (member.GitHub) socials.push({ key: 'github', href: SOCIAL_META.github.href(member.GitHub) });
    const profilePictureUrl = getTeamImageUrl(member.ProfilePicture);
-   const style: CSSProperties & { '--team-color': string; '--team-text-color': string } = { '--team-color': color, '--team-text-color': textColor };
 
    return (
-      <Card
+      <article
          className={cn(
             CARD_GRADIENT_CLASSES,
-            'group isolate gap-0 rounded-lg py-0 shadow-sm backdrop-blur transition-[border-color,box-shadow] duration-300 hover:shadow-lg',
-            isRainbow ? 'team-rainbow-card team-rainbow-border border-transparent' : 'hover:border-[var(--team-color)]'
+            'transition-border-shadow text-card-foreground group isolate flex flex-col rounded-lg shadow-sm backdrop-blur duration-300 hover:shadow-lg',
+            isRainbow ? 'team-rainbow-card team-rainbow-border border-transparent' : toneStyle.hoverBorder
          )}
-         style={style}
       >
          <div className="absolute inset-0 opacity-0 dark:opacity-30">
             <Image
@@ -222,11 +248,11 @@ function TeamMemberCard({ member, tone, socialLabels }: { member: TeamMember; to
          </div>
          <div className="from-background/80 via-background/55 to-background/80 absolute inset-0 hidden bg-linear-to-r dark:block" />
 
-         <CardHeader className="relative z-20 grid-cols-[auto_1fr] items-center gap-x-3 gap-y-1 p-3">
+         <div className="relative z-20 grid grid-cols-[auto_1fr] items-center gap-x-3 gap-y-1 p-3">
             <div
                className={cn(
-                  'relative row-span-2 size-13 overflow-hidden rounded-full border-2 border-border bg-muted transition-colors duration-300 group-hover:border-[var(--team-color)]',
-                  isRainbow && 'overflow-visible rounded-none border-0 bg-transparent'
+                  'relative row-span-2 size-13 overflow-hidden rounded-full border-2 border-border bg-muted transition-colors duration-300',
+                  isRainbow ? 'overflow-visible rounded-none border-0 bg-transparent' : toneStyle.groupHoverBorder
                )}
             >
                <Image
@@ -235,22 +261,21 @@ function TeamMemberCard({ member, tone, socialLabels }: { member: TeamMember; to
                   fill
                   sizes="52px"
                   className={isRainbow ? 'object-contain' : 'object-cover'}
-                  style={isRainbow ? { objectFit: 'contain' } : undefined}
                   unoptimized
                />
             </div>
-            <CardTitle
+            <h3
                className={cn(
-                  'min-w-0 truncate text-base font-semibold transition-colors duration-300',
-                  isRainbow ? 'team-rainbow-text w-fit max-w-full' : 'text-[var(--team-text-color)]'
+                  'min-w-0 truncate text-base leading-none font-semibold transition-colors duration-300',
+                  isRainbow ? 'team-rainbow-text w-fit max-w-full' : toneStyle.text
                )}
             >
                {member.Name}
-            </CardTitle>
+            </h3>
             {socials.length > 0 ? (
-               <CardContent className="flex min-w-0 flex-wrap gap-1 p-0">
+               <div className="flex min-w-0 flex-wrap gap-1">
                   {socials.map((social) => {
-                     const Icon = socialMeta[social.key].Icon;
+                     const Icon = SOCIAL_META[social.key].Icon;
                      const label = socialLabels[social.key];
                      return (
                         <a
@@ -261,44 +286,19 @@ function TeamMemberCard({ member, tone, socialLabels }: { member: TeamMember; to
                            title={label}
                            aria-label={`${member.Name} ${label}`}
                            className={cn(
-                              'text-muted-foreground hover:text-[var(--team-color)] inline-flex size-6 items-center justify-center rounded-md transition-[color,background-color,opacity] duration-300 hover:bg-accent',
-                              isRainbow && 'hover:text-foreground'
+                              'text-muted-foreground inline-flex size-6 items-center justify-center rounded-md transition-colors duration-300 hover:bg-accent',
+                              isRainbow ? 'hover:text-foreground' : toneStyle.hoverText
                            )}
                         >
                            <Icon className={cn('size-3.5 fill-current', isRainbow && 'team-rainbow-fill')} aria-hidden />
                         </a>
                      );
                   })}
-               </CardContent>
+               </div>
             ) : null}
-         </CardHeader>
-      </Card>
+         </div>
+      </article>
    );
-}
-
-function getTeamSectionTitle(t: ReturnType<typeof useTranslations<'team'>>, key: TeamKey) {
-   switch (key) {
-      case 'Backend':
-         return t('sections.backend');
-      case 'Admin':
-         return t('sections.admin');
-      case 'NAT':
-         return t('sections.nat');
-      case 'RT':
-         return t('sections.rt');
-      case 'QAT':
-         return t('sections.qat');
-      case 'CAT':
-         return t('sections.cat');
-      case 'CCT':
-         return t('sections.cct');
-      case 'Frontend':
-         return t('sections.frontend');
-      case 'Mod':
-         return t('sections.mod');
-      case 'PPv3':
-         return t('sections.ppv3');
-   }
 }
 
 function getTeamImageUrl(profilePicture: string) {

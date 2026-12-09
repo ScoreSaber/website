@@ -1,6 +1,6 @@
 type RichTextAttrs = Record<string, string | undefined>;
 
-const richTextPolicy = {
+export const richTextPolicy = {
    tags: ['p', 'br', 'hr', 'h1', 'h2', 'h3', 'h4', 'strong', 'em', 'u', 's', 'code', 'blockquote', 'ul', 'ol', 'li', 'a', 'img', 'iframe'],
    imagePrefixes: ['https://i.imgur.com/', 'https://cdn.scoresaber.com/', 'https://files.catbox.moe/', 'https://i.ibb.co/'],
    iframeHosts: ['www.youtube.com', 'youtube.com', 'player.vimeo.com', 'player.twitch.tv', 'clips.twitch.tv', 'w.soundcloud.com', 'open.spotify.com'],
@@ -19,11 +19,11 @@ const richTextPolicy = {
    }
 };
 
-const richTextImageHosts = [...richTextPolicy.imageHosts];
-const richTextEmbedPlatforms = [...richTextPolicy.embedPlatforms];
+export const richTextImageHosts = richTextPolicy.imageHosts;
+export const richTextEmbedPlatforms = richTextPolicy.embedPlatforms;
 const richTextStyleValidators = new Map<string, RegExp[]>(Object.entries(richTextPolicy.styles));
 
-function sanitizeRichTextHtml(value: string): string {
+export function sanitizeRichTextHtml(value: string): string {
    if (globalThis.DOMParser === undefined) return value;
 
    const doc = new DOMParser().parseFromString(`<div>${value}</div>`, 'text/html');
@@ -31,15 +31,12 @@ function sanitizeRichTextHtml(value: string): string {
    if (!root) return '';
 
    sanitizeRichTextChildren(root);
-   return removeEmptyRichTextShell(root.innerHTML);
+   const hasText = (root.textContent ?? '').replace(/\u00a0/g, ' ').trim().length > 0;
+   return hasText || root.querySelector('hr,img,iframe') ? root.innerHTML : '';
 }
 
-function removeEmptyRichTextShell(value: string): string {
-   return hasRichTextContent(value) ? value : '';
-}
-
-function normalizeRichTextIframe(value: string) {
-   const src = getFirstIframeSrc(value);
+export function normalizeRichTextIframe(value: string) {
+   const src = /<iframe\b[^>]*\bsrc=(["'])(.*?)\1/i.exec(value)?.[2];
    if (src) return normalizeRichTextIframe(src);
 
    const url = URL.canParse(value) ? new URL(value) : null;
@@ -83,85 +80,25 @@ function normalizeRichTextIframe(value: string) {
       return `https://open.spotify.com/embed${url.pathname}`;
    }
 
-   if (isAllowedRichTextIframe(value)) {
-      return value;
-   }
-
-   return '';
+   return isAllowedRichTextIframe(value) ? value : '';
 }
 
-function buildRichTextIframe(src: string) {
+export function buildRichTextIframe(src: string) {
    return sanitizeRichTextHtml(`<iframe src="${escapeHtmlAttr(src)}" width="560" height="315" allowfullscreen></iframe>`);
 }
 
-function isAllowedRichTextIframe(value: string) {
+export function isAllowedRichTextIframe(value: string) {
    const url = URL.canParse(value) ? new URL(value) : null;
    return !!url && url.protocol === 'https:' && richTextPolicy.iframeHosts.includes(url.hostname);
 }
 
-function isAllowedRichTextLink(value: string) {
+export function isAllowedRichTextLink(value: string) {
    const url = URL.canParse(value) ? new URL(value) : null;
    return !!url && ['http:', 'https:', 'mailto:'].includes(url.protocol);
 }
 
-function isAllowedRichTextImage(value: string) {
+export function isAllowedRichTextImage(value: string) {
    return richTextPolicy.imagePrefixes.some((prefix) => value.startsWith(prefix));
-}
-
-function hasRichTextContent(value: string): boolean {
-   if (globalThis.DOMParser === undefined) {
-      const textContent = value
-         .replace(/<[^>]*>/g, '')
-         .replace(/\u00a0/g, ' ')
-         .trim();
-      return textContent.length > 0 || /<(hr|img|iframe)(\s|>|\/)/i.test(value);
-   }
-
-   const doc = new DOMParser().parseFromString(`<div>${value}</div>`, 'text/html');
-   const root = doc.body.firstElementChild;
-   if (!root) return false;
-
-   sanitizeRichTextChildren(root);
-   if ((root.textContent ?? '').replace(/\u00a0/g, ' ').trim().length > 0) return true;
-   return !!root.querySelector('hr,img,iframe');
-}
-
-function getFirstIframeSrc(value: string) {
-   return /<iframe\b[^>]*\bsrc=(["'])(.*?)\1/i.exec(value)?.[2] ?? '';
-}
-
-function buildTwitchEmbedUrl(baseUrl: string, params: Record<string, string>) {
-   const url = new URL(baseUrl);
-   for (const [key, value] of Object.entries(params)) {
-      url.searchParams.set(key, value);
-   }
-   for (const parent of richTextPolicy.twitchEmbedParents) {
-      url.searchParams.append('parent', parent);
-   }
-   return url.toString();
-}
-
-function sanitizeLinkAttrs(attribs: RichTextAttrs) {
-   let next = attribs;
-   if (!isAllowedRichTextLink(next.href ?? '')) next = withoutAttrs(next, ['href']);
-   if (next.target && !['_blank', '_self', '_parent', '_top'].includes(next.target)) next = withoutAttrs(next, ['target']);
-   return next;
-}
-
-function sanitizeMediaAttrs(attribs: RichTextAttrs, isAllowedSrc: (src: string) => boolean) {
-   let next = attribs;
-   if (!isAllowedSrc(next.src ?? '')) next = withoutAttrs(next, ['src']);
-   if (next.width && !/^\d{1,4}$/.test(next.width)) next = withoutAttrs(next, ['width']);
-   if (next.height && !/^\d{1,4}$/.test(next.height)) next = withoutAttrs(next, ['height']);
-   return next;
-}
-
-function withoutAttrs(attribs: RichTextAttrs, attrs: string[]) {
-   const next = { ...attribs };
-   for (const attr of attrs) {
-      delete next[attr];
-   }
-   return next;
 }
 
 function sanitizeRichTextChildren(parent: Element) {
@@ -184,29 +121,27 @@ function sanitizeRichTextChildren(parent: Element) {
 }
 
 function sanitizeElementAttrs(element: Element, tagName: string) {
-   const allowedAttrs = getAllowedAttrs(tagName);
-   const attrs = Object.fromEntries([...element.attributes].map((attr) => [attr.name.toLowerCase(), attr.value]));
+   const attrs: RichTextAttrs = Object.fromEntries([...element.attributes].map((attr) => [attr.name.toLowerCase(), attr.value]));
 
    for (const attr of Array.from(element.attributes)) {
       element.removeAttribute(attr.name);
    }
 
-   const next =
-      tagName === 'a'
-         ? sanitizeLinkAttrs(attrs)
-         : tagName === 'img'
-           ? sanitizeMediaAttrs(attrs, isAllowedRichTextImage)
-           : tagName === 'iframe'
-             ? sanitizeMediaAttrs(attrs, isAllowedRichTextIframe)
-             : attrs;
-
-   if ((tagName === 'img' || tagName === 'iframe') && !next.src) {
-      element.remove();
-      return;
+   if (tagName === 'a') {
+      if (!isAllowedRichTextLink(attrs.href ?? '')) delete attrs.href;
+      if (attrs.target && !['_blank', '_self', '_parent', '_top'].includes(attrs.target)) delete attrs.target;
+   } else if (tagName === 'img' || tagName === 'iframe') {
+      const isAllowedSrc = tagName === 'img' ? isAllowedRichTextImage : isAllowedRichTextIframe;
+      if (!isAllowedSrc(attrs.src ?? '')) {
+         element.remove();
+         return;
+      }
+      if (attrs.width && !/^\d{1,4}$/.test(attrs.width)) delete attrs.width;
+      if (attrs.height && !/^\d{1,4}$/.test(attrs.height)) delete attrs.height;
    }
 
-   for (const attr of allowedAttrs) {
-      const value = next[attr];
+   for (const attr of getAllowedAttrs(tagName)) {
+      const value = attrs[attr];
       if (!value && attr !== 'allowfullscreen') continue;
       if (attr === 'style') {
          const style = sanitizeStyle(value ?? '');
@@ -242,18 +177,17 @@ function sanitizeStyle(value: string) {
       .join('; ');
 }
 
+function buildTwitchEmbedUrl(baseUrl: string, params: Record<string, string>) {
+   const url = new URL(baseUrl);
+   for (const [key, value] of Object.entries(params)) {
+      url.searchParams.set(key, value);
+   }
+   for (const parent of richTextPolicy.twitchEmbedParents) {
+      url.searchParams.append('parent', parent);
+   }
+   return url.toString();
+}
+
 function escapeHtmlAttr(value: string) {
    return value.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 }
-
-export {
-   buildRichTextIframe,
-   isAllowedRichTextIframe,
-   isAllowedRichTextImage,
-   isAllowedRichTextLink,
-   normalizeRichTextIframe,
-   richTextEmbedPlatforms,
-   richTextImageHosts,
-   richTextPolicy,
-   sanitizeRichTextHtml
-};

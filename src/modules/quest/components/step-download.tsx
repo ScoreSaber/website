@@ -119,9 +119,9 @@ export function StepDownload({ releases, hasPrereleases, showPrereleases, onTogg
                <AlertDescription>{t('quest.step.3.emptyDescription')}</AlertDescription>
             </Alert>
          ) : (
-            <div className="[&_[data-slot=table-header]]:bg-muted/40 max-h-56 [scrollbar-gutter:stable] overflow-y-auto rounded-lg border [&_[data-slot=table-header]]:backdrop-blur">
+            <div className="max-h-56 [scrollbar-gutter:stable] overflow-y-auto rounded-lg border">
                <Table>
-                  <TableHeader className="sticky top-0 z-10">
+                  <TableHeader sticky>
                      <TableRow>
                         <TableHead>{t('common.scoreSaber')}</TableHead>
                         <TableHead>{t('quest.step.3.column.bsVersion')}</TableHead>
@@ -161,9 +161,9 @@ export function StepDownload({ releases, hasPrereleases, showPrereleases, onTogg
                               <TableCell>
                                  <span className="font-mono text-xs">{release.bsGameVersion}</span>
                               </TableCell>
-                              <TableCell className="hidden sm:table-cell">
+                              <TableCell variant="muted" className="hidden sm:table-cell">
                                  {release.publishedAt ? (
-                                    <span className="text-muted-foreground text-xs">
+                                    <span className="text-xs">
                                        <Time date={release.publishedAt} short />
                                     </span>
                                  ) : null}

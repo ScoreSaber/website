@@ -19,10 +19,8 @@ export function CountryImage({ country, className, size = 24 }: CountryImageProp
 
    return (
       <Tooltip>
-         <TooltipTrigger asChild>
-            <div className={cn('flex cursor-help items-center', className)}>
-               <FadeInImage className="max-w-none" alt={countryEmoji} src={countryImage} width={size} height={size} />
-            </div>
+         <TooltipTrigger render={<div className={cn('flex cursor-help items-center', className)} />}>
+            <FadeInImage className="max-w-none" alt={countryEmoji} src={countryImage} width={size} height={size} />
          </TooltipTrigger>
          <TooltipContent>
             <p>{countryName}</p>

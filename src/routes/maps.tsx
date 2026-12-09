@@ -153,16 +153,15 @@ function MapsRoute() {
 }
 
 function buildMapsLocation(search?: MapsSearchParams) {
-   return linkOptions({ to: '/maps', search: normalizeMapsLocationSearch(search) });
-}
-
-function normalizeMapsLocationSearch(search?: MapsSearchParams) {
    const { page = 1, verified = 'true', ...rest } = search ?? {};
-   return {
-      page: page > 1 ? page : undefined,
-      verified: verified === 'false' ? verified : undefined,
-      ...rest
-   };
+   return linkOptions({
+      to: '/maps',
+      search: {
+         page: page > 1 ? page : undefined,
+         verified: verified === 'false' ? verified : undefined,
+         ...rest
+      }
+   });
 }
 
 function parseMapsSearch(search: SearchParamsRecord) {

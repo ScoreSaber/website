@@ -10,28 +10,18 @@ import { useLocale } from 'use-intl';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 
 import { localeNames } from '@/i18n/config';
-import { cn } from '@/shared/format/helpers';
 import { setLocale } from '@/shared/i18n/actions/public';
 import { useSidebar } from '@/shell/sidebar-provider';
 
-const navLinkClass = 'flex items-center gap-3 rounded-md px-3 py-2 text-sm font-medium transition-colors';
-const inactiveClass = 'text-muted-foreground hover:bg-accent/50 hover:text-primary';
-
-type LanguageSwitcherProps = {
-   className?: string;
-   contentClassName?: string;
-   open?: boolean;
-   onOpenChangeAction?: (open: boolean) => void;
-};
-
-export function LanguageSwitcher({ className, contentClassName, open, onOpenChangeAction }: LanguageSwitcherProps) {
+export function LanguageSwitcher({ open, onOpenChangeAction }: { open: boolean; onOpenChangeAction: (open: boolean) => void }) {
    const locale = useLocale();
    const router = useRouter();
    const { visibleLocales } = useSidebar();
    const setLocaleAction = useServerFn(setLocale);
    const [pending, startTransition] = useTransition();
 
-   function handleChange(value: string) {
+   function handleChange(value: string | null) {
+      if (!value) return;
       startTransition(async () => {
          await setLocaleAction({ data: value });
          await router.invalidate();
@@ -39,19 +29,12 @@ export function LanguageSwitcher({ className, contentClassName, open, onOpenChan
    }
 
    return (
-      <Select value={locale} onValueChange={handleChange} disabled={pending} open={open} onOpenChange={onOpenChangeAction}>
-         <SelectTrigger
-            className={cn(
-               navLinkClass,
-               inactiveClass,
-               "dark:hover:bg-accent/50 h-auto w-full justify-start border-none bg-transparent shadow-none focus:ring-0 *:data-[slot=select-value]:flex-1 dark:bg-transparent [&_svg:not([class*='text-'])]:text-current",
-               className
-            )}
-         >
+      <Select items={localeNames} value={locale} onValueChange={handleChange} disabled={pending} open={open} onOpenChange={onOpenChangeAction}>
+         <SelectTrigger variant="nav" size="compact" className="w-full *:data-[slot=select-value]:flex-1">
             <Languages className="size-4 shrink-0 text-current" />
             <SelectValue />
          </SelectTrigger>
-         <SelectContent className={contentClassName}>
+         <SelectContent className="min-w-34">
             {visibleLocales.map((loc) => (
                <SelectItem key={loc} value={loc} className="cursor-pointer">
                   {localeNames[loc]}

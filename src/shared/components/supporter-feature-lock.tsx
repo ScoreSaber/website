@@ -54,11 +54,14 @@ export function SupporterFeatureLock({
                            <p className="truncate text-sm font-semibold">{lockTitle}</p>
                            <p className="text-muted-foreground line-clamp-2 text-xs leading-snug text-pretty">{lockDescription}</p>
                         </div>
-                        <Button asChild size="xs" className="shrink-0 cursor-pointer">
-                           <a href="https://patreon.com/scoresaber/membership" target="_blank" rel="noreferrer">
-                              <ExternalLink data-icon="inline-start" />
-                              {t('supporterGate.supportUs')}
-                           </a>
+                        <Button
+                           render={<a href="https://patreon.com/scoresaber/membership" target="_blank" rel="noreferrer" />}
+                           nativeButton={false}
+                           size="xs"
+                           className="shrink-0 cursor-pointer"
+                        >
+                           <ExternalLink data-icon="inline-start" />
+                           {t('supporterGate.supportUs')}
                         </Button>
                      </div>
                   </div>

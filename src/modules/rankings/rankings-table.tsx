@@ -8,7 +8,6 @@ import { FaBullseye, FaGlobe, FaPlay, FaSortAmountDown, FaSortAmountUp, FaStar, 
 import { useTranslations } from 'use-intl';
 
 import { cardSurfaceVariants } from '@/components/ui/card';
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 
 import { PlayerListLivePresenceIndicator } from '@/modules/player/profile/player-live-presence-indicator';
 import { PlayerAvatar } from '@/modules/player/shared/player-avatar';
@@ -33,46 +32,25 @@ import { useRouteHrefPreload } from '@/shared/url-state/use-route-href-preload';
 
 const PAGE_SIZE = 50;
 
-const DEFAULT_DIRECTIONS = {
-   rank: 'asc',
-   countryRank: 'asc',
-   totalPP: 'desc',
-   totalScore: 'desc',
-   totalRankedScore: 'desc',
-   totalPlayedLeaderboards: 'desc',
-   totalPlayedRankedLeaderboards: 'desc',
-   totalSubmittedPlays: 'desc',
-   totalReplayViews: 'desc',
-   averageAccuracy: 'desc',
-   weightedAverageAccuracy: 'desc',
-   completionAccuracy: 'desc'
-} satisfies Record<PlayerControllerGetPlayersSort, PlayerControllerGetPlayersSortDirection>;
+function defaultSortDirection(field: PlayerControllerGetPlayersSort): PlayerControllerGetPlayersSortDirection {
+   return field === 'rank' || field === 'countryRank' ? 'asc' : 'desc';
+}
 
 interface SortableColumn {
    sortField: PlayerControllerGetPlayersSort;
    icon: IconType;
+   shortLabel: 'common.pp' | 'rankings.plays' | 'rankings.ranked' | 'rankings.acc';
+   fullLabel: 'common.pp' | 'rankings.totalPlayCount' | 'rankings.rankedPlayCount' | 'rankings.averageRankedAccuracy';
 }
 
 const SORTABLE_COLUMNS: SortableColumn[] = [
-   { sortField: 'totalPP', icon: FaStar },
-   { sortField: 'totalSubmittedPlays', icon: FaPlay },
-   { sortField: 'totalPlayedRankedLeaderboards', icon: FaTrophy },
-   { sortField: 'averageAccuracy', icon: FaBullseye }
+   { sortField: 'totalPP', icon: FaStar, shortLabel: 'common.pp', fullLabel: 'common.pp' },
+   { sortField: 'totalSubmittedPlays', icon: FaPlay, shortLabel: 'rankings.plays', fullLabel: 'rankings.totalPlayCount' },
+   { sortField: 'totalPlayedRankedLeaderboards', icon: FaTrophy, shortLabel: 'rankings.ranked', fullLabel: 'rankings.rankedPlayCount' },
+   { sortField: 'averageAccuracy', icon: FaBullseye, shortLabel: 'rankings.acc', fullLabel: 'rankings.averageRankedAccuracy' }
 ];
 
-interface RankingsTableProps<TLocation> {
-   players: PlayerControllerGetPlayersDataItem[];
-   countryFiltered: boolean;
-   currentSort?: PlayerControllerGetPlayersSort;
-   currentSortDirection?: PlayerControllerGetPlayersSortDirection;
-   currentPage: number;
-   currentPivot?: PlayerControllerGetPlayersPivot;
-   highlight?: string;
-   search: RankingsTableSearch;
-   buildLocation: RouteLocationBuilder<RankingsTableSearch, TLocation>;
-}
-
-type RankingsTableSearch = SearchParamsRecord & {
+export type RankingsSearch = SearchParamsRecord & {
    page?: number;
    search?: string;
    countries?: CountryRegionFilterValue;
@@ -83,6 +61,18 @@ type RankingsTableSearch = SearchParamsRecord & {
    live?: 'true' | 'false';
    highlight?: string;
 };
+
+interface RankingsTableProps<TLocation> {
+   players: PlayerControllerGetPlayersDataItem[];
+   countryFiltered: boolean;
+   currentSort?: PlayerControllerGetPlayersSort;
+   currentSortDirection?: PlayerControllerGetPlayersSortDirection;
+   currentPage: number;
+   currentPivot?: PlayerControllerGetPlayersPivot;
+   highlight?: string;
+   search: RankingsSearch;
+   buildLocation: RouteLocationBuilder<RankingsSearch, TLocation>;
+}
 
 export function RankingsTable<TLocation>({
    players,
@@ -104,10 +94,10 @@ export function RankingsTable<TLocation>({
    const getSortLocation = useCallback(
       (field: PlayerControllerGetPlayersSort) => {
          const isCurrentField = currentSort === field || (!currentSort && field === 'totalPP');
-         const currentDir = currentSortDirection ?? DEFAULT_DIRECTIONS[field];
-         const sortDirection = isCurrentField && currentDir === 'desc' ? 'asc' : DEFAULT_DIRECTIONS[field];
-
-         const updates: Partial<RankingsTableSearch> =
+         const defaultDir = defaultSortDirection(field);
+         const currentDir = currentSortDirection ?? defaultDir;
+         const sortDirection = isCurrentField && currentDir === 'desc' ? 'asc' : defaultDir;
+         const updates: Partial<RankingsSearch> =
             field === 'totalPP' && sortDirection === 'desc' ? { sort: undefined, sortDirection: undefined } : { sort: field, sortDirection };
 
          return buildLocation(updateSearchParams(search, updates, ['page']));
@@ -124,7 +114,7 @@ export function RankingsTable<TLocation>({
 
    const isPlayerPivot = currentPivot === 'player';
    const activeField = currentSort ?? 'totalPP';
-   const activeDirection = currentSortDirection ?? DEFAULT_DIRECTIONS[activeField];
+   const activeDirection = currentSortDirection ?? defaultSortDirection(activeField);
    const isDefaultSort = !currentSort || currentSort === 'totalPP';
    const SortArrow = activeDirection === 'desc' ? FaSortAmountDown : FaSortAmountUp;
    const sharedProps = { countryFiltered, isDefaultSort, highlight };
@@ -149,13 +139,7 @@ export function RankingsTable<TLocation>({
                               onBlur={cancelPreload}
                               onClick={() => handleSort(col.sortField)}
                            >
-                              {col.sortField === 'totalPP'
-                                 ? t('common.pp')
-                                 : col.sortField === 'totalSubmittedPlays'
-                                   ? t('rankings.plays')
-                                   : col.sortField === 'totalPlayedRankedLeaderboards'
-                                     ? t('rankings.ranked')
-                                     : t('rankings.acc')}
+                              {t(col.shortLabel)}
                               {isActive && <SortArrow className="size-2.5" />}
                            </FilterPill>
                         );
@@ -179,57 +163,53 @@ export function RankingsTable<TLocation>({
 
          {desktop && (
             <div className="hidden lg:block">
-               <Table className="border-separate border-spacing-y-1.5 text-center whitespace-nowrap">
-                  <TableHeader>
-                     <TableRow className="after:from-border/60 relative border-b-0 after:absolute after:inset-x-0 after:bottom-0 after:h-px after:bg-linear-to-l after:to-transparent hover:bg-transparent">
-                        <TableHead className="h-auto px-3 py-2.5 text-center" />
-                        <TableHead className="h-auto px-3 py-2.5 text-center" />
-                        {SORTABLE_COLUMNS.map((col) => {
-                           const isActive = activeField === col.sortField;
-                           return (
-                              <TableHead
-                                 key={col.sortField}
-                                 className={cn(
-                                    'h-auto px-4 py-2.5 text-center text-xs font-medium tracking-wide transition-colors select-none',
-                                    isPlayerPivot
-                                       ? 'text-muted-foreground'
-                                       : cn('hover:text-foreground cursor-pointer', isActive ? 'text-foreground' : 'text-muted-foreground'),
-                                    isPending && !isPlayerPivot && 'pointer-events-none opacity-50'
-                                 )}
-                                 onClick={isPlayerPivot ? undefined : () => handleSort(col.sortField)}
-                                 onMouseEnter={isPlayerPivot ? undefined : () => schedulePreload(getSortLocation(col.sortField))}
-                                 onFocus={isPlayerPivot ? undefined : () => schedulePreload(getSortLocation(col.sortField))}
-                                 onMouseLeave={isPlayerPivot ? undefined : cancelPreload}
-                                 onBlur={isPlayerPivot ? undefined : cancelPreload}
-                              >
-                                 <span className="inline-flex items-center gap-1.5">
-                                    <col.icon className="size-3" />
-                                    {col.sortField === 'totalPP'
-                                       ? t('common.pp')
-                                       : col.sortField === 'totalSubmittedPlays'
-                                         ? t('rankings.totalPlayCount')
-                                         : col.sortField === 'totalPlayedRankedLeaderboards'
-                                           ? t('rankings.rankedPlayCount')
-                                           : t('rankings.averageRankedAccuracy')}
-                                    {isActive && !isPlayerPivot && <SortArrow className="size-3" />}
-                                 </span>
-                              </TableHead>
-                           );
-                        })}
-                     </TableRow>
-                  </TableHeader>
-                  <TableBody>
-                     {players.map((player, index) => (
-                        <RankingRow
-                           key={player.id}
-                           player={player}
-                           {...sharedProps}
-                           listPosition={(currentPage - 1) * PAGE_SIZE + index + 1}
-                           showLivePresence
-                        />
-                     ))}
-                  </TableBody>
-               </Table>
+               <div className="relative w-full overflow-x-auto">
+                  <table className="w-full caption-bottom border-separate border-spacing-y-1.5 text-center text-sm whitespace-nowrap">
+                     <thead>
+                        <tr className="after:from-border/60 relative after:absolute after:inset-x-0 after:bottom-0 after:h-px after:bg-linear-to-l after:to-transparent">
+                           <th className="px-3 py-2.5 text-center align-middle" />
+                           <th className="px-3 py-2.5 text-center align-middle" />
+                           {SORTABLE_COLUMNS.map((col) => {
+                              const isActive = activeField === col.sortField;
+                              return (
+                                 <th
+                                    key={col.sortField}
+                                    className={cn(
+                                       'px-4 py-2.5 text-center align-middle text-xs font-medium tracking-wide whitespace-nowrap transition-colors select-none',
+                                       isPlayerPivot
+                                          ? 'text-muted-foreground'
+                                          : cn('hover:text-foreground cursor-pointer', isActive ? 'text-foreground' : 'text-muted-foreground'),
+                                       isPending && !isPlayerPivot && 'pointer-events-none opacity-50'
+                                    )}
+                                    onClick={isPlayerPivot ? undefined : () => handleSort(col.sortField)}
+                                    onMouseEnter={isPlayerPivot ? undefined : () => schedulePreload(getSortLocation(col.sortField))}
+                                    onFocus={isPlayerPivot ? undefined : () => schedulePreload(getSortLocation(col.sortField))}
+                                    onMouseLeave={isPlayerPivot ? undefined : cancelPreload}
+                                    onBlur={isPlayerPivot ? undefined : cancelPreload}
+                                 >
+                                    <span className="inline-flex items-center gap-1.5">
+                                       <col.icon className="size-3" />
+                                       {t(col.fullLabel)}
+                                       {isActive && !isPlayerPivot && <SortArrow className="size-3" />}
+                                    </span>
+                                 </th>
+                              );
+                           })}
+                        </tr>
+                     </thead>
+                     <tbody>
+                        {players.map((player, index) => (
+                           <RankingRow
+                              key={player.id}
+                              player={player}
+                              {...sharedProps}
+                              listPosition={(currentPage - 1) * PAGE_SIZE + index + 1}
+                              showLivePresence
+                           />
+                        ))}
+                     </tbody>
+                  </table>
+               </div>
             </div>
          )}
       </div>
@@ -262,24 +242,17 @@ export function RankingCard({
 }: RankingItemProps) {
    const router = useRouter();
    const isHighlighted = highlight === player.id;
-   const ref = useRef<HTMLDivElement>(null);
-
-   useEffect(() => {
-      if (isHighlighted && ref.current) {
-         ref.current.scrollIntoView({ behavior: 'smooth', block: 'center' });
-      }
-   }, [isHighlighted]);
+   const ref = useScrollIntoView<HTMLDivElement>(isHighlighted);
 
    return (
       <div
          ref={ref}
          className={cn(
             NAV_CARD_PRESS,
-            'group relative flex cursor-pointer flex-col px-3 transition-[color,background-color,border-color,scale]',
+            'transition-interactive group relative flex cursor-pointer flex-col px-3',
             variant === 'summary'
-               ? cn(cardSurfaceVariants.settings, 'hover:border-primary/35')
-               : 'bg-secondary/40 rounded-lg border hover:border-primary/35',
-            variant === 'summary' ? 'py-2' : 'gap-1.5 py-2.5',
+               ? cn(cardSurfaceVariants.settings, 'py-2 hover:border-primary/35')
+               : 'bg-secondary/40 gap-1.5 rounded-lg border py-2.5 hover:border-primary/35',
             player.inactive && 'opacity-60',
             isHighlighted && 'border-primary ring-primary/40 ring-1',
             className
@@ -322,7 +295,7 @@ function RankingCardDefault({ player, countryFiltered, isDefaultSort, listPositi
                </div>
             </div>
 
-            <div className="text-muted-foreground flex flex-wrap items-center gap-x-3 gap-y-0.5 pl-1 text-[13px] md:text-xs">
+            <div className="text-muted-foreground text-xs-plus flex flex-wrap items-center gap-x-3 gap-y-0.5 pl-1 md:text-xs">
                {[
                   { key: 'pp', Icon: FaStar, value: `${formatPP(stats.totalPP)}pp`, extra: 'font-semibold text-score-pp' },
                   { key: 'accuracy', Icon: FaBullseye, value: formatAccuracy(stats.averageAccuracy) },
@@ -369,7 +342,7 @@ function RankingCardSummary({ player, countryFiltered, isDefaultSort, listPositi
             <CountryImage country={player.country} className="row-span-2 shrink-0" />
             <div className="relative -top-px col-start-2 flex min-w-0 flex-col">
                <PlayerLink player={player} variant="inline" className={cn('truncate text-sm font-semibold', player.inactive && 'opacity-50')} />
-               <span className="text-score-pp inline-flex min-w-0 items-center gap-1 text-[11px] leading-tight font-semibold">
+               <span className="text-score-pp text-2xs inline-flex min-w-0 items-center gap-1 leading-tight font-semibold">
                   <FaStar className="size-2.5 shrink-0" />
                   <span className="truncate">{formatPP(stats.totalPP)}pp</span>
                </span>
@@ -401,24 +374,18 @@ function RankingCardRank({ player, countryFiltered, isDefaultSort, listPosition,
 function RankingRow({ player, countryFiltered, isDefaultSort, listPosition, highlight, showLivePresence }: RankingItemProps) {
    const stats = player.stats;
    const isHighlighted = highlight === player.id;
-   const ref = useRef<HTMLTableRowElement>(null);
-
-   useEffect(() => {
-      if (isHighlighted && ref.current) {
-         ref.current.scrollIntoView({ behavior: 'smooth', block: 'center' });
-      }
-   }, [isHighlighted]);
+   const ref = useScrollIntoView<HTMLTableRowElement>(isHighlighted);
 
    return (
-      <TableRow
+      <tr
          ref={ref}
          className={cn(
-            '[&>td]:bg-secondary/40 border-b-0 transition-colors duration-500 ease-out hover:bg-transparent',
+            '[&>td]:bg-secondary/40 transition-colors duration-500 ease-out',
             player.inactive && 'opacity-60',
             isHighlighted && '[&>td]:border-primary'
          )}
       >
-         <TableCell className="rounded-l-lg border-y border-l px-3 py-2.5 text-left">
+         <td className="rounded-l-lg border-y border-l px-3 py-2.5 text-left align-middle whitespace-nowrap">
             <RankCell
                isDefaultSort={isDefaultSort}
                countryFiltered={countryFiltered}
@@ -428,23 +395,17 @@ function RankingRow({ player, countryFiltered, isDefaultSort, listPosition, high
                rankChange={stats.rankChange}
                country={player.country}
             />
-         </TableCell>
-         <TableCell className="max-w-50 border-y py-2.5 text-left font-semibold">
+         </td>
+         <td className="max-w-50 border-y p-2 py-2.5 text-left align-middle font-semibold whitespace-nowrap">
             <div className="truncate">
                <PlayerLink withPFP player={player} isInactive={player.inactive} showLivePresence={showLivePresence} />
             </div>
-         </TableCell>
-         {[
-            { key: 'pp', value: `${formatPP(stats.totalPP)}pp`, extra: 'text-score-pp' },
-            { key: 'plays', value: formatNumber(stats.totalSubmittedPlays) },
-            { key: 'ranked-plays', value: formatNumber(stats.totalPlayedRankedLeaderboards) },
-            { key: 'accuracy', value: formatAccuracy(stats.averageAccuracy), extra: 'rounded-r-lg border-r' }
-         ].map(({ key, value, extra }) => (
-            <TableCell key={key} className={cn('border-y px-4 py-2.5', extra)}>
-               {value}
-            </TableCell>
-         ))}
-      </TableRow>
+         </td>
+         <td className="text-score-pp border-y px-4 py-2.5 align-middle whitespace-nowrap">{formatPP(stats.totalPP)}pp</td>
+         <td className="border-y px-4 py-2.5 align-middle whitespace-nowrap">{formatNumber(stats.totalSubmittedPlays)}</td>
+         <td className="border-y px-4 py-2.5 align-middle whitespace-nowrap">{formatNumber(stats.totalPlayedRankedLeaderboards)}</td>
+         <td className="rounded-r-lg border-y border-r px-4 py-2.5 align-middle whitespace-nowrap">{formatAccuracy(stats.averageAccuracy)}</td>
+      </tr>
    );
 }
 
@@ -495,4 +456,12 @@ function RankCell({ isDefaultSort, countryFiltered, listPosition, globalRank, co
          </div>
       </div>
    );
+}
+
+function useScrollIntoView<T extends HTMLElement>(active: boolean) {
+   const ref = useRef<T>(null);
+   useEffect(() => {
+      if (active) ref.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+   }, [active]);
+   return ref;
 }

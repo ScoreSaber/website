@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useRef, useState, type ReactNode } from 'react';
+import { useCallback, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 
 import { Camera, Loader2 } from 'lucide-react';
 import { useTranslations } from 'use-intl';
@@ -23,7 +23,8 @@ import { isLeaderboardRanked } from '@/shared/format/styling';
 
 const ScoreHistory = dynamic(() => import('@/modules/scores/score-history').then((mod) => mod.ScoreHistory));
 
-type Panel = 'details' | 'history' | null;
+type PanelKind = 'details' | 'history';
+type PanelState = { kind: 'closed' } | { kind: 'open'; panel: PanelKind } | { kind: 'switching'; panel: PanelKind; minHeight: number };
 
 interface ScoreCardProps {
    playerScore: PlayerControllerGetPlayerScoresDataItem;
@@ -47,36 +48,30 @@ export function ScoreCard({ playerScore, className, overlayAction, presentation 
         }
       : undefined;
 
-   const [activePanel, setActivePanel] = useState<Panel>(null);
-   const [transitioning, setTransitioning] = useState(false);
-   const [minHeight, setMinHeight] = useState(0);
+   const [panelState, setPanelState] = useState<PanelState>({ kind: 'closed' });
    const panelRef = useRef<HTMLDivElement>(null);
 
    const showOverlay = !presentation && overlayAction != null;
    const showShare = !presentation && onShare != null;
 
-   const toggle = useCallback(
-      (panel: 'details' | 'history') => {
-         if (activePanel === panel) {
-            setActivePanel(null);
-            setMinHeight(0);
-            return;
+   const toggle = useCallback((panel: PanelKind) => {
+      setPanelState((current) => {
+         if (current.kind !== 'closed' && current.panel === panel) return { kind: 'closed' };
+         if (current.kind !== 'closed' && panelRef.current) {
+            return { kind: 'switching', panel, minHeight: panelRef.current.offsetHeight };
          }
-         // switching or opening, capture outgoing height if switching
-         if (activePanel !== null && panelRef.current) {
-            setMinHeight(panelRef.current.offsetHeight);
-            setTransitioning(true);
-         }
-         setActivePanel(panel);
-      },
-      [activePanel]
-   );
-
-   const onPanelReady = useCallback(() => {
-      setTransitioning(false);
-      setMinHeight(0);
+         return { kind: 'open', panel };
+      });
    }, []);
 
+   const onPanelReady = useCallback(() => {
+      setPanelState((current) => (current.kind === 'switching' ? { kind: 'open', panel: current.panel } : current));
+   }, []);
+
+   const activePanel = panelState.kind === 'closed' ? null : panelState.panel;
+   const transitioning = panelState.kind === 'switching';
+   const minHeight = panelState.kind === 'switching' ? panelState.minHeight : 0;
+   const panelStyle: (CSSProperties & { '--panel-min-h'?: string }) | undefined = minHeight > 0 ? { '--panel-min-h': `${minHeight}px` } : undefined;
    const showDetails = activePanel === 'details';
    const showHistory = activePanel === 'history';
 
@@ -85,19 +80,11 @@ export function ScoreCard({ playerScore, className, overlayAction, presentation 
          <div className={cn('group relative', presentation && '@container/scorecard')}>
             {showOverlay && <div className="pointer-events-none absolute inset-0 z-30 overflow-hidden rounded">{overlayAction}</div>}
             {showShare && (
-               <Button
-                  type="button"
-                  variant="ghost-icon"
-                  size="icon-xs"
-                  onClick={onShare}
-                  aria-label={t('score.share.shareRow')}
-                  className={cn(
-                     'text-muted-foreground hover:text-foreground absolute bottom-2 left-1/2 z-40 hidden h-auto w-auto -translate-x-1/2 cursor-default p-0 hover:bg-transparent lg:inline-flex',
-                     'pointer-events-none opacity-0 transition-opacity group-hover:pointer-events-auto group-hover:opacity-100 focus-visible:pointer-events-auto focus-visible:opacity-100'
-                  )}
-               >
-                  <Camera data-icon />
-               </Button>
+               <div className="pointer-events-none absolute bottom-2 left-1/2 z-40 hidden -translate-x-1/2 opacity-0 transition-opacity group-hover:pointer-events-auto group-hover:opacity-100 focus-within:pointer-events-auto focus-within:opacity-100 lg:inline-flex">
+                  <Button type="button" variant="bare" size="bare" onClick={onShare} aria-label={t('score.share.shareRow')}>
+                     <Camera className="size-3" />
+                  </Button>
+               </div>
             )}
             <ScoreCardSurface
                coverUrl={leaderboard.map.coverUrl}
@@ -178,13 +165,13 @@ export function ScoreCard({ playerScore, className, overlayAction, presentation 
             )}
          </div>
          {!presentation && activePanel !== null && (
-            <div ref={panelRef} style={minHeight > 0 ? { minHeight } : undefined}>
+            <div ref={panelRef} className={minHeight > 0 ? 'min-h-(--panel-min-h)' : undefined} style={panelStyle}>
                {transitioning && (
                   <div className="flex items-center justify-center py-8">
                      <Loader2 className="text-muted-foreground/40 size-6 animate-spin" />
                   </div>
                )}
-               <div className={cn(transitioning ? 'invisible absolute' : undefined, 'mt-2 lg:mx-6')}>
+               <div className={cn(transitioning && 'invisible absolute', 'mt-2 lg:mx-6')}>
                   {showDetails && (
                      <ScoreDetailsInline score={score} fcPPContext={fcPPContext} leaderboard={leaderboard} onReadyAction={onPanelReady} />
                   )}

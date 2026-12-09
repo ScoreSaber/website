@@ -2,7 +2,7 @@ import { api } from './ApiInstance';
 
 import type { PPCurve } from '@/shared/format/pp-curve';
 
-export interface RealmPPCurveResponse {
+interface RealmPPCurveResponse {
    curve: PPCurve;
    positiveModifierCurve: PPCurve;
 }

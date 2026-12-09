@@ -6,6 +6,7 @@
       "prepare": "vp config --no-agent"
    },
    "dependencies": {
+      "@base-ui/react": "^1.9.0",
       "@bufbuild/protobuf": "^2.17.0",
       "@c15t/react": "^3.3.0",
       "@number-flow/react": "^0.6.2",
@@ -34,7 +35,6 @@
       "jsbarcode": "^3.12.3",
       "jszip": "^3.10.2",
       "lucide-react": "1.86.0",
-      "radix-ui": "1.8.1",
       "react": "19.3.1",
       "react-chartjs-2": "6.0.0",
       "react-colorful": "^5.8.2",

@@ -21,7 +21,7 @@ interface CommentFormAction {
    key: string;
    dropdownLabel: string;
    submitLabel: string;
-   textareaClassName?: string;
+   textareaTone?: 'rt' | 'qat';
    placeholder?: string;
    onSubmit: (content: string) => Promise<ActionResult>;
 }
@@ -36,42 +36,21 @@ interface CommentFormProps {
 
 export function CommentForm({ avatar, actions, storageKey, placeholder, maxLength = 4096 }: CommentFormProps) {
    const t = useTranslations();
-   const tc = useTranslations();
    const [value, setValue] = useState('');
-   const [activeKey, setActiveKey] = useState<string>(actions[0]?.key ?? '');
+   const [preferredKey, setPreferredKey] = useState<string | null>(null);
    const [expanded, setExpanded] = useState(false);
    const textareaRef = useRef<HTMLTextAreaElement>(null);
 
    useEffect(() => {
-      if (actions.length === 0) return;
-
-      if (storageKey) {
-         const raw = Result.unwrapOr(readStorageValue(storageKey), null);
-         const stored = raw && actions.some((a) => a.key === raw) ? raw : null;
-
-         if (stored) {
-            setActiveKey(stored);
-            return;
-         }
-      }
-
-      if (actions.some((a) => a.key === activeKey)) return;
-
-      const fallback = actions[0].key;
-      setActiveKey(fallback);
-
-      if (storageKey) {
-         writeStorageValue(storageKey, fallback);
-      }
-   }, [actions, activeKey, storageKey]);
+      if (storageKey) setPreferredKey(Result.unwrapOr(readStorageValue(storageKey), null));
+   }, [storageKey]);
 
    function handleActionChange(key: string) {
-      setActiveKey(key);
+      setPreferredKey(key);
       if (storageKey) writeStorageValue(storageKey, key);
    }
 
-   const activeAction = actions.find((a) => a.key === activeKey) ?? actions[0];
-
+   const activeAction = actions.find((action) => action.key === preferredKey) ?? actions[0];
    const mutation = useActionMutation();
 
    function handleSubmit() {
@@ -86,11 +65,10 @@ export function CommentForm({ avatar, actions, storageKey, placeholder, maxLengt
       });
    }
 
-   if (actions.length === 0 || !activeAction) return null;
+   if (!activeAction) return null;
 
    const effectivePlaceholder = activeAction.placeholder ?? placeholder ?? t('comments.postReply');
    const switchableActions = actions.filter((action) => action.key !== activeAction.key);
-   const hasSwitchableActions = switchableActions.length > 0;
 
    if (!expanded) {
       return (
@@ -98,8 +76,9 @@ export function CommentForm({ avatar, actions, storageKey, placeholder, maxLengt
             {avatar}
             <Button
                type="button"
-               variant="ghost"
-               className="text-muted-foreground hover:text-muted-foreground h-8 min-w-0 flex-1 cursor-text justify-start px-0 text-left text-sm hover:bg-transparent active:!scale-100 dark:hover:bg-transparent"
+               variant="bare"
+               size="bare"
+               className="h-8 min-w-0 flex-1 cursor-text justify-start active:!scale-100"
                onClick={() => {
                   setExpanded(true);
                   setTimeout(() => textareaRef.current?.focus(), 0);
@@ -107,16 +86,12 @@ export function CommentForm({ avatar, actions, storageKey, placeholder, maxLengt
             >
                {effectivePlaceholder}
             </Button>
-            <Button
-               size="sm"
-               disabled
-               className="hover:bg-primary hover:text-primary-foreground shrink-0 cursor-pointer rounded-full px-4 text-xs opacity-50"
-            >
-               {activeAction.submitLabel}
-            </Button>
+            <SubmitButton label={activeAction.submitLabel} disabled className="rounded-full" />
          </div>
       );
    }
+
+   const submitDisabled = mutation.isPending || value.trim().length === 0;
 
    return (
       <div className="flex items-start gap-3">
@@ -131,7 +106,7 @@ export function CommentForm({ avatar, actions, storageKey, placeholder, maxLengt
                maxLength={maxLength}
                size="sm"
                resize="none"
-               className={cn('border-border/50 bg-transparent', activeAction.textareaClassName)}
+               tone={activeAction.textareaTone}
             />
             {mutation.error && (
                <Alert variant="destructive" className="mt-2">
@@ -143,38 +118,40 @@ export function CommentForm({ avatar, actions, storageKey, placeholder, maxLengt
                <span className="text-muted-foreground text-xs">{t('comments.charCount', { count: value.length, max: maxLength })}</span>
                <div className="flex items-center gap-1.5">
                   <Button
-                     variant="ghost"
+                     variant="muted"
                      size="sm"
                      onClick={() => {
                         setExpanded(false);
                         setValue('');
                         mutation.reset();
                      }}
-                     className="text-muted-foreground text-xs"
                   >
-                     {tc('common.cancel')}
+                     {t('common.cancel')}
                   </Button>
 
-                  {hasSwitchableActions ? (
-                     <div className="inline-flex items-center overflow-hidden rounded-full">
-                        <Button
-                           size="sm"
+                  {switchableActions.length > 0 ? (
+                     <div className="inline-flex items-center">
+                        <SubmitButton
+                           label={activeAction.submitLabel}
+                           pending={mutation.isPending}
+                           disabled={submitDisabled}
                            onClick={handleSubmit}
-                           disabled={mutation.isPending || value.trim().length === 0}
-                           className="relative cursor-pointer rounded-l-full rounded-r-none px-4 text-xs"
-                        >
-                           <span className={mutation.isPending ? 'invisible' : undefined}>{activeAction.submitLabel}</span>
-                           {mutation.isPending && <Loader2 className="absolute size-3.5 animate-spin" />}
-                        </Button>
+                           className="rounded-l-full"
+                        />
                         <DropdownMenu>
-                           <DropdownMenuTrigger asChild>
-                              <Button size="sm" className="rounded-l-none rounded-r-full border-l border-l-white/20 px-1.5">
-                                 <ChevronDown data-icon="inline-end" />
-                              </Button>
+                           <DropdownMenuTrigger
+                              render={
+                                 <button
+                                    type="button"
+                                    className={cn(pillSegmentClass, 'border-primary-foreground/15 rounded-r-full border-l px-1.5')}
+                                 />
+                              }
+                           >
+                              <ChevronDown className="size-4" />
                            </DropdownMenuTrigger>
                            <DropdownMenuContent align="end">
                               {switchableActions.map((action) => (
-                                 <DropdownMenuItem key={action.key} onClick={() => handleActionChange(action.key)} className="text-xs">
+                                 <DropdownMenuItem key={action.key} onClick={() => handleActionChange(action.key)}>
                                     {action.dropdownLabel}
                                  </DropdownMenuItem>
                               ))}
@@ -182,15 +159,13 @@ export function CommentForm({ avatar, actions, storageKey, placeholder, maxLengt
                         </DropdownMenu>
                      </div>
                   ) : (
-                     <Button
-                        size="sm"
+                     <SubmitButton
+                        label={activeAction.submitLabel}
+                        pending={mutation.isPending}
+                        disabled={submitDisabled}
                         onClick={handleSubmit}
-                        disabled={mutation.isPending || value.trim().length === 0}
-                        className="relative cursor-pointer rounded-full px-4 text-xs"
-                     >
-                        <span className={mutation.isPending ? 'invisible' : undefined}>{activeAction.submitLabel}</span>
-                        {mutation.isPending && <Loader2 className="absolute size-3.5 animate-spin" />}
-                     </Button>
+                        className="rounded-full"
+                     />
                   )}
                </div>
             </div>
@@ -198,4 +173,29 @@ export function CommentForm({ avatar, actions, storageKey, placeholder, maxLengt
       </div>
    );
 }
+
+const pillSegmentClass =
+   'bg-primary text-primary-foreground hover:bg-primary/90 relative inline-flex h-8 cursor-pointer items-center justify-center text-xs font-medium transition-colors disabled:pointer-events-none disabled:opacity-50';
+
+function SubmitButton({
+   label,
+   pending = false,
+   disabled,
+   onClick,
+   className
+}: {
+   label: string;
+   pending?: boolean;
+   disabled: boolean;
+   onClick?: () => void;
+   className: string;
+}) {
+   return (
+      <button type="button" onClick={onClick} disabled={disabled} className={cn(pillSegmentClass, 'px-4', className)}>
+         <span className={pending ? 'invisible' : undefined}>{label}</span>
+         {pending && <Loader2 className="absolute size-3.5 animate-spin" />}
+      </button>
+   );
+}
+
 export type { CommentFormAction };

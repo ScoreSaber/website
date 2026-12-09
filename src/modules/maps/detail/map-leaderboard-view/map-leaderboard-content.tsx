@@ -1,13 +1,20 @@
 'use client';
 
-import { type ReactNode } from 'react';
+import type { ReactNode } from 'react';
 
 import { getRouteApi } from '@tanstack/react-router';
 import { FaChartBar, FaCheck, FaExchangeAlt, FaHourglassHalf, FaTimes, FaTrophy } from 'react-icons/fa';
 import { useTranslations } from 'use-intl';
 
 import { MapLeaderboardFilters } from './map-leaderboard-filters';
-import type { LeaderboardScores, MapLeaderboard, MapLeaderboardRouteName, MapLeaderboardTab, RankRequest } from './map-leaderboard-view-types';
+import type {
+   LeaderboardScores,
+   LeaderboardSearchParams,
+   MapLeaderboard,
+   MapLeaderboardRouteName,
+   MapLeaderboardTab,
+   RankRequest
+} from './map-leaderboard-view-types';
 import { MapRankRequestDetails } from './map-rank-request-details';
 
 import { Button } from '@/components/ui/button';
@@ -17,7 +24,6 @@ import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip
 import { MapDifficultySelection } from '@/modules/maps/detail/map-difficulty-selection';
 import { MapGameModeSelection } from '@/modules/maps/detail/map-game-mode-selection';
 import { MapInsights } from '@/modules/maps/detail/map-insights/map-insights';
-import type { LeaderboardSearchParams } from '@/modules/maps/detail/map-leaderboard-view/map-leaderboard-view-types';
 import { getRankRequestDisplayStatus } from '@/modules/rank-requests/lib/model';
 import { LeaderboardScoresTable, type ScoredLeaderboard } from '@/modules/scores/leaderboard/leaderboard-scores-table';
 import type { MapControllerGetMapByIdResponse } from '@/shared/api/generated/ApiParams';
@@ -28,7 +34,23 @@ import type { RouteLocationBuilder } from '@/shared/url-state/route-location';
 import type { SearchParamsRecord } from '@/shared/url-state/search-params';
 import { updateSearchParams } from '@/shared/url-state/update-search-params';
 
-type RankRequestStatus = RankRequest['approvalStatus'];
+interface MapLeaderboardContentProps<TLocation> {
+   mapInfo: MapControllerGetMapByIdResponse;
+   routeName: MapLeaderboardRouteName;
+   leaderboard: MapLeaderboard;
+   leaderboardScores: LeaderboardScores;
+   search: LeaderboardSearchParams;
+   activeTab: MapLeaderboardTab;
+   activeGameMode: string;
+   hasMultipleGameModes: boolean;
+   userPermissions: number;
+   headerActions: ReactNode;
+   buildLocation: RouteLocationBuilder<LeaderboardSearchParams, TLocation>;
+   parseSearch: (search: SearchParamsRecord) => LeaderboardSearchParams | null;
+}
+
+const mapRoute = getRouteApi('/map/$id');
+const mapDifficultyRoute = getRouteApi('/map/$id/difficulty/$leaderboardId');
 
 const rankRequestStatusIcon = {
    APPROVED: { icon: FaCheck, className: 'bg-status-success' },
@@ -38,45 +60,31 @@ const rankRequestStatusIcon = {
    REPLACED: { icon: FaExchangeAlt, className: 'bg-score-pp' }
 };
 
-const tabLinkClass =
-   '!h-7 w-7 cursor-pointer gap-1.5 border px-0 text-xs shadow-none md:!h-auto md:w-auto md:px-2.5 md:py-1.5 data-[state=active]:pointer-events-none data-[state=active]:border-transparent data-[state=active]:bg-primary data-[state=active]:text-primary-foreground data-[state=inactive]:border-border data-[state=inactive]:bg-secondary/35 data-[state=inactive]:text-muted-foreground data-[state=inactive]:hover:bg-secondary/60 data-[state=inactive]:hover:text-foreground dark:data-[state=active]:border-transparent dark:data-[state=active]:bg-primary dark:data-[state=active]:text-primary-foreground';
-
-const mapRoute = getRouteApi('/map/$id');
-const mapDifficultyRoute = getRouteApi('/map/$id/difficulty/$leaderboardId');
-
 export function MapLeaderboardContent<TLocation>({
    mapInfo,
    routeName,
    leaderboard,
    leaderboardScores,
    search,
-   currentPage,
-   currentSearch,
-   highlight,
-   rankRequest,
    activeTab,
    activeGameMode,
    hasMultipleGameModes,
    userPermissions,
-   renderHeaderActions,
+   headerActions,
    buildLocation,
    parseSearch
 }: MapLeaderboardContentProps<TLocation>) {
    const t = useTranslations();
    const { scrollRef, fadeClassName } = useHorizontalScrollFade();
+   const rankRequest = mapInfo.rankRequest;
    const isUnrank = rankRequest?.requestType === 'UNRANK';
 
    function getTabSearch(tab: MapLeaderboardTab) {
-      return parseSearch(
-         updateSearchParams(search, {
-            tab: tab === 'leaderboard' ? undefined : tab
-         })
-      );
+      return parseSearch(updateSearchParams(search, { tab: tab === 'leaderboard' ? undefined : tab }));
    }
 
    return (
       <div className="flex flex-col gap-3">
-         {/* toolbar: tabs + dropdowns */}
          <Separator variant="fade" className="md:hidden" />
          <div ref={scrollRef} className={cn('flex items-center gap-1 overflow-x-auto md:gap-1.5 md:overflow-visible', fadeClassName)}>
             <div className="shrink-0 md:order-1">
@@ -121,10 +129,11 @@ export function MapLeaderboardContent<TLocation>({
                      search={getTabSearch('rank-request')}
                      active={activeTab === 'rank-request'}
                      ariaLabel={isUnrank ? t('rankRequest.unrankRequest') : t('map.rankRequest')}
-                     className={isUnrank ? 'data-[state=active]:text-destructive' : undefined}
                   >
                      <RankRequestStatusIcon status={getRankRequestDisplayStatus(rankRequest, leaderboard.id)} />
-                     <span className="hidden md:inline">{isUnrank ? t('rankRequest.unrankRequest') : t('map.rankRequest')}</span>
+                     <span className={cn('hidden md:inline', isUnrank && activeTab === 'rank-request' && 'text-destructive')}>
+                        {isUnrank ? t('rankRequest.unrankRequest') : t('map.rankRequest')}
+                     </span>
                   </MapTabLink>
                )}
             </div>
@@ -132,114 +141,30 @@ export function MapLeaderboardContent<TLocation>({
                <>
                   <Separator orientation="vertical" variant="gradient" size="toolbar" className="md:order-4" />
                   <div className="shrink-0 md:order-5">
-                     <MapLeaderboardFilters currentSearch={currentSearch} search={search} buildLocation={buildLocation} parseSearch={parseSearch} />
+                     <MapLeaderboardFilters search={search} buildLocation={buildLocation} parseSearch={parseSearch} />
                   </div>
                </>
             )}
-            <div className="ml-auto shrink-0 md:order-6">{renderHeaderActions(activeTab)}</div>
+            <div className="ml-auto shrink-0 md:order-6">{headerActions}</div>
          </div>
          <Separator variant="fade" className="hidden md:block" />
 
          {activeTab === 'leaderboard' && (
-            <div className="mt-0">
-               <ScoresList
-                  leaderboard={leaderboard}
-                  mapName={mapInfo.songName}
-                  leaderboardScores={leaderboardScores}
-                  currentPage={currentPage}
-                  highlight={highlight}
-                  search={search}
-                  buildLocation={buildLocation}
-               />
-            </div>
+            <ScoresList
+               leaderboard={leaderboard}
+               mapName={mapInfo.songName}
+               leaderboardScores={leaderboardScores}
+               search={search}
+               buildLocation={buildLocation}
+            />
          )}
 
-         {activeTab === 'insights' && (
-            <div className="mt-0">
-               <MapInsights leaderboardId={leaderboard.id} />
-            </div>
-         )}
+         {activeTab === 'insights' && <MapInsights leaderboardId={leaderboard.id} />}
 
          {activeTab === 'rank-request' && rankRequest && (
-            <div className="mt-0">
-               <MapRankRequestDetails leaderboardId={leaderboard.id} rankRequest={rankRequest} userPermissions={userPermissions} />
-            </div>
+            <MapRankRequestDetails leaderboardId={leaderboard.id} rankRequest={rankRequest} userPermissions={userPermissions} />
          )}
       </div>
-   );
-}
-
-function MapTabLink({
-   routeName,
-   mapId,
-   leaderboardId,
-   search,
-   active,
-   ariaLabel,
-   className,
-   children
-}: {
-   routeName: MapLeaderboardRouteName;
-   mapId: number;
-   leaderboardId: number;
-   search: LeaderboardSearchParams | null;
-   active: boolean;
-   ariaLabel: string;
-   className?: string;
-   children: ReactNode;
-}) {
-   return (
-      <Button asChild variant="filter" size="filter" data-state={active ? 'active' : 'inactive'} className={cn(tabLinkClass, className)}>
-         {routeName === 'map' ? (
-            <mapRoute.Link
-               params={{ id: mapId }}
-               search={search ?? { page: 1 }}
-               resetScroll={false}
-               aria-label={ariaLabel}
-               aria-current={active ? 'page' : undefined}
-            >
-               {children}
-            </mapRoute.Link>
-         ) : (
-            <mapDifficultyRoute.Link
-               params={{ id: mapId, leaderboardId }}
-               search={search ?? { page: 1 }}
-               resetScroll={false}
-               aria-label={ariaLabel}
-               aria-current={active ? 'page' : undefined}
-            >
-               {children}
-            </mapDifficultyRoute.Link>
-         )}
-      </Button>
-   );
-}
-
-function RankRequestStatusIcon({ status }: { status: RankRequestStatus }) {
-   const t = useTranslations();
-   const config = rankRequestStatusIcon[status];
-   const Icon = config.icon;
-   const label =
-      status === 'APPROVED'
-         ? t('rankRequest.statusApproved')
-         : status === 'DENIED'
-           ? t('rankRequest.statusDenied')
-           : status === 'REPLACED'
-             ? t('rankRequest.statusReplaced')
-             : t('rankRequest.statusInProgress');
-
-   return (
-      <Tooltip delayDuration={400}>
-         <TooltipTrigger asChild>
-            <span
-               className={cn('inline-flex size-4 shrink-0 items-center justify-center rounded-full text-white', config.className)}
-               aria-label={label}
-            >
-               <Icon className="size-2" />
-            </span>
-         </TooltipTrigger>
-         <TooltipContent>{label}</TooltipContent>
-      </Tooltip>
    );
 }
 
@@ -280,24 +205,101 @@ function DifficultyToolbar({
    );
 }
 
+function MapTabLink({
+   routeName,
+   mapId,
+   leaderboardId,
+   search,
+   active,
+   ariaLabel,
+   children
+}: {
+   routeName: MapLeaderboardRouteName;
+   mapId: number;
+   leaderboardId: number;
+   search: LeaderboardSearchParams | null;
+   active: boolean;
+   ariaLabel: string;
+   children: ReactNode;
+}) {
+   return (
+      <Button
+         variant="filter"
+         size="filter"
+         nativeButton={false}
+         data-state={active ? 'active' : 'inactive'}
+         className="cursor-pointer data-[state=active]:pointer-events-none"
+         render={
+            routeName === 'map' ? (
+               <mapRoute.Link
+                  params={{ id: mapId }}
+                  search={search ?? { page: 1 }}
+                  resetScroll={false}
+                  aria-label={ariaLabel}
+                  aria-current={active ? 'page' : undefined}
+               />
+            ) : (
+               <mapDifficultyRoute.Link
+                  params={{ id: mapId, leaderboardId }}
+                  search={search ?? { page: 1 }}
+                  resetScroll={false}
+                  aria-label={ariaLabel}
+                  aria-current={active ? 'page' : undefined}
+               />
+            )
+         }
+      >
+         {children}
+      </Button>
+   );
+}
+
+function RankRequestStatusIcon({ status }: { status: RankRequest['approvalStatus'] }) {
+   const t = useTranslations();
+   const config = rankRequestStatusIcon[status];
+   const Icon = config.icon;
+   const label =
+      status === 'APPROVED'
+         ? t('rankRequest.statusApproved')
+         : status === 'DENIED'
+           ? t('rankRequest.statusDenied')
+           : status === 'REPLACED'
+             ? t('rankRequest.statusReplaced')
+             : t('rankRequest.statusInProgress');
+
+   return (
+      <Tooltip>
+         <TooltipTrigger
+            delay={400}
+            render={
+               <span
+                  className={cn('inline-flex size-4 shrink-0 items-center justify-center rounded-full text-white', config.className)}
+                  aria-label={label}
+               />
+            }
+         >
+            <Icon className="size-2" />
+         </TooltipTrigger>
+         <TooltipContent>{label}</TooltipContent>
+      </Tooltip>
+   );
+}
+
 function ScoresList<TLocation>({
    leaderboard,
    mapName,
    leaderboardScores,
-   currentPage,
-   highlight,
    search,
    buildLocation
 }: {
    leaderboard: ScoredLeaderboard;
    mapName: string;
    leaderboardScores: LeaderboardScores;
-   currentPage: number;
-   highlight?: number;
    search: LeaderboardSearchParams;
    buildLocation: RouteLocationBuilder<LeaderboardSearchParams, TLocation>;
 }) {
    const t = useTranslations();
+   const currentPage = search.page ?? 1;
    const isScoped = !!search.scope || !!search.search || !!search.pivot;
 
    if (!leaderboardScores || leaderboardScores.data.length === 0) {
@@ -318,7 +320,7 @@ function ScoresList<TLocation>({
             scores={leaderboardScores.data}
             leaderboard={leaderboard}
             mapName={mapName}
-            highlight={highlight}
+            highlight={search.highlight}
             scopedPage={isScoped ? currentPage : undefined}
             scopedPageSize={isScoped ? leaderboardScores.metadata.itemsPerPage : undefined}
          />
@@ -332,23 +334,4 @@ function ScoresList<TLocation>({
          </div>
       </div>
    );
-}
-
-interface MapLeaderboardContentProps<TLocation> {
-   mapInfo: MapControllerGetMapByIdResponse;
-   routeName: MapLeaderboardRouteName;
-   leaderboard: MapLeaderboard;
-   leaderboardScores: LeaderboardScores;
-   search: LeaderboardSearchParams;
-   currentPage: number;
-   currentSearch?: string;
-   highlight?: number;
-   rankRequest?: RankRequest | null;
-   activeTab: MapLeaderboardTab;
-   activeGameMode: string;
-   hasMultipleGameModes: boolean;
-   userPermissions: number;
-   renderHeaderActions: (activeTab: MapLeaderboardTab) => ReactNode;
-   buildLocation: RouteLocationBuilder<LeaderboardSearchParams, TLocation>;
-   parseSearch: (search: SearchParamsRecord) => LeaderboardSearchParams | null;
 }

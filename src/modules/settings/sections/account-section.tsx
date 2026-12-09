@@ -80,11 +80,9 @@ export function AccountSection({ countryReset, vanity, patreonConnected, beforeA
    if (!user) {
       return (
          <div className="flex flex-col items-center justify-center py-12">
-            <Button asChild className="cursor-pointer">
-               <loginRoute.Link search={{ redirectTo: settingsAccountRoute.id }}>
-                  <LogIn data-icon="inline-start" />
-                  {t('sidebar.logIn')}
-               </loginRoute.Link>
+            <Button nativeButton={false} className="cursor-pointer" render={<loginRoute.Link search={{ redirectTo: settingsAccountRoute.id }} />}>
+               <LogIn data-icon="inline-start" />
+               {t('sidebar.logIn')}
             </Button>
          </div>
       );
@@ -110,7 +108,6 @@ export function AccountSection({ countryReset, vanity, patreonConnected, beforeA
    const countryResetPending = mutation.isPendingKey('country-reset');
    const countryResetAvailableAt = getCountryResetAvailableAt(countryReset?.lastReset);
    const canUseProfilePerks = Permissions.isSupporter(user.permissions);
-   const canEditBio = canUseProfilePerks;
    const saveName = () => {
       if (nameSaveDisabled) {
          return;
@@ -192,15 +189,29 @@ export function AccountSection({ countryReset, vanity, patreonConnected, beforeA
          setBioEditorMounted(true);
       }
    };
+   const countryResetHelpTrigger = (
+      <button
+         type="button"
+         className="text-muted-foreground hover:text-foreground shrink-0 cursor-help text-xs underline underline-offset-4"
+         onPointerDown={(event) => {
+            if (event.pointerType !== 'touch') return;
+            event.preventDefault();
+            setCountryResetHelpOpen((open) => !open);
+         }}
+         onClick={(event) => event.preventDefault()}
+      >
+         {t('settings.account.resetCountryNotRight')}
+      </button>
+   );
 
    return (
       <>
          <div className="flex flex-col gap-4">
-            <Card variant="settings" className="gap-4 py-5">
-               <CardHeader className="px-5">
-                  <CardTitle className="text-base">{t('settings.account.detailsTitle')}</CardTitle>
+            <Card variant="settings" size="sm">
+               <CardHeader>
+                  <CardTitle>{t('settings.account.detailsTitle')}</CardTitle>
                </CardHeader>
-               <CardContent className="flex flex-col px-5">
+               <CardContent className="flex flex-col">
                   <div className="border-border/70 flex flex-col gap-4 border-b pb-5 sm:flex-row sm:items-center">
                      <PlayerAvatar
                         src={avatarPreviewUrl ?? user.avatar}
@@ -208,7 +219,7 @@ export function AccountSection({ countryReset, vanity, patreonConnected, beforeA
                         alt={user.name}
                         width={104}
                         height={104}
-                        className="size-[104px] rounded-full"
+                        className="size-26 rounded-full"
                      />
 
                      <div className="flex min-w-0 flex-1 flex-col gap-1">
@@ -299,10 +310,11 @@ export function AccountSection({ countryReset, vanity, patreonConnected, beforeA
                               <InputGroupButton
                                  variant="ghost-icon"
                                  size="icon-xs"
+                                 pill
                                  disabled={!nameChanged}
                                  onClick={() => setName(user.name)}
                                  aria-label={t('settings.account.resetName')}
-                                 className="cursor-pointer rounded-full"
+                                 className="cursor-pointer"
                               >
                                  <RotateCcw />
                               </InputGroupButton>
@@ -339,17 +351,19 @@ export function AccountSection({ countryReset, vanity, patreonConnected, beforeA
                                  </label>
                                  {vanity && (vanity.slug || (vanityCooldownActive && vanityCanChangeAt)) && (
                                     <Tooltip open={vanityInfoOpen} onOpenChange={setVanityInfoOpen}>
-                                       <TooltipTrigger asChild>
-                                          <Button
-                                             type="button"
-                                             variant="ghost"
-                                             size="icon-xs"
-                                             aria-label={t('settings.perks.vanity.infoLabel')}
-                                             className="text-muted-foreground/60 hover:text-muted-foreground cursor-help hover:bg-transparent"
-                                             onClick={() => setVanityInfoOpen((open) => !open)}
-                                          >
-                                             <Info data-icon className="size-3.5" aria-hidden />
-                                          </Button>
+                                       <TooltipTrigger
+                                          render={
+                                             <Button
+                                                type="button"
+                                                variant="bare"
+                                                size="icon-xs"
+                                                aria-label={t('settings.perks.vanity.infoLabel')}
+                                                className="cursor-help"
+                                                onClick={() => setVanityInfoOpen((open) => !open)}
+                                             />
+                                          }
+                                       >
+                                          <Info data-icon className="size-3.5" aria-hidden />
                                        </TooltipTrigger>
                                        <TooltipContent side="right" align="start" className="pointer-events-auto max-w-72">
                                           <div className="flex flex-col gap-1">
@@ -403,10 +417,11 @@ export function AccountSection({ countryReset, vanity, patreonConnected, beforeA
                                        <InputGroupButton
                                           variant="ghost-icon"
                                           size="icon-xs"
+                                          pill
                                           disabled={!vanitySlug}
                                           onClick={() => setVanitySlug('')}
                                           aria-label={t('settings.account.reset')}
-                                          className="cursor-pointer rounded-full"
+                                          className="cursor-pointer"
                                        >
                                           <RotateCcw />
                                        </InputGroupButton>
@@ -427,56 +442,60 @@ export function AccountSection({ countryReset, vanity, patreonConnected, beforeA
                   </SupporterFeatureLock>
 
                   <Collapsible open={bioOpen} onOpenChange={changeBioOpen}>
-                     <CollapsibleTrigger asChild>
-                        <button
-                           type="button"
-                           className="hover:bg-accent/30 -mx-3 mt-2 flex w-[calc(100%+1.5rem)] items-center justify-between gap-4 rounded-md px-3 py-3 text-left transition-colors"
-                        >
-                           <div className="flex min-w-0 gap-4">
-                              <span className={iconClass}>
-                                 <FileText className="size-5" aria-hidden />
-                              </span>
-                              <div className="flex min-h-10 min-w-0 flex-col justify-center">
-                                 <h3 className="leading-5 font-semibold">{t('settings.account.bio')}</h3>
-                              </div>
-                           </div>
-                           <ChevronRight
-                              className={cn('text-muted-foreground size-4 shrink-0 transition-transform', bioOpen && 'rotate-90')}
-                              aria-hidden
+                     <CollapsibleTrigger
+                        render={
+                           <button
+                              type="button"
+                              className="hover:bg-accent/30 -mx-3 mt-2 flex w-[calc(100%+1.5rem)] items-center justify-between gap-4 rounded-md px-3 py-3 text-left transition-colors"
                            />
-                        </button>
+                        }
+                     >
+                        <div className="flex min-w-0 gap-4">
+                           <span className={iconClass}>
+                              <FileText className="size-5" aria-hidden />
+                           </span>
+                           <div className="flex min-h-10 min-w-0 flex-col justify-center">
+                              <h3 className="leading-5 font-semibold">{t('settings.account.bio')}</h3>
+                           </div>
+                        </div>
+                        <ChevronRight
+                           className={cn('text-muted-foreground size-4 shrink-0 transition-transform', bioOpen && 'rotate-90')}
+                           aria-hidden
+                        />
                      </CollapsibleTrigger>
-                     <CollapsibleContent className="data-[state=closed]:animate-collapsible-up data-[state=open]:animate-collapsible-down overflow-hidden pt-2">
+                     <CollapsibleContent animated>
                         {bioEditorMounted && (
-                           <ConditionalOverlay
-                              shouldShow={() => !canEditBio}
-                              component={SupporterRequiredOverlay}
-                              componentProps={{ patreonConnected }}
-                              className="rounded-md"
-                              overlayClassName="min-h-36"
-                           >
-                              <BioEditorForm
-                                 id="account-bio"
-                                 value={bio}
-                                 onValueChangeAction={setBio}
-                                 placeholder={t('settings.account.writeBio')}
-                                 countLabel={t('settings.account.bioCount', { count: bio.length, max: bioMaxLength })}
-                                 saveLabel={t('common.save')}
-                                 saveDisabled={bioSaveDisabled}
-                                 savePending={bioSavePending}
-                                 onSaveAction={() =>
-                                    mutation.runKeyed(
-                                       'bio',
-                                       () => updateBio(bio),
-                                       t('settings.account.bioSaved'),
-                                       t('settings.account.bioSaveFailed')
-                                    )
-                                 }
-                                 disabled={!canEditBio}
-                                 invalid={bioInvalid}
-                                 hideActions={!canEditBio}
-                              />
-                           </ConditionalOverlay>
+                           <div className="pt-2">
+                              <ConditionalOverlay
+                                 shouldShow={() => !canUseProfilePerks}
+                                 component={SupporterRequiredOverlay}
+                                 componentProps={{ patreonConnected }}
+                                 className="rounded-md"
+                                 overlayClassName="min-h-36"
+                              >
+                                 <BioEditorForm
+                                    id="account-bio"
+                                    value={bio}
+                                    onValueChangeAction={setBio}
+                                    placeholder={t('settings.account.writeBio')}
+                                    countLabel={t('settings.account.bioCount', { count: bio.length, max: bioMaxLength })}
+                                    saveLabel={t('common.save')}
+                                    saveDisabled={bioSaveDisabled}
+                                    savePending={bioSavePending}
+                                    onSaveAction={() =>
+                                       mutation.runKeyed(
+                                          'bio',
+                                          () => updateBio(bio),
+                                          t('settings.account.bioSaved'),
+                                          t('settings.account.bioSaveFailed')
+                                       )
+                                    }
+                                    disabled={!canUseProfilePerks}
+                                    invalid={bioInvalid}
+                                    hideActions={!canUseProfilePerks}
+                                 />
+                              </ConditionalOverlay>
+                           </div>
                         )}
                      </CollapsibleContent>
                   </Collapsible>
@@ -485,11 +504,11 @@ export function AccountSection({ countryReset, vanity, patreonConnected, beforeA
 
             {beforeActions}
 
-            <Card variant="settings" className="gap-4 py-5">
-               <CardHeader className="px-5">
-                  <CardTitle className="text-base">{t('settings.account.actionsTitle')}</CardTitle>
+            <Card variant="settings" size="sm">
+               <CardHeader>
+                  <CardTitle>{t('settings.account.actionsTitle')}</CardTitle>
                </CardHeader>
-               <CardContent className="px-5">
+               <CardContent>
                   <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
                      <div className="flex min-w-0 gap-4">
                         <span className="border-destructive/30 bg-destructive/10 text-destructive flex size-10 shrink-0 items-center justify-center rounded-full border">
@@ -508,10 +527,10 @@ export function AccountSection({ countryReset, vanity, patreonConnected, beforeA
 
                      <Button
                         type="button"
-                        variant="outline"
+                        variant="destructive-outline"
                         disabled={mutation.isPending}
                         onClick={() => changeCountryResetOpen(true)}
-                        className="border-destructive/45 text-destructive hover:bg-destructive/10 hover:text-destructive w-fit"
+                        className="w-fit"
                      >
                         {t('settings.account.reset')}
                      </Button>
@@ -540,20 +559,7 @@ export function AccountSection({ countryReset, vanity, patreonConnected, beforeA
                      <p className="font-semibold">{getCountryName(countryReset.country)}</p>
                   </div>
                   <Tooltip open={countryResetHelpOpen} onOpenChange={setCountryResetHelpOpen}>
-                     <TooltipTrigger asChild>
-                        <button
-                           type="button"
-                           className="text-muted-foreground hover:text-foreground shrink-0 cursor-help text-xs underline underline-offset-4"
-                           onPointerDown={(event) => {
-                              if (event.pointerType !== 'touch') return;
-                              event.preventDefault();
-                              setCountryResetHelpOpen((open) => !open);
-                           }}
-                           onClick={(event) => event.preventDefault()}
-                        >
-                           {t('settings.account.resetCountryNotRight')}
-                        </button>
-                     </TooltipTrigger>
+                     <TooltipTrigger render={countryResetHelpTrigger} />
                      <TooltipContent side="top" sideOffset={4} className="max-w-72 text-center">
                         <p>{t('settings.account.resetCountryLocationHelp')}</p>
                      </TooltipContent>

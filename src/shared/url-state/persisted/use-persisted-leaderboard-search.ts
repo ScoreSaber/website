@@ -1,11 +1,13 @@
 'use client';
 
+import { z } from 'zod';
+
 import { useAuth } from '@/modules/auth';
 import { LEADERBOARD_CONTROLLER_GET_LEADERBOARD_SCORES_BY_ID_PIVOT } from '@/shared/api/generated/ApiParams';
-import { parseCountryRegionParam, type CountryRegionFilterValue } from '@/shared/country-region';
+import { countryRegionSearchSchema, type CountryRegionFilterValue } from '@/shared/country-region';
 import { leaderboardFilterPreferences } from '@/shared/url-state/persisted-filter-preferences';
 import { usePersistedSearch } from '@/shared/url-state/persisted/use-persisted-search';
-import type { SearchParamsRecord, SearchParamValue } from '@/shared/url-state/search-params';
+import type { SearchParamsRecord } from '@/shared/url-state/search-params';
 
 type LeaderboardSearchParams = SearchParamsRecord & {
    page: number;
@@ -18,7 +20,15 @@ type LeaderboardSearchParams = SearchParamsRecord & {
 
 const defaultLeaderboardSearch: LeaderboardSearchParams = { page: 1 };
 
-function usePersistedLeaderboardSearch(search?: Partial<LeaderboardSearchParams>) {
+const persistedLeaderboardSearchSchema = z.object({
+   search: z.string().optional().catch(undefined),
+   scope: z.union([z.enum(['country', 'region']), countryRegionSearchSchema]).catch(undefined),
+   pivot: z.enum(LEADERBOARD_CONTROLLER_GET_LEADERBOARD_SCORES_BY_ID_PIVOT).optional().catch(undefined),
+   highlight: z.number().optional().catch(undefined),
+   tab: z.enum(['leaderboard', 'rank-request']).optional().catch(undefined)
+});
+
+export function usePersistedLeaderboardSearch(search?: Partial<LeaderboardSearchParams>) {
    const { user } = useAuth();
 
    return usePersistedSearch<LeaderboardSearchParams>({
@@ -32,21 +42,5 @@ function usePersistedLeaderboardSearch(search?: Partial<LeaderboardSearchParams>
 }
 
 function parsePersistedLeaderboardSearch(search: SearchParamsRecord): LeaderboardSearchParams {
-   const searchTerm = search.search;
-   const highlight = search.highlight;
-   return {
-      page: 1,
-      search: typeof searchTerm === 'string' ? searchTerm : undefined,
-      scope: parseLeaderboardScope(search.scope),
-      pivot: LEADERBOARD_CONTROLLER_GET_LEADERBOARD_SCORES_BY_ID_PIVOT.find((pivot) => pivot === search.pivot),
-      highlight: typeof highlight === 'number' ? highlight : undefined,
-      tab: search.tab === 'rank-request' || search.tab === 'leaderboard' ? search.tab : undefined
-   };
+   return { page: 1, ...persistedLeaderboardSearchSchema.parse(search) };
 }
-
-function parseLeaderboardScope(value: SearchParamValue): LeaderboardSearchParams['scope'] {
-   if (value === 'country' || value === 'region') return value;
-   return parseCountryRegionParam(value);
-}
-
-export { usePersistedLeaderboardSearch };

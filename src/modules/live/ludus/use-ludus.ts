@@ -6,7 +6,6 @@ import { Result } from 'better-result';
 import { z } from 'zod';
 
 import { env } from '@/env';
-import { createLudusPacketDispatcher, createLudusState, type LudusPacketBytes, type LudusState } from '@/modules/live/ludus/packets';
 import {
    decodeLudusEnvelope,
    encodeChatMessageEnvelope,
@@ -17,294 +16,188 @@ import {
    type LudusClientKind,
    type LudusRoomContext
 } from '@/modules/live/ludus/packets/protobuf';
+import { createLudusState, reduceLudusEnvelope, type LudusState } from '@/modules/live/ludus/packets/state';
 
-export type { LudusState } from '@/modules/live/ludus/packets';
+export type { LudusState } from '@/modules/live/ludus/packets/state';
+
+type LudusBytes = Uint8Array<ArrayBuffer>;
 
 const socketErrorDelayMs = 750;
 const reconnectDelaysMs = [250, 500, 1000, 2000, 5000, 10000];
 
-type UseLudusOptions = {
-   enabled: boolean;
-   ludusBaseUrl: string | null | undefined;
-   roomContext: LudusRoomContext;
-   tournamentId?: string;
-   playerId?: string;
-   authToken?: string;
-   clientType: LudusClientKind;
-   identifyWithSiteSession?: boolean;
-   targetMatchId?: string;
-};
-
 const ludusBrowserSessionSchema = z.object({
    authToken: z.string(),
-   playerId: z.string(),
-   expiresAtUnixMs: z.number()
+   playerId: z.string()
 });
-
-type LudusBrowserSession = z.infer<typeof ludusBrowserSessionSchema>;
-
-type LudusBrowserSessionOptions = {
-   clientType: LudusClientKind;
-   roomContext: LudusRoomContext;
-   tournamentId?: string;
-   targetMatchId?: string;
-};
 
 export function useLudus({
    enabled,
    ludusBaseUrl,
    roomContext,
    tournamentId,
-   playerId,
-   authToken,
    clientType,
-   identifyWithSiteSession = true,
    targetMatchId
-}: UseLudusOptions) {
-   const initialWebsocketUrl = useMemo(() => getLudusWebSocketUrl(ludusBaseUrl), [ludusBaseUrl]);
-   const dispatcher = useMemo(() => createLudusPacketDispatcher(), []);
-   const [state, setState] = useState<LudusState>(() => createLudusState(initialWebsocketUrl));
+}: {
+   enabled: boolean;
+   ludusBaseUrl: string | null | undefined;
+   roomContext: LudusRoomContext;
+   tournamentId?: string;
+   clientType: LudusClientKind;
+   targetMatchId?: string;
+}) {
+   const websocketUrl = getLudusWebSocketUrl(ludusBaseUrl);
+   const [state, setState] = useState<LudusState>(() => createLudusState('idle'));
    const [canSendChat, setCanSendChat] = useState(false);
-   const sendSocketBytesRef = useRef<((bytes: LudusPacketBytes) => boolean) | null>(null);
+   const sendRef = useRef<((bytes: LudusBytes) => boolean) | null>(null);
 
-   const sendChatMessage = useCallback((matchId: string, text: string, senderDisplayName?: string) => {
-      const sendSocketBytes = sendSocketBytesRef.current;
-      if (!sendSocketBytes) return false;
-
-      const sent = sendSocketBytes(encodeChatMessageEnvelope({ matchId, text, senderDisplayName }));
-      if (!sent) setCanSendChat(false);
-      return sent;
-   }, []);
-
-   useEffect(() => {
-      setState((current) => ({ ...current, websocketUrl: initialWebsocketUrl }));
-   }, [initialWebsocketUrl]);
+   const sendChatMessage = useCallback(
+      (matchId: string, text: string, senderDisplayName?: string) =>
+         sendRef.current?.(encodeChatMessageEnvelope({ matchId, text, senderDisplayName })) ?? false,
+      []
+   );
 
    useEffect(() => {
       if (!enabled) {
-         setCanSendChat(false);
-         setState((current) => ({ ...current, status: 'idle', error: null }));
+         setState(createLudusState('idle'));
          return;
       }
 
-      if (!initialWebsocketUrl) {
-         setCanSendChat(false);
-         setState((current) => ({ ...current, status: 'error', error: 'not-configured' }));
+      if (!websocketUrl) {
+         setState(createLudusState('error', { kind: 'not-configured' }));
          return;
       }
 
-      let websocketUrl = initialWebsocketUrl;
+      let url = websocketUrl;
       let socket: WebSocket | null = null;
-      let heartbeatId: number | null = null;
-      let socketErrorId: number | null = null;
-      let reconnectId: number | null = null;
+      let heartbeatId: number | undefined;
+      let socketErrorId: number | undefined;
+      let reconnectId: number | undefined;
       let reconnectAttempt = 0;
-      let active = true;
+      let disposed = false;
 
-      setCanSendChat(false);
-      setState({ ...createLudusState(websocketUrl), status: 'connecting' });
-
-      const clearHeartbeat = () => {
-         if (heartbeatId == null) return;
-         window.clearInterval(heartbeatId);
-         heartbeatId = null;
-      };
-
-      const clearSocketErrorTimeout = () => {
-         if (socketErrorId == null) return;
+      function clearSocketError() {
          window.clearTimeout(socketErrorId);
-         socketErrorId = null;
-      };
+         socketErrorId = undefined;
+      }
 
-      const clearReconnect = () => {
-         if (reconnectId == null) return;
-         window.clearTimeout(reconnectId);
-         reconnectId = null;
-      };
-
-      const scheduleReconnect = (delayOverrideMs?: number) => {
-         if (!active || reconnectId != null) return;
-
-         clearHeartbeat();
-         clearSocketErrorTimeout();
+      function dropSocket() {
+         window.clearInterval(heartbeatId);
+         clearSocketError();
          setCanSendChat(false);
-         const delayMs = delayOverrideMs ?? reconnectDelaysMs[Math.min(reconnectAttempt, reconnectDelaysMs.length - 1)];
-         if (delayOverrideMs == null) reconnectAttempt++;
+         const current = socket;
+         socket = null;
+         current?.close();
+      }
 
-         setState((current) => ({
-            ...current,
-            websocketUrl,
-            status: 'connecting',
-            error: current.error === 'not-configured' ? null : current.error
-         }));
+      function scheduleReconnect(delayMs?: number) {
+         if (disposed || reconnectId !== undefined) return;
 
-         reconnectId = window.setTimeout(() => {
-            reconnectId = null;
-            void connect().then((connectResult) => {
-               if (Result.isError(connectResult)) {
-                  scheduleReconnect();
-               }
-            });
-         }, delayMs);
-      };
+         dropSocket();
+         setState((current) => ({ ...current, status: 'connecting' }));
+         reconnectId = window.setTimeout(
+            () => {
+               reconnectId = undefined;
+               void connect();
+            },
+            delayMs ?? reconnectDelaysMs[Math.min(reconnectAttempt++, reconnectDelaysMs.length - 1)]
+         );
+      }
 
-      const sendSocketBytes = (bytes: LudusPacketBytes) => {
-         const currentSocket = socket;
-         if (currentSocket?.readyState !== WebSocket.OPEN) {
-            scheduleReconnect();
-            return false;
-         }
-
-         const sendResult = Result.try(() => currentSocket.send(bytes));
-         if (Result.isError(sendResult)) {
-            currentSocket.close();
+      function send(bytes: LudusBytes) {
+         const current = socket;
+         if (current?.readyState !== WebSocket.OPEN || Result.isError(Result.try(() => current.send(bytes)))) {
             scheduleReconnect();
             return false;
          }
          return true;
-      };
-      sendSocketBytesRef.current = sendSocketBytes;
+      }
 
-      const packetContext = {
-         updateState: setState,
-         send(bytes: LudusPacketBytes) {
-            sendSocketBytes(bytes);
-         },
-         reconnect(nextWebsocketUrl: string, delayMs: number) {
-            websocketUrl = nextWebsocketUrl;
-            const currentSocket = socket;
-            socket = null;
-            setCanSendChat(false);
-            currentSocket?.close();
-            clearReconnect();
-            setState({ ...createLudusState(websocketUrl), status: 'connecting' });
-            scheduleReconnect(delayMs);
-         },
-         clearSocketErrorTimeout,
-         startHeartbeat(intervalMs: number) {
-            clearHeartbeat();
-            heartbeatId = window.setInterval(
-               () => {
-                  sendSocketBytes(encodeHeartbeatEnvelope('0'));
-               },
-               Math.max(1000, intervalMs || 10000)
-            );
+      async function connect() {
+         const session = await fetchLudusBrowserSession(
+            roomContext === 'TOURNAMENT' && tournamentId ? { tournamentId, clientType, targetMatchId } : null
+         );
+         if (disposed) return;
+
+         dropSocket();
+         const created = Result.try(() => new WebSocket(url));
+         if (Result.isError(created)) {
+            scheduleReconnect();
+            return;
          }
-      };
 
-      const connect = async () => {
-         if (!active) return Result.ok();
+         const current = created.value;
+         current.binaryType = 'arraybuffer';
+         socket = current;
 
-         clearHeartbeat();
-         clearSocketErrorTimeout();
-         const browserSession = identifyWithSiteSession
-            ? await fetchLudusBrowserSession({ clientType, roomContext, tournamentId, targetMatchId })
-            : null;
-         if (!active) return Result.ok();
-         const connectPlayerId = playerId ?? browserSession?.playerId;
-         const connectAuthToken = authToken ?? browserSession?.authToken;
-
-         const socketResult = Result.try(() => new WebSocket(websocketUrl));
-         if (Result.isError(socketResult)) return Result.err(socketResult.error);
-
-         const currentSocket = socketResult.value;
-         currentSocket.binaryType = 'arraybuffer';
-         socket = currentSocket;
-
-         currentSocket.onopen = () => {
-            if (!active || socket !== currentSocket) return;
+         current.onopen = () => {
+            if (socket !== current) return;
             reconnectAttempt = 0;
-            clearSocketErrorTimeout();
+            clearSocketError();
             setCanSendChat(true);
-            setState((current) => ({ ...current, status: 'connecting', error: null }));
-            sendSocketBytes(
-               encodeConnectEnvelope({
-                  tournamentId,
-                  roomContext,
-                  clientType,
-                  authToken: connectAuthToken,
-                  playerId: connectPlayerId
-               })
-            );
-            if (targetMatchId) {
-               sendSocketBytes(encodeFollowRoomEnvelope(targetMatchId));
-            }
+            setState((prev) => ({ ...prev, status: 'connecting', error: null }));
+            send(encodeConnectEnvelope({ tournamentId, roomContext, clientType, authToken: session?.authToken, playerId: session?.playerId }));
+            if (targetMatchId) send(encodeFollowRoomEnvelope(targetMatchId));
          };
 
-         currentSocket.onmessage = (event) => {
-            if (!active || socket !== currentSocket) return;
-            if (!(event.data instanceof ArrayBuffer)) {
-               return;
-            }
-
+         current.onmessage = (event) => {
+            if (socket !== current || !(event.data instanceof ArrayBuffer)) return;
             const envelope = decodeLudusEnvelope(event.data);
-            if (!envelope) {
+            if (!envelope) return;
+
+            if (envelope.type === 'RECONNECT_REQUESTED') {
+               url = envelope.websocketUrl;
+               window.clearTimeout(reconnectId);
+               reconnectId = undefined;
+               setState(createLudusState('connecting'));
+               scheduleReconnect(envelope.retryAfterMs);
                return;
             }
 
-            dispatcher.dispatch(packetContext, envelope);
+            if (envelope.type === 'CONNECT_ACCEPTED') {
+               clearSocketError();
+               window.clearInterval(heartbeatId);
+               heartbeatId = window.setInterval(() => send(encodeHeartbeatEnvelope()), Math.max(1000, envelope.heartbeatIntervalMs || 10000));
+            }
+
+            setState((prev) => reduceLudusEnvelope(prev, envelope));
          };
 
-         currentSocket.onerror = () => {
-            if (!active || socket !== currentSocket || socketErrorId != null) return;
+         current.onerror = () => {
+            if (socket !== current || socketErrorId !== undefined) return;
             socketErrorId = window.setTimeout(() => {
-               if (!active || socket !== currentSocket || currentSocket.readyState === WebSocket.OPEN) return;
-               setState((current) => ({ ...current, status: 'connecting', error: 'socket-error' }));
+               if (socket !== current || current.readyState === WebSocket.OPEN) return;
+               setState((prev) => ({ ...prev, status: 'connecting', error: { kind: 'socket-error' } }));
             }, socketErrorDelayMs);
          };
 
-         currentSocket.onclose = () => {
-            if (!active || socket !== currentSocket) return;
-            socket = null;
-            setCanSendChat(false);
-            scheduleReconnect();
+         current.onclose = () => {
+            if (socket === current) scheduleReconnect();
          };
+      }
 
-         return Result.ok();
-      };
-
-      void connect().then((connectResult) => {
-         if (Result.isError(connectResult)) {
-            scheduleReconnect();
-         }
-      });
+      sendRef.current = send;
+      setState(createLudusState('connecting'));
+      void connect();
 
       return () => {
-         active = false;
-         clearHeartbeat();
-         clearSocketErrorTimeout();
-         clearReconnect();
-         if (socket != null) {
-            socket.close();
-         }
-         sendSocketBytesRef.current = null;
-         setCanSendChat(false);
+         disposed = true;
+         window.clearTimeout(reconnectId);
+         dropSocket();
+         sendRef.current = null;
       };
-   }, [authToken, clientType, dispatcher, enabled, identifyWithSiteSession, initialWebsocketUrl, playerId, roomContext, targetMatchId, tournamentId]);
+   }, [clientType, enabled, roomContext, targetMatchId, tournamentId, websocketUrl]);
 
    return useMemo(() => ({ ...state, canSendChat, sendChatMessage }), [canSendChat, sendChatMessage, state]);
 }
 
-async function fetchLudusBrowserSession({
-   clientType,
-   roomContext,
-   tournamentId,
-   targetMatchId
-}: LudusBrowserSessionOptions): Promise<LudusBrowserSession | null> {
-   const url = new URL('/api/v2/live/ludus/session', env.NEXT_PUBLIC_API_URL);
-   const scopedBody = roomContext === 'TOURNAMENT' && tournamentId ? { tournamentId, clientType, targetMatchId } : null;
+async function fetchLudusBrowserSession(scope: { tournamentId: string; clientType: LudusClientKind; targetMatchId?: string } | null) {
    const result = await Result.tryPromise(async () => {
-      const request: RequestInit = {
+      const response = await fetch(new URL('/api/v2/live/ludus/session', env.NEXT_PUBLIC_API_URL), {
          method: 'POST',
-         credentials: 'include'
-      };
-      if (scopedBody) {
-         request.headers = { 'content-type': 'application/json' };
-         request.body = JSON.stringify(scopedBody);
-      }
-      const response = await fetch(url, request);
-      if (!response.ok) return null;
-      return ludusBrowserSessionSchema.parse(await response.json());
+         credentials: 'include',
+         ...(scope && { headers: { 'content-type': 'application/json' }, body: JSON.stringify(scope) })
+      });
+      return response.ok ? ludusBrowserSessionSchema.parse(await response.json()) : null;
    });
 
    return Result.unwrapOr(result, null);

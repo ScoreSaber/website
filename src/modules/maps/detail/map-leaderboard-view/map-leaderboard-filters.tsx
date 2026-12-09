@@ -1,5 +1,7 @@
 'use client';
 
+import type { ReactNode } from 'react';
+
 import { FaFilter, FaGlobe, FaUser, FaUserFriends } from 'react-icons/fa';
 import { useTranslations } from 'use-intl';
 
@@ -15,18 +17,20 @@ import { generateFlagUrl } from '@/shared/components/country-image';
 import { CountryRegionFilter } from '@/shared/components/country-region-filter';
 import { DebouncedSearchInput } from '@/shared/components/debounced-search-input';
 import { FadeInImage } from '@/shared/components/fade-in-image';
-import { FilterPill } from '@/shared/components/filter-pill';
-import { formatCountryRegionParam, parseCountryRegionParam, type CountryRegionFilterValue } from '@/shared/country-region';
-import { cn } from '@/shared/format/helpers';
+import { formatCountryRegionParam, parseCountryRegionParam } from '@/shared/country-region';
 import { leaderboardFilterPreferences } from '@/shared/url-state/persisted-filter-preferences';
 import { usePersistedParams } from '@/shared/url-state/persisted/use-persisted-params';
 import type { RouteLocationBuilder } from '@/shared/url-state/route-location';
 import type { SearchParamsRecord } from '@/shared/url-state/search-params';
 
-const QUICK_FILTER_BUTTON_CLASS = 'h-8 w-8 cursor-pointer p-0 sm:p-0';
+interface MapLeaderboardFiltersProps<TLocation> {
+   search: LeaderboardSearchParams;
+   buildLocation: RouteLocationBuilder<LeaderboardSearchParams, TLocation>;
+   parseSearch: (search: SearchParamsRecord) => LeaderboardSearchParams | null;
+}
 
-export function MapLeaderboardFilters<TLocation>({ currentSearch, search, buildLocation, parseSearch }: MapLeaderboardFiltersProps<TLocation>) {
-   const tc = useTranslations();
+export function MapLeaderboardFilters<TLocation>({ search, buildLocation, parseSearch }: MapLeaderboardFiltersProps<TLocation>) {
+   const t = useTranslations();
    const { user } = useAuth();
    const { navigate, preload, cancelPreload, saveStorage } = usePersistedParams({
       storageKey: leaderboardFilterPreferences.storageKey,
@@ -37,7 +41,6 @@ export function MapLeaderboardFilters<TLocation>({ currentSearch, search, buildL
       legacyStorageKeys: leaderboardFilterPreferences.legacyStorageKeys
    });
    const isLoggedIn = user != null;
-
    const currentPivot = search.pivot ?? null;
    const currentScope = search.scope === 'country' || search.scope === 'region' ? undefined : search.scope;
    const userCountry = user ? parseCountryRegionParam(user.country) : undefined;
@@ -47,8 +50,12 @@ export function MapLeaderboardFilters<TLocation>({ currentSearch, search, buildL
    const viewerRegionActive = isLoggedIn && search.scope === 'region';
    const globalActive = !currentPivot && !userCountryActive && !viewerRegionActive;
    const activeScope = search.scope === 'country' || search.scope === 'region' ? isLoggedIn : Boolean(search.scope);
-   const activeFilterCount = (activeScope ? 1 : 0) + (currentSearch ? 1 : 0) + (currentPivot ? 1 : 0);
+   const activeFilterCount = (activeScope ? 1 : 0) + (search.search ? 1 : 0) + (currentPivot ? 1 : 0);
    const hasActiveFilters = activeFilterCount > 0;
+
+   function navigateSearch(updates: Partial<LeaderboardSearchParams>) {
+      navigate(updates, { scroll: false });
+   }
 
    function preloadHandlers(updates: Partial<LeaderboardSearchParams>) {
       return {
@@ -59,189 +66,162 @@ export function MapLeaderboardFilters<TLocation>({ currentSearch, search, buildL
       };
    }
 
-   function getGlobalUpdates() {
-      return { pivot: undefined, highlight: undefined, scope: userCountryActive || viewerRegionActive ? undefined : search.scope };
-   }
+   const globalUpdates: Partial<LeaderboardSearchParams> = {
+      pivot: undefined,
+      highlight: undefined,
+      scope: userCountryActive || viewerRegionActive ? undefined : search.scope
+   };
+   const countryUpdates: Partial<LeaderboardSearchParams> = {
+      scope: userCountryActive ? undefined : userCountry
+   };
 
-   function navigateSearch(updates: Partial<LeaderboardSearchParams>) {
-      navigate(updates, { scroll: false });
+   function getPivotUpdates(pivot: LeaderboardControllerGetLeaderboardScoresByIdPivot): Partial<LeaderboardSearchParams> {
+      return { pivot: currentPivot === pivot ? undefined : pivot, highlight: undefined };
    }
 
    function handleGlobalToggle() {
       if (globalActive) return;
       saveStorage({ active_pivot: undefined, active_scope: undefined });
-      navigateSearch(getGlobalUpdates());
-   }
-
-   function getPivotUpdates(pivot: LeaderboardControllerGetLeaderboardScoresByIdPivot) {
-      if (currentPivot !== pivot) return { pivot, highlight: undefined };
-
-      return { pivot: undefined, highlight: undefined };
+      navigateSearch(globalUpdates);
    }
 
    function handlePivotToggle(pivot: LeaderboardControllerGetLeaderboardScoresByIdPivot) {
-      if (currentPivot !== pivot) {
-         saveStorage({ active_pivot: pivot });
-         navigateSearch(getPivotUpdates(pivot));
-         return;
-      }
-      saveStorage({ active_pivot: undefined });
-      navigateSearch(getPivotUpdates(pivot));
-   }
-
-   function getCountryUpdates() {
-      return { scope: userCountryActive ? undefined : userCountry };
+      const nextPivot = currentPivot === pivot ? undefined : pivot;
+      saveStorage({ active_pivot: nextPivot });
+      navigateSearch({ pivot: nextPivot, highlight: undefined });
    }
 
    function handleCountryToggle() {
       if (!userCountry) return;
       saveStorage({ active_scope: userCountryActive ? undefined : formatCountryRegionParam(userCountry) });
-      navigateSearch(getCountryUpdates());
+      navigateSearch(countryUpdates);
    }
 
    return (
       <Popover>
-         <PopoverTrigger asChild>
-            <Button
-               variant="filter"
-               size="filter"
-               className={cn(
-                  'h-7 min-h-7 w-8 p-0 md:h-auto md:min-h-0 md:w-auto md:px-2.5 md:py-1.5',
-                  hasActiveFilters && 'bg-primary text-primary-foreground hover:bg-primary/80'
-               )}
-               aria-label={tc('common.filters')}
-            >
-               <FaFilter className="size-2.5" />
-               <span className="hidden md:inline">
-                  {tc('common.filters')}
-                  {hasActiveFilters && ` (${activeFilterCount})`}
-               </span>
-               {hasActiveFilters && <span className="text-[10px] leading-none md:hidden">{activeFilterCount}</span>}
-            </Button>
+         <PopoverTrigger
+            render={
+               <Button
+                  variant="filter"
+                  size="filter"
+                  data-state={hasActiveFilters ? 'active' : 'inactive'}
+                  className="cursor-pointer"
+                  aria-label={t('common.filters')}
+               />
+            }
+         >
+            <FaFilter className="size-2.5" />
+            <span className="hidden md:inline">
+               {t('common.filters')}
+               {hasActiveFilters && ` (${activeFilterCount})`}
+            </span>
+            {hasActiveFilters && <span className="text-3xs leading-none md:hidden">{activeFilterCount}</span>}
          </PopoverTrigger>
-         <PopoverContent className="w-64 p-3" align="start" onOpenAutoFocus={(event) => event.preventDefault()}>
+         <PopoverContent size="sm" className="w-64" align="start" initialFocus={false}>
             <div className="flex flex-col gap-2">
                {isLoggedIn && (
                   <>
                      <div className="flex items-center justify-center gap-1.5">
-                        <Tooltip>
-                           <TooltipTrigger asChild>
-                              <FilterPill
-                                 className={QUICK_FILTER_BUTTON_CLASS}
-                                 active={globalActive}
-                                 icon={FaGlobe}
-                                 aria-label={tc('common.global')}
-                                 {...preloadHandlers(getGlobalUpdates())}
-                                 onClick={handleGlobalToggle}
-                              />
-                           </TooltipTrigger>
-                           <TooltipContent>{tc('common.global')}</TooltipContent>
-                        </Tooltip>
-                        <Tooltip>
-                           <TooltipTrigger asChild>
-                              <FilterPill
-                                 className={QUICK_FILTER_BUTTON_CLASS}
-                                 active={currentPivot === 'player'}
-                                 icon={FaUser}
-                                 aria-label={tc('common.aroundMe')}
-                                 {...preloadHandlers(getPivotUpdates('player'))}
-                                 onClick={() => handlePivotToggle('player')}
-                              />
-                           </TooltipTrigger>
-                           <TooltipContent>{tc('common.aroundMe')}</TooltipContent>
-                        </Tooltip>
-                        <Tooltip>
-                           <TooltipTrigger asChild>
-                              <FilterPill
-                                 className={QUICK_FILTER_BUTTON_CLASS}
-                                 active={currentPivot === 'friends'}
-                                 icon={FaUserFriends}
-                                 aria-label={tc('common.friends')}
-                                 {...preloadHandlers(getPivotUpdates('friends'))}
-                                 onClick={() => handlePivotToggle('friends')}
-                              />
-                           </TooltipTrigger>
-                           <TooltipContent>{tc('common.friends')}</TooltipContent>
-                        </Tooltip>
+                        <QuickFilterButton
+                           active={globalActive}
+                           label={t('common.global')}
+                           onClick={handleGlobalToggle}
+                           {...preloadHandlers(globalUpdates)}
+                        >
+                           <FaGlobe className="size-3" />
+                        </QuickFilterButton>
+                        <QuickFilterButton
+                           active={currentPivot === 'player'}
+                           label={t('common.aroundMe')}
+                           onClick={() => handlePivotToggle('player')}
+                           {...preloadHandlers(getPivotUpdates('player'))}
+                        >
+                           <FaUser className="size-3" />
+                        </QuickFilterButton>
+                        <QuickFilterButton
+                           active={currentPivot === 'friends'}
+                           label={t('common.friends')}
+                           onClick={() => handlePivotToggle('friends')}
+                           {...preloadHandlers(getPivotUpdates('friends'))}
+                        >
+                           <FaUserFriends className="size-3" />
+                        </QuickFilterButton>
                         {userCountry && (
-                           <Tooltip>
-                              <TooltipTrigger asChild>
-                                 <FilterPill
-                                    className={QUICK_FILTER_BUTTON_CLASS}
-                                    active={userCountryActive}
-                                    aria-label={tc('common.country')}
-                                    {...preloadHandlers(getCountryUpdates())}
-                                    onClick={handleCountryToggle}
-                                 >
-                                    <FadeInImage
-                                       src={generateFlagUrl(user.country)}
-                                       alt={user.country.toUpperCase()}
-                                       width={14}
-                                       height={14}
-                                       className="pointer-events-none max-w-none"
-                                    />
-                                 </FilterPill>
-                              </TooltipTrigger>
-                              <TooltipContent>{tc('common.country')}</TooltipContent>
-                           </Tooltip>
+                           <QuickFilterButton
+                              active={userCountryActive}
+                              label={t('common.country')}
+                              onClick={handleCountryToggle}
+                              {...preloadHandlers(countryUpdates)}
+                           >
+                              <FadeInImage
+                                 src={generateFlagUrl(user.country)}
+                                 alt={user.country.toUpperCase()}
+                                 width={14}
+                                 height={14}
+                                 className="pointer-events-none max-w-none"
+                              />
+                           </QuickFilterButton>
                         )}
                      </div>
                      <Separator />
                   </>
                )}
-               <LeaderboardScopeNavigator currentScope={currentScope} navigateAction={navigateSearch} className="*:flex-1" />
-               <LeaderboardSearch currentSearch={currentSearch} navigateAction={navigateSearch} />
+               <CountryRegionFilter
+                  value={currentScope}
+                  onChangeAction={(value) => navigateSearch({ scope: value })}
+                  compact
+                  className="*:flex-1"
+                  countryListMaxHeight="7.25rem"
+               />
+               <DebouncedSearchInput
+                  id="leaderboard-search"
+                  initialValue={search.search ?? ''}
+                  placeholder={t('map.searchPlayersPlaceholder')}
+                  clearLabel={t('common.clearSearch')}
+                  srLabel={t('map.searchPlayersPlaceholder')}
+                  inputClassName="h-8"
+                  onSearchAction={(value) => navigateSearch({ search: value })}
+               />
             </div>
          </PopoverContent>
       </Popover>
    );
 }
 
-function LeaderboardSearch({
-   currentSearch,
-   navigateAction
+function QuickFilterButton({
+   active,
+   label,
+   children,
+   ...props
 }: {
-   currentSearch?: string;
-   navigateAction: (updates: Partial<LeaderboardSearchParams>) => void;
-}) {
-   const t = useTranslations();
-
-   return (
-      <DebouncedSearchInput
-         id="leaderboard-search"
-         initialValue={currentSearch ?? ''}
-         placeholder={t('map.searchPlayersPlaceholder')}
-         clearLabel={t('common.clearSearch')}
-         srLabel={t('map.searchPlayersPlaceholder')}
-         inputClassName="h-8 pr-7 pl-8 text-xs"
-         onSearchAction={(value) => navigateAction({ search: value })}
-      />
-   );
-}
-
-function LeaderboardScopeNavigator({
-   currentScope,
-   navigateAction,
-   className
-}: {
-   currentScope?: CountryRegionFilterValue;
-   navigateAction: (updates: Partial<LeaderboardSearchParams>) => void;
-   className?: string;
+   active: boolean;
+   label: string;
+   children: ReactNode;
+   onClick: () => void;
+   onMouseEnter: () => void;
+   onFocus: () => void;
+   onMouseLeave: () => void;
+   onBlur: () => void;
 }) {
    return (
-      <CountryRegionFilter
-         value={currentScope}
-         onChangeAction={(value) => navigateAction({ scope: value })}
-         compact
-         className={className}
-         countryListMaxHeight="7.25rem"
-      />
+      <Tooltip>
+         <TooltipTrigger
+            render={
+               <Button
+                  type="button"
+                  variant="filter"
+                  size="icon-sm"
+                  pill
+                  data-state={active ? 'active' : 'inactive'}
+                  aria-label={label}
+                  className="cursor-pointer"
+                  {...props}
+               />
+            }
+         >
+            {children}
+         </TooltipTrigger>
+         <TooltipContent>{label}</TooltipContent>
+      </Tooltip>
    );
-}
-
-interface MapLeaderboardFiltersProps<TLocation> {
-   currentSearch?: string;
-   search: LeaderboardSearchParams;
-   buildLocation: RouteLocationBuilder<LeaderboardSearchParams, TLocation>;
-   parseSearch: (search: SearchParamsRecord) => LeaderboardSearchParams | null;
 }

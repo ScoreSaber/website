@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { type CSSProperties, useEffect, useLayoutEffect, useRef, useState } from 'react';
 
 import { getRouteApi } from '@tanstack/react-router';
 
@@ -35,6 +35,7 @@ export function MapDifficultyChip({ mapId, leaderboard, isExpanded, isDimmed, on
    const isRanked = leaderboard.realm.leaderboardStatus === 'RANKED' && leaderboard.realm.stars > 0;
    const chipLabel = isRanked ? `${label} (${leaderboard.realm.stars.toFixed(2)}★)` : label;
    const widthStyle = !isExpanded ? '0.9rem' : transitionsEnabled && expandedWidth > 0 ? `${expandedWidth}px` : undefined;
+   const chipStyle: (CSSProperties & { '--chip-width': string }) | undefined = widthStyle ? { '--chip-width': widthStyle } : undefined;
 
    useLayoutEffect(() => {
       if (!measureElement) return;
@@ -45,12 +46,12 @@ export function MapDifficultyChip({ mapId, leaderboard, isExpanded, isDimmed, on
    useEffect(() => setTransitionsEnabled(true), []);
 
    return (
-      <div className={cn('relative h-5 shrink-0', transitionsEnabled && 'transition-[width] duration-200 ease-out')} style={{ width: widthStyle }}>
-         {isExpanded && <span className="pointer-events-none invisible block px-1 text-[10px] font-semibold whitespace-nowrap">{chipLabel}</span>}
-         <span
-            ref={setMeasureElement}
-            className="pointer-events-none invisible absolute top-0 left-0 px-1 text-[10px] font-semibold whitespace-nowrap"
-         >
+      <div
+         className={cn('relative h-5 shrink-0', widthStyle && 'w-(--chip-width)', transitionsEnabled && 'transition-width duration-200 ease-out')}
+         style={chipStyle}
+      >
+         {isExpanded && <span className="text-3xs pointer-events-none invisible block px-1 font-semibold whitespace-nowrap">{chipLabel}</span>}
+         <span ref={setMeasureElement} className="text-3xs pointer-events-none invisible absolute top-0 left-0 px-1 font-semibold whitespace-nowrap">
             {chipLabel}
          </span>
          <mapDifficultyRoute.Link
@@ -77,10 +78,9 @@ export function MapDifficultyChip({ mapId, leaderboard, isExpanded, isDimmed, on
                }
             }}
             className={cn(
-               'text-badge-foreground absolute inset-0 flex h-full w-full items-center overflow-hidden rounded-md shadow-sm ring-1 ring-black/10',
-               transitionsEnabled && 'transition-[box-shadow,filter,opacity,padding] duration-200 ease-out',
+               'text-badge-foreground absolute inset-0 flex h-full w-full items-center justify-center overflow-hidden rounded-md shadow-sm ring-1 ring-black/10',
+               transitionsEnabled && 'transition-chip duration-200 ease-out',
                'hover:shadow-md focus-visible:shadow-md focus-visible:outline-hidden',
-               'justify-center',
                isExpanded && 'px-1',
                isDimmed && 'opacity-35 saturate-50 hover:opacity-90 focus-visible:opacity-100',
                getDifficultyBgClass(leaderboard.difficulty)
@@ -89,14 +89,14 @@ export function MapDifficultyChip({ mapId, leaderboard, isExpanded, isDimmed, on
             <span
                className={cn(
                   'h-1.5 w-1.5 shrink-0 rounded-full bg-white/85',
-                  transitionsEnabled && 'transition-[opacity,transform] duration-150',
+                  transitionsEnabled && 'transition-transform-opacity duration-150',
                   isExpanded ? 'scale-75 opacity-0' : 'scale-100 opacity-100'
                )}
             />
             <span
                className={cn(
-                  'pointer-events-none absolute inset-0 flex items-center justify-center px-1 text-[10px] font-semibold whitespace-nowrap',
-                  transitionsEnabled && 'transition-[opacity,transform] duration-200 ease-out',
+                  'pointer-events-none absolute inset-0 flex items-center justify-center px-1 text-3xs font-semibold whitespace-nowrap',
+                  transitionsEnabled && 'transition-transform-opacity duration-200 ease-out',
                   isExpanded ? 'translate-x-0 opacity-100' : 'translate-x-1 opacity-0'
                )}
             >

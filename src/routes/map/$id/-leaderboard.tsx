@@ -3,7 +3,11 @@ import { createServerFn } from '@tanstack/react-start';
 import { z } from 'zod';
 
 import { readAuthCookie } from '@/modules/auth/actions/session.server';
-import type { LeaderboardSearchParams, MapLeaderboard } from '@/modules/maps/detail/map-leaderboard-view/map-leaderboard-view-types';
+import type {
+   LeaderboardSearchParams,
+   MapLeaderboard,
+   MapLeaderboardRouteName
+} from '@/modules/maps/detail/map-leaderboard-view/map-leaderboard-view-types';
 import { getDisplayLeaderboards } from '@/modules/maps/map-leaderboards';
 import { getDefaultMapLeaderboardId, getRankRequestDisplayStatus, getRankRequestStatusLabel } from '@/modules/rank-requests/lib/model';
 import { LEADERBOARD_CONTROLLER_GET_LEADERBOARD_SCORES_BY_ID_PIVOT } from '@/shared/api/generated/ApiParams';
@@ -29,7 +33,6 @@ export const leaderboardSearchSchema = z.object({
    tab: z.enum(['leaderboard', 'insights', 'rank-request']).optional()
 });
 
-type MapLeaderboardRouteName = 'map' | 'mapDifficulty';
 type MapLeaderboardSearch = z.output<typeof leaderboardSearchSchema>;
 
 type MapLeaderboardRouteInput = {
@@ -44,20 +47,21 @@ export const getMapLeaderboardPageData = createServerFn({ method: 'GET' })
    .validator((data: MapLeaderboardRouteInput) => data)
    .handler(async ({ data }) => {
       const rawSearchParams = normalizeSearchRecord(data.rawSearch);
-      const token = readAuthCookie();
+      const hasSession = Boolean(readAuthCookie());
       const effectiveSearchParams = await applyPersistedSearchParams<LeaderboardSearchParams>({
          searchParams: rawSearchParams,
          parseSearch: parseLeaderboardSearch,
          storageKey: leaderboardFilterPreferences.storageKey,
          persistedKeys: leaderboardFilterPreferences.persistedKeys,
-         enabled: Boolean(token)
+         enabled: hasSession
       });
-      const searchParams = normalizeViewerScopeSearch(leaderboardSearchSchema.parse({ ...data.search, ...effectiveSearchParams }), Boolean(token));
+      const parsedSearch = leaderboardSearchSchema.parse({ ...data.search, ...effectiveSearchParams });
+      const searchParams = stripGuestViewerScope(parsedSearch, hasSession);
       const result = await loadMapLeaderboardPageData({
          mapId: data.mapId,
          leaderboardId: data.leaderboardId,
          searchParams,
-         hasSession: Boolean(token)
+         hasSession
       });
 
       return { result, searchParams };
@@ -74,7 +78,8 @@ export function buildMapLeaderboardLocation({
    leaderboardId: number;
    search?: LeaderboardSearchParams;
 }) {
-   const routeSearch = normalizeMapLeaderboardLocationSearch(search);
+   const { page = 1, ...rest } = search ?? {};
+   const routeSearch = { page, ...rest };
 
    if (routeName === 'map') {
       return linkOptions({ to: '/map/$id', params: { id: mapId }, search: routeSearch });
@@ -87,41 +92,33 @@ export function buildMapLeaderboardLocation({
    });
 }
 
-function normalizeMapLeaderboardLocationSearch(search?: LeaderboardSearchParams) {
-   const { page = 1, ...rest } = search ?? {};
-   return { page, ...rest };
-}
-
 export function parseLeaderboardSearch(search: SearchParamsRecord) {
    return leaderboardSearchSchema.safeParse({ page: 1, ...search }).data ?? null;
-}
-
-function normalizeViewerScopeSearch(searchParams: MapLeaderboardSearch, hasSession: boolean) {
-   if (hasSession || (searchParams.scope !== 'country' && searchParams.scope !== 'region')) return searchParams;
-
-   const globalSearchParams = { ...searchParams };
-   delete globalSearchParams.scope;
-   return globalSearchParams;
 }
 
 export function buildMapLeaderboardHead(
    loaderData: Awaited<ReturnType<typeof getMapLeaderboardPageData>> | undefined,
    routeName: MapLeaderboardRouteName
 ) {
-   const title = buildMapLeaderboardTitle(loaderData, routeName);
-   const description = buildMapLeaderboardDescription(loaderData, routeName);
    const data = loaderData?.result.ok ? loaderData.result.data : null;
    const path =
       data && routeName === 'map' ? `/map/${data.mapInfo.id}` : data ? `/map/${data.mapInfo.id}/difficulty/${data.leaderboardId}` : undefined;
 
    return buildSeoHead({
-      title,
-      description,
+      title: buildMapLeaderboardTitle(loaderData, routeName),
+      description: buildMapLeaderboardDescription(loaderData, routeName),
       path,
       image: data?.mapInfo.coverUrl,
       imageAlt: data ? `${data.mapInfo.songName} cover art` : undefined,
       twitterCard: 'summary'
    });
+}
+
+function stripGuestViewerScope(searchParams: MapLeaderboardSearch, hasSession: boolean): MapLeaderboardSearch {
+   if (hasSession || (searchParams.scope !== 'country' && searchParams.scope !== 'region')) return searchParams;
+
+   const { scope: _, ...rest } = searchParams;
+   return rest;
 }
 
 async function loadMapLeaderboardPageData({
@@ -138,61 +135,43 @@ async function loadMapLeaderboardPageData({
    const page = searchParams.page ?? 1;
    const mapApi = hasSession ? api : publicApi;
    const scoreApi = searchParams.pivot || searchParams.scope === 'country' || searchParams.scope === 'region' ? api : publicApi;
-   const mapResultPromise = pageApiData(mapApi.map.mapControllerGetMapById({ id: mapId }));
 
-   if (leaderboardId == null) {
-      const mapResult = await mapResultPromise;
-      if (!mapResult.ok) return mapResult;
-
-      const mapInfo = mapResult.data;
-      const activeLeaderboardId = getDefaultMapLeaderboardId(mapInfo, searchParams.tab === 'rank-request' ? 'rank-request' : 'leaderboard');
-      const shouldLoadScores = searchParams.tab !== 'insights' && (searchParams.tab !== 'rank-request' || mapInfo.rankRequest == null);
-      const leaderboardScores = shouldLoadScores ? await getLeaderboardScores(scoreApi, activeLeaderboardId, page, searchParams) : null;
-      const leaderboard = mapInfo.leaderboards.find((entry) => entry.id === activeLeaderboardId);
-
-      if (!leaderboard) throw notFound();
-
-      return pageDataOk({
-         mapInfo,
-         leaderboard,
-         leaderboardScores,
-         leaderboardId: activeLeaderboardId
-      });
-   }
-
-   const leaderboardScoresPromise =
-      searchParams.tab === 'insights' || searchParams.tab === 'rank-request'
-         ? null
-         : getLeaderboardScores(scoreApi, leaderboardId, page, searchParams);
-   const mapResult = await mapResultPromise;
-
+   const scoresPromise =
+      leaderboardId != null && searchParams.tab !== 'insights' && searchParams.tab !== 'rank-request'
+         ? getLeaderboardScores(scoreApi, leaderboardId, page, searchParams)
+         : null;
+   const mapResult = await pageApiData(mapApi.map.mapControllerGetMapById({ id: mapId }));
    if (!mapResult.ok) return mapResult;
 
    const mapInfo = mapResult.data;
-   const leaderboard = mapInfo.leaderboards.find((entry) => entry.id === leaderboardId);
-
+   const activeLeaderboardId =
+      leaderboardId ?? getDefaultMapLeaderboardId(mapInfo, searchParams.tab === 'rank-request' ? 'rank-request' : 'leaderboard');
+   const leaderboard = mapInfo.leaderboards.find((entry) => entry.id === activeLeaderboardId);
    if (!leaderboard) throw notFound();
 
    const shouldLoadScores = searchParams.tab !== 'insights' && (searchParams.tab !== 'rank-request' || mapInfo.rankRequest == null);
    const leaderboardScores = shouldLoadScores
-      ? await (leaderboardScoresPromise ?? getLeaderboardScores(scoreApi, leaderboardId, page, searchParams))
+      ? await (scoresPromise ?? getLeaderboardScores(scoreApi, activeLeaderboardId, page, searchParams))
       : null;
 
    return pageDataOk({
       mapInfo,
       leaderboard,
       leaderboardScores,
-      leaderboardId
+      leaderboardId: activeLeaderboardId
    });
 }
 
 function getLeaderboardScores(scoreApi: typeof api, leaderboardId: number, page: number, searchParams: MapLeaderboardSearch) {
+   const scope =
+      searchParams.scope === 'country' || searchParams.scope === 'region' ? searchParams.scope : formatCountryRegionParam(searchParams.scope);
+
    return optionalApiData(
       scoreApi.leaderboard.leaderboardControllerGetLeaderboardScoresById({
          id: leaderboardId,
          page,
          search: searchParams.search,
-         scope: formatCountryRegionParam(searchParams.scope),
+         scope,
          pivot: searchParams.pivot
       })
    );
@@ -222,14 +201,15 @@ function buildMapLeaderboardDescription(
       rankRequest && requestStatus
          ? `${rankRequest.requestType === 'UNRANK' ? 'Unrank Request' : 'Rank Request'}: ${getRankRequestStatusLabel(requestStatus)}`
          : getStatusLabel(leaderboard.realm.leaderboardStatus);
+   const difficultyStars = routeName === 'map' && !rankRequest ? buildDifficultyStarsLine(mapInfo.leaderboards) : undefined;
 
-   return buildMapEmbedDescription({
-      songAuthorName: mapInfo.songAuthorName,
-      levelAuthorName: mapInfo.levelAuthorName,
-      bpm: mapInfo.bpm,
+   return [
+      `by ${mapInfo.songAuthorName}`,
+      `mapped by ${mapInfo.levelAuthorName}`,
       statusLabel,
-      difficultyStars: routeName === 'map' && !rankRequest ? buildDifficultyStarsLine(mapInfo.leaderboards) : undefined
-   });
+      ...(difficultyStars ? [difficultyStars] : []),
+      `BPM: ${mapInfo.bpm}`
+   ].join('\n');
 }
 
 function buildDifficultyStarsLine(leaderboards: MapLeaderboard[]) {
@@ -242,22 +222,4 @@ function buildDifficultyStarsLine(leaderboards: MapLeaderboard[]) {
    return rankedLeaderboards
       .map((leaderboard) => `${getDifficultyShortLabel(leaderboard.difficulty)}: ${formatStars(leaderboard.realm.stars)}`)
       .join(' ');
-}
-
-function buildMapEmbedDescription({
-   songAuthorName,
-   levelAuthorName,
-   bpm,
-   statusLabel,
-   difficultyStars
-}: {
-   songAuthorName: string;
-   levelAuthorName: string;
-   bpm: number;
-   statusLabel: string;
-   difficultyStars?: string;
-}) {
-   return [`by ${songAuthorName}`, `mapped by ${levelAuthorName}`, statusLabel, ...(difficultyStars ? [difficultyStars] : []), `BPM: ${bpm}`].join(
-      '\n'
-   );
 }

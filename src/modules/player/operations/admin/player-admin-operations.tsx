@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 
 import { useTranslations } from 'use-intl';
 
@@ -9,27 +9,14 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 
+import type { useActionMutation } from '@/hooks/use-action-mutation';
 import { adminResetCountry, banPlayer, unbanPlayer, unsilencePlayer, updateRoleText } from '@/modules/player/actions/user/admin';
 import { PlayerBadgeManagerDialog } from '@/modules/player/operations/admin/player-badge-manager-dialog';
 import { PlayerMergeDialog, type AdminMergeTarget } from '@/modules/player/operations/admin/player-merge-dialog';
 import { PlayerPermissionEditor } from '@/modules/player/operations/admin/player-permission-editor';
-import type { OperationAction } from '@/modules/player/operations/operation-action';
 import { ConfirmDialog } from '@/shared/components/confirm-dialog';
 
-type PlayerAdminOperation = 'ban' | 'unban' | 'unsilence' | 'admin-country' | 'role-text' | 'permissions' | 'badges' | 'merge';
-
-interface PlayerAdminOperationsProps {
-   activeOperation: PlayerAdminOperation | null;
-   playerId: string;
-   playerBanned: boolean;
-   playerPermissions: number;
-   playerRole: string | null;
-   mergeTarget?: AdminMergeTarget;
-   currentUserPermissions: number;
-   isOwnProfile: boolean;
-   action: OperationAction;
-   onOpenChangeAction: (open: boolean) => void;
-}
+export type PlayerAdminOperation = 'ban' | 'unban' | 'unsilence' | 'admin-country' | 'role-text' | 'permissions' | 'badges' | 'merge';
 
 export function PlayerAdminOperations({
    activeOperation,
@@ -42,7 +29,18 @@ export function PlayerAdminOperations({
    isOwnProfile,
    action,
    onOpenChangeAction
-}: PlayerAdminOperationsProps) {
+}: {
+   activeOperation: PlayerAdminOperation | null;
+   playerId: string;
+   playerBanned: boolean;
+   playerPermissions: number;
+   playerRole: string | null;
+   mergeTarget?: AdminMergeTarget;
+   currentUserPermissions: number;
+   isOwnProfile: boolean;
+   action: ReturnType<typeof useActionMutation>;
+   onOpenChangeAction: (open: boolean) => void;
+}) {
    const t = useTranslations();
    const [banReason, setBanReason] = useState('');
    const [banNotes, setBanNotes] = useState('');
@@ -58,11 +56,12 @@ export function PlayerAdminOperations({
    const appealDate = earliestAppealDate ? new Date(earliestAppealDate) : null;
    const appealDateInvalid = appealDate != null && Number.isNaN(appealDate.getTime());
 
-   useEffect(() => {
-      if (activeOperation === 'role-text') {
-         setRoleTextValue(playerRole ?? '');
-      }
-   }, [activeOperation, playerRole]);
+   const [previousOperation, setPreviousOperation] = useState(activeOperation);
+
+   if (activeOperation !== previousOperation) {
+      setPreviousOperation(activeOperation);
+      if (activeOperation === 'role-text') setRoleTextValue(playerRole ?? '');
+   }
 
    function closeDialog() {
       onOpenChangeAction(false);
@@ -259,5 +258,3 @@ export function PlayerAdminOperations({
       </>
    );
 }
-
-export type { PlayerAdminOperation };

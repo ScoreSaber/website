@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 
 import { useInfiniteQuery } from '@tanstack/react-query';
 import { Users } from 'lucide-react';
@@ -24,7 +24,7 @@ import type {
    PlayerRelationshipControllerGetRelationshipsType
 } from '@/shared/api/generated/ApiParams';
 import { Icons } from '@/shared/components/icons';
-import { formatNumber } from '@/shared/format/helpers';
+import { cn, formatNumber } from '@/shared/format/helpers';
 import { queryApiData } from '@/shared/result/api';
 import { toInt64PathParam } from '@/shared/url-state/params';
 
@@ -73,92 +73,97 @@ export function PlayerRelationships({ player }: { player: PlayerControllerGetPla
    return (
       <>
          <div className="flex items-start justify-center gap-1 sm:justify-start">
-            <Button
-               type="button"
-               variant="ghost"
-               size="xs"
-               className="text-muted-foreground hover:text-foreground h-auto flex-col px-1 py-0.5 text-[11px] font-normal hover:bg-transparent dark:hover:bg-transparent"
+            <RelationshipButton
+               count={player.followers}
+               label={t('followers')}
+               players={player.recentFollowers}
                onClick={() => showRelationships('followers')}
-            >
-               <span className="flex items-center gap-1">
-                  <span className="text-foreground font-semibold tabular-nums">{formatNumber(player.followers)}</span>
-                  {t('followers')}
-               </span>
-               <RecentRelationshipAvatars players={player.recentFollowers} />
-            </Button>
-            <Button
-               type="button"
-               variant="ghost"
-               size="xs"
-               className="text-muted-foreground hover:text-foreground h-auto flex-col px-1 py-0.5 text-[11px] font-normal hover:bg-transparent dark:hover:bg-transparent"
+            />
+            <RelationshipButton
+               count={player.following}
+               label={t('following')}
+               players={player.recentFollowing}
                onClick={() => showRelationships('following')}
-            >
-               <span className="flex items-center gap-1">
-                  <span className="text-foreground font-semibold tabular-nums">{formatNumber(player.following)}</span>
-                  {t('following')}
-               </span>
-               <RecentRelationshipAvatars players={player.recentFollowing} />
-            </Button>
+            />
          </div>
 
          <Dialog open={open} onOpenChange={setOpen}>
-            <DialogContent className="gap-0 overflow-hidden p-0 max-sm:grid-rows-[auto_minmax(0,1fr)] sm:max-w-lg" aria-describedby={undefined}>
-               <DialogHeader className="p-6 pb-3">
-                  <DialogTitle>{t('relationshipsTitle', { name: player.name })}</DialogTitle>
-               </DialogHeader>
-               <Tabs value={type} onValueChange={selectType} className="min-h-0 min-w-0 overflow-hidden max-sm:gap-0">
-                  <TabsList variant="line" className="w-full rounded-none px-6">
-                     <TabsTrigger value="followers">
-                        {t('followers')}
-                        <span className="tabular-nums">{formatNumber(websiteFollowerCount)}</span>
-                     </TabsTrigger>
-                     <TabsTrigger value="following">
-                        {t('following')}
-                        <span className="tabular-nums">{formatNumber(websiteFollowingCount)}</span>
-                     </TabsTrigger>
-                     <TabsTrigger value="platform-friends" disabled={!isOwner}>
-                        {t('platformFriends')}
-                        <span className="tabular-nums">{formatNumber(player.platformFriends)}</span>
-                     </TabsTrigger>
-                  </TabsList>
-                  <Separator />
-                  <RelationshipList
-                     data={relationshipItems}
-                     type={type}
-                     isOwner={isOwner}
-                     isPending={relationships.isPending}
-                     isError={relationships.isError}
-                     isFetchingNextPage={relationships.isFetchingNextPage}
-                     hasNextPage={relationships.hasNextPage}
-                     onLoadMore={() => void relationships.fetchNextPage()}
-                  />
-               </Tabs>
+            <DialogContent size="flush" aria-describedby={undefined}>
+               <div className="flex h-full min-h-0 min-w-0 flex-col">
+                  <DialogHeader inset>
+                     <DialogTitle>{t('relationshipsTitle', { name: player.name })}</DialogTitle>
+                  </DialogHeader>
+                  <Tabs value={type} onValueChange={selectType} className="min-h-0 min-w-0 flex-1 overflow-hidden">
+                     <div className="px-6">
+                        <TabsList variant="line" className="w-full">
+                           <TabsTrigger value="followers">
+                              {t('followers')}
+                              <span className="tabular-nums">{formatNumber(websiteFollowerCount)}</span>
+                           </TabsTrigger>
+                           <TabsTrigger value="following">
+                              {t('following')}
+                              <span className="tabular-nums">{formatNumber(websiteFollowingCount)}</span>
+                           </TabsTrigger>
+                           <TabsTrigger value="platform-friends" disabled={!isOwner}>
+                              {t('platformFriends')}
+                              <span className="tabular-nums">{formatNumber(player.platformFriends)}</span>
+                           </TabsTrigger>
+                        </TabsList>
+                     </div>
+                     <Separator />
+                     <RelationshipList
+                        data={relationshipItems}
+                        type={type}
+                        isOwner={isOwner}
+                        isPending={relationships.isPending}
+                        isError={relationships.isError}
+                        isFetchingNextPage={relationships.isFetchingNextPage}
+                        hasNextPage={relationships.hasNextPage}
+                        onLoadMore={() => void relationships.fetchNextPage()}
+                     />
+                  </Tabs>
+               </div>
             </DialogContent>
          </Dialog>
       </>
    );
 }
 
-function RecentRelationshipAvatars({ players }: { players: PlayerControllerGetPlayerResponse['recentFollowers'] }) {
-   if (players.length === 0) return null;
-
-   const fadeStyle =
-      players.length === 4
-         ? {
-              WebkitMaskImage: 'linear-gradient(to right, black 0%, black 45%, transparent 100%)',
-              maskImage: 'linear-gradient(to right, black 0%, black 45%, transparent 100%)'
-           }
-         : undefined;
-
+function RelationshipButton({
+   count,
+   label,
+   players,
+   onClick
+}: {
+   count: number;
+   label: ReactNode;
+   players: PlayerControllerGetPlayerResponse['recentFollowers'];
+   onClick: () => void;
+}) {
    return (
-      <div aria-hidden="true" className="flex" style={fadeStyle}>
-         {players.map((relationshipPlayer) => (
-            <Avatar key={relationshipPlayer.id} className="-ml-2 size-5 first:ml-0" title={relationshipPlayer.name}>
-               <AvatarImage src={versionedImageUrl(relationshipPlayer.avatar, relationshipPlayer.avatarVersion)} alt="" />
-               <AvatarFallback className="text-[9px]">{relationshipPlayer.name.slice(0, 1).toUpperCase()}</AvatarFallback>
-            </Avatar>
-         ))}
-      </div>
+      <Button type="button" variant="bare" size="bare" onClick={onClick}>
+         <span className="text-2xs flex flex-col items-center gap-1 px-1 py-0.5 font-normal">
+            <span className="flex items-center gap-1">
+               <span className="text-foreground font-semibold tabular-nums">{formatNumber(count)}</span>
+               {label}
+            </span>
+            {players.length > 0 && (
+               <span
+                  aria-hidden="true"
+                  className={cn('flex', players.length === 4 && '[mask-image:linear-gradient(to_right,black_0%,black_45%,transparent_100%)]')}
+               >
+                  {players.map((relationshipPlayer) => (
+                     <Avatar key={relationshipPlayer.id} className="-ml-2 size-5 first:ml-0" title={relationshipPlayer.name}>
+                        <AvatarImage src={versionedImageUrl(relationshipPlayer.avatar, relationshipPlayer.avatarVersion)} alt="" />
+                        <AvatarFallback>
+                           <span className="text-4xs">{relationshipPlayer.name.slice(0, 1).toUpperCase()}</span>
+                        </AvatarFallback>
+                     </Avatar>
+                  ))}
+               </span>
+            )}
+         </span>
+      </Button>
    );
 }
 
@@ -200,7 +205,7 @@ function RelationshipList({
                   <Icons.spinner className="text-muted-foreground size-6 animate-spin" />
                </div>
             ) : isError ? (
-               <Empty className="border-0 py-12">
+               <Empty>
                   <EmptyHeader>
                      <EmptyMedia variant="icon">
                         <Users />
@@ -221,7 +226,7 @@ function RelationshipList({
                   </div>
                ))
             ) : (
-               <Empty className="border-0 py-12">
+               <Empty>
                   <EmptyHeader>
                      <EmptyMedia variant="icon">
                         <Users />

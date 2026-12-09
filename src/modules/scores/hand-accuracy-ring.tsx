@@ -25,20 +25,17 @@ export function HandAccuracyRing({ side, accuracy, averageCut, timeDependence }:
    const strokeDashoffset = circumference * (1 - percentage);
 
    const isLeft = side === 'left';
-   const ringColor = isLeft ? 'stroke-red-500' : 'stroke-blue-500';
-   const bgColor = isLeft ? 'bg-red-500/10' : 'bg-blue-500/10';
-   const borderColor = isLeft ? 'border-red-500/30' : 'border-blue-500/30';
+   const ringColor = isLeft ? 'stroke-saber-left' : 'stroke-saber-right';
+   const statColor = isLeft ? 'bg-saber-left/10 border-saber-left/30' : 'bg-saber-right/10 border-saber-right/30';
 
    return (
       <div className={cn('flex items-center gap-2 sm:gap-3', isLeft ? 'flex-row-reverse' : 'flex-row')}>
-         {/* cuts */}
          <div className="text-muted-foreground flex flex-col items-center text-xs tabular-nums">
             <span>{(averageCut[0] ?? 0).toFixed(2)}</span>
             <span>{(averageCut[1] ?? 0).toFixed(2)}</span>
             <span>{(averageCut[2] ?? 0).toFixed(2)}</span>
          </div>
 
-         {/* ring + td */}
          <div className="flex flex-col items-center gap-2">
             <div className="relative flex items-center justify-center">
                <svg width="88" height="88" viewBox="0 0 88 88" className="-rotate-90">
@@ -52,12 +49,12 @@ export function HandAccuracyRing({ side, accuracy, averageCut, timeDependence }:
                      strokeLinecap="butt"
                      strokeDasharray={circumference}
                      strokeDashoffset={strokeDashoffset}
-                     className={cn(ringColor, 'transition-[stroke-dashoffset] duration-700 ease-out')}
+                     className={cn(ringColor, 'transition-stroke-dashoffset duration-700 ease-out')}
                   />
                </svg>
                <HitScoreValue value={accuracy} className="absolute min-h-10 min-w-16 rounded-sm text-sm font-semibold" />
             </div>
-            <Stat icon={Timer} label={t('score.timeDependenceShort')} className={cn('gap-1.5 px-2 py-0.5 text-[11px]', bgColor, borderColor)}>
+            <Stat icon={Timer} label={t('score.timeDependenceShort')} className={cn('text-2xs gap-1.5 px-2 py-0.5', statColor)}>
                {timeDependence.toFixed(3)}
             </Stat>
          </div>

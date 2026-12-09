@@ -21,19 +21,6 @@ type GithubJsonCacheEntry<T> = {
    staleUntil: number;
 };
 
-function githubHeaders() {
-   const headers = new Headers({
-      Accept: 'application/vnd.github+json',
-      'X-GitHub-Api-Version': '2022-11-28'
-   });
-
-   if (process.env.GITHUB_TOKEN) {
-      headers.set('Authorization', `Bearer ${process.env.GITHUB_TOKEN}`);
-   }
-
-   return headers;
-}
-
 export function createGithubJsonFetcher<T, E>(url: string, schema: z.ZodType<T>, toError: GithubJsonErrorFactory<E>, label: string) {
    let cached: GithubJsonCacheEntry<T> | null = null;
    let refresh: Promise<Result<T, E>> | null = null;
@@ -120,4 +107,15 @@ function loadGithubJson<T, E>(url: string, schema: z.ZodType<T>, toError: Github
    });
 }
 
-export type { GithubJsonErrorInput };
+function githubHeaders() {
+   const headers = new Headers({
+      Accept: 'application/vnd.github+json',
+      'X-GitHub-Api-Version': '2022-11-28'
+   });
+
+   if (process.env.GITHUB_TOKEN) {
+      headers.set('Authorization', `Bearer ${process.env.GITHUB_TOKEN}`);
+   }
+
+   return headers;
+}

@@ -30,18 +30,27 @@ import { toInt64PathParam } from '@/shared/url-state/params';
 const playerRoute = getRouteApi('/u/$playerId');
 const rankingsRoute = getRouteApi('/rankings');
 
-interface PlayerHoverCardProps {
-   playerId: string;
-   children: ReactNode;
-}
+const BADGE_WIDTH = 52;
+const BADGE_GAP = 6;
+const ELLIPSIS_WIDTH = 20;
 
-export function PlayerHoverCard({ playerId, children }: PlayerHoverCardProps) {
+export function PlayerHoverCard({ playerId, children }: { playerId: string; children: ReactNode }) {
    const [open, setOpen] = useState(false);
    const suppressHoverOpenRef = useRef(false);
 
-   function handleOpenChange(nextOpen: boolean) {
-      if (nextOpen && suppressHoverOpenRef.current) return;
-      if (!nextOpen && hasOpenChildOverlay()) return;
+   function handleOpenChange(nextOpen: boolean, details: { reason: string; cancel: () => void }) {
+      if (nextOpen && suppressHoverOpenRef.current) {
+         details.cancel();
+         return;
+      }
+      if (!nextOpen && details.reason === 'escape-key') {
+         setOpen(false);
+         return;
+      }
+      if (!nextOpen && hasOpenChildOverlay()) {
+         details.cancel();
+         return;
+      }
 
       setOpen(nextOpen);
    }
@@ -51,35 +60,25 @@ export function PlayerHoverCard({ playerId, children }: PlayerHoverCardProps) {
       setOpen(false);
    }
 
-   function resetPendingOpenCancel() {
-      suppressHoverOpenRef.current = false;
-   }
-
-   function handleInteractOutside(e: Event) {
-      if (hasOpenChildOverlay()) {
-         e.preventDefault();
-      }
-   }
-
    return (
-      <HoverCard open={open} onOpenChange={handleOpenChange} openDelay={700} closeDelay={150}>
-         <HoverCardTrigger asChild>
-            <span
-               className="inline-flex min-w-0 flex-1 items-center overflow-hidden"
-               onPointerDown={cancelPendingOpen}
-               onClick={cancelPendingOpen}
-               onPointerLeave={resetPendingOpenCancel}
-            >
-               {children}
-            </span>
-         </HoverCardTrigger>
-         <HoverCardContent
-            side="top"
-            align="start"
-            className="dark:bg-popover/80 w-80 overflow-hidden p-0 dark:backdrop-blur-xl"
-            onEscapeKeyDown={() => setOpen(false)}
-            onInteractOutside={handleInteractOutside}
+      <HoverCard open={open} onOpenChange={handleOpenChange}>
+         <HoverCardTrigger
+            delay={700}
+            closeDelay={150}
+            render={
+               <span
+                  className="inline-flex min-w-0 flex-1 items-center overflow-hidden"
+                  onPointerDown={cancelPendingOpen}
+                  onClick={cancelPendingOpen}
+                  onPointerLeave={() => {
+                     suppressHoverOpenRef.current = false;
+                  }}
+               />
+            }
          >
+            {children}
+         </HoverCardTrigger>
+         <HoverCardContent side="top" align="start" size="flush" variant="frosted" className="w-80 overflow-hidden">
             <HoverCardPlayer playerId={playerId} onClose={() => setOpen(false)} />
          </HoverCardContent>
       </HoverCard>
@@ -113,26 +112,16 @@ function HoverCardBody({ player, onClose }: { player: PlayerControllerGetPlayerR
    const { stats, badges } = player;
    const playerSummary = buildPlayerSummary(player);
 
-   const hasDevice = !!(stats?.device?.hmd || stats?.device?.controllerLeft || stats?.device?.controllerRight);
-
-   const BADGE_W = 52;
-   const BADGE_GAP = 6;
-   const ELLIPSIS_W = 20;
+   const hasDevice = !!(stats.device?.hmd || stats.device?.controllerLeft || stats.device?.controllerRight);
    const badgesRef = useRef<HTMLDivElement>(null);
-   const [visibleBadgeCount, setVisibleBadgeCount] = useState(badges?.length ?? 0);
+   const [visibleBadgeCount, setVisibleBadgeCount] = useState(badges.length);
 
    useEffect(() => {
       const el = badgesRef.current;
-      if (!el || !badges?.length) return;
-      const containerW = el.clientWidth;
-      // how many badges fit fully, reserving space for "..." if not all fit
-      const fitAll = Math.floor((containerW + BADGE_GAP) / (BADGE_W + BADGE_GAP));
-      if (fitAll >= badges.length) {
-         setVisibleBadgeCount(badges.length);
-         return;
-      }
-      const fitWithEllipsis = Math.floor((containerW - ELLIPSIS_W - BADGE_GAP + BADGE_GAP) / (BADGE_W + BADGE_GAP));
-      setVisibleBadgeCount(Math.max(1, fitWithEllipsis));
+      if (!el || !badges.length) return;
+      const fitAll = Math.floor((el.clientWidth + BADGE_GAP) / (BADGE_WIDTH + BADGE_GAP));
+      const fitWithEllipsis = Math.floor((el.clientWidth - ELLIPSIS_WIDTH) / (BADGE_WIDTH + BADGE_GAP));
+      setVisibleBadgeCount(fitAll >= badges.length ? badges.length : Math.max(1, fitWithEllipsis));
    }, [badges]);
 
    const nameEl = (
@@ -143,14 +132,12 @@ function HoverCardBody({ player, onClose }: { player: PlayerControllerGetPlayerR
 
    return (
       <div className="relative">
-         {/* blurred avatar background */}
          <div className="absolute inset-0 opacity-0 dark:opacity-25">
             <FadeInImage src={player.avatar} alt="" fill className={BLURRED_BG_IMAGE_CLASSES} sizes="320px" />
          </div>
          <div className="from-popover/60 to-popover/60 absolute inset-0 hidden bg-linear-to-r via-transparent dark:block" />
 
          <div className="relative z-10 flex flex-col gap-2.5 p-3">
-            {/* header row: avatar + info + follow */}
             <div className="flex items-center gap-2.5">
                <PlayerAvatar
                   src={player.avatar}
@@ -165,7 +152,7 @@ function HoverCardBody({ player, onClose }: { player: PlayerControllerGetPlayerR
                      <CountryImage country={player.country} size={14} />
                      {playerSummary.hasSpecialRole ? (
                         <Tooltip>
-                           <TooltipTrigger asChild>{nameEl}</TooltipTrigger>
+                           <TooltipTrigger render={nameEl} />
                            <TooltipContent>
                               <p>{playerSummary.roleTitle}</p>
                            </TooltipContent>
@@ -173,18 +160,17 @@ function HoverCardBody({ player, onClose }: { player: PlayerControllerGetPlayerR
                      ) : (
                         nameEl
                      )}
-                     {/* inline devices */}
                      {hasDevice && (
                         <DeviceDisplay
-                           hmd={stats?.device?.hmd}
-                           controllerLeft={stats?.device?.controllerLeft}
-                           controllerRight={stats?.device?.controllerRight}
+                           hmd={stats.device?.hmd}
+                           controllerLeft={stats.device?.controllerLeft}
+                           controllerRight={stats.device?.controllerRight}
                            size="xs"
                            className="shrink-0"
                         />
                      )}
                   </div>
-                  {stats && !player.banned && !player.inactive && (
+                  {!player.banned && !player.inactive && (
                      <div className="text-muted-foreground flex items-center gap-1 text-xs">
                         <rankingsRoute.Link
                            search={{ page: rankToPage(stats.rank, 50), highlight: player.id, includeInactive: 'false' }}
@@ -225,25 +211,21 @@ function HoverCardBody({ player, onClose }: { player: PlayerControllerGetPlayerR
                </div>
             </div>
 
-            {/* badges */}
-            {badges && badges.length > 0 && (
+            {badges.length > 0 && (
                <div className="flex flex-col gap-2">
-                  <Separator className="bg-border/50" />
+                  <Separator />
                   <div ref={badgesRef} className="flex items-center gap-1.5">
                      {badges.slice(0, visibleBadgeCount).map((badge) => (
                         <Tooltip key={badge.id}>
-                           <TooltipTrigger asChild>
-                              <div className="shrink-0 cursor-help" style={{ width: BADGE_W, height: 20 }}>
-                                 <FadeInImage
-                                    src={badge.image}
-                                    alt={badge.description}
-                                    width={BADGE_W}
-                                    height={20}
-                                    className="rounded-sm"
-                                    style={{ width: BADGE_W, height: 20, objectFit: 'contain' }}
-                                    unoptimized
-                                 />
-                              </div>
+                           <TooltipTrigger render={<div className="h-5 w-13 shrink-0 cursor-help" />}>
+                              <FadeInImage
+                                 src={badge.image}
+                                 alt={badge.description}
+                                 width={BADGE_WIDTH}
+                                 height={20}
+                                 className="h-5 w-13 rounded-sm object-contain"
+                                 unoptimized
+                              />
                            </TooltipTrigger>
                            <TooltipContent side="bottom">
                               <p className="font-medium">{badge.description}</p>

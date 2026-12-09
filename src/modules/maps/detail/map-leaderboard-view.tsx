@@ -15,11 +15,6 @@ export function MapLeaderboardView<TLocation>({
    leaderboard,
    leaderboardScores,
    search,
-   currentPage,
-   currentSearch,
-   highlight,
-   rankRequest,
-   defaultTab,
    buildLocation,
    parseSearch
 }: MapLeaderboardViewProps<TLocation>) {
@@ -27,60 +22,43 @@ export function MapLeaderboardView<TLocation>({
    const userPermissions = user?.permissions ?? 0;
    const activeGameMode = getGameModeFromRawDifficulty(leaderboard.rawDifficulty);
    const hasMultipleGameModes = new Set(mapInfo.leaderboards.map((lb) => getGameModeFromRawDifficulty(lb.rawDifficulty))).size > 1;
-
-   const hasRankRequest = rankRequest != null;
-   const activeTab = defaultTab === 'rank-request' && hasRankRequest ? 'rank-request' : defaultTab === 'insights' ? 'insights' : 'leaderboard';
+   const rankRequest = mapInfo.rankRequest;
+   const activeTab = search.tab === 'rank-request' && rankRequest != null ? 'rank-request' : search.tab === 'insights' ? 'insights' : 'leaderboard';
    const canCreateRequest = Permissions.checkPermissionNumber(userPermissions, Permissions.security.RT | Permissions.security.RTR);
-   const canQualify = Permissions.checkPermissionNumber(userPermissions, Permissions.security.NAT);
-   const canDeny = Permissions.checkPermissionNumber(userPermissions, Permissions.security.NAT);
-   const canReplace = Permissions.checkPermissionNumber(userPermissions, Permissions.security.NAT);
+   const canModerate = Permissions.checkPermissionNumber(userPermissions, Permissions.security.NAT);
    const canApprove = Permissions.checkPermissionNumber(userPermissions, Permissions.security.ADMIN);
-   const canAdmin =
-      Permissions.checkPermissionNumber(userPermissions, Permissions.security.ADMIN) ||
-      Permissions.checkPermissionNumber(userPermissions, Permissions.security.PANDA);
-   const isRanked = isLeaderboardRanked(leaderboard);
-
-   const renderHeaderActions = (tab: typeof activeTab) => (
-      <MapHeaderActions
-         mapInfo={mapInfo}
-         leaderboardId={leaderboard.id}
-         isRanked={isRanked}
-         hasRankRequest={hasRankRequest}
-         requestId={rankRequest?.id}
-         canCreateRequest={canCreateRequest}
-         canQualify={canQualify}
-         canDeny={canDeny}
-         canReplace={canReplace}
-         canApprove={canApprove}
-         canAdmin={canAdmin}
-         activeTab={tab}
-      />
-   );
+   const canAdmin = Permissions.checkPermissionNumber(userPermissions, Permissions.security.ADMIN | Permissions.security.PANDA);
 
    return (
       <div className="flex flex-col gap-3">
          <MapLeaderboardHero mapInfo={mapInfo} leaderboard={leaderboard} linkSearchParams={search} />
 
-         <div className="flex flex-col gap-3">
-            <MapLeaderboardContent
-               mapInfo={mapInfo}
-               routeName={routeName}
-               leaderboard={leaderboard}
-               leaderboardScores={leaderboardScores}
-               search={search}
-               currentPage={currentPage}
-               currentSearch={currentSearch}
-               highlight={highlight}
-               rankRequest={rankRequest}
-               activeTab={activeTab}
-               activeGameMode={activeGameMode}
-               hasMultipleGameModes={hasMultipleGameModes}
-               userPermissions={userPermissions}
-               renderHeaderActions={renderHeaderActions}
-               buildLocation={buildLocation}
-               parseSearch={parseSearch}
-            />
-         </div>
+         <MapLeaderboardContent
+            mapInfo={mapInfo}
+            routeName={routeName}
+            leaderboard={leaderboard}
+            leaderboardScores={leaderboardScores}
+            search={search}
+            activeTab={activeTab}
+            activeGameMode={activeGameMode}
+            hasMultipleGameModes={hasMultipleGameModes}
+            userPermissions={userPermissions}
+            headerActions={
+               <MapHeaderActions
+                  mapInfo={mapInfo}
+                  leaderboardId={leaderboard.id}
+                  isRanked={isLeaderboardRanked(leaderboard)}
+                  requestId={rankRequest?.id}
+                  canCreateRequest={canCreateRequest}
+                  canModerate={canModerate}
+                  canApprove={canApprove}
+                  canAdmin={canAdmin}
+                  activeTab={activeTab}
+               />
+            }
+            buildLocation={buildLocation}
+            parseSearch={parseSearch}
+         />
       </div>
    );
 }

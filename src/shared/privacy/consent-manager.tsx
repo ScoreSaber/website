@@ -1,6 +1,6 @@
 'use client';
 
-import { type ReactNode, useMemo } from 'react';
+import { useMemo } from 'react';
 
 import { ConsentBanner, ConsentDialog, ConsentProvider, ConsentTheme, type Theme } from '@c15t/react';
 import { local } from '@c15t/react/modes';
@@ -83,20 +83,7 @@ const consentComponents = {
    }
 };
 
-function ConsentDescription({ description, privacyPolicy, cookiePolicy }: { description: string; privacyPolicy: string; cookiePolicy: string }) {
-   return (
-      <>
-         {description}
-         <span>
-            <privacyRoute.Link>{privacyPolicy}</privacyRoute.Link>
-            <span aria-hidden="true">·</span>
-            <cookiesPolicyRoute.Link>{cookiePolicy}</cookiesPolicyRoute.Link>
-         </span>
-      </>
-   );
-}
-
-export function ConsentManager({ children }: { children?: ReactNode }) {
+export function ConsentManager() {
    const locale = useLocale();
    const t = useTranslations('legal.consent');
    const tc = useTranslations('common');
@@ -171,7 +158,6 @@ export function ConsentManager({ children }: { children?: ReactNode }) {
          }}
       >
          <ConsentTheme theme={consentTheme} colorScheme="system" />
-         {children}
          <ConsentBanner.Root
             className="3xl:left-68! z-[1700] mb-3 px-3! pt-3! pb-(--content-offset-bottom)! [--consent-banner-max-width:min(40rem,calc(100vw_-_5rem))] sm:left-8! sm:mb-0 sm:p-4! md:left-12! lg:left-61! lg:pb-4!"
             uiSource="site-banner"
@@ -214,5 +200,18 @@ export function ConsentManager({ children }: { children?: ReactNode }) {
             </ConsentDialog.Card>
          </ConsentDialog.Root>
       </ConsentProvider>
+   );
+}
+
+function ConsentDescription({ description, privacyPolicy, cookiePolicy }: { description: string; privacyPolicy: string; cookiePolicy: string }) {
+   return (
+      <>
+         {description}
+         <span>
+            <privacyRoute.Link>{privacyPolicy}</privacyRoute.Link>
+            <span aria-hidden="true">·</span>
+            <cookiesPolicyRoute.Link>{cookiePolicy}</cookiesPolicyRoute.Link>
+         </span>
+      </>
    );
 }

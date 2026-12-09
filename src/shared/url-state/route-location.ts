@@ -42,10 +42,6 @@ export function navigateToRoute<const TLocation>(router: RegisteredRouter, locat
    return router.navigate({ ...location, ...options });
 }
 
-export function preloadRouteLocation<const TLocation>(router: RegisteredRouter, location: RouteLocation<TLocation>) {
-   return router.preloadRoute(location);
-}
-
 export function isRouterClick(event: MouseEvent<HTMLAnchorElement>) {
    const target = event.currentTarget.getAttribute('target');
    return (

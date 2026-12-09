@@ -6,7 +6,7 @@ import { getClientRequestHeaders } from '@/shared/api/client-request.server';
 import { api } from '@/shared/api/server-api';
 import { actionApiData, actionResultVoid, actionSuccess, type ActionResult } from '@/shared/result/action';
 
-export type PasskeyLoginActionValue = { status: 'authenticated'; playerId: string } | { status: 'support-required' };
+type PasskeyLoginActionValue = { status: 'authenticated'; playerId: string } | { status: 'support-required' };
 
 const getPasskeyLoginOptionsFn = createServerFn({ method: 'POST' }).handler(() =>
    actionApiData(api.auth.passkeyControllerStartAuthentication({ cache: 'no-store', headers: getClientRequestHeaders() }))

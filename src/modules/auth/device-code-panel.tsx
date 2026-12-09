@@ -16,7 +16,7 @@ import { CopyButton } from '@/shared/components/copy-button';
 import { cn } from '@/shared/format/helpers';
 import { unwrapAction } from '@/shared/result/action';
 
-type DeviceLoginCode = { code: string; expiresAt: string };
+type DeviceSessionState = { status: 'loading' } | { status: 'error'; message: string } | { status: 'ready'; code: string; expiresAt: string };
 
 export function DeviceCodePanel({
    autoStart,
@@ -29,36 +29,37 @@ export function DeviceCodePanel({
 }) {
    const t = useTranslations();
    const didAutoStart = useRef(false);
-   const [device, setDevice] = useState<DeviceLoginCode | null>(null);
-   const [startPending, setStartPending] = useState(false);
-   const [startError, setStartError] = useState<string | null>(null);
-   const expirySeconds = useCountdownSeconds(device?.expiresAt);
+   const [session, setSession] = useState<DeviceSessionState>({ status: 'loading' });
+   const activeCode = session.status === 'ready' ? session.code : null;
+   const expirySeconds = useCountdownSeconds(session.status === 'ready' ? session.expiresAt : undefined);
 
    const statusQuery = useQuery({
-      queryKey: ['device-login-status', device?.code],
+      queryKey: ['device-login-status', activeCode],
       queryFn: async () => unwrapAction(await getDeviceLoginStatus()),
-      enabled: device !== null && expirySeconds > 0,
+      enabled: activeCode !== null && expirySeconds > 0,
       refetchInterval: (query) => (query.state.data?.status === 'claimed' || query.state.data?.status === 'expired' ? false : 2000)
    });
 
-   const claimed = statusQuery.data?.status === 'claimed';
-   const expired = !claimed && device !== null && (statusQuery.data?.status === 'expired' || expirySeconds <= 0);
-
    const requestCode = useCallback(async () => {
-      setStartPending(true);
-      setStartError(null);
+      setSession({ status: 'loading' });
 
-      const result = await Result.tryPromise(async () => unwrapAction(await startDeviceLogin()));
+      const result = await Result.tryPromise(() => startDeviceLogin());
 
-      if (Result.isOk(result)) {
-         setDevice(result.value);
-      } else {
+      if (Result.isError(result)) {
          const error = result.error instanceof Error ? result.error : new Error(t('settings.security.deviceCodeFailed'));
-         setStartError(error.message);
+         setSession({ status: 'error', message: error.message });
          onStartErrorAction?.(error);
+         return;
       }
 
-      setStartPending(false);
+      if (!result.value.ok) {
+         const message = result.value.error || t('settings.security.deviceCodeFailed');
+         setSession({ status: 'error', message });
+         onStartErrorAction?.(new Error(message));
+         return;
+      }
+
+      setSession({ status: 'ready', ...result.value.value });
    }, [onStartErrorAction, t]);
 
    useEffect(() => {
@@ -68,7 +69,7 @@ export function DeviceCodePanel({
       void requestCode();
    }, [autoStart, requestCode]);
 
-   if (startPending || (!device && !startError)) {
+   if (session.status === 'loading') {
       return (
          <div className={cn('flex min-h-40 flex-col items-center justify-center gap-3 py-4 text-center', className)}>
             <Loader2 className="text-muted-foreground size-6 animate-spin" aria-hidden />
@@ -77,13 +78,13 @@ export function DeviceCodePanel({
       );
    }
 
-   if (startError) {
+   if (session.status === 'error') {
       return (
          <div className={cn('flex flex-col gap-4 py-4', className)}>
             <Alert variant="destructive">
                <TriangleAlert aria-hidden />
                <AlertTitle>{t('settings.security.deviceCodeFailed')}</AlertTitle>
-               <AlertDescription>{startError}</AlertDescription>
+               <AlertDescription>{session.message}</AlertDescription>
             </Alert>
             <Button type="button" onClick={() => void requestCode()} className="w-fit cursor-pointer">
                <RefreshCw data-icon="inline-start" />
@@ -93,7 +94,7 @@ export function DeviceCodePanel({
       );
    }
 
-   if (claimed) {
+   if (statusQuery.data?.status === 'claimed') {
       return (
          <div className={cn('py-4', className)}>
             <Alert>
@@ -105,7 +106,7 @@ export function DeviceCodePanel({
       );
    }
 
-   if (expired) {
+   if (statusQuery.data?.status === 'expired' || expirySeconds <= 0) {
       return (
          <div className={cn('flex flex-col items-center gap-4 py-4 text-center', className)}>
             <p className="text-muted-foreground text-sm">{t('settings.security.deviceCodeExpired')}</p>
@@ -117,18 +118,15 @@ export function DeviceCodePanel({
       );
    }
 
-   const activeDevice = device;
-   if (!activeDevice) return null;
-
    return (
       <div className={cn('flex flex-col items-center gap-4 py-4 text-center', className)}>
          <div className="border-border/70 bg-muted/20 flex w-full flex-col items-center gap-4 rounded-lg border p-4">
             <span className="sr-only" aria-live="polite">
-               {activeDevice.code}
+               {session.code}
             </span>
             <div className="flex flex-wrap justify-center gap-x-3 gap-y-2" aria-hidden="true">
-               {formatDeviceCode(activeDevice.code).map((chunk) => (
-                  <span key={chunk} className="font-mono text-4xl leading-none font-bold tracking-[0.12em] sm:text-5xl">
+               {formatDeviceCode(session.code).map((chunk, index) => (
+                  <span key={`${index}-${chunk}`} className="font-mono text-4xl leading-none font-bold tracking-widest sm:text-5xl">
                      {chunk}
                   </span>
                ))}
@@ -137,7 +135,7 @@ export function DeviceCodePanel({
                <span className="text-muted-foreground text-xs tabular-nums">
                   {t('settings.security.deviceCodeExpiresIn', { seconds: expirySeconds })}
                </span>
-               <CopyButton value={activeDevice.code} copiedDurationMs={1600}>
+               <CopyButton value={session.code} copiedDurationMs={1600}>
                   {({ buttonProps, icon, copied }) => (
                      <Button {...buttonProps} variant="outline" size="sm" className="cursor-pointer">
                         {icon}

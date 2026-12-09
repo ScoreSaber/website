@@ -21,11 +21,14 @@ export function SupporterGateActions({ size = 'default', align = 'center' }: Sup
 
    return (
       <div className={cn('flex flex-col gap-2', align === 'center' ? 'items-center text-center' : 'items-start text-left')}>
-         <Button asChild size={size} className={cn('cursor-pointer', align === 'start' && 'w-fit')}>
-            <a href="https://patreon.com/scoresaber/membership" target="_blank" rel="noreferrer">
-               <ExternalLink data-icon="inline-start" />
-               {t('supporterGate.supportUs')}
-            </a>
+         <Button
+            render={<a href="https://patreon.com/scoresaber/membership" target="_blank" rel="noreferrer" />}
+            nativeButton={false}
+            size={size}
+            className={cn('cursor-pointer', align === 'start' && 'w-fit')}
+         >
+            <ExternalLink data-icon="inline-start" />
+            {t('supporterGate.supportUs')}
          </Button>
          <p className={cn('text-muted-foreground text-xs leading-snug text-pretty', align === 'center' ? 'text-center' : 'text-left')}>
             {t('supporterGate.connectSupporterText')}{' '}

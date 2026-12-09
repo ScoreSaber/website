@@ -193,7 +193,7 @@ export function ScoreAccuracyDistributionChart({ distribution }: { distribution:
                datasets: [
                   {
                      type: barDatasetType,
-                     label: t('score.leftCount'),
+                     label: leftCountLabel,
                      data: leftPercent,
                      yAxisID: 'percent',
                      backgroundColor: `rgba(${LEFT_COLOR}, 0.85)`,
@@ -203,7 +203,7 @@ export function ScoreAccuracyDistributionChart({ distribution }: { distribution:
                   },
                   {
                      type: barDatasetType,
-                     label: t('score.rightCount'),
+                     label: rightCountLabel,
                      data: rightPercent,
                      yAxisID: 'percent',
                      backgroundColor: `rgba(${RIGHT_COLOR}, 0.85)`,
@@ -239,7 +239,7 @@ export function ScoreAccuracyDistributionChart({ distribution }: { distribution:
                   },
                   {
                      type: lineDatasetType,
-                     label: t('score.timing'),
+                     label: timingLabel,
                      data: timingPlot,
                      yAxisID: 'td',
                      borderColor: 'rgba(235, 235, 235, 0.8)',

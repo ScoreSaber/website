@@ -18,3 +18,15 @@ export function mergeMessages(base: Messages, override: Messages): Messages {
    }
    return merged;
 }
+
+export function flattenMessages(messages: Messages, prefix = '', result = new Map<string, string>()): Map<string, string> {
+   for (const [key, value] of Object.entries(messages)) {
+      const path = prefix ? `${prefix}.${key}` : key;
+      if (typeof value === 'string') {
+         result.set(path, value);
+      } else {
+         flattenMessages(value, path, result);
+      }
+   }
+   return result;
+}

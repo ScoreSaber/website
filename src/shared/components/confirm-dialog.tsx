@@ -68,29 +68,14 @@ export function ConfirmDialog({
       setConfirmationValue('');
    }, [open, confirmationText]);
 
-   function handleConfirm() {
-      if (confirmDisabled) {
-         return;
-      }
-
-      onConfirmAction();
-   }
-
    return (
       <Dialog open={open} onOpenChange={onOpenChangeAction}>
-         <DialogContent
-            className="h-dvh max-h-dvh max-w-none overflow-hidden rounded-none border-0 p-0 sm:h-auto sm:max-h-[calc(100dvh-2rem)] sm:max-w-lg sm:rounded-lg sm:border"
-            onOpenAutoFocus={(event) => {
-               if (!needsConfirmationText) return;
-               event.preventDefault();
-               confirmationInputRef.current?.focus();
-            }}
-         >
+         <DialogContent size="flush" initialFocus={needsConfirmationText ? confirmationInputRef : undefined}>
             <form
                className="flex h-full min-h-0 flex-col sm:max-h-[calc(100dvh-2rem)]"
                onSubmit={(event) => {
                   event.preventDefault();
-                  handleConfirm();
+                  if (!confirmDisabled) onConfirmAction();
                }}
             >
                <div className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto p-6">
@@ -132,7 +117,7 @@ export function ConfirmDialog({
                      </div>
                   )}
                </div>
-               <DialogFooter className="bg-background border-t p-4 sm:p-6">
+               <DialogFooter inset>
                   <Button type="button" variant="secondary" onClick={() => onOpenChangeAction(false)}>
                      {t('common.cancel')}
                   </Button>

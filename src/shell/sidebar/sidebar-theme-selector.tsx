@@ -16,10 +16,10 @@ export function SidebarThemeSelector() {
    return (
       <div className="flex flex-col gap-1.5">
          <p className="text-foreground text-xs font-medium">{tSidebar('appearance')}</p>
-         <Tabs value={theme ?? 'system'} onValueChange={setTheme} className="gap-0">
+         <Tabs value={theme ?? 'system'} onValueChange={setTheme}>
             <TabsList variant="compact-pill">
                {themeOptions.map((option) => (
-                  <TabsTrigger key={option} value={option} className="px-0">
+                  <TabsTrigger key={option} value={option}>
                      {tSidebar(option)}
                   </TabsTrigger>
                ))}

@@ -12,7 +12,7 @@ export function RankedBatchSection({ video }: { video: HomeRankedBatchVideo | nu
    const watchHref = video?.href ?? `https://youtube.com/${HOME_NEWS_YOUTUBE_HANDLE}`;
 
    return (
-      <Card variant="settings" className="gap-0 overflow-hidden border-white/20 py-0 md:flex-row">
+      <Card variant="settings" size="flush" className="overflow-hidden md:flex-row">
          <a
             href={watchHref}
             target="_blank"
@@ -20,7 +20,7 @@ export function RankedBatchSection({ video }: { video: HomeRankedBatchVideo | nu
             aria-label={t('rankedBatch.watchAction')}
             className="relative aspect-video shrink-0 overflow-hidden md:aspect-auto md:min-h-44 md:w-[22rem] lg:w-[24rem]"
          >
-            {video?.imageUrl && <div className="absolute inset-0 bg-cover bg-center" style={{ backgroundImage: `url('${video.imageUrl}')` }} />}
+            {video?.imageUrl && <img src={video.imageUrl} alt="" className="absolute inset-0 size-full object-cover object-center" />}
             <div className="bg-background/55 absolute inset-0" />
             <div className="absolute inset-0 flex items-center justify-center">
                <div className="bg-primary text-primary-foreground shadow-primary/30 flex size-14 items-center justify-center rounded-full shadow-lg">
@@ -30,18 +30,21 @@ export function RankedBatchSection({ video }: { video: HomeRankedBatchVideo | nu
          </a>
 
          <div className="flex flex-1 flex-col justify-center gap-3 p-5 sm:p-7">
-            <div className="text-muted-foreground text-xs font-semibold tracking-[0.14em] uppercase">{t('rankedBatch.eyebrow')}</div>
+            <div className="text-muted-foreground text-xs font-semibold tracking-widest uppercase">{t('rankedBatch.eyebrow')}</div>
             <div className="flex flex-col gap-2">
                <h2 className="text-xl font-bold">{video?.title ?? t('rankedBatch.title')}</h2>
                <p className="text-muted-foreground max-w-2xl text-sm leading-relaxed">{t('rankedBatch.description')}</p>
             </div>
             {video?.reweightsHref && (
                <div className="flex flex-col gap-2 pt-1 sm:flex-row sm:flex-wrap">
-                  <Button asChild size="sm" className="cursor-pointer">
-                     <a href={video.reweightsHref} target="_blank" rel="noreferrer">
-                        {t('rankedBatch.reweightsAction')}
-                        <ExternalLink data-icon />
-                     </a>
+                  <Button
+                     size="sm"
+                     nativeButton={false}
+                     className="cursor-pointer"
+                     render={<a href={video.reweightsHref} target="_blank" rel="noreferrer" />}
+                  >
+                     {t('rankedBatch.reweightsAction')}
+                     <ExternalLink data-icon />
                   </Button>
                </div>
             )}

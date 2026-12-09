@@ -58,9 +58,7 @@ const getRankRequestsPageData = createServerFn({ method: 'GET' })
 
       if (!result.ok) return { result, searchParams, bgCover: null };
 
-      const requests = searchParams.hideDownvoted
-         ? result.data.data.filter((r) => r.totalRtVotes.downvotes === 0 && r.totalQatVotes.downvotes === 0)
-         : result.data.data;
+      const requests = filterRankRequests(result.data.data, searchParams.hideDownvoted);
       const requestsWithCovers = requests.filter((r) => r.map.coverUrl);
       const bgCover = requestsWithCovers.length > 0 ? requestsWithCovers[Math.floor(Math.random() * requestsWithCovers.length)].map.coverUrl : null;
 
@@ -88,9 +86,7 @@ function RankRequestsRoute() {
    if (!result.ok) return <PageError status={result.status} />;
 
    const response = result.data;
-   const requests = searchParams.hideDownvoted
-      ? response.data.filter((r) => r.totalRtVotes.downvotes === 0 && r.totalQatVotes.downvotes === 0)
-      : response.data;
+   const requests = filterRankRequests(response.data, searchParams.hideDownvoted);
    const meta = response.metadata;
    const isFirstPage = searchParams.page === 1;
    const topRequests = isFirstPage ? requests.slice(0, QUEUE_TOP_COUNT) : [];
@@ -164,13 +160,16 @@ function RankRequestsRoute() {
    );
 }
 
-function buildRankRequestsLocation(search?: RankRequestsSearchParams) {
-   return linkOptions({ to: '/ranking/requests', search: normalizeRankRequestsLocationSearch(search) });
+function filterRankRequests<T extends { totalRtVotes: { downvotes: number }; totalQatVotes: { downvotes: number } }>(
+   requests: T[],
+   hideDownvoted?: boolean
+) {
+   return hideDownvoted ? requests.filter((r) => r.totalRtVotes.downvotes === 0 && r.totalQatVotes.downvotes === 0) : requests;
 }
 
-function normalizeRankRequestsLocationSearch(search?: RankRequestsSearchParams) {
+function buildRankRequestsLocation(search?: RankRequestsSearchParams) {
    const { page = 1, ...rest } = search ?? {};
-   return { page, ...rest };
+   return linkOptions({ to: '/ranking/requests', search: { page, ...rest } });
 }
 
 function parseRankRequestsSearch(search: SearchParamsRecord) {

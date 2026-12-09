@@ -23,30 +23,29 @@ interface MapRankRequestDetailsProps {
 }
 
 type CommentGroup = 'RT' | 'QAT';
+type GroupedComment = RankRequest['difficulties'][number]['rtComments'][number] & { group: CommentGroup };
 
 export function MapRankRequestDetails({ leaderboardId, rankRequest, userPermissions }: MapRankRequestDetailsProps) {
    const t = useTranslations();
    const activeDifficulty = getRankRequestDifficulty(rankRequest, leaderboardId);
    const canModifyRequest = isActiveRankRequest(rankRequest);
 
-   const canRtVote = canModifyRequest && Permissions.checkPermissionNumber(userPermissions, Permissions.security.RT | Permissions.security.RTR);
-   const canQatVote = canModifyRequest && Permissions.checkPermissionNumber(userPermissions, Permissions.security.QAT);
-   const canRtComment = canModifyRequest && Permissions.checkPermissionNumber(userPermissions, Permissions.security.RT | Permissions.security.RTR);
-   const canQatComment = canModifyRequest && Permissions.checkPermissionNumber(userPermissions, Permissions.security.QAT);
+   const canRt = canModifyRequest && Permissions.checkPermissionNumber(userPermissions, Permissions.security.RT | Permissions.security.RTR);
+   const canQat = canModifyRequest && Permissions.checkPermissionNumber(userPermissions, Permissions.security.QAT);
 
    const hasDescription = !!rankRequest.description;
    const hasDiffNotes = !!activeDifficulty?.description && activeDifficulty.description !== rankRequest.description;
-   const hasCommentForm = canRtComment || canQatComment;
    const commentGroups: CommentGroup[] = [];
-   if (canRtComment) commentGroups.push('RT');
-   if (canQatComment) commentGroups.push('QAT');
+   if (canRt) commentGroups.push('RT');
+   if (canQat) commentGroups.push('QAT');
+   const hasCommentForm = commentGroups.length > 0;
    const hasReplacementTrail = !!rankRequest.replacedBy || !!rankRequest.replacedFrom;
    const hasPreVoteContent = hasReplacementTrail || hasDescription || hasDiffNotes;
 
-   const allComments = activeDifficulty
+   const allComments: GroupedComment[] = activeDifficulty
       ? [
-           ...activeDifficulty.rtComments.map((comment) => withCommentGroup(comment, 'RT')),
-           ...activeDifficulty.qatComments.map((comment) => withCommentGroup(comment, 'QAT'))
+           ...activeDifficulty.rtComments.map((comment): GroupedComment => ({ ...comment, group: 'RT' })),
+           ...activeDifficulty.qatComments.map((comment): GroupedComment => ({ ...comment, group: 'QAT' }))
         ].sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime())
       : [];
    const hasNoCommentsOrNotesMessage = allComments.length === 0 && !hasCommentForm && !hasDescription && !hasDiffNotes;
@@ -104,20 +103,14 @@ export function MapRankRequestDetails({ leaderboardId, rankRequest, userPermissi
 
          {/* votes */}
          <div className="flex items-center gap-4 pt-1 pb-3">
-            <VoteSection
-               label={t('rankRequest.rt')}
-               votes={activeDifficulty.rtVotes}
-               difficultyId={activeDifficulty.id}
-               group="RT"
-               canVote={canRtVote}
-            />
+            <VoteSection label={t('rankRequest.rt')} votes={activeDifficulty.rtVotes} difficultyId={activeDifficulty.id} group="RT" canVote={canRt} />
             <Separator orientation="vertical" variant="gradient" size="toolbar" className="h-4" />
             <VoteSection
                label={t('rankRequest.qat')}
                votes={activeDifficulty.qatVotes}
                difficultyId={activeDifficulty.id}
                group="QAT"
-               canVote={canQatVote}
+               canVote={canQat}
             />
          </div>
 
@@ -147,10 +140,6 @@ export function MapRankRequestDetails({ leaderboardId, rankRequest, userPermissi
          )}
       </div>
    );
-}
-
-function withCommentGroup<T extends object, TGroup extends CommentGroup>(comment: T, group: TGroup): T & { group: TGroup } {
-   return { ...comment, group };
 }
 
 function ReplacementLinkNotice({ label, requestId, mapName }: { label: string; requestId: number; mapName: string }) {

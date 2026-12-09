@@ -35,7 +35,7 @@ export function CopyableCodePill({
       <span
          className={cn(
             'text-muted-foreground inline-flex min-w-0 shrink-0 items-center rounded border font-medium transition-colors',
-            size === 'xs' ? 'gap-1 px-1.5 py-0.5 text-[10px] leading-none' : 'gap-1.5 px-2 py-1 text-xs leading-none',
+            size === 'xs' ? 'gap-1 px-1.5 py-0.5 text-3xs leading-none' : 'gap-1.5 px-2 py-1 text-xs leading-none',
             className
          )}
       >

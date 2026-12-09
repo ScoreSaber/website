@@ -141,7 +141,7 @@ function PlayerIdentity({ label, id, name, avatar, avatarVersion, country }: Adm
             <CountryImage country={country} size={16} className="shrink-0" />
             <span className="truncate">{name}</span>
          </span>
-         <span className="text-muted-foreground max-w-full truncate font-mono text-[10px]">{id}</span>
+         <span className="text-muted-foreground text-3xs max-w-full truncate font-mono">{id}</span>
       </div>
    );
 }

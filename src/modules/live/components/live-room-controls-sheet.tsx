@@ -1,5 +1,7 @@
 'use client';
 
+import { useMemo } from 'react';
+
 import { Ban, Bot, Loader2, MessageSquare, PanelRightOpen, Play, RotateCcw, Square, Trash2 } from 'lucide-react';
 import { useTranslations } from 'use-intl';
 
@@ -27,11 +29,7 @@ export function LiveRoomControlsSheet({
    forceStart,
    promptTarget,
    promptMessage,
-   songPending,
-   startPending,
-   stopPending,
-   promptPending,
-   bottifyAllPending,
+   pendingAction,
    onOpenChangeAction,
    onCountdownSecondsChangeAction,
    onForceStartChangeAction,
@@ -56,11 +54,7 @@ export function LiveRoomControlsSheet({
    forceStart: boolean;
    promptTarget: string;
    promptMessage: string;
-   songPending: boolean;
-   startPending: boolean;
-   stopPending: boolean;
-   promptPending: boolean;
-   bottifyAllPending: boolean;
+   pendingAction: string | null;
    onOpenChangeAction: (open: boolean) => void;
    onCountdownSecondsChangeAction: (value: string) => void;
    onForceStartChangeAction: (checked: boolean) => void;
@@ -76,16 +70,21 @@ export function LiveRoomControlsSheet({
    onOpenDeleteDialogAction: () => void;
 }) {
    const t = useTranslations('live');
+   const promptTargetItems = useMemo(
+      () => [
+         { value: 'all', label: t('allRoomPlayers') },
+         ...roomPlayers.map((player) => ({ value: player.playerId, label: player.player?.name ?? t('unknownPlayer') }))
+      ],
+      [roomPlayers, t]
+   );
 
    return (
       <Sheet open={open} onOpenChange={onOpenChangeAction}>
-         <SheetTrigger asChild>
-            <Button type="button" variant="secondary" size="icon-sm" className="self-center" title={t('roomMenu')}>
-               <PanelRightOpen data-icon />
-               <span className="sr-only">{t('roomMenu')}</span>
-            </Button>
+         <SheetTrigger render={<Button type="button" variant="secondary" size="icon-sm" className="self-center" title={t('roomMenu')} />}>
+            <PanelRightOpen data-icon />
+            <span className="sr-only">{t('roomMenu')}</span>
          </SheetTrigger>
-         <SheetContent side="right" overlayClassName="bg-transparent" className="w-[min(100vw,24rem)] overflow-hidden sm:max-w-sm">
+         <SheetContent side="right" overlay="transparent" className="w-[min(100vw,24rem)] overflow-hidden sm:max-w-sm">
             <SheetHeader>
                <SheetTitle>{t('roomMenu')}</SheetTitle>
             </SheetHeader>
@@ -94,7 +93,7 @@ export function LiveRoomControlsSheet({
                   <div className="flex items-center justify-between gap-3">
                      <h2 className="text-xl font-semibold tracking-tight">{t('selectedSong')}</h2>
                      <Button type="button" size="sm" onClick={onOpenSongDialogAction} disabled={pending}>
-                        {songPending ? <Loader2 data-icon="inline-start" className="animate-spin" /> : null}
+                        {pendingAction === 'song' ? <Loader2 data-icon="inline-start" className="animate-spin" /> : null}
                         {t('changeSong')}
                      </Button>
                   </div>
@@ -111,7 +110,7 @@ export function LiveRoomControlsSheet({
 
                   <div className="flex flex-col gap-3">
                      <div className="grid gap-2">
-                        <Label htmlFor="live-room-countdown" className="text-muted-foreground text-xs">
+                        <Label htmlFor="live-room-countdown" variant="caption">
                            {t('countdownSeconds')}
                         </Label>
                         <div className="grid grid-cols-[5rem_minmax(0,1fr)] gap-2">
@@ -122,11 +121,11 @@ export function LiveRoomControlsSheet({
                               max={120}
                               step={1}
                               value={countdownSeconds}
-                              className="h-8 px-2 text-center tabular-nums"
+                              className="h-8 text-center"
                               onChange={(event) => onCountdownSecondsChangeAction(event.target.value)}
                               disabled={pending || forceStart}
                            />
-                           <Label className="hover:bg-muted/50 flex h-8 min-w-0 items-center gap-2 rounded-md border px-2 text-sm has-disabled:cursor-not-allowed has-disabled:opacity-50">
+                           <Label variant="option" className="h-8 min-w-0">
                               <Checkbox
                                  checked={forceStart}
                                  onCheckedChange={(value) => onForceStartChangeAction(value === true)}
@@ -145,7 +144,7 @@ export function LiveRoomControlsSheet({
                            onClick={onRequestStartMapAction}
                            disabled={pending}
                         >
-                           {startPending ? (
+                           {pendingAction === 'start' ? (
                               <Loader2 data-icon="inline-start" className="animate-spin" />
                            ) : (
                               <Play data-icon="inline-start" className="fill-current" />
@@ -160,7 +159,7 @@ export function LiveRoomControlsSheet({
                            onClick={onStopMapAction}
                            disabled={pending}
                         >
-                           {stopPending ? (
+                           {pendingAction === 'stop' ? (
                               <Loader2 data-icon="inline-start" className="animate-spin" />
                            ) : (
                               <Square data-icon="inline-start" className="fill-current" />
@@ -176,7 +175,14 @@ export function LiveRoomControlsSheet({
                            <Label htmlFor="live-room-prompt-target" className="sr-only">
                               {t('promptTarget')}
                            </Label>
-                           <Select value={promptTarget} onValueChange={onPromptTargetChangeAction} disabled={pending || roomPlayers.length === 0}>
+                           <Select
+                              value={promptTarget}
+                              onValueChange={(value) => {
+                                 if (value) onPromptTargetChangeAction(value);
+                              }}
+                              items={promptTargetItems}
+                              disabled={pending || roomPlayers.length === 0}
+                           >
                               <SelectTrigger id="live-room-prompt-target" className="h-8">
                                  <SelectValue />
                               </SelectTrigger>
@@ -200,7 +206,7 @@ export function LiveRoomControlsSheet({
                            onClick={onSendPromptAction}
                            disabled={pending}
                         >
-                           {promptPending ? (
+                           {pendingAction === 'prompt' ? (
                               <Loader2 data-icon="inline-start" className="animate-spin" />
                            ) : (
                               <MessageSquare data-icon="inline-start" />
@@ -216,7 +222,8 @@ export function LiveRoomControlsSheet({
                         <Textarea
                            id="live-room-prompt-message"
                            value={promptMessage}
-                           className="min-h-12 text-sm"
+                           className="min-h-12"
+                           size="sm"
                            rows={2}
                            onChange={(event) => onPromptMessageChangeAction(event.target.value)}
                            placeholder={t('promptPlaceholder')}
@@ -237,7 +244,11 @@ export function LiveRoomControlsSheet({
                               onClick={onOpenBottifyAllAction}
                               disabled={pending || bottifiablePlayerCount === 0}
                            >
-                              {bottifyAllPending ? <Loader2 data-icon="inline-start" className="animate-spin" /> : <Bot data-icon="inline-start" />}
+                              {pendingAction === 'bottify-all' ? (
+                                 <Loader2 data-icon="inline-start" className="animate-spin" />
+                              ) : (
+                                 <Bot data-icon="inline-start" />
+                              )}
                               {t('bottifyAllPlayers')}
                            </Button>
                         </>

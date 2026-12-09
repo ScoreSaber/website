@@ -1,7 +1,6 @@
 'use client';
 
-import { LiveNav } from '@/modules/live/live-nav';
-import type { LiveTab } from '@/modules/live/live-tabs';
+import { LiveNav, type LiveTab } from '@/modules/live/live-nav';
 
 export function LiveShell({
    tournamentId,

@@ -6,6 +6,6 @@ export const Route = createFileRoute('/(legacy)/leaderboards')({
    validateSearch: (search) => legacyLeaderboardsQuery.parse(search),
    loaderDeps: ({ search }) => search,
    loader: ({ deps }) => {
-      throw redirect({ to: '/maps', search: { ...deps, page: deps.page && deps.page > 1 ? deps.page : undefined }, statusCode: 308 });
+      throw redirect({ to: '/maps', search: deps, statusCode: 308 });
    }
 });

@@ -18,17 +18,19 @@ export function SlicedProfileLink({ player }: { player: { id: string; vanity: st
 
    if (!year) return null;
 
+   const link = (
+      <Link
+         to="/sliced/$playerId/{-$year}"
+         params={{ playerId: player.vanity ?? player.id, year }}
+         className="font-pixel bg-primary text-primary-foreground focus-visible:outline-primary shrink-0 px-1.5 py-1 text-xs leading-none tracking-wide whitespace-nowrap uppercase focus-visible:outline-2 focus-visible:outline-offset-2"
+      >
+         {t('profileLink', { year })}
+      </Link>
+   );
+
    return (
       <Tooltip>
-         <TooltipTrigger asChild>
-            <Link
-               to="/sliced/$playerId/{-$year}"
-               params={{ playerId: player.vanity ?? player.id, year }}
-               className="font-pixel bg-primary text-primary-foreground focus-visible:outline-primary shrink-0 px-1.5 py-1 text-xs leading-none tracking-wide whitespace-nowrap uppercase focus-visible:outline-2 focus-visible:outline-offset-2"
-            >
-               {t('profileLink', { year })}
-            </Link>
-         </TooltipTrigger>
+         <TooltipTrigger render={link} />
          <TooltipContent>{t('profileLinkTooltip', { name: player.name, year })}</TooltipContent>
       </Tooltip>
    );

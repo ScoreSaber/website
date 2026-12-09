@@ -1,6 +1,6 @@
 'use client';
 
-import { type ReactNode, type TouchEvent as ReactTouchEvent, useEffect, useRef, useState } from 'react';
+import { type CSSProperties, type ReactNode, type TouchEvent as ReactTouchEvent, useEffect, useRef, useState } from 'react';
 
 import { useQuery } from '@tanstack/react-query';
 import { Bomb, Clock, Loader2, Pause, Ruler, Scissors, Star, Target, Zap } from 'lucide-react';
@@ -21,6 +21,32 @@ import { cn, formatNumber, formatPP } from '@/shared/format/helpers';
 import { calculateCurvePP } from '@/shared/format/pp-curve';
 import { optionalApiData, queryApiData } from '@/shared/result/api';
 
+type ChartView = 'basic' | 'advanced' | 'distribution';
+
+interface ScoreStatsDetailProps {
+   scoreId: number;
+   fullCombo: boolean;
+   fcPPContext?: ScorePPContext;
+   onLoadedAction?: () => void;
+}
+
+const SWIPE_THRESHOLD = 40;
+const SWIPE_LOCK_THRESHOLD = 8;
+const CHART_VIEWS: ChartView[] = ['basic', 'advanced', 'distribution'];
+const DETAIL_STAT_CLASS = 'gap-1.5 px-2 py-0.5 text-2xs';
+const compactDecimalFormat = new Intl.NumberFormat('en-US', { maximumFractionDigits: 2 });
+
+const ScoreAccuracyChart = dynamic(() => import('./chart/score-accuracy-chart').then((mod) => mod.ScoreAccuracyChart), {
+   loading: () => <ChartSkeleton />
+});
+const ScoreAccuracyTimelineChart = dynamic(() => import('./chart/score-replay-analysis-charts').then((mod) => mod.ScoreAccuracyTimelineChart), {
+   loading: () => <ChartSkeleton />
+});
+const ScoreAccuracyDistributionChart = dynamic(
+   () => import('./chart/score-replay-analysis-charts').then((mod) => mod.ScoreAccuracyDistributionChart),
+   { loading: () => <ChartSkeleton /> }
+);
+
 export function ScoreStatsDetail({ scoreId, fullCombo, fcPPContext, onLoadedAction }: ScoreStatsDetailProps) {
    const t = useTranslations();
    const [chartView, setChartView] = useState<ChartView>('basic');
@@ -36,9 +62,7 @@ export function ScoreStatsDetail({ scoreId, fullCombo, fcPPContext, onLoadedActi
    });
 
    useEffect(() => {
-      if (stats) {
-         requestAnimationFrame(() => onLoadedAction?.());
-      }
+      if (stats) requestAnimationFrame(() => onLoadedAction?.());
    }, [stats]);
 
    useEffect(() => {
@@ -74,21 +98,20 @@ export function ScoreStatsDetail({ scoreId, fullCombo, fcPPContext, onLoadedActi
 
    if (isError || !stats) return null;
 
-   const accuracyContent = <ScoreAccuracyOverview stats={stats} fullCombo={fullCombo} fcPPContext={fcPPContext} />;
    const basicChart = stats.scoreGraph.length > 0 ? <ScoreAccuracyChart scoreGraph={stats.scoreGraph} endTime={stats.endTime} /> : null;
    const timelineChart = <ScoreAccuracyTimelineChart timeline={stats.accuracyTimeline} />;
    const distributionChart = <ScoreAccuracyDistributionChart distribution={stats.accuracyDistribution} />;
-   const desktopCharts = [chartPage('basic', basicChart), chartPage('advanced', timelineChart)].filter((chart) => chart.chart != null);
-   const mobileCharts = [chartPage('basic', basicChart), chartPage('advanced', timelineChart), chartPage('distribution', distributionChart)].filter(
-      (chart) => chart.chart != null
-   );
+   const allCharts: Array<{ view: ChartView; chart: ReactNode }> = [];
+   if (basicChart) allCharts.push({ view: 'basic', chart: basicChart });
+   allCharts.push({ view: 'advanced', chart: timelineChart }, { view: 'distribution', chart: distributionChart });
+   const desktopCharts = allCharts.filter((entry) => entry.view !== 'distribution');
 
-   const handleTouchStart = (event: ReactTouchEvent<HTMLDivElement>) => {
+   function handleTouchStart(event: ReactTouchEvent<HTMLDivElement>) {
       const touch = event.touches[0];
       touchStartRef.current = touch ? { x: touch.clientX, y: touch.clientY, locked: false } : null;
-   };
+   }
 
-   const handleTouchEnd = (event: ReactTouchEvent<HTMLDivElement>) => {
+   function handleTouchEnd(event: ReactTouchEvent<HTMLDivElement>) {
       const endX = event.changedTouches[0]?.clientX;
       const start = touchStartRef.current;
       if (!start || endX == null) return;
@@ -100,17 +123,18 @@ export function ScoreStatsDetail({ scoreId, fullCombo, fcPPContext, onLoadedActi
          setChartView(CHART_VIEWS[nextPage]);
       }
       touchStartRef.current = null;
-   };
+   }
 
-   const chartSwitcher = (views: readonly ChartView[]) => {
+   function renderChartSwitcher(views: readonly ChartView[]) {
       const activeIndex = Math.max(0, views.indexOf(chartView));
+      const indicatorStyle: CSSProperties & { '--indicator-x': string } = { '--indicator-x': `${activeIndex * 2}rem` };
 
       return (
          <div className="mt-3 flex items-center justify-center">
             <div className="relative flex h-8 items-center">
                <span
-                  className="absolute top-0 left-0 z-0 flex size-8 items-center justify-center transition-transform duration-300 ease-out"
-                  style={{ transform: `translateX(${activeIndex * 2}rem)` }}
+                  className="absolute top-0 left-0 z-0 flex size-8 translate-x-(--indicator-x) items-center justify-center transition-transform duration-300 ease-out"
+                  style={indicatorStyle}
                >
                   <span className="bg-foreground size-2 rounded-full" />
                </span>
@@ -118,9 +142,10 @@ export function ScoreStatsDetail({ scoreId, fullCombo, fcPPContext, onLoadedActi
                   <Button
                      key={view}
                      type="button"
-                     variant="ghost"
-                     size="icon-xs"
-                     className="relative z-10 size-8 cursor-pointer rounded-full p-0 hover:bg-transparent active:scale-[0.96]"
+                     variant="bare"
+                     size="bare"
+                     pill
+                     className="relative z-10 size-8 cursor-pointer"
                      aria-label={t('score.showStatsPage', {
                         page: view === 'basic' ? t('score.basicPage') : view === 'advanced' ? t('score.advancedPage') : t('score.distributionPage')
                      })}
@@ -128,7 +153,7 @@ export function ScoreStatsDetail({ scoreId, fullCombo, fcPPContext, onLoadedActi
                   >
                      <span
                         className={cn(
-                           'bg-muted-foreground/35 size-1.5 rounded-full transition-[opacity,scale] duration-300 ease-out',
+                           'bg-muted-foreground/35 transition-opacity-scale size-1.5 rounded-full duration-300 ease-out',
                            chartView === view && 'scale-0 opacity-0'
                         )}
                      />
@@ -137,93 +162,28 @@ export function ScoreStatsDetail({ scoreId, fullCombo, fcPPContext, onLoadedActi
             </div>
          </div>
       );
-   };
+   }
 
    return (
       <div className="animate-in fade-in flex flex-col gap-3 duration-300">
-         {accuracyContent}
+         <ScoreAccuracyOverview stats={stats} fullCombo={fullCombo} fcPPContext={fcPPContext} />
 
          <div className="hidden gap-3 lg:grid lg:grid-cols-2">
             <div>
                <ChartPageStack activeView={chartView} charts={desktopCharts} />
-               {chartSwitcher(['basic', 'advanced'])}
+               {renderChartSwitcher(['basic', 'advanced'])}
             </div>
             {distributionChart}
          </div>
 
-         <div
-            ref={chartSwipeRef}
-            className="flex touch-pan-y flex-col gap-3 overscroll-x-contain lg:hidden"
-            style={{ WebkitOverflowScrolling: 'touch' }}
-         >
+         <div ref={chartSwipeRef} className="flex touch-pan-y flex-col gap-3 overscroll-x-contain lg:hidden">
             <div onTouchStart={handleTouchStart} onTouchEnd={handleTouchEnd}>
-               <ChartPageStack activeView={chartView} charts={mobileCharts} />
-               {chartSwitcher(['basic', 'advanced', 'distribution'])}
+               <ChartPageStack activeView={chartView} charts={allCharts} />
+               {renderChartSwitcher(CHART_VIEWS)}
             </div>
          </div>
       </div>
    );
-}
-
-interface ScoreStatsDetailProps {
-   scoreId: number;
-   fullCombo: boolean;
-   fcPPContext?: ScorePPContext;
-   onLoadedAction?: () => void;
-}
-
-type ChartView = 'basic' | 'advanced' | 'distribution';
-
-const SWIPE_THRESHOLD = 40;
-const SWIPE_LOCK_THRESHOLD = 8;
-const CHART_VIEWS: ChartView[] = ['basic', 'advanced', 'distribution'];
-const ScoreAccuracyChart = dynamic(() => import('./chart/score-accuracy-chart').then((mod) => mod.ScoreAccuracyChart), {
-   loading: () => <ChartSkeleton />
-});
-const ScoreAccuracyTimelineChart = dynamic(() => import('./chart/score-replay-analysis-charts').then((mod) => mod.ScoreAccuracyTimelineChart), {
-   loading: () => <ChartSkeleton />
-});
-const ScoreAccuracyDistributionChart = dynamic(
-   () => import('./chart/score-replay-analysis-charts').then((mod) => mod.ScoreAccuracyDistributionChart),
-   {
-      loading: () => <ChartSkeleton />
-   }
-);
-
-function chartPage(view: ChartView, chart: ReactNode) {
-   return { view, chart };
-}
-
-function ChartSkeleton() {
-   return (
-      <div className="bg-card flex h-56 items-center justify-center rounded-lg border sm:h-64">
-         <Loader2 className="text-muted-foreground/40 size-6 animate-spin" />
-      </div>
-   );
-}
-
-function formatHandPair(left: number, right: number, leftLabel: string, rightLabel: string) {
-   return `${formatNumber(left)}${leftLabel} / ${formatNumber(right)}${rightLabel}`;
-}
-
-const compactDecimalFormat = new Intl.NumberFormat('en-US', { maximumFractionDigits: 2 });
-
-function formatCompactDecimal(value: number) {
-   return compactDecimalFormat.format(value);
-}
-
-function formatPauseDuration(seconds: number) {
-   const totalSeconds = Math.max(0, Math.floor(seconds));
-   const hours = Math.floor(totalSeconds / 3600);
-   const minutes = Math.floor((totalSeconds % 3600) / 60);
-   const remainingSeconds = totalSeconds % 60;
-   const paddedSeconds = remainingSeconds.toString().padStart(2, '0');
-
-   if (hours > 0) {
-      return `${hours}:${minutes.toString().padStart(2, '0')}:${paddedSeconds}`;
-   }
-
-   return `${minutes}:${paddedSeconds}`;
 }
 
 function ScoreAccuracyOverview({
@@ -273,47 +233,47 @@ function ScoreAccuracyOverview({
 
          <div className="flex flex-wrap items-center justify-center gap-1.5">
             {stats.leftMiss + stats.rightMiss > 0 && (
-               <Stat icon={Target} label={t('common.misses')} className="gap-1.5 px-2 py-0.5 text-[11px]">
+               <Stat icon={Target} label={t('common.misses')} className={DETAIL_STAT_CLASS}>
                   {formatHandPair(stats.leftMiss, stats.rightMiss, leftLabel, rightLabel)}
                </Stat>
             )}
             {stats.leftBadCuts + stats.rightBadCuts > 0 && (
-               <Stat icon={Scissors} label={t('score.badCuts')} className="gap-1.5 px-2 py-0.5 text-[11px]">
+               <Stat icon={Scissors} label={t('score.badCuts')} className={DETAIL_STAT_CLASS}>
                   {formatHandPair(stats.leftBadCuts, stats.rightBadCuts, leftLabel, rightLabel)}
                </Stat>
             )}
             {stats.leftBombs + stats.rightBombs > 0 && (
-               <Stat icon={Bomb} label={t('score.bombs')} className="gap-1.5 px-2 py-0.5 text-[11px]">
+               <Stat icon={Bomb} label={t('score.bombs')} className={DETAIL_STAT_CLASS}>
                   {formatHandPair(stats.leftBombs, stats.rightBombs, leftLabel, rightLabel)}
                </Stat>
             )}
             {stats.jumpDistance != null && (
-               <Stat icon={Ruler} label={t('score.jumpDistance')} className="gap-1.5 px-2 py-0.5 text-[11px]">
-                  {formatCompactDecimal(stats.jumpDistance)}m
+               <Stat icon={Ruler} label={t('score.jumpDistance')} className={DETAIL_STAT_CLASS}>
+                  {compactDecimalFormat.format(stats.jumpDistance)}m
                </Stat>
             )}
             {stats.pauseCount != null && (
-               <Stat icon={Pause} label={t('score.pauses')} className="gap-1.5 px-2 py-0.5 text-[11px]">
+               <Stat icon={Pause} label={t('score.pauses')} className={DETAIL_STAT_CLASS}>
                   {formatNumber(stats.pauseCount)}
                </Stat>
             )}
             {stats.pauseTotalDurationSeconds != null && (
-               <Stat icon={Clock} label={t('score.paused')} className="gap-1.5 px-2 py-0.5 text-[11px]">
+               <Stat icon={Clock} label={t('score.paused')} className={DETAIL_STAT_CLASS}>
                   {formatPauseDuration(stats.pauseTotalDurationSeconds)}
                </Stat>
             )}
             {stats.max115Streak != null && (
-               <Stat icon={Zap} label={t('score.streak115')} className="gap-1.5 px-2 py-0.5 text-[11px]">
+               <Stat icon={Zap} label={t('score.streak115')} className={DETAIL_STAT_CLASS}>
                   {formatNumber(stats.max115Streak)}
                </Stat>
             )}
             {!fullCombo && (
-               <Stat icon={Target} label={t('score.estFCAccuracy')} className="gap-1.5 px-2 py-0.5 text-[11px]">
+               <Stat icon={Target} label={t('score.estFCAccuracy')} className={DETAIL_STAT_CLASS}>
                   {(stats.fcAcc * 100).toFixed(2)}%
                </Stat>
             )}
             {fcPP != null && (
-               <Stat icon={Star} label={t('score.estFCPP')} className="gap-1.5 px-2 py-0.5 text-[11px]">
+               <Stat icon={Star} label={t('score.estFCPP')} className={DETAIL_STAT_CLASS}>
                   {formatPP(fcPP)}pp
                </Stat>
             )}
@@ -333,14 +293,15 @@ function ChartPageStack({ activeView, charts }: { activeView: ChartView; charts:
       <div className="relative h-56 overflow-hidden rounded-lg sm:h-64">
          {charts.map(({ view, chart }, index) => {
             const offset = index - activeIndex;
+            const stackStyle: CSSProperties & { '--stack-x': string } = { '--stack-x': `${offset * 1.5}rem` };
             return (
                <div
                   key={view}
                   className={cn(
-                     'absolute inset-0 transition-[opacity,transform,filter] duration-300 ease-out will-change-[opacity,transform,filter]',
-                     view === currentView ? 'z-10 opacity-100 blur-0' : 'pointer-events-none z-0 opacity-0 blur-[2px]'
+                     'transition-stack absolute inset-0 translate-x-(--stack-x) duration-300 ease-out',
+                     view === currentView ? 'z-10 scale-100 opacity-100 blur-none' : 'pointer-events-none z-0 scale-98 opacity-0 blur-xs'
                   )}
-                  style={{ transform: `translateX(${offset * 1.5}rem) scale(${view === currentView ? 1 : 0.985})` }}
+                  style={stackStyle}
                >
                   {chart}
                </div>
@@ -348,4 +309,30 @@ function ChartPageStack({ activeView, charts }: { activeView: ChartView; charts:
          })}
       </div>
    );
+}
+
+function ChartSkeleton() {
+   return (
+      <div className="bg-card flex h-56 items-center justify-center rounded-lg border sm:h-64">
+         <Loader2 className="text-muted-foreground/40 size-6 animate-spin" />
+      </div>
+   );
+}
+
+function formatHandPair(left: number, right: number, leftLabel: string, rightLabel: string) {
+   return `${formatNumber(left)}${leftLabel} / ${formatNumber(right)}${rightLabel}`;
+}
+
+function formatPauseDuration(seconds: number) {
+   const totalSeconds = Math.max(0, Math.floor(seconds));
+   const hours = Math.floor(totalSeconds / 3600);
+   const minutes = Math.floor((totalSeconds % 3600) / 60);
+   const remainingSeconds = totalSeconds % 60;
+   const paddedSeconds = remainingSeconds.toString().padStart(2, '0');
+
+   if (hours > 0) {
+      return `${hours}:${minutes.toString().padStart(2, '0')}:${paddedSeconds}`;
+   }
+
+   return `${minutes}:${paddedSeconds}`;
 }

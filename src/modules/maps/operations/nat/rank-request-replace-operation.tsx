@@ -9,7 +9,7 @@ import { FaArrowRight, FaLink, FaSearch } from 'react-icons/fa';
 import { useTranslations } from 'use-intl';
 import { z } from 'zod';
 
-import { Badge } from '@/components/ui/badge';
+import { Badge, badgeVariants } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
@@ -35,6 +35,8 @@ import { apiResult } from '@/shared/result/api';
 
 type ReplacementMap = MapControllerGetMapByIdResponse | MapControllerGetMapListingsDataItem;
 type ReplacementSource = { kind: 'map' | 'leaderboard'; id: number };
+type ReplaceStep = { kind: 'search' } | { kind: 'configure'; map: MapControllerGetMapByIdResponse; leaderboardIds: number[]; description: string };
+type LookupState = { status: 'idle' } | { status: 'loading' } | { status: 'error'; message: string };
 
 const positiveIntInput = z.coerce.number().int().gt(0);
 const mapSearchDebounceMs = 300;
@@ -49,14 +51,10 @@ interface RankRequestReplaceOperationProps {
 
 export function RankRequestReplaceOperation({ open, mapInfo, requestId, action, onOpenChangeAction }: RankRequestReplaceOperationProps) {
    const tRR = useTranslations();
-   const [description, setDescription] = useState('');
    const [replacementInput, setReplacementInput] = useState('');
    const [debouncedReplacementInput, setDebouncedReplacementInput] = useState('');
-   const [replacementMap, setReplacementMap] = useState<MapControllerGetMapByIdResponse | null>(null);
-   const [replacementLeaderboardIds, setReplacementLeaderboardIds] = useState<number[]>([]);
-   const [replacementLookupError, setReplacementLookupError] = useState<string | null>(null);
-   const [replacementLookupLoading, setReplacementLookupLoading] = useState(false);
-   const [replaceStep, setReplaceStep] = useState<'search' | 'configure'>('search');
+   const [step, setStep] = useState<ReplaceStep>({ kind: 'search' });
+   const [lookup, setLookup] = useState<LookupState>({ status: 'idle' });
    const replacementInputDebounce = useDebouncedCallback((value: string) => setDebouncedReplacementInput(value), mapSearchDebounceMs);
    const pending = action.isPending;
 
@@ -65,7 +63,7 @@ export function RankRequestReplaceOperation({ open, mapInfo, requestId, action, 
    const replacementSource = parseReplacementSource(replacementInputTerm);
    const replacementSearchEnabled = open && replacementSource == null && isMapSearchReady(replacementSearchTerm);
    const replacementInputIsSearch = open && replacementSource == null && isMapSearchReady(replacementInputTerm);
-   const replacementValid = replacementMap != null && replacementLeaderboardIds.length > 0 && !!description;
+   const replacementValid = step.kind === 'configure' && step.leaderboardIds.length > 0 && !!step.description;
 
    const { data: replacementSearchResults = [], isFetching: replacementSearchLoading } = useQuery({
       queryKey: ['rank-request-replacement-map-search', replacementSearchTerm, mapInfo.id],
@@ -101,45 +99,35 @@ export function RankRequestReplaceOperation({ open, mapInfo, requestId, action, 
       setDebouncedReplacementInput('');
    }, [open, replacementInputDebounce]);
 
-   function closeDialog() {
+   function resetAndClose() {
+      replacementInputDebounce.cancel();
+      setReplacementInput('');
+      setDebouncedReplacementInput('');
+      setStep({ kind: 'search' });
+      setLookup({ status: 'idle' });
       onOpenChangeAction(false);
    }
 
-   function resetDialog() {
-      replacementInputDebounce.cancel();
-      setDescription('');
-      setReplacementInput('');
-      setDebouncedReplacementInput('');
-      setReplacementMap(null);
-      setReplacementLeaderboardIds([]);
-      setReplacementLookupError(null);
-      setReplaceStep('search');
-   }
-
    function handleReplace() {
-      if (requestId == null || !description || !replacementMap || replacementLeaderboardIds.length === 0) return;
+      if (requestId == null || step.kind !== 'configure' || !step.description || step.leaderboardIds.length === 0) return;
       action.run(
-         () => replaceRankRequest(requestId, replacementMap.id, description, replacementLeaderboardIds),
+         () => replaceRankRequest(requestId, step.map.id, step.description, step.leaderboardIds),
          tRR('rankRequest.requestReplaced'),
          tRR('rankRequest.failedToReplace'),
-         () => {
-            resetDialog();
-            closeDialog();
-         }
+         resetAndClose
       );
    }
 
    async function selectReplacementSearchResult(map: MapControllerGetMapListingsDataItem) {
       if (!isEligibleReplacementMap(map)) {
-         setReplacementLookupError(tRR('rankRequest.replacementLookupFailed'));
+         setLookup({ status: 'error', message: tRR('rankRequest.replacementLookupFailed') });
          return;
       }
 
-      setReplacementLookupLoading(true);
+      setLookup({ status: 'loading' });
       const detailResult = await fetchReplacementMapDetail(map.id);
-      setReplacementLookupLoading(false);
       if (Result.isError(detailResult)) {
-         setReplacementLookupError(tRR('rankRequest.replacementLookupFailed'));
+         setLookup({ status: 'error', message: tRR('rankRequest.replacementLookupFailed') });
          return;
       }
 
@@ -148,38 +136,39 @@ export function RankRequestReplaceOperation({ open, mapInfo, requestId, action, 
 
    function selectReplacementMapDetail(detail: MapControllerGetMapByIdResponse, leaderboardIds?: number[]) {
       if (detail.rankRequest != null || !isEligibleReplacementMap(detail)) {
-         setReplacementLookupError(tRR('rankRequest.replacementLookupFailed'));
+         setLookup({ status: 'error', message: tRR('rankRequest.replacementLookupFailed') });
          return;
       }
 
       const ids = leaderboardIds ?? getMatchedReplacementLeaderboardIds(mapInfo, detail);
       const eligibleIds = new Set(getEligibleReplacementLeaderboards(detail).map((leaderboard) => leaderboard.id));
       if (ids.length === 0 || ids.some((id) => !eligibleIds.has(id))) {
-         setReplacementLookupError(tRR('rankRequest.replacementLookupFailed'));
+         setLookup({ status: 'error', message: tRR('rankRequest.replacementLookupFailed') });
          return;
       }
 
-      setReplacementMap(detail);
-      setReplacementLeaderboardIds(ids);
-      setReplacementLookupError(null);
-      setReplaceStep('configure');
+      setLookup({ status: 'idle' });
+      setStep({ kind: 'configure', map: detail, leaderboardIds: ids, description: '' });
    }
 
    function toggleReplacementLeaderboard(id: number) {
-      setReplacementLeaderboardIds((prev) => (prev.includes(id) ? prev.filter((leaderboardId) => leaderboardId !== id) : [...prev, id]));
+      setStep((prev) => {
+         if (prev.kind !== 'configure') return prev;
+         const leaderboardIds = prev.leaderboardIds.includes(id)
+            ? prev.leaderboardIds.filter((leaderboardId) => leaderboardId !== id)
+            : [...prev.leaderboardIds, id];
+         return { ...prev, leaderboardIds };
+      });
    }
 
    async function resolveReplacementInput() {
       const source = parseReplacementSource(replacementInput);
       if (!source) return;
 
-      setReplacementLookupLoading(true);
-      setReplacementLookupError(null);
-
+      setLookup({ status: 'loading' });
       const mapResult = await fetchReplacementMapFromSource(source);
-      setReplacementLookupLoading(false);
       if (Result.isError(mapResult)) {
-         setReplacementLookupError(tRR('rankRequest.replacementLookupFailed'));
+         setLookup({ status: 'error', message: tRR('rankRequest.replacementLookupFailed') });
          return;
       }
 
@@ -190,17 +179,14 @@ export function RankRequestReplaceOperation({ open, mapInfo, requestId, action, 
       <Dialog
          open={open}
          onOpenChange={(isOpen) => {
-            if (!isOpen) {
-               resetDialog();
-               closeDialog();
-            }
+            if (!isOpen) resetAndClose();
          }}
       >
          <DialogContent className="max-h-[calc(100vh-2rem)] overflow-y-auto sm:max-w-[40rem]">
             <DialogHeader>
                <DialogTitle>{tRR('rankRequest.replaceRankRequest')}</DialogTitle>
             </DialogHeader>
-            {replaceStep === 'search' && (
+            {step.kind === 'search' && (
                <div className="animate-in fade-in slide-in-from-left-2 flex flex-col gap-3 duration-200">
                   <div className="flex flex-col gap-2">
                      <Label htmlFor="replacement-search">{tRR('rankRequest.replacementSearch')}</Label>
@@ -213,7 +199,7 @@ export function RankRequestReplaceOperation({ open, mapInfo, requestId, action, 
                               const value = event.target.value;
                               setReplacementInput(value);
                               replacementInputDebounce.run(value);
-                              setReplacementLookupError(null);
+                              if (lookup.status === 'error') setLookup({ status: 'idle' });
                            }}
                            onKeyDown={(event) => {
                               if (event.key === 'Enter' && replacementSource) {
@@ -226,14 +212,14 @@ export function RankRequestReplaceOperation({ open, mapInfo, requestId, action, 
                         />
                         {replacementSource && (
                            <InputGroupAddon align="inline-end">
-                              <InputGroupButton onClick={() => void resolveReplacementInput()} disabled={replacementLookupLoading}>
-                                 {replacementLookupLoading ? <Loader2 className="animate-spin" /> : <FaLink />}
+                              <InputGroupButton onClick={() => void resolveReplacementInput()} disabled={lookup.status === 'loading'}>
+                                 {lookup.status === 'loading' ? <Loader2 className="animate-spin" /> : <FaLink />}
                                  {tRR('rankRequest.resolve')}
                               </InputGroupButton>
                            </InputGroupAddon>
                         )}
                      </InputGroup>
-                     {replacementLookupError && <p className="text-destructive text-xs">{replacementLookupError}</p>}
+                     {lookup.status === 'error' && <p className="text-destructive text-xs">{lookup.message}</p>}
                   </div>
                   <div className="h-[min(380px,calc(100vh-22rem))] min-h-[200px] overflow-x-hidden overflow-y-auto rounded-lg border">
                      <div className="flex flex-col gap-2 p-2">
@@ -243,12 +229,7 @@ export function RankRequestReplaceOperation({ open, mapInfo, requestId, action, 
                               {tRR('rankRequest.searchingMaps')}
                            </div>
                         )}
-                        {!replacementSearchPending &&
-                           replacementSearchEnabled &&
-                           replacementSearchResults.map((map) => (
-                              <ReplacementMapResult key={map.id} map={map} onSelect={() => void selectReplacementSearchResult(map)} />
-                           ))}
-                        {replacementSearchPending &&
+                        {(replacementSearchEnabled || replacementSearchPending) &&
                            replacementSearchResults.map((map) => (
                               <ReplacementMapResult key={map.id} map={map} onSelect={() => void selectReplacementSearchResult(map)} />
                            ))}
@@ -265,24 +246,24 @@ export function RankRequestReplaceOperation({ open, mapInfo, requestId, action, 
                   </div>
                </div>
             )}
-            {replaceStep === 'configure' && replacementMap && (
+            {step.kind === 'configure' && (
                <div className="animate-in fade-in slide-in-from-right-2 flex flex-col gap-4 duration-200">
                   <div className="grid grid-cols-1 items-stretch gap-3 sm:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)]">
                      <MapCard map={mapInfo} showChips={false} compact />
                      <div className="text-muted-foreground flex items-center justify-center">
                         <FaArrowRight className="size-3 rotate-90 sm:rotate-0" />
                      </div>
-                     <MapCard map={replacementMap} showChips={false} compact />
+                     <MapCard map={step.map} showChips={false} compact />
                   </div>
                   <div className="flex flex-col gap-2">
                      <Label>{tRR('rankRequest.difficultyMapping')}</Label>
                      <div className="flex flex-col gap-1 rounded-lg border p-2">
-                        {getDifficultyPairs(mapInfo, replacementMap).map((pair) => (
+                        {getDifficultyPairs(mapInfo, step.map).map((pair) => (
                            <DifficultyPairRow
                               key={pair.current.id}
                               currentLeaderboard={pair.current}
                               replacementLeaderboard={pair.replacement}
-                              selected={pair.replacement != null && replacementLeaderboardIds.includes(pair.replacement.id)}
+                              selected={pair.replacement != null && step.leaderboardIds.includes(pair.replacement.id)}
                               onToggle={() => pair.replacement && toggleReplacementLeaderboard(pair.replacement.id)}
                            />
                         ))}
@@ -292,8 +273,8 @@ export function RankRequestReplaceOperation({ open, mapInfo, requestId, action, 
                      <Label htmlFor="replacement-description">{tRR('rankRequest.description')}</Label>
                      <Textarea
                         id="replacement-description"
-                        value={description}
-                        onChange={(e) => setDescription(e.target.value)}
+                        value={step.description}
+                        onChange={(e) => setStep((prev) => (prev.kind === 'configure' ? { ...prev, description: e.target.value } : prev))}
                         placeholder={tRR('rankRequest.replacementDescriptionPlaceholder')}
                         required
                         minLength={1}
@@ -306,16 +287,16 @@ export function RankRequestReplaceOperation({ open, mapInfo, requestId, action, 
                </div>
             )}
             <DialogFooter>
-               {replaceStep === 'configure' ? (
-                  <Button variant="secondary" onClick={() => setReplaceStep('search')}>
+               {step.kind === 'configure' ? (
+                  <Button variant="secondary" onClick={() => setStep({ kind: 'search' })}>
                      {tRR('common.back')}
                   </Button>
                ) : (
-                  <Button variant="secondary" onClick={closeDialog}>
+                  <Button variant="secondary" onClick={resetAndClose}>
                      {tRR('common.cancel')}
                   </Button>
                )}
-               {replaceStep === 'configure' && (
+               {step.kind === 'configure' && (
                   <Button disabled={pending || !replacementValid} onClick={handleReplace} className="relative cursor-pointer">
                      <span className={pending ? 'invisible' : undefined}>{tRR('rankRequest.replace')}</span>
                      {pending && <Loader2 className="absolute animate-spin" />}
@@ -416,7 +397,7 @@ function ReplacementMapResult({ map, onSelect }: { map: MapControllerGetMapListi
          onClick={onSelect}
          className={cn(
             'hover:bg-accent/60 grid w-full min-w-0 grid-cols-[3.5rem_minmax(0,1fr)] gap-3 rounded-md p-2 text-left transition-colors',
-            'focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:ring-[3px] focus-visible:outline-hidden'
+            'focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:ring-3 focus-visible:outline-hidden'
          )}
       >
          <div className="relative size-14 shrink-0 overflow-hidden rounded-md shadow-sm ring-1 ring-black/10 dark:ring-white/10">
@@ -455,9 +436,9 @@ function DifficultyPairRow({
    const disabled = replacementLeaderboard == null;
 
    return (
-      <Label
+      <label
          className={cn(
-            'grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-3 rounded-md px-2 py-1.5 font-normal transition-colors',
+            'grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-3 rounded-md px-2 py-1.5 text-sm leading-none font-normal transition-colors select-none',
             selected && 'bg-accent',
             disabled && 'cursor-not-allowed opacity-60'
          )}
@@ -474,7 +455,7 @@ function DifficultyPairRow({
                <span className="text-muted-foreground text-xs italic">{tRR('rankRequest.noDifficultyMatch')}</span>
             )}
          </span>
-      </Label>
+      </label>
    );
 }
 
@@ -483,9 +464,13 @@ function DifficultyBadge({ leaderboard }: { leaderboard: ReplacementMap['leaderb
    const stars = leaderboard.realm.stars > 0 ? `${leaderboard.realm.stars.toFixed(2)}★` : null;
 
    return (
-      <Badge variant="difficulty" className={cn('max-w-none gap-1 px-1.5 tabular-nums', getDifficultyBgClass(leaderboard.difficulty))}>
+      <span
+         data-slot="badge"
+         data-variant="difficulty"
+         className={cn(badgeVariants({ variant: 'difficulty', size: 'sm' }), 'max-w-none tabular-nums', getDifficultyBgClass(leaderboard.difficulty))}
+      >
          {label}
          {stars && <span className="opacity-80">{stars}</span>}
-      </Badge>
+      </span>
    );
 }

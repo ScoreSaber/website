@@ -10,13 +10,10 @@ import { SetPageBackground } from '@/shell/background/page-background-provider';
 
 const getLiveRoomData = createServerFn({ method: 'GET' })
    .validator((data: { tournamentId: string; matchId: string }) => data)
-   .handler(async ({ data }) => {
-      const { tournamentId, matchId } = data;
-      return optionalApiData(api.livePlatform.liveMatchRoomControllerGetRoomView({ tournamentId, matchId }));
-   });
+   .handler(({ data: { tournamentId, matchId } }) => optionalApiData(api.livePlatform.liveMatchRoomControllerGetRoomView({ tournamentId, matchId })));
 
 export const Route = createFileRoute('/live/$tournamentId/rooms/$matchId')({
-   loader: ({ params }) => getLiveRoomData({ data: { tournamentId: params.tournamentId, matchId: params.matchId } }),
+   loader: ({ params }) => getLiveRoomData({ data: params }),
    head: ({ params }) => buildNoindexHead('Live Room', `Manage live room ${params.matchId}`, `/live/${params.tournamentId}/rooms/${params.matchId}`),
    component: LiveRoomRoute
 });

@@ -18,19 +18,11 @@ import { useEmailChallenge } from '@/hooks/use-email-challenge';
 import { startEmailLogin, verifyEmailLogin } from '@/modules/auth/actions/member';
 import { unwrapAction } from '@/shared/result/action';
 
-interface ChallengeState {
-   challengeId: string;
-   expiresAt: string;
-   resendAvailableAt: string;
-}
-
-type NoticeState = 'pending-game-auth' | 'support-required' | null;
-type FeedbackState = {
-   variant: 'default' | 'destructive';
-   title: string;
-   description: string;
-} | null;
-type EmailLoginVerification = Extract<Awaited<ReturnType<typeof verifyEmailLogin>>, { ok: true }>['value'];
+type EmailLoginStatus =
+   | { kind: 'idle' }
+   | { kind: 'feedback'; variant: 'default' | 'destructive'; title: string; description: string }
+   | { kind: 'pending-game-auth' }
+   | { kind: 'support-required' };
 
 const DELIVERY_HELP_MINUTES = 10;
 const metaInfoStrong = (chunks: ReactNode) => <strong className="font-semibold">{chunks}</strong>;
@@ -38,36 +30,32 @@ const metaInfoStrong = (chunks: ReactNode) => <strong className="font-semibold">
 export function EmailLoginForm({ redirectTo, onSignupSelect }: { redirectTo: string; onSignupSelect: () => void }) {
    const t = useTranslations();
    const router = useRouter();
-   const [notice, setNotice] = useState<NoticeState>(null);
-   const [feedback, setFeedback] = useState<FeedbackState>(null);
-   const { email, setEmail, code, setCode, challenge, resendSeconds, expirySeconds, startMutation, verifyMutation } = useEmailChallenge<
-      ChallengeState,
-      EmailLoginVerification
-   >({
+   const [status, setStatus] = useState<EmailLoginStatus>({ kind: 'idle' });
+   const { email, setEmail, code, setCode, challenge, resendSeconds, expirySeconds, startMutation, verifyMutation } = useEmailChallenge({
       start: async (email) => unwrapAction(await startEmailLogin(email)),
       verify: async (challengeId, code) => unwrapAction(await verifyEmailLogin(challengeId, code)),
       missingChallengeMessage: t('login.email.missingChallenge'),
-      onStartMutate: () => {
-         setFeedback(null);
-         setNotice(null);
-      },
+      onStartMutate: () => setStatus({ kind: 'idle' }),
       onStarted: () => {
-         setFeedback({
+         setStatus({
+            kind: 'feedback',
             variant: 'default',
             title: t('login.email.sentToast'),
             description: t('login.email.sentDescription')
          });
       },
       onStartError: (error) =>
-         setFeedback({
+         setStatus({
+            kind: 'feedback',
             variant: 'destructive',
             title: t('login.email.sendFailedToast'),
             description: error.message || t('login.email.sendFailedToast')
          }),
-      onVerifyMutate: () => setFeedback(null),
+      onVerifyMutate: () => setStatus({ kind: 'idle' }),
       onVerified: async (value) => {
          if (value.status === 'authenticated') {
-            setFeedback({
+            setStatus({
+               kind: 'feedback',
                variant: 'default',
                title: t('login.email.authenticatedToast'),
                description: t('login.email.authenticatedDescription')
@@ -77,10 +65,11 @@ export function EmailLoginForm({ redirectTo, onSignupSelect }: { redirectTo: str
             return;
          }
 
-         setNotice(value.status);
+         setStatus({ kind: value.status });
       },
       onVerifyError: (error) =>
-         setFeedback({
+         setStatus({
+            kind: 'feedback',
             variant: 'destructive',
             title: t('login.email.verifyFailedToast'),
             description: error.message || t('login.email.verifyFailedToast')
@@ -102,8 +91,8 @@ export function EmailLoginForm({ redirectTo, onSignupSelect }: { redirectTo: str
          <Alert variant="info">
             <Info aria-hidden />
             <AlertTitle>{t('login.email.metaInfo.title')}</AlertTitle>
-            <AlertDescription className="text-xs">
-               <ul className="list-disc pl-4 leading-relaxed">
+            <AlertDescription>
+               <ul className="list-disc pl-4 text-xs leading-relaxed">
                   <li>{t.rich('login.email.metaInfo.pcOnly', { strong: metaInfoStrong })}</li>
                   <li>{t.rich('login.email.metaInfo.newPc', { strong: metaInfoStrong })}</li>
                   <li>
@@ -151,11 +140,11 @@ export function EmailLoginForm({ redirectTo, onSignupSelect }: { redirectTo: str
             </div>
          </form>
 
-         {feedback && (
-            <Alert variant={feedback.variant}>
-               {feedback.variant === 'destructive' ? <TriangleAlert aria-hidden /> : <CircleCheck aria-hidden />}
-               <AlertTitle>{feedback.title}</AlertTitle>
-               <AlertDescription>{feedback.description}</AlertDescription>
+         {status.kind === 'feedback' && (
+            <Alert variant={status.variant}>
+               {status.variant === 'destructive' ? <TriangleAlert aria-hidden /> : <CircleCheck aria-hidden />}
+               <AlertTitle>{status.title}</AlertTitle>
+               <AlertDescription>{status.description}</AlertDescription>
             </Alert>
          )}
 
@@ -197,7 +186,7 @@ export function EmailLoginForm({ redirectTo, onSignupSelect }: { redirectTo: str
             </>
          )}
 
-         {notice === 'pending-game-auth' && (
+         {status.kind === 'pending-game-auth' && (
             <Alert>
                <TriangleAlert aria-hidden />
                <AlertTitle>{t('login.email.pendingTitle')}</AlertTitle>
@@ -205,7 +194,7 @@ export function EmailLoginForm({ redirectTo, onSignupSelect }: { redirectTo: str
             </Alert>
          )}
 
-         {notice === 'support-required' && (
+         {status.kind === 'support-required' && (
             <Alert variant="warning">
                <TriangleAlert aria-hidden />
                <AlertTitle>{t('login.email.supportTitle')}</AlertTitle>

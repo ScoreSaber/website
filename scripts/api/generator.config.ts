@@ -15,10 +15,10 @@ const config: Partial<GenerateApiConfiguration['config']> = {
    hooks: {
       onCreateRouteName: (routeNameInfo) => ({
          ...routeNameInfo,
-         original: routeNameInfo.original.replaceAll('P' + 'p', 'PP'),
-         usage: routeNameInfo.usage.replaceAll('P' + 'p', 'PP')
+         original: routeNameInfo.original.replaceAll('Pp', 'PP'),
+         usage: routeNameInfo.usage.replaceAll('Pp', 'PP')
       }),
-      onFormatTypeName: (typeName) => typeName.replaceAll('P' + 'p', 'PP')
+      onFormatTypeName: (typeName) => typeName.replaceAll('Pp', 'PP')
    }
 };
 

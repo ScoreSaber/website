@@ -1,6 +1,6 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { useState } from 'react';
 
 import { useTranslations } from 'use-intl';
 
@@ -10,7 +10,7 @@ import { Input } from '@/components/ui/input';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 
 import { LivePlayerCell } from '@/modules/live/components/live-room-player-list';
-import { LiveActionHeader, LiveRowActions, LiveTableShell } from '@/modules/live/components/live-ui';
+import { LiveRowActions, LiveTableShell } from '@/modules/live/components/live-ui';
 import type { LiveTournamentRosterControllerListAuthorizedPlayersItem } from '@/shared/api/generated/ApiParams';
 
 export function LiveTournamentPlayerSelectDialog({
@@ -19,29 +19,25 @@ export function LiveTournamentPlayerSelectDialog({
    players,
    title,
    onSelectAction,
-   disabledPlayerIds = []
+   disabledPlayerIds
 }: {
    open: boolean;
    onOpenChangeAction: (open: boolean) => void;
    players: LiveTournamentRosterControllerListAuthorizedPlayersItem[];
    title: string;
    onSelectAction: (player: LiveTournamentRosterControllerListAuthorizedPlayersItem) => void;
-   disabledPlayerIds?: string[];
+   disabledPlayerIds: ReadonlySet<string>;
 }) {
    const t = useTranslations('live');
    const tc = useTranslations('common');
    const [query, setQuery] = useState('');
-   const disabledIds = useMemo(() => new Set(disabledPlayerIds), [disabledPlayerIds]);
-   const filteredPlayers = players.filter((player) => {
-      const needle = query.trim().toLowerCase();
-      if (!needle) return true;
-      const playerId = player.playerId;
-      return (
-         playerId.includes(needle) ||
+   const needle = query.trim().toLowerCase();
+   const filteredPlayers = players.filter(
+      (player) =>
+         player.playerId.includes(needle) ||
          (player.player?.name.toLowerCase().includes(needle) ?? false) ||
          (player.teamName?.toLowerCase().includes(needle) ?? false)
-      );
-   });
+   );
 
    return (
       <Dialog
@@ -51,7 +47,7 @@ export function LiveTournamentPlayerSelectDialog({
             if (!nextOpen) setQuery('');
          }}
       >
-         <DialogContent className="h-dvh max-h-dvh max-w-none overflow-hidden rounded-none border-0 p-0 sm:h-auto sm:max-h-[calc(100dvh-2rem)] sm:max-w-lg sm:rounded-lg sm:border">
+         <DialogContent size="flush" className="sm:max-w-lg">
             <div className="flex h-full min-h-0 flex-col gap-4 p-6">
                <DialogHeader>
                   <DialogTitle>{title}</DialogTitle>
@@ -64,17 +60,16 @@ export function LiveTournamentPlayerSelectDialog({
                            <TableHead>{t('player')}</TableHead>
                            <TableHead>{t('team')}</TableHead>
                            <TableHead className="w-0 text-right">
-                              <LiveActionHeader label={tc('actions')} />
+                              <span className="sr-only">{tc('actions')}</span>
                            </TableHead>
                         </TableRow>
                      </TableHeader>
                      <TableBody>
                         {filteredPlayers.length > 0 ? (
                            filteredPlayers.map((player) => {
-                              const playerId = player.playerId;
-                              const disabled = disabledIds.has(playerId);
+                              const disabled = disabledPlayerIds.has(player.playerId);
                               return (
-                                 <TableRow key={playerId} className="group/row">
+                                 <TableRow key={player.playerId} className="group/row">
                                     <TableCell className="min-w-56">
                                        <LivePlayerCell player={player.player} unknownLabel={t('unknownPlayer')} />
                                     </TableCell>
@@ -97,7 +92,7 @@ export function LiveTournamentPlayerSelectDialog({
                            })
                         ) : (
                            <TableRow>
-                              <TableCell colSpan={3} className="text-muted-foreground h-20 text-center">
+                              <TableCell colSpan={3} variant="empty">
                                  {t('noAuthorizedPlayers')}
                               </TableCell>
                            </TableRow>

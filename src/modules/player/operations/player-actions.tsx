@@ -1,49 +1,27 @@
 'use client';
 
-import { useState, type ReactNode } from 'react';
+import { Fragment, useState, type ReactNode } from 'react';
 
 import type { IconType } from 'react-icons';
-import { FaBan, FaCodeBranch, FaFlag, FaGlobe, FaIdBadge, FaMedal, FaLock, FaUndoAlt, FaUsersCog, FaVolumeUp } from 'react-icons/fa';
+import { FaBan, FaCodeBranch, FaFlag, FaGlobe, FaIdBadge, FaLock, FaMedal, FaUndoAlt, FaUsersCog, FaVolumeUp } from 'react-icons/fa';
 import { useTranslations } from 'use-intl';
 
 import { Select, SelectContent, SelectGroup, SelectItem, SelectLabel, SelectSeparator, SelectTrigger, SelectValue } from '@/components/ui/select';
 
 import { useActionMutation } from '@/hooks/use-action-mutation';
 import { useAuth } from '@/modules/auth';
-import { type PlayerAdminOperation, PlayerAdminOperations } from '@/modules/player/operations/admin/player-admin-operations';
+import { PlayerAdminOperations, type PlayerAdminOperation } from '@/modules/player/operations/admin/player-admin-operations';
 import type { AdminMergeTarget } from '@/modules/player/operations/admin/player-merge-dialog';
 import { PlayerReportDialog } from '@/modules/player/operations/member/player-report-dialog';
 import Permissions from '@/shared/permissions';
 
 type PlayerOperation = PlayerAdminOperation | 'report';
-type ActiveDialog = PlayerOperation | null;
-type PlayerOperationGroup = 'primary' | 'country';
-
-interface PlayerOperationDescriptor {
-   id: PlayerOperation;
-   group: PlayerOperationGroup;
-   visible: boolean;
-   icon: IconType;
-   label: string;
-}
 
 export interface PlayerExtraAction {
    id: string;
    label: string;
-   icon?: ReactNode;
-   visible?: boolean;
+   icon: ReactNode;
    onSelect: () => void;
-}
-
-interface PlayerActionsProps {
-   playerId: string;
-   playerBanned: boolean;
-   playerSilenced: boolean;
-   playerPermissions: number;
-   playerRole: string | null;
-   mergeTarget?: AdminMergeTarget;
-   compact?: boolean;
-   extraActions?: PlayerExtraAction[];
 }
 
 export function PlayerActions({
@@ -55,132 +33,81 @@ export function PlayerActions({
    mergeTarget,
    compact = false,
    extraActions = []
-}: PlayerActionsProps) {
+}: {
+   playerId: string;
+   playerBanned: boolean;
+   playerSilenced: boolean;
+   playerPermissions: number;
+   playerRole: string | null;
+   mergeTarget?: AdminMergeTarget;
+   compact?: boolean;
+   extraActions?: PlayerExtraAction[];
+}) {
    const t = useTranslations();
    const { user } = useAuth();
+   const [activeDialog, setActiveDialog] = useState<PlayerOperation | null>(null);
+   const [selectKey, setSelectKey] = useState(0);
+   const action = useActionMutation();
    const isOwnProfile = user?.id === playerId;
    const userPerms = user?.permissions ?? 0;
    const isAdmin = Permissions.checkPermissionNumber(userPerms, Permissions.security.ADMIN);
-   const canBan = isAdmin;
-   const canUpdateRoleText = isAdmin;
-   const canManagePermissions = isAdmin;
-   const canAdminResetCountry = isAdmin;
-   const [activeDialog, setActiveDialog] = useState<ActiveDialog>(null);
-   const [actionSelectKey, setActionSelectKey] = useState(0);
-   const action = useActionMutation();
-   const pending = action.isPending;
-   const compactIconClass = compact ? 'size-2.5' : undefined;
-   const activeAdminDialog = activeDialog === 'report' ? null : activeDialog;
+   const canModerate = isAdmin && !isOwnProfile;
 
-   function closeDialog() {
-      setActiveDialog(null);
-   }
-
-   const operations: PlayerOperationDescriptor[] = [
-      {
-         id: 'unban',
-         group: 'primary',
-         visible: canBan && !isOwnProfile && playerBanned,
-         icon: FaUndoAlt,
-         label: t('player.unbanPlayer')
-      },
-      {
-         id: 'unsilence',
-         group: 'primary',
-         visible: canBan && !isOwnProfile && playerSilenced,
-         icon: FaVolumeUp,
-         label: t('player.unsilencePlayer')
-      },
-      {
-         id: 'report',
-         group: 'primary',
-         visible: !!user && !isOwnProfile && !playerBanned,
-         icon: FaFlag,
-         label: t('player.reportProfile')
-      },
-      {
-         id: 'ban',
-         group: 'primary',
-         visible: canBan && !isOwnProfile && !playerBanned,
-         icon: FaBan,
-         label: t('player.banPlayer')
-      },
-      {
-         id: 'badges',
-         group: 'primary',
-         visible: isAdmin,
-         icon: FaMedal,
-         label: t('player.badges.manage')
-      },
-      {
-         id: 'merge',
-         group: 'primary',
-         visible: isAdmin && mergeTarget != null,
-         icon: FaCodeBranch,
-         label: t('player.merge.title')
-      },
-      {
-         id: 'permissions',
-         group: 'primary',
-         visible: canManagePermissions,
-         icon: FaLock,
-         label: t('player.managePermissions')
-      },
-      {
-         id: 'role-text',
-         group: 'primary',
-         visible: canUpdateRoleText,
-         icon: FaIdBadge,
-         label: t('player.setRoleText')
-      },
-      {
-         id: 'admin-country',
-         group: 'country',
-         visible: canAdminResetCountry,
-         icon: FaGlobe,
-         label: t('player.setCountry')
-      }
+   const operations: { id: PlayerOperation; visible: boolean; icon: IconType; label: string }[] = [
+      { id: 'unban', visible: canModerate && playerBanned, icon: FaUndoAlt, label: t('player.unbanPlayer') },
+      { id: 'unsilence', visible: canModerate && playerSilenced, icon: FaVolumeUp, label: t('player.unsilencePlayer') },
+      { id: 'report', visible: !!user && !isOwnProfile && !playerBanned, icon: FaFlag, label: t('player.reportProfile') },
+      { id: 'ban', visible: canModerate && !playerBanned, icon: FaBan, label: t('player.banPlayer') },
+      { id: 'badges', visible: isAdmin, icon: FaMedal, label: t('player.badges.manage') },
+      { id: 'merge', visible: isAdmin && mergeTarget != null, icon: FaCodeBranch, label: t('player.merge.title') },
+      { id: 'permissions', visible: isAdmin, icon: FaLock, label: t('player.managePermissions') },
+      { id: 'role-text', visible: isAdmin, icon: FaIdBadge, label: t('player.setRoleText') },
+      { id: 'admin-country', visible: isAdmin, icon: FaGlobe, label: t('player.setCountry') }
    ];
    const visibleOperations = operations.filter((operation) => operation.visible);
-   const visibleExtraActions = extraActions.filter((extraAction) => extraAction.visible ?? true);
-   const primaryOperations = visibleOperations.filter((operation) => operation.group === 'primary');
-   const countryOperations = visibleOperations.filter((operation) => operation.group === 'country');
-   const hasAnyAction = visibleOperations.length > 0 || visibleExtraActions.length > 0;
-   if (!hasAnyAction) return null;
 
-   function handlePlayerAction(value: string) {
-      setActionSelectKey((prev) => prev + 1);
-      const extraAction = visibleExtraActions.find((item) => item.id === value);
-      if (extraAction) {
-         extraAction.onSelect();
-         return;
-      }
+   if (visibleOperations.length === 0 && extraActions.length === 0) return null;
 
-      const operation = visibleOperations.find((item) => item.id === value);
-      if (operation) setActiveDialog(operation.id);
+   function selectAction(value: string) {
+      setSelectKey((key) => key + 1);
+      const extraAction = extraActions.find((item) => item.id === value);
+      if (extraAction) extraAction.onSelect();
+      else setActiveDialog(visibleOperations.find((item) => item.id === value)?.id ?? null);
    }
+
+   const closeDialog = (open: boolean) => !open && setActiveDialog(null);
 
    return (
       <>
          <div className="flex flex-col gap-1.5">
-            <Select key={actionSelectKey} onValueChange={handlePlayerAction}>
-               <SelectTrigger variant="icon" size="icon" aria-label={t('player.playerActions')} disabled={pending}>
+            <Select<string>
+               key={selectKey}
+               onValueChange={(value) => {
+                  if (value) selectAction(value);
+               }}
+            >
+               <SelectTrigger variant="icon" size="icon" aria-label={t('player.playerActions')} disabled={action.isPending}>
                   <SelectValue placeholder={t('player.playerActions')} />
-                  <FaUsersCog data-icon className={compactIconClass} aria-hidden="true" />
+                  <FaUsersCog data-icon className={compact ? 'size-2.5' : undefined} aria-hidden="true" />
                </SelectTrigger>
-               <SelectContent align="end" position="popper">
+               <SelectContent align="end" alignItemWithTrigger={false}>
                   <SelectGroup>
                      <SelectLabel>{t('player.playerActions')}</SelectLabel>
-                     {visibleExtraActions.map((extraAction) => (
-                        <PlayerActionItem key={extraAction.id} value={extraAction.id} icon={extraAction.icon} label={extraAction.label} />
+                     {extraActions.map((extraAction) => (
+                        <SelectItem key={extraAction.id} value={extraAction.id}>
+                           {extraAction.icon}
+                           {extraAction.label}
+                        </SelectItem>
                      ))}
-                     {visibleExtraActions.length > 0 && visibleOperations.length > 0 && <SelectSeparator />}
-                     {primaryOperations.map((operation) => (
-                        <PlayerOperationItem key={operation.id} operation={operation} />
-                     ))}
-                     {primaryOperations.length > 0 && countryOperations.length > 0 && <SelectSeparator />}
-                     {countryOperations.map((operation) => (
-                        <PlayerOperationItem key={operation.id} operation={operation} />
+                     {extraActions.length > 0 && visibleOperations.length > 0 && <SelectSeparator />}
+                     {visibleOperations.map(({ id, icon: Icon, label }, index) => (
+                        <Fragment key={id}>
+                           {id === 'admin-country' && index > 0 && <SelectSeparator />}
+                           <SelectItem value={id}>
+                              <Icon data-icon="inline-start" />
+                              {label}
+                           </SelectItem>
+                        </Fragment>
                      ))}
                   </SelectGroup>
                </SelectContent>
@@ -188,7 +115,7 @@ export function PlayerActions({
          </div>
 
          <PlayerAdminOperations
-            activeOperation={activeAdminDialog}
+            activeOperation={activeDialog === 'report' ? null : activeDialog}
             playerId={playerId}
             playerBanned={playerBanned}
             playerPermissions={playerPermissions}
@@ -197,29 +124,9 @@ export function PlayerActions({
             currentUserPermissions={userPerms}
             isOwnProfile={isOwnProfile}
             action={action}
-            onOpenChangeAction={(open) => !open && closeDialog()}
+            onOpenChangeAction={closeDialog}
          />
-         <PlayerReportDialog
-            open={activeDialog === 'report'}
-            playerId={playerId}
-            action={action}
-            onOpenChangeAction={(open) => !open && closeDialog()}
-         />
+         <PlayerReportDialog open={activeDialog === 'report'} playerId={playerId} action={action} onOpenChangeAction={closeDialog} />
       </>
-   );
-}
-
-function PlayerOperationItem({ operation }: { operation: PlayerOperationDescriptor }) {
-   const Icon = operation.icon;
-
-   return <PlayerActionItem value={operation.id} icon={<Icon data-icon="inline-start" />} label={operation.label} />;
-}
-
-function PlayerActionItem({ value, icon, label }: { value: string; icon?: ReactNode; label: string }) {
-   return (
-      <SelectItem value={value}>
-         {icon}
-         {label}
-      </SelectItem>
    );
 }

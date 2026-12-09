@@ -44,11 +44,9 @@ export function ReplaySlotsSection({ replaySlots, scoreDetails }: ReplaySlotsSec
    if (!user) {
       return (
          <div className="flex flex-col items-center justify-center py-12">
-            <Button asChild className="cursor-pointer">
-               <loginRoute.Link search={{ redirectTo: replaysRoute.id }}>
-                  <LogIn data-icon="inline-start" />
-                  {t('sidebar.logIn')}
-               </loginRoute.Link>
+            <Button nativeButton={false} className="cursor-pointer" render={<loginRoute.Link search={{ redirectTo: replaysRoute.id }} />}>
+               <LogIn data-icon="inline-start" />
+               {t('sidebar.logIn')}
             </Button>
          </div>
       );
@@ -56,8 +54,10 @@ export function ReplaySlotsSection({ replaySlots, scoreDetails }: ReplaySlotsSec
 
    if (!replaySlots) {
       return (
-         <Card variant="settings">
-            <CardContent className="text-muted-foreground px-5 py-8 text-sm">{t('settings.perks.replaySlots.loadFailed')}</CardContent>
+         <Card variant="settings" size="sm">
+            <CardContent>
+               <p className="text-muted-foreground py-3 text-sm">{t('settings.perks.replaySlots.loadFailed')}</p>
+            </CardContent>
          </Card>
       );
    }
@@ -69,73 +69,81 @@ export function ReplaySlotsSection({ replaySlots, scoreDetails }: ReplaySlotsSec
    const showCta = !isPPFarmer && (isSupporter || replaySlots.limit <= 25);
 
    return (
-      <Card variant="settings">
-         <CardHeader className="gap-4 px-5">
+      <Card variant="settings" size="sm">
+         <CardHeader>
             <div className="min-w-0">
-               <CardTitle className="text-xl">{t('settings.perks.replaySlots.title')}</CardTitle>
+               <CardTitle>{t('settings.perks.replaySlots.title')}</CardTitle>
                <p className="text-muted-foreground mt-1 text-sm">{t('settings.perks.replaySlots.description')}</p>
             </div>
-            <CardAction className="flex shrink-0 flex-col gap-2 sm:flex-row">
-               <div className="border-border/70 bg-secondary/20 flex h-9 items-center gap-2 rounded-md border px-3 text-sm">
-                  <Database className="text-muted-foreground size-4" aria-hidden />
-                  <span className="tabular-nums">
-                     {formatNumber(replaySlots.used)} / {formatNumber(replaySlots.limit)} {t('settings.perks.replaySlots.used')}
-                  </span>
-               </div>
-               {showCta && (
-                  <Button variant="outline" size="sm" asChild className="cursor-pointer justify-start">
-                     <a href="https://patreon.com/scoresaber/membership" target="_blank" rel="noreferrer">
-                        <Icons.patreon data-icon="inline-start" className="size-4 fill-current text-[#ff424d]" />
+            <CardAction>
+               <div className="flex shrink-0 flex-col gap-2 sm:flex-row">
+                  <div className="border-border/70 bg-secondary/20 flex h-9 items-center gap-2 rounded-md border px-3 text-sm">
+                     <Database className="text-muted-foreground size-4" aria-hidden />
+                     <span className="tabular-nums">
+                        {formatNumber(replaySlots.used)} / {formatNumber(replaySlots.limit)} {t('settings.perks.replaySlots.used')}
+                     </span>
+                  </div>
+                  {showCta && (
+                     <Button
+                        variant="outline"
+                        size="sm"
+                        nativeButton={false}
+                        className="cursor-pointer justify-start"
+                        render={<a href="https://patreon.com/scoresaber/membership" target="_blank" rel="noreferrer" />}
+                     >
+                        <Icons.patreon data-icon="inline-start" className="text-brand-patreon size-4 fill-current" />
                         {isSupporter ? t('settings.perks.replaySlots.supporterCta') : t('settings.perks.replaySlots.patreonCta')}
                         <ExternalLink className="size-3" aria-hidden />
-                     </a>
-                  </Button>
-               )}
+                     </Button>
+                  )}
+               </div>
             </CardAction>
          </CardHeader>
-         <CardContent className="flex flex-col gap-6 px-5">
-            <ReplayList
-               title={t('settings.perks.replaySlots.protectedTitle')}
-               description={t('settings.perks.replaySlots.protectedDescription')}
-               emptyText={t('settings.perks.replaySlots.emptyProtected')}
-               actionLabel={t('settings.perks.replaySlots.releaseAction')}
-               pendingActionLabel={t('settings.perks.replaySlots.releasingAction')}
-               items={replaySlots.slots}
-               scoreDetails={scoreDetails}
-               actionVariant="outline"
-               showTimeRemaining={false}
-               isActionPending={(scoreId) => mutation.isPendingKey(`release-${scoreId}`)}
-               actionDisabled={mutation.isPending}
-               onAction={(scoreId) =>
-                  mutation.runKeyed(
-                     `release-${scoreId}`,
-                     () => releaseReplaySlot(scoreId),
-                     t('settings.perks.replaySlots.releasedToast'),
-                     t('settings.perks.replaySlots.releaseFailedToast')
-                  )
-               }
-            />
-            <ReplayList
-               title={t('settings.perks.replaySlots.claimableTitle')}
-               description={isAtLimit ? t('settings.perks.replaySlots.limitDescription') : t('settings.perks.replaySlots.claimableDescription')}
-               emptyText={t('settings.perks.replaySlots.emptyClaimable')}
-               actionLabel={t('settings.perks.replaySlots.claimAction')}
-               pendingActionLabel={t('settings.perks.replaySlots.claimingAction')}
-               items={replaySlots.claimable}
-               scoreDetails={scoreDetails}
-               actionVariant="default"
-               showTimeRemaining
-               isActionPending={(scoreId) => mutation.isPendingKey(`claim-${scoreId}`)}
-               actionDisabled={mutation.isPending || isAtLimit}
-               onAction={(scoreId) =>
-                  mutation.runKeyed(
-                     `claim-${scoreId}`,
-                     () => claimReplaySlot(scoreId),
-                     t('settings.perks.replaySlots.claimedToast'),
-                     t('settings.perks.replaySlots.claimFailedToast')
-                  )
-               }
-            />
+         <CardContent>
+            <div className="flex flex-col gap-6">
+               <ReplayList
+                  title={t('settings.perks.replaySlots.protectedTitle')}
+                  description={t('settings.perks.replaySlots.protectedDescription')}
+                  emptyText={t('settings.perks.replaySlots.emptyProtected')}
+                  actionLabel={t('settings.perks.replaySlots.releaseAction')}
+                  pendingActionLabel={t('settings.perks.replaySlots.releasingAction')}
+                  items={replaySlots.slots}
+                  scoreDetails={scoreDetails}
+                  actionVariant="outline"
+                  showTimeRemaining={false}
+                  isActionPending={(scoreId) => mutation.isPendingKey(`release-${scoreId}`)}
+                  actionDisabled={mutation.isPending}
+                  onAction={(scoreId) =>
+                     mutation.runKeyed(
+                        `release-${scoreId}`,
+                        () => releaseReplaySlot(scoreId),
+                        t('settings.perks.replaySlots.releasedToast'),
+                        t('settings.perks.replaySlots.releaseFailedToast')
+                     )
+                  }
+               />
+               <ReplayList
+                  title={t('settings.perks.replaySlots.claimableTitle')}
+                  description={isAtLimit ? t('settings.perks.replaySlots.limitDescription') : t('settings.perks.replaySlots.claimableDescription')}
+                  emptyText={t('settings.perks.replaySlots.emptyClaimable')}
+                  actionLabel={t('settings.perks.replaySlots.claimAction')}
+                  pendingActionLabel={t('settings.perks.replaySlots.claimingAction')}
+                  items={replaySlots.claimable}
+                  scoreDetails={scoreDetails}
+                  actionVariant="default"
+                  showTimeRemaining
+                  isActionPending={(scoreId) => mutation.isPendingKey(`claim-${scoreId}`)}
+                  actionDisabled={mutation.isPending || isAtLimit}
+                  onAction={(scoreId) =>
+                     mutation.runKeyed(
+                        `claim-${scoreId}`,
+                        () => claimReplaySlot(scoreId),
+                        t('settings.perks.replaySlots.claimedToast'),
+                        t('settings.perks.replaySlots.claimFailedToast')
+                     )
+                  }
+               />
+            </div>
          </CardContent>
       </Card>
    );
@@ -300,14 +308,7 @@ function ReplayRow({
             rowContent
          )}
          <div className="col-start-2 row-span-2 row-start-1 flex justify-end lg:row-span-1">
-            <Button
-               type="button"
-               size="sm"
-               variant={actionVariant}
-               disabled={actionDisabled}
-               onClick={onAction}
-               className="h-8 cursor-pointer px-2.5 text-xs"
-            >
+            <Button type="button" size="sm" variant={actionVariant} disabled={actionDisabled} onClick={onAction} className="cursor-pointer">
                {actionPending ? <Loader2 data-icon="inline-start" className="animate-spin" /> : <ShieldCheck data-icon="inline-start" />}
                {actionPending ? pendingActionLabel : actionLabel}
             </Button>

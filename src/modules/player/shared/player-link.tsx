@@ -40,47 +40,10 @@ export function PlayerLink({
    const t = useTranslations();
    const playerSummary = buildPlayerSummary(player);
 
-   if (variant === 'inline') {
-      return <PlayerName player={player} className={className} playerStyle={playerSummary.roleClassName} />;
-   }
+   if (variant === 'inline') return <span className={cn(playerSummary.roleClassName, className)}>{player.name}</span>;
 
-   const link = outLink ? (
-      <a
-         className="group/link text-foreground flex min-w-0 flex-1 items-center overflow-hidden font-semibold"
-         target="_blank"
-         href={playerSummary.steamHref ?? ''}
-         rel="external noopener noreferrer"
-      >
-         <CountryImage country={player.country} className="shrink-0" />
-         <PlayerName
-            player={player}
-            className={cn('ml-2 truncate', isInactive && 'opacity-50', className)}
-            playerStyle={playerSummary.roleClassName}
-         />
-      </a>
-   ) : (
-      <playerRoute.Link
-         className="group/link text-foreground flex min-w-0 flex-1 items-center overflow-hidden font-semibold"
-         params={{ playerId: player.id }}
-      >
-         <CountryImage country={player.country} className="shrink-0" />
-         {showHoverCard ? (
-            <PlayerHoverCard playerId={player.id}>
-               <PlayerName
-                  player={player}
-                  className={cn('ml-2 truncate', isInactive && 'opacity-50', className)}
-                  playerStyle={playerSummary.roleClassName}
-               />
-            </PlayerHoverCard>
-         ) : (
-            <PlayerName
-               player={player}
-               className={cn('ml-2 truncate', isInactive && 'opacity-50', className)}
-               playerStyle={playerSummary.roleClassName}
-            />
-         )}
-      </playerRoute.Link>
-   );
+   const name = <span className={cn(playerSummary.roleClassName, 'ml-2 truncate', isInactive && 'opacity-50', className)}>{player.name}</span>;
+   const linkClassName = 'group/link text-foreground flex min-w-0 flex-1 items-center overflow-hidden font-semibold';
 
    return (
       <div className="flex w-full min-w-0 items-center">
@@ -97,13 +60,27 @@ export function PlayerLink({
                {showLivePresence && <PlayerListLivePresenceIndicator playerId={player.id} className="absolute -bottom-0.5 left-[70%] z-10" />}
             </span>
          )}
-         <div className={cn('flex min-w-0 flex-1 overflow-hidden', withPFP && 'ml-2')}>{link}</div>
+         <div className={cn('flex min-w-0 flex-1 overflow-hidden', withPFP && 'ml-2')}>
+            {outLink ? (
+               <a className={linkClassName} target="_blank" href={playerSummary.steamHref ?? ''} rel="external noopener noreferrer">
+                  <CountryImage country={player.country} className="shrink-0" />
+                  {name}
+               </a>
+            ) : (
+               <playerRoute.Link className={linkClassName} params={{ playerId: player.id }}>
+                  <CountryImage country={player.country} className="shrink-0" />
+                  {showHoverCard ? <PlayerHoverCard playerId={player.id}>{name}</PlayerHoverCard> : name}
+               </playerRoute.Link>
+            )}
+         </div>
          {isInactive && (
             <Tooltip>
-               <TooltipTrigger asChild>
-                  <span className="border-border/40 bg-muted/40 text-muted-foreground ml-2 shrink-0 cursor-default rounded border px-1.5 py-0.5 text-[10px] font-medium">
-                     {t('player.inactive')}
-                  </span>
+               <TooltipTrigger
+                  render={
+                     <span className="border-border/40 bg-muted/40 text-muted-foreground text-3xs ml-2 shrink-0 cursor-default rounded border px-1.5 py-0.5 font-medium" />
+                  }
+               >
+                  {t('player.inactive')}
                </TooltipTrigger>
                <TooltipContent>
                   <p>{t('player.inactiveTooltip')}</p>
@@ -112,8 +89,4 @@ export function PlayerLink({
          )}
       </div>
    );
-}
-
-function PlayerName({ player, className, playerStyle }: { player: PlayerRoleSource; className?: string; playerStyle: string }) {
-   return <span className={cn(playerStyle, className)}>{player.name}</span>;
 }

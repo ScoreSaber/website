@@ -31,13 +31,11 @@ export function MobileTopBar() {
       <>
          <header
             className={cn(
-               'bg-background/95 supports-backdrop-filter:bg-background/60 fixed top-0 right-0 left-0 z-50 border-b backdrop-blur-sm transition-transform duration-300 ease-in-out lg:hidden',
+               'bg-background/95 supports-backdrop-filter:bg-background/60 pt-safe fixed top-0 right-0 left-0 z-50 border-b backdrop-blur-sm transition-transform duration-300 ease-in-out lg:hidden',
                hidden ? '-translate-y-full' : 'translate-y-0'
             )}
-            style={{ paddingTop: 'env(safe-area-inset-top, 0px)' }}
          >
             <div className="relative flex h-12 items-center px-4">
-               {/* left: hamburger or pfp */}
                <Button variant="ghost" size="icon-sm" onClick={() => setOpen(true)} aria-label={tSidebar('sidebar.openMenu')}>
                   {user ? (
                      <PlayerAvatar
@@ -53,18 +51,16 @@ export function MobileTopBar() {
                   )}
                </Button>
 
-               {/* center: logo */}
                <homeRoute.Link className="absolute left-1/2 -translate-x-1/2" aria-label="ScoreSaber Home">
                   <SiteLogo size={28} alt={tSidebar('common.scoreSaberLogo')} />
                </homeRoute.Link>
 
-               {/* right spacer */}
                <div className="ml-auto w-8" />
             </div>
          </header>
 
          <Sheet open={open} onOpenChange={setOpen}>
-            <SheetContent side="left" className="w-54 p-0" showCloseButton={false}>
+            <SheetContent side="left" className="w-54" showCloseButton={false}>
                <SheetTitle className="sr-only">Menu</SheetTitle>
                <SheetDescription className="sr-only">Navigation menu</SheetDescription>
                <SidebarNav onNavigateAction={() => setOpen(false)} />

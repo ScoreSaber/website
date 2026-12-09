@@ -1,10 +1,9 @@
 'use client';
 
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useState } from 'react';
 
 import { Ban, Loader2, Save, Settings } from 'lucide-react';
 import { useTranslations } from 'use-intl';
-import { z } from 'zod';
 
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
@@ -38,35 +37,24 @@ export function LiveSettingsPanel({
    const t = useTranslations('live');
    const tc = useTranslations('common');
    const mutation = useActionMutation<LiveSettings>();
-   const statusSchema = useMemo(() => createStatusSchema(options.tournamentStatuses), [options.tournamentStatuses]);
    const defaultStatus = options.tournamentStatuses[0] ?? 'DRAFT';
-   const [savedName, setSavedName] = useState(settings?.name ?? tournamentId);
-   const [savedStatus, setSavedStatus] = useState<LiveSettingsPayload['status']>(settings?.status ?? defaultStatus);
-   const [savedDeniedModsText, setSavedDeniedModsText] = useState(formatDeniedMods(settings?.deniedMods ?? []));
-   const [name, setName] = useState(savedName);
-   const [status, setStatus] = useState<LiveSettingsPayload['status']>(savedStatus);
-   const [deniedModsText, setDeniedModsText] = useState(savedDeniedModsText);
+   const [saved, setSaved] = useState(() => toSettingsDraft(settings, tournamentId, defaultStatus));
+   const [draft, setDraft] = useState(saved);
    const [deniedModsOpen, setDeniedModsOpen] = useState(false);
    const pending = mutation.isPending;
-   const isDirty = name !== savedName || status !== savedStatus || deniedModsText !== savedDeniedModsText;
+   const isDirty = draft.name !== saved.name || draft.status !== saved.status || draft.deniedModsText !== saved.deniedModsText;
 
    useEffect(() => {
-      const nextName = settings?.name ?? tournamentId;
-      const nextStatus = settings?.status ?? defaultStatus;
-      const nextDeniedModsText = formatDeniedMods(settings?.deniedMods ?? []);
-      setSavedName(nextName);
-      setSavedStatus(nextStatus);
-      setSavedDeniedModsText(nextDeniedModsText);
-      setName(nextName);
-      setStatus(nextStatus);
-      setDeniedModsText(nextDeniedModsText);
+      const next = toSettingsDraft(settings, tournamentId, defaultStatus);
+      setSaved(next);
+      setDraft(next);
    }, [defaultStatus, settings, tournamentId]);
 
    function saveSettings() {
       const payload: LiveSettingsPayload = {
-         name: name.trim() || tournamentId,
-         status,
-         deniedMods: parseDeniedMods(deniedModsText)
+         name: draft.name.trim() || tournamentId,
+         status: draft.status,
+         deniedMods: parseDeniedMods(draft.deniedModsText)
       };
 
       mutation.run(
@@ -74,14 +62,9 @@ export function LiveSettingsPanel({
          t('settingsSaved'),
          t('settingsSaveFailed'),
          (result) => {
-            const nextName = result.name ?? tournamentId;
-            const nextDeniedModsText = formatDeniedMods(result.deniedMods ?? []);
-            setSavedName(nextName);
-            setSavedStatus(result.status);
-            setSavedDeniedModsText(nextDeniedModsText);
-            setName(nextName);
-            setStatus(result.status);
-            setDeniedModsText(nextDeniedModsText);
+            const next = toSettingsDraft(result, tournamentId, defaultStatus);
+            setSaved(next);
+            setDraft(next);
             setDeniedModsOpen(false);
          }
       );
@@ -107,14 +90,19 @@ export function LiveSettingsPanel({
          >
             <div className="grid gap-3 md:grid-cols-2">
                <FormField id="live-name" label={t('name')}>
-                  <Input id="live-name" value={name} onChange={(event) => setName(event.target.value)} disabled={pending} />
+                  <Input
+                     id="live-name"
+                     value={draft.name}
+                     onChange={(event) => setDraft({ ...draft, name: event.target.value })}
+                     disabled={pending}
+                  />
                </FormField>
                <FormField id="live-status" label={t('status')}>
                   <Select
-                     value={status}
+                     value={draft.status}
                      onValueChange={(value) => {
-                        const result = statusSchema.safeParse(value);
-                        if (result.success) setStatus(result.data);
+                        const status = options.tournamentStatuses.find((item) => item === value);
+                        if (status) setDraft({ ...draft, status });
                      }}
                      disabled={pending}
                   >
@@ -143,10 +131,12 @@ export function LiveSettingsPanel({
                <FormField id="live-denied-mods" label={t('deniedModsList')}>
                   <Textarea
                      id="live-denied-mods"
-                     value={deniedModsText}
-                     onChange={(event) => setDeniedModsText(event.target.value)}
+                     value={draft.deniedModsText}
+                     onChange={(event) => setDraft({ ...draft, deniedModsText: event.target.value })}
                      placeholder={t('deniedModsPlaceholder')}
-                     className="min-h-56 font-mono text-sm"
+                     className="min-h-56"
+                     font="mono"
+                     size="sm"
                      disabled={pending}
                   />
                </FormField>
@@ -171,8 +161,12 @@ export function LiveSettingsPanel({
    );
 }
 
-function createStatusSchema(statuses: readonly LiveTournamentStatus[]) {
-   return z.custom<LiveTournamentStatus>((value) => statuses.some((status) => status === value));
+function toSettingsDraft(settings: LiveSettings | null, tournamentId: string, defaultStatus: LiveTournamentStatus) {
+   return {
+      name: settings?.name ?? tournamentId,
+      status: settings?.status ?? defaultStatus,
+      deniedModsText: (settings?.deniedMods ?? []).join('\n')
+   };
 }
 
 function parseDeniedMods(value: string) {
@@ -184,8 +178,4 @@ function parseDeniedMods(value: string) {
             .filter(Boolean)
       )
    ];
-}
-
-function formatDeniedMods(value: readonly string[]) {
-   return value.join('\n');
 }

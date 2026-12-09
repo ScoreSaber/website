@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { Result } from 'better-result';
@@ -8,7 +8,7 @@ import { ArrowLeft, Loader2 } from 'lucide-react';
 import { FaLink, FaSearch } from 'react-icons/fa';
 import { useTranslations } from 'use-intl';
 
-import { Badge } from '@/components/ui/badge';
+import { Badge, badgeVariants } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { InputGroup, InputGroupAddon, InputGroupButton, InputGroupInput } from '@/components/ui/input-group';
@@ -53,10 +53,8 @@ export function LiveSongSelectDialog({
    const tc = useTranslations();
    const [input, setInput] = useState('');
    const [debouncedInput, setDebouncedInput] = useState('');
-   const [selectedMap, setSelectedMap] = useState<MapControllerGetMapByIdResponse | null>(null);
-   const [selectedLeaderboardId, setSelectedLeaderboardId] = useState<number | null>(null);
-   const [lookupError, setLookupError] = useState<string | null>(null);
-   const [lookupLoading, setLookupLoading] = useState(false);
+   const [selection, setSelection] = useState<{ map: MapControllerGetMapByIdResponse; leaderboardId: number | null } | null>(null);
+   const [lookup, setLookup] = useState<'idle' | 'loading' | 'failed'>('idle');
    const inputDebounce = useDebouncedCallback((value: string) => setDebouncedInput(value), mapSearchDebounceMs);
 
    const inputTerm = input.trim();
@@ -91,78 +89,35 @@ export function LiveSongSelectDialog({
       placeholderData: keepPreviousData
    });
 
-   const selectedLeaderboard = selectedMap?.leaderboards.find((leaderboard) => leaderboard.id === selectedLeaderboardId) ?? null;
+   const selectedMap = selection?.map ?? null;
 
-   useEffect(() => {
-      if (open) return;
-
-      inputDebounce.cancel();
-      setDebouncedInput('');
-   }, [open, inputDebounce]);
-
-   function resetDialog() {
+   function closeDialog() {
       inputDebounce.cancel();
       setInput('');
       setDebouncedInput('');
-      setSelectedMap(null);
-      setSelectedLeaderboardId(null);
-      setLookupError(null);
-      setLookupLoading(false);
-   }
-
-   function closeDialog() {
-      resetDialog();
+      setSelection(null);
+      setLookup('idle');
       onOpenChangeAction(false);
    }
 
-   async function selectSearchResult(map: MapControllerGetMapListingsDataItem) {
-      setLookupLoading(true);
-      setLookupError(null);
-      const detail = await fetchMapDetail(map.id);
-      setLookupLoading(false);
-
-      if (Result.isError(detail)) {
-         setLookupError(t('songLookupFailed'));
-         return;
-      }
-
-      selectMap(detail.value);
-   }
-
-   function selectMap(map: MapControllerGetMapByIdResponse, preferredLeaderboardIds?: number[]) {
-      const displayLeaderboards = getDisplayLeaderboards(map.leaderboards, undefined, false);
-      const preferred = preferredLeaderboardIds?.find((id) => displayLeaderboards.some((leaderboard) => leaderboard.id === id));
-      setSelectedMap(map);
-      setSelectedLeaderboardId(preferred ?? displayLeaderboards[0]?.id ?? null);
-      setLookupError(null);
-   }
-
-   async function resolveInput() {
-      const currentSource = parseSongSource(input);
-      if (!currentSource) return;
-
-      setLookupLoading(true);
-      setLookupError(null);
-      const result = await fetchMapFromSource(currentSource);
-      setLookupLoading(false);
-
+   async function lookUpMap(source: SongSource) {
+      setLookup('loading');
+      const result = await fetchMapFromSource(source);
       if (Result.isError(result)) {
-         setLookupError(t('songLookupFailed'));
+         setLookup('failed');
          return;
       }
 
-      selectMap(result.value.detail, result.value.leaderboardIds);
-   }
-
-   function backToSearch() {
-      setSelectedMap(null);
-      setSelectedLeaderboardId(null);
-      setLookupError(null);
+      const { detail, leaderboardId } = result.value;
+      const displayLeaderboards = getDisplayLeaderboards(detail.leaderboards, undefined, false);
+      const preferred = displayLeaderboards.find((leaderboard) => leaderboard.id === leaderboardId) ?? displayLeaderboards[0];
+      setLookup('idle');
+      setSelection({ map: detail, leaderboardId: preferred?.id ?? null });
    }
 
    function selectSong() {
-      if (!selectedMap || !selectedLeaderboard) return;
-      onSelectAction(toLiveSongPayload(selectedMap, selectedLeaderboard));
+      if (selection?.leaderboardId == null) return;
+      onSelectAction({ mapId: selection.map.id, leaderboardId: selection.leaderboardId });
       closeDialog();
    }
 
@@ -190,12 +145,12 @@ export function LiveSongSelectDialog({
                                  const value = event.target.value;
                                  setInput(value);
                                  inputDebounce.run(value);
-                                 setLookupError(null);
+                                 setLookup('idle');
                               }}
                               onKeyDown={(event) => {
                                  if (event.key === 'Enter' && source) {
                                     event.preventDefault();
-                                    void resolveInput();
+                                    void lookUpMap(source);
                                  }
                               }}
                               placeholder={t('songSearchPlaceholder')}
@@ -204,14 +159,14 @@ export function LiveSongSelectDialog({
                            />
                            {source && (
                               <InputGroupAddon align="inline-end">
-                                 <InputGroupButton onClick={() => void resolveInput()} disabled={lookupLoading}>
-                                    {lookupLoading ? <Loader2 className="animate-spin" /> : <FaLink />}
+                                 <InputGroupButton onClick={() => void lookUpMap(source)} disabled={lookup === 'loading'}>
+                                    {lookup === 'loading' ? <Loader2 className="animate-spin" /> : <FaLink />}
                                     {t('resolveSong')}
                                  </InputGroupButton>
                               </InputGroupAddon>
                            )}
                         </InputGroup>
-                        {lookupError && <p className="text-destructive text-xs">{lookupError}</p>}
+                        {lookup === 'failed' && <p className="text-destructive text-xs">{t('songLookupFailed')}</p>}
                      </div>
 
                      <div className="h-[min(360px,calc(100vh-24rem))] min-h-[200px] overflow-x-hidden overflow-y-auto rounded-lg border">
@@ -223,7 +178,7 @@ export function LiveSongSelectDialog({
                               </div>
                            )}
                            {searchResults.map((map) => (
-                              <SongMapResult key={map.id} map={map} onSelect={() => void selectSearchResult(map)} />
+                              <SongMapResult key={map.id} map={map} onSelect={() => void lookUpMap({ kind: 'map', id: map.id })} />
                            ))}
                            {!isFetching && searchEnabled && searchResults.length === 0 && (
                               <p className="text-muted-foreground py-8 text-center text-sm">{t('noSongs')}</p>
@@ -242,8 +197,8 @@ export function LiveSongSelectDialog({
                               <DifficultyOption
                                  key={leaderboard.id}
                                  leaderboard={leaderboard}
-                                 selected={selectedLeaderboardId === leaderboard.id}
-                                 onClick={() => setSelectedLeaderboardId(leaderboard.id)}
+                                 selected={selection?.leaderboardId === leaderboard.id}
+                                 onClick={() => setSelection({ map: selectedMap, leaderboardId: leaderboard.id })}
                               />
                            ))}
                         </div>
@@ -253,7 +208,7 @@ export function LiveSongSelectDialog({
             </div>
             <DialogFooter>
                {selectedMap ? (
-                  <Button type="button" variant="secondary" onClick={backToSearch} disabled={pending}>
+                  <Button type="button" variant="secondary" onClick={() => setSelection(null)} disabled={pending}>
                      <ArrowLeft data-icon="inline-start" />
                      {tc('common.back')}
                   </Button>
@@ -263,7 +218,7 @@ export function LiveSongSelectDialog({
                   </Button>
                )}
                {selectedMap && (
-                  <Button type="button" className="cursor-pointer" onClick={selectSong} disabled={pending || !selectedLeaderboard}>
+                  <Button type="button" className="cursor-pointer" onClick={selectSong} disabled={pending || selection?.leaderboardId == null}>
                      {pending ? <Loader2 className="animate-spin" /> : null}
                      {t('changeSong')}
                   </Button>
@@ -301,33 +256,16 @@ function parseSongSource(value: string): SongSource | null {
    return null;
 }
 
-async function fetchMapDetail(id: number) {
-   const result = await apiResult(api.map.mapControllerGetMapById({ id }));
-   return Result.map(result, (response) => response.data);
-}
-
 async function fetchMapFromSource(source: SongSource) {
    return Result.gen(async function* () {
-      if (source.kind === 'map') {
-         const detail = yield* Result.await(fetchMapDetail(source.id));
-         return Result.ok({ detail, leaderboardIds: undefined });
-      }
+      const leaderboard =
+         source.kind === 'leaderboard'
+            ? (yield* Result.await(apiResult(api.leaderboard.leaderboardControllerGetLeaderboardById({ id: source.id })))).data
+            : null;
+      const detail = yield* Result.await(apiResult(api.map.mapControllerGetMapById({ id: leaderboard?.map.id ?? source.id })));
 
-      const leaderboard = yield* Result.await(apiResult(api.leaderboard.leaderboardControllerGetLeaderboardById({ id: source.id })));
-      const detail = yield* Result.await(fetchMapDetail(leaderboard.data.map.id));
-
-      return Result.ok({
-         detail,
-         leaderboardIds: [leaderboard.data.id]
-      });
+      return Result.ok({ detail: detail.data, leaderboardId: leaderboard?.id ?? null });
    });
-}
-
-function toLiveSongPayload(map: MapControllerGetMapByIdResponse, leaderboard: SongLeaderboard): LiveMatchRoomControllerSetRoomSongPayload {
-   return {
-      mapId: map.id,
-      leaderboardId: leaderboard.id
-   };
 }
 
 function SongMapResult({ map, onSelect }: { map: MapControllerGetMapListingsDataItem; onSelect: () => void }) {
@@ -340,7 +278,7 @@ function SongMapResult({ map, onSelect }: { map: MapControllerGetMapListingsData
          onClick={onSelect}
          className={cn(
             'hover:bg-accent/60 grid w-full min-w-0 grid-cols-[3.5rem_minmax(0,1fr)] gap-3 rounded-md p-2 text-left transition-colors',
-            'focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:ring-[3px] focus-visible:outline-hidden'
+            'focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:ring-3 focus-visible:outline-hidden'
          )}
       >
          <div className="relative size-14 shrink-0 overflow-hidden rounded-md shadow-sm ring-1 ring-black/10 dark:ring-white/10">
@@ -364,22 +302,18 @@ function SongMapResult({ map, onSelect }: { map: MapControllerGetMapListingsData
    );
 }
 
-function DifficultyBadge({ leaderboard, selected = false }: { leaderboard: SongLeaderboard; selected?: boolean }) {
-   const label = getDifficultyLabel(leaderboard.difficulty);
+function DifficultyBadge({ leaderboard }: { leaderboard: SongLeaderboard }) {
    const stars = leaderboard.realm.stars > 0 ? `${leaderboard.realm.stars.toFixed(2)}★` : null;
 
    return (
-      <Badge
-         variant="difficulty"
-         className={cn(
-            'max-w-none gap-1 px-1.5 tabular-nums transition-[box-shadow]',
-            getDifficultyBgClass(leaderboard.difficulty),
-            selected && 'ring-primary ring-2'
-         )}
+      <span
+         data-slot="badge"
+         data-variant="difficulty"
+         className={cn(badgeVariants({ variant: 'difficulty', size: 'sm' }), 'max-w-none tabular-nums', getDifficultyBgClass(leaderboard.difficulty))}
       >
-         {label}
+         {getDifficultyLabel(leaderboard.difficulty)}
          {stars && <span className="opacity-80">{stars}</span>}
-      </Badge>
+      </span>
    );
 }
 
@@ -387,14 +321,11 @@ function DifficultyOption({ leaderboard, selected, onClick }: { leaderboard: Son
    return (
       <button
          type="button"
-         className={cn(
-            'cursor-pointer rounded-md transition-colors',
-            'focus-visible:ring-ring/50 focus-visible:ring-[3px] focus-visible:outline-hidden'
-         )}
+         className="aria-pressed:ring-primary focus-visible:ring-ring/50 cursor-pointer rounded transition-shadow focus-visible:ring-3 focus-visible:outline-hidden aria-pressed:ring-2"
          aria-pressed={selected}
          onClick={onClick}
       >
-         <DifficultyBadge leaderboard={leaderboard} selected={selected} />
+         <DifficultyBadge leaderboard={leaderboard} />
       </button>
    );
 }

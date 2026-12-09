@@ -1,17 +1,17 @@
 'use client';
 
 import { useState } from 'react';
-import type { CSSProperties } from 'react';
 
 import { useLocation } from '@tanstack/react-router';
+import type { IconType } from 'react-icons';
 import { FaClock, FaTrophy } from 'react-icons/fa';
 import { useTranslations } from 'use-intl';
 
-import { Button } from '@/components/ui/button';
+import { buttonVariants } from '@/components/ui/button';
 
 import { useDenyahMode } from '@/modules/player/denyah/denyah-mode-context';
 import { Runaway } from '@/modules/player/denyah/runaway';
-import { getProfileAccentProperties, type PlayerProfileCustomizationStyle } from '@/modules/player/profile/player-profile-accent';
+import type { PlayerProfileCustomizationStyle } from '@/modules/player/profile/player-profile-accent';
 import type { PlayerControllerGetPlayerScoresSort } from '@/shared/api/generated/ApiParams';
 import { DebouncedSearchInput } from '@/shared/components/debounced-search-input';
 import { Icons } from '@/shared/components/icons';
@@ -36,108 +36,75 @@ export function PlayerScoresToolbar<TLocation>({
    search,
    buildLocation,
    parseSearch,
-   customization,
-   className
+   customization
 }: {
    search: PlayerScoresSearch;
    buildLocation: RouteLocationBuilder<PlayerScoresSearch, TLocation>;
    parseSearch: (search: SearchParamsRecord) => PlayerScoresSearch | null;
-   customization?: PlayerProfileCustomizationStyle | null;
-   className?: string;
+   customization: PlayerProfileCustomizationStyle;
 }) {
    const t = useTranslations();
-   const tc = useTranslations();
    const denyahMode = useDenyahMode();
-   const { navigate, preload, cancelPreload } = usePersistedParams({
-      storageKey: 'player-scores-toolbar',
-      search,
-      buildLocation,
-      parseSearch
-   });
+   const { navigate, preload, cancelPreload } = usePersistedParams({ storageKey: 'player-scores-toolbar', search, buildLocation, parseSearch });
    const pathname = useLocation({ select: (location) => location.pathname });
    const currentSort = search.sort ?? 'top';
-   const currentSearch = search.search;
-
    const [pendingSort, setPendingSort] = useState<PendingSort | null>(null);
 
-   const settled = pendingSort != null && (pendingSort.fromSort !== currentSort || pendingSort.fromPathname !== pathname);
-   if (settled) setPendingSort(null);
+   if (pendingSort && (pendingSort.fromSort !== currentSort || pendingSort.fromPathname !== pathname)) setPendingSort(null);
 
-   const activeSort = settled ? null : pendingSort;
-   const loading = activeSort != null;
-   const topLoading = activeSort?.sort === 'top';
-   const recentLoading = activeSort?.sort === 'recent';
-   const accentProperties = getProfileAccentProperties(customization);
-   const activeSortStyle: CSSProperties = {
-      backgroundColor: accentProperties?.['--profile-accent'] ?? 'var(--profile-accent, var(--primary))',
-      borderColor: accentProperties?.['--profile-accent'] ?? 'var(--profile-accent, var(--primary))',
-      color:
-         accentProperties?.['--profile-accent-active-foreground'] ??
-         'var(--profile-accent-active-foreground, var(--profile-accent-foreground, var(--primary-foreground)))'
-   };
-   const inactiveSortStyle: CSSProperties | undefined = accentProperties
-      ? {
-           color: accentProperties['--profile-accent-foreground']
-        }
-      : undefined;
-
-   function handleSearch(value: string | undefined) {
-      navigate({ search: value }, { scroll: false });
-   }
-
-   function handleSort(sort: PlayerControllerGetPlayerScoresSort) {
-      setPendingSort({ sort, fromSort: currentSort, fromPathname: pathname });
-      navigate({ sort }, { scroll: false });
-   }
+   const sortOptions: { sort: PlayerControllerGetPlayerScoresSort; icon: IconType; label: string }[] = [
+      { sort: 'top', icon: FaTrophy, label: t('player.topScores') },
+      { sort: 'recent', icon: FaClock, label: t('player.recentScores') }
+   ];
 
    return (
-      <div className={cn('flex w-88 flex-col items-center gap-3 text-sm', className)}>
+      <div className="flex w-88 flex-col items-center gap-3 text-sm">
          <div className="flex gap-2">
-            <Runaway enabled={denyahMode}>
-               <Button
-                  disabled={loading}
-                  onMouseEnter={() => preload({ sort: 'top' }, { scroll: false })}
-                  onFocus={() => preload({ sort: 'top' }, { scroll: false })}
-                  onMouseLeave={cancelPreload}
-                  onBlur={cancelPreload}
-                  onClick={() => handleSort('top')}
-                  size="sm"
-                  variant={currentSort === 'top' || topLoading ? 'default' : 'secondary'}
-                  className="cursor-pointer"
-                  style={currentSort === 'top' || topLoading ? activeSortStyle : inactiveSortStyle}
-               >
-                  {!topLoading ? <FaTrophy data-icon="inline-start" /> : <Icons.spinner data-icon="inline-start" className="animate-spin" />}
-                  {t('player.topScores')}
-               </Button>
-            </Runaway>
+            {sortOptions.map(({ sort, icon: Icon, label }) => {
+               const loading = pendingSort?.sort === sort;
+               const active = currentSort === sort || loading;
 
-            <Runaway enabled={denyahMode}>
-               <Button
-                  disabled={loading}
-                  onMouseEnter={() => preload({ sort: 'recent' }, { scroll: false })}
-                  onFocus={() => preload({ sort: 'recent' }, { scroll: false })}
-                  onMouseLeave={cancelPreload}
-                  onBlur={cancelPreload}
-                  onClick={() => handleSort('recent')}
-                  size="sm"
-                  variant={currentSort === 'recent' || recentLoading ? 'default' : 'secondary'}
-                  className="cursor-pointer"
-                  style={currentSort === 'recent' || recentLoading ? activeSortStyle : inactiveSortStyle}
-               >
-                  {!recentLoading ? <FaClock data-icon="inline-start" /> : <Icons.spinner data-icon="inline-start" className="animate-spin" />}
-                  {t('player.recentScores')}
-               </Button>
-            </Runaway>
+               return (
+                  <Runaway key={sort} enabled={denyahMode}>
+                     <button
+                        type="button"
+                        disabled={pendingSort !== null}
+                        onMouseEnter={() => preload({ sort }, { scroll: false })}
+                        onFocus={() => preload({ sort }, { scroll: false })}
+                        onMouseLeave={cancelPreload}
+                        onBlur={cancelPreload}
+                        onClick={() => {
+                           setPendingSort({ sort, fromSort: currentSort, fromPathname: pathname });
+                           navigate({ sort }, { scroll: false });
+                        }}
+                        className={cn(
+                           active
+                              ? cn(
+                                   buttonVariants({ size: 'sm' }),
+                                   'bg-profile-accent text-profile-accent-active-foreground hover:bg-profile-accent/90'
+                                )
+                              : cn(
+                                   buttonVariants({ variant: 'secondary', size: 'sm' }),
+                                   customization.accentColor && 'text-profile-accent-foreground'
+                                ),
+                           'cursor-pointer'
+                        )}
+                     >
+                        {loading ? <Icons.spinner data-icon="inline-start" className="animate-spin" /> : <Icon data-icon="inline-start" />}
+                        {label}
+                     </button>
+                  </Runaway>
+               );
+            })}
          </div>
 
-         {/* search */}
          <DebouncedSearchInput
             id="score-search"
-            initialValue={currentSearch ?? ''}
+            initialValue={search.search ?? ''}
             placeholder={t('player.searchScoresPlaceholder')}
-            clearLabel={tc('common.clearSearch')}
+            clearLabel={t('common.clearSearch')}
             srLabel={t('player.searchScores')}
-            onSearchAction={handleSearch}
+            onSearchAction={(value) => navigate({ search: value }, { scroll: false })}
          />
       </div>
    );

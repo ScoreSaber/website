@@ -1,6 +1,6 @@
 'use client';
 
-import type { MouseEvent, ReactNode } from 'react';
+import type { MouseEvent, ReactElement } from 'react';
 import { useState } from 'react';
 
 import { useQuery } from '@tanstack/react-query';
@@ -23,7 +23,7 @@ type ScoreWithReplayViewCount = ScoreControllerGetScoreResponse['score'] & {
 
 interface ReplayDialogProps {
    scoreId: number;
-   trigger: (props: ReplayTriggerProps) => ReactNode;
+   trigger: (props: ReplayTriggerProps) => ReactElement;
    tooltip?: string;
    tooltipDelayMs?: number;
    tooltipSide?: 'top' | 'right' | 'bottom' | 'left';
@@ -62,11 +62,11 @@ export function ReplayDialog({ scoreId, trigger, tooltip, tooltipDelayMs, toolti
    const renderedTrigger = trigger({ replayUrl, openReplayAction });
 
    const wrappedTrigger = tooltip ? (
-      <Tooltip open={tooltipOpen && !open} onOpenChange={setTooltipOpen} delayDuration={tooltipDelayMs}>
-         <TooltipTrigger asChild>{renderedTrigger}</TooltipTrigger>
+      <Tooltip open={tooltipOpen && !open} onOpenChange={setTooltipOpen}>
+         <TooltipTrigger delay={tooltipDelayMs} render={renderedTrigger} />
          <TooltipContent side={tooltipSide} className="whitespace-nowrap">
             <p className="leading-none">{tooltip}</p>
-            {replayViewCountLabel && <p className="mt-1 text-[0.6875rem] leading-none text-current/75 tabular-nums">{replayViewCountLabel}</p>}
+            {replayViewCountLabel && <p className="text-2xs mt-1 leading-none text-current/75 tabular-nums">{replayViewCountLabel}</p>}
          </TooltipContent>
       </Tooltip>
    ) : (
@@ -84,28 +84,32 @@ export function ReplayDialog({ scoreId, trigger, tooltip, tooltipDelayMs, toolti
          {wrappedTrigger}
          <DialogContent className="w-[90vw] max-w-[90vw] sm:max-w-[90vw]" aria-describedby={undefined} showCloseButton>
             <DialogHeader>
-               <DialogTitle className="flex min-w-0 items-center gap-2">
-                  <Play className="size-4 shrink-0" />
-                  <span className="min-w-0 truncate">{t('score.replayViewer')}</span>
-                  {replayViewCountLabel && (
-                     <span className="text-muted-foreground shrink-0 text-xs font-medium tabular-nums">{replayViewCountLabel}</span>
-                  )}
-                  <Tooltip>
-                     <TooltipTrigger asChild>
-                        <a
-                           href={replayUrl}
-                           target="_blank"
-                           rel="noopener noreferrer"
-                           aria-label={t('score.openReplayNewTab')}
-                           className="text-muted-foreground hover:text-primary transition-colors"
+               <DialogTitle>
+                  <span className="flex min-w-0 items-center gap-2">
+                     <Play className="size-4 shrink-0" />
+                     <span className="min-w-0 truncate">{t('score.replayViewer')}</span>
+                     {replayViewCountLabel && (
+                        <span className="text-muted-foreground shrink-0 text-xs font-medium tabular-nums">{replayViewCountLabel}</span>
+                     )}
+                     <Tooltip>
+                        <TooltipTrigger
+                           render={
+                              <a
+                                 href={replayUrl}
+                                 target="_blank"
+                                 rel="noopener noreferrer"
+                                 aria-label={t('score.openReplayNewTab')}
+                                 className="text-muted-foreground hover:text-primary transition-colors"
+                              />
+                           }
                         >
                            <ExternalLink className="size-3" aria-hidden="true" />
-                        </a>
-                     </TooltipTrigger>
-                     <TooltipContent>
-                        <p>{t('common.openInNewTab')}</p>
-                     </TooltipContent>
-                  </Tooltip>
+                        </TooltipTrigger>
+                        <TooltipContent>
+                           <p>{t('common.openInNewTab')}</p>
+                        </TooltipContent>
+                     </Tooltip>
+                  </span>
                </DialogTitle>
             </DialogHeader>
             <div className="bg-card relative aspect-video max-h-[80vh] w-full overflow-hidden rounded-md border">
@@ -115,7 +119,7 @@ export function ReplayDialog({ scoreId, trigger, tooltip, tooltipDelayMs, toolti
                   </div>
                )}
                {open && (
-                  <div className="absolute inset-0 overflow-hidden rounded-[inherit]">
+                  <div className="rounded-inherit absolute inset-0 overflow-hidden">
                      {/* slight overscan hides arcviewer edge artifacts */}
                      <iframe
                         src={replayUrl}

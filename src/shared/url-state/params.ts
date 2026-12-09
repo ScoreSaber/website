@@ -17,26 +17,23 @@ export function optionalSearchParamEnum<TValues extends readonly [string, ...str
    return searchParam(z.enum(values).optional().catch(undefined));
 }
 
-export const isNumber = z.preprocess((val) => {
-   if (typeof val === 'string' && val.trim() === '') return undefined;
-   return val;
-}, z.coerce.number());
+export const isNumber = z.union([z.number(), z.string().trim().min(1).transform(Number).pipe(z.number())]);
+
+const emptyPageValue = z.union([z.null(), z.string().trim().max(0)]).transform(() => 1);
 
 export const isPageNumber = z
-   .preprocess((val) => {
-      if (val == null || (typeof val === 'string' && val.trim() === '')) return 1;
-      return val;
-   }, z.coerce.number().int())
+   .union([emptyPageValue, z.number().int(), z.string().trim().min(1).transform(Number).pipe(z.number().int())])
+   .default(1)
    .transform((n) => Math.max(1, n));
 
-export const isPlayerId = z.preprocess((val) => {
-   const result = Result.try(() => BigInt(String(val)));
-
-   return Result.match(result, {
-      ok: (playerId) => playerId,
-      err: () => val
-   });
-}, z.bigint());
+export const isPlayerId = z.preprocess(
+   (val) =>
+      Result.unwrapOr(
+         Result.try(() => BigInt(String(val))),
+         val
+      ),
+   z.bigint()
+);
 
 // mirrors backend vanity rules: 3-32 chars, [a-z0-9-], no edge hyphens, must contain a letter
 export const isVanitySlug = z.string().regex(/^(?=.*[a-z])[a-z0-9][a-z0-9-]{1,30}[a-z0-9]$/);

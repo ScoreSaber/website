@@ -13,10 +13,9 @@ export interface RouterContext {
 }
 
 export function getRouter() {
-   const queryClient = createQueryClient();
-   const router = createRouter({
+   return createRouter({
       routeTree,
-      context: { queryClient },
+      context: { queryClient: createQueryClient() },
       defaultPreload: 'intent',
       defaultPreloadDelay: 30,
       defaultViewTransition: false,
@@ -26,8 +25,6 @@ export function getRouter() {
       parseSearch: parseUrlSearch,
       stringifySearch: stringifyUrlSearch
    });
-
-   return router;
 }
 
 declare module '@tanstack/react-router' {

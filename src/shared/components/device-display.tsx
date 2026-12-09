@@ -67,7 +67,7 @@ export function DeviceDisplay({ hmd, controllerLeft, controllerRight, variant = 
                alt={label}
                width={64}
                height={64}
-               className={cn(sizeClass, 'w-auto object-contain', light ? 'brightness-[0.365] dark:brightness-[0.865]' : 'dark:invert')}
+               className={cn(sizeClass, 'w-auto object-contain', light ? 'brightness-36 dark:brightness-87' : 'dark:invert')}
                draggable={false}
             />
          </DeviceHover>
@@ -117,18 +117,13 @@ function HoverPopover({ label, detailedSrc, open, onOpenAction, onCloseAction, c
 
    return (
       <Popover open={open} onOpenChange={(v) => (v ? onOpenAction() : onCloseAction())}>
-         <PopoverTrigger asChild>
-            <div className="flex cursor-help items-center justify-center" onMouseEnter={handleEnter} onMouseLeave={handleLeave}>
-               {children}
-            </div>
-         </PopoverTrigger>
-         <PopoverContent
-            side="top"
-            className="w-48 p-2.5"
-            onMouseEnter={handleEnter}
-            onMouseLeave={handleLeave}
-            onOpenAutoFocus={(e) => e.preventDefault()}
+         <PopoverTrigger
+            render={<div className="flex cursor-help items-center justify-center" onMouseEnter={handleEnter} onMouseLeave={handleLeave} />}
+            nativeButton={false}
          >
+            {children}
+         </PopoverTrigger>
+         <PopoverContent side="top" size="xs" className="w-48" onMouseEnter={handleEnter} onMouseLeave={handleLeave} initialFocus={false}>
             <div className="flex flex-col items-center gap-2">
                <Image
                   src={detailedSrc}
@@ -136,7 +131,6 @@ function HoverPopover({ label, detailedSrc, open, onOpenAction, onCloseAction, c
                   width={192}
                   height={192}
                   className="h-auto w-full object-contain opacity-80 invert dark:invert-0"
-                  style={{ imageRendering: 'auto', filter: 'drop-shadow(0 0 0.4px currentColor) drop-shadow(0 0 0.3px currentColor)' }}
                   draggable={false}
                />
                <span className="text-muted-foreground text-xs">{label}</span>
@@ -168,9 +162,7 @@ function DeviceHover({ label, imagePath, open, onOpenAction, onCloseAction, chil
 
    return (
       <Tooltip>
-         <TooltipTrigger asChild>
-            <div className="flex cursor-help items-center justify-center">{children}</div>
-         </TooltipTrigger>
+         <TooltipTrigger render={<div className="flex cursor-help items-center justify-center" />}>{children}</TooltipTrigger>
          <TooltipContent side="top">{label}</TooltipContent>
       </Tooltip>
    );

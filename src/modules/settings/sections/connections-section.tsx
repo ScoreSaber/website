@@ -1,6 +1,5 @@
 'use client';
 
-import type { ComponentType } from 'react';
 import { useEffect, useState } from 'react';
 
 import { useQueryClient } from '@tanstack/react-query';
@@ -49,18 +48,6 @@ const secondaryProviderLocations = {
    DISCORD: () => linkOptions({ to: '/auth/discord', search: { intent: 'link' } })
 };
 
-type ProviderIconProps = {
-   className?: string;
-};
-
-const providerIcons = {
-   SCORESABER: ({ className }) => <Image src="/scoresaber.svg" width={20} height={20} alt="" className={className} aria-hidden />,
-   STEAM: ({ className }) => <Icons.steam className={className} aria-hidden />,
-   OCULUS: ({ className }) => <Icons.meta className={className} aria-hidden />,
-   PATREON: ({ className }) => <Icons.patreon className={className} aria-hidden />,
-   DISCORD: ({ className }) => <Icons.discordColor className={className} aria-hidden />
-} satisfies Record<ConnectionProvider, ComponentType<ProviderIconProps>>;
-
 export function ConnectionsSection({ connections, initialMergeChallengeId, steamFailed }: ConnectionsSectionProps) {
    const t = useTranslations();
    const { user } = useAuth();
@@ -71,7 +58,6 @@ export function ConnectionsSection({ connections, initialMergeChallengeId, steam
    const patreonRefreshMutation = useActionMutation<RefreshPatreonBenefits>();
    const [localConnections, setLocalConnections] = useState(connections);
    const [mergeProvider, setMergeProvider] = useState<MergeProvider | null>(initialMergeChallengeId || steamFailed ? 'STEAM' : null);
-   const [mergeDialogOpen, setMergeDialogOpen] = useState(Boolean(initialMergeChallengeId || steamFailed));
    const byProvider = new Map(localConnections.map((connection) => [connection.provider, connection]));
    const hasMultiplePrimary = primaryProviders.filter((provider) => byProvider.has(provider)).length > 1;
    const providerLabels = {
@@ -85,7 +71,6 @@ export function ConnectionsSection({ connections, initialMergeChallengeId, steam
    useEffect(() => {
       if (!initialMergeChallengeId && !steamFailed) return;
 
-      setMergeDialogOpen(true);
       setMergeProvider('STEAM');
    }, [initialMergeChallengeId, steamFailed]);
 
@@ -96,19 +81,15 @@ export function ConnectionsSection({ connections, initialMergeChallengeId, steam
    if (!user) {
       return (
          <div className="flex flex-col items-center justify-center py-12">
-            <Button asChild className="cursor-pointer">
-               <loginRoute.Link search={{ redirectTo: settingsConnectionsRoute.id }}>
-                  <LogIn data-icon="inline-start" />
-                  {t('sidebar.logIn')}
-               </loginRoute.Link>
+            <Button nativeButton={false} className="cursor-pointer" render={<loginRoute.Link search={{ redirectTo: settingsConnectionsRoute.id }} />}>
+               <LogIn data-icon="inline-start" />
+               {t('sidebar.logIn')}
             </Button>
          </div>
       );
    }
 
-   function closeMergeDialog(open: boolean) {
-      setMergeDialogOpen(open);
-
+   function handleMergeOpenChange(open: boolean) {
       if (open) return;
 
       setMergeProvider(null);
@@ -130,7 +111,6 @@ export function ConnectionsSection({ connections, initialMergeChallengeId, steam
                const canConnectPrimary = isPrimary && !connection;
                const canDisconnect = isSecondary && hasConnection;
                const connectHref = isSecondary ? getRouteHref(router, secondaryProviderLocations[provider]()) : undefined;
-               const ProviderIcon = providerIcons[provider];
                const disconnectPending = mutation.isPendingKey(`disconnect-${provider}`);
                const refreshPatreonPending = patreonRefreshMutation.isPending && provider === 'PATREON';
                const switchPrimaryPending = primarySwitchMutation.isPendingKey(`primary-${provider}`);
@@ -149,7 +129,7 @@ export function ConnectionsSection({ connections, initialMergeChallengeId, steam
                   >
                      <div className="contents md:flex md:min-w-0 md:gap-3">
                         <span className="border-border/60 bg-secondary/35 text-muted-foreground flex size-9 shrink-0 items-center justify-center rounded border">
-                           <ProviderIcon className="size-5 fill-current" />
+                           <ProviderIcon provider={provider} className="size-5 fill-current" />
                         </span>
                         <div className="flex min-h-9 min-w-0 flex-col justify-center">
                            <h3 className="flex items-center gap-1.5 leading-5 font-semibold">
@@ -173,52 +153,42 @@ export function ConnectionsSection({ connections, initialMergeChallengeId, steam
                      >
                         {canConnectPrimary && provider === 'STEAM' && (
                            <Button
-                              type="button"
-                              size="sm"
-                              asChild
-                              className="h-7 cursor-pointer rounded-sm px-2 text-xs md:h-8 md:rounded-md md:px-2.5 md:text-sm"
+                              size="compact"
+                              nativeButton={false}
+                              className="cursor-pointer"
+                              render={
+                                 <a
+                                    href={getRouteHref(
+                                       router,
+                                       linkOptions({ to: '/auth/steam', search: { intent: 'merge', redirectTo: settingsConnectionsRoute.id } })
+                                    )}
+                                 />
+                              }
                            >
-                              <a
-                                 href={getRouteHref(
-                                    router,
-                                    linkOptions({ to: '/auth/steam', search: { intent: 'merge', redirectTo: settingsConnectionsRoute.id } })
-                                 )}
-                              >
-                                 <ExternalLink data-icon="inline-start" />
-                                 {t('settings.connections.connect')}
-                              </a>
+                              <ExternalLink data-icon="inline-start" />
+                              {t('settings.connections.connect')}
                            </Button>
                         )}
                         {canConnectPrimary && provider === 'SCORESABER' && (
                            <Button
-                              type="button"
-                              size="sm"
-                              asChild
-                              className="h-7 cursor-pointer rounded-sm px-2 text-xs md:h-8 md:rounded-md md:px-2.5 md:text-sm"
+                              size="compact"
+                              nativeButton={false}
+                              className="cursor-pointer"
+                              render={<settingsAccountRoute.Link search={{ setupPassword: true }} resetScroll={false} />}
                            >
-                              <settingsAccountRoute.Link search={{ setupPassword: true }} resetScroll={false}>
-                                 <KeyRound data-icon="inline-start" />
-                                 {t('settings.connections.setup')}
-                              </settingsAccountRoute.Link>
+                              <KeyRound data-icon="inline-start" />
+                              {t('settings.connections.setup')}
                            </Button>
                         )}
                         {canConnectPrimary && provider === 'OCULUS' && (
-                           <Button
-                              type="button"
-                              size="sm"
-                              onClick={() => {
-                                 setMergeProvider('OCULUS');
-                                 setMergeDialogOpen(true);
-                              }}
-                              className="h-7 rounded-sm px-2 text-xs md:h-8 md:rounded-md md:px-2.5 md:text-sm"
-                           >
+                           <Button type="button" size="compact" onClick={() => setMergeProvider('OCULUS')}>
                               {t('settings.connections.connect')}
                            </Button>
                         )}
                         {canSwitchPrimary && (
                            <Button
                               type="button"
-                              size="sm"
+                              size="compact"
                               variant="outline"
                               disabled={primarySwitchMutation.isPending}
                               onClick={() =>
@@ -235,7 +205,7 @@ export function ConnectionsSection({ connections, initialMergeChallengeId, steam
                                     onError: () => toast.error(t('settings.connections.merge.primarySwitchFailedTitle'))
                                  })
                               }
-                              className="h-7 cursor-pointer rounded-sm px-2 text-xs md:h-8 md:rounded-md md:px-2.5 md:text-sm"
+                              className="cursor-pointer"
                            >
                               {switchPrimaryPending ? (
                                  <Loader2 data-icon="inline-start" className="animate-spin" />
@@ -246,22 +216,15 @@ export function ConnectionsSection({ connections, initialMergeChallengeId, steam
                            </Button>
                         )}
                         {canConnectSecondary && connectHref && (
-                           <Button
-                              type="button"
-                              size="sm"
-                              asChild
-                              className="h-7 cursor-pointer rounded-sm px-2 text-xs md:h-8 md:rounded-md md:px-2.5 md:text-sm"
-                           >
-                              <a href={connectHref}>
-                                 <ExternalLink data-icon="inline-start" />
-                                 {isVerified ? t('settings.connections.upgrade') : t('settings.connections.connect')}
-                              </a>
+                           <Button size="compact" nativeButton={false} className="cursor-pointer" render={<a href={connectHref} />}>
+                              <ExternalLink data-icon="inline-start" />
+                              {isVerified ? t('settings.connections.upgrade') : t('settings.connections.connect')}
                            </Button>
                         )}
                         {canRefreshPatreon && (
                            <Button
                               type="button"
-                              size="sm"
+                              size="compact"
                               variant="outline"
                               disabled={patreonRefreshMutation.isPending || mutation.isPending}
                               onClick={() =>
@@ -273,7 +236,7 @@ export function ConnectionsSection({ connections, initialMergeChallengeId, steam
                                     onError: () => toast.error(t('settings.connections.refreshFailed'))
                                  })
                               }
-                              className="h-7 cursor-pointer rounded-sm px-2 text-xs md:h-8 md:rounded-md md:px-2.5 md:text-sm"
+                              className="cursor-pointer"
                            >
                               {refreshPatreonPending ? (
                                  <Loader2 data-icon="inline-start" className="animate-spin" />
@@ -286,7 +249,7 @@ export function ConnectionsSection({ connections, initialMergeChallengeId, steam
                         {canDisconnect && (
                            <Button
                               type="button"
-                              size="sm"
+                              size="compact"
                               variant="destructive"
                               disabled={mutation.isPending}
                               onClick={() =>
@@ -297,7 +260,7 @@ export function ConnectionsSection({ connections, initialMergeChallengeId, steam
                                     t('settings.connections.removeFailed')
                                  )
                               }
-                              className="h-7 cursor-pointer rounded-sm px-2 text-xs md:h-8 md:rounded-md md:px-2.5 md:text-sm"
+                              className="cursor-pointer"
                            >
                               {disconnectPending ? (
                                  <Loader2 data-icon="inline-start" className="animate-spin" />
@@ -314,8 +277,8 @@ export function ConnectionsSection({ connections, initialMergeChallengeId, steam
          </div>
 
          <AccountMergeDialog
-            open={mergeDialogOpen}
-            onOpenChange={closeMergeDialog}
+            open={mergeProvider !== null}
+            onOpenChange={handleMergeOpenChange}
             proofProvider={mergeProvider}
             initialChallengeId={initialMergeChallengeId}
             steamFailed={steamFailed}
@@ -347,4 +310,19 @@ function mergeConnections(connections: UserControllerGetConnectionsItem[], chall
       const connection = existingByProvider.get(provider);
       return connection ? [connection] : [];
    });
+}
+
+function ProviderIcon({ provider, className }: { provider: ConnectionProvider; className?: string }) {
+   switch (provider) {
+      case 'SCORESABER':
+         return <Image src="/scoresaber.svg" width={20} height={20} alt="" className={className} aria-hidden />;
+      case 'STEAM':
+         return <Icons.steam className={className} aria-hidden />;
+      case 'OCULUS':
+         return <Icons.meta className={className} aria-hidden />;
+      case 'PATREON':
+         return <Icons.patreon className={className} aria-hidden />;
+      case 'DISCORD':
+         return <Icons.discordColor className={className} aria-hidden />;
+   }
 }

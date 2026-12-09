@@ -22,6 +22,12 @@ import type {
 import { ConfirmDialog } from '@/shared/components/confirm-dialog';
 import { unwrapAction } from '@/shared/result/action';
 
+type BadgeDialogState =
+   | { kind: 'closed' }
+   | { kind: 'create' }
+   | { kind: 'edit'; badge: AdminBadgeControllerGetAllBadgesItem }
+   | { kind: 'delete'; badge: AdminBadgeControllerGetAllBadgesItem };
+
 export function BadgeCatalogue({ initialBadges }: { initialBadges: AdminBadgeControllerGetAllBadgesResponse }) {
    const t = useTranslations('admin.badges');
    const query = useQuery({
@@ -31,17 +37,20 @@ export function BadgeCatalogue({ initialBadges }: { initialBadges: AdminBadgeCon
       staleTime: 0
    });
    const deleteAction = useActionMutation<AdminBadgeControllerDeleteBadgeResponse>();
-   const [editing, setEditing] = useState<AdminBadgeControllerGetAllBadgesItem | null | 'create'>(null);
-   const [deleting, setDeleting] = useState<AdminBadgeControllerGetAllBadgesItem | null>(null);
+   const [dialog, setDialog] = useState<BadgeDialogState>({ kind: 'closed' });
+
+   const editorBadge = dialog.kind === 'edit' ? dialog.badge : null;
+   const editorOpen = dialog.kind === 'create' || dialog.kind === 'edit';
+   const deletingBadge = dialog.kind === 'delete' ? dialog.badge : null;
 
    function removeBadge() {
-      if (!deleting) return;
+      if (!deletingBadge) return;
       deleteAction.run(
-         () => deleteBadge(deleting.id),
+         () => deleteBadge(deletingBadge.id),
          t('deleted'),
          t('deleteFailed'),
          () => {
-            setDeleting(null);
+            setDialog({ kind: 'closed' });
             void query.refetch();
          }
       );
@@ -54,7 +63,7 @@ export function BadgeCatalogue({ initialBadges }: { initialBadges: AdminBadgeCon
                <h2 className="font-semibold">{t('title')}</h2>
                <p className="text-muted-foreground text-sm">{t('description')}</p>
             </div>
-            <Button size="sm" onClick={() => setEditing('create')}>
+            <Button size="sm" onClick={() => setDialog({ kind: 'create' })}>
                <Plus data-icon="inline-start" />
                {t('create')}
             </Button>
@@ -86,16 +95,21 @@ export function BadgeCatalogue({ initialBadges }: { initialBadges: AdminBadgeCon
                      </div>
                      <span className="text-muted-foreground hidden text-sm tabular-nums sm:block">{badge.assignmentCount}</span>
                      <div className="flex justify-end gap-1">
-                        <Button type="button" size="icon-sm" variant="ghost" onClick={() => setEditing(badge)} aria-label={t('edit')}>
+                        <Button
+                           type="button"
+                           size="icon-sm"
+                           variant="ghost"
+                           onClick={() => setDialog({ kind: 'edit', badge })}
+                           aria-label={t('edit')}
+                        >
                            <Pencil data-icon />
                         </Button>
                         <Button
                            type="button"
                            size="icon-sm"
-                           variant="ghost"
-                           onClick={() => setDeleting(badge)}
+                           variant="destructive-ghost"
+                           onClick={() => setDialog({ kind: 'delete', badge })}
                            aria-label={t('delete')}
-                           className="hover:text-destructive"
                         >
                            <Trash2 data-icon />
                         </Button>
@@ -106,20 +120,20 @@ export function BadgeCatalogue({ initialBadges }: { initialBadges: AdminBadgeCon
          )}
 
          <BadgeEditorDialog
-            key={editing === 'create' ? 'create' : (editing?.id ?? 'closed')}
-            badge={editing === 'create' ? null : editing}
-            open={editing != null}
-            onOpenChangeAction={(open) => !open && setEditing(null)}
+            key={dialog.kind === 'edit' ? dialog.badge.id : dialog.kind}
+            badge={editorBadge}
+            open={editorOpen}
+            onOpenChangeAction={(open) => !open && setDialog({ kind: 'closed' })}
             onSavedAction={() => {
-               setEditing(null);
+               setDialog({ kind: 'closed' });
                void query.refetch();
             }}
          />
          <ConfirmDialog
-            open={deleting != null}
-            onOpenChangeAction={(open) => !open && setDeleting(null)}
+            open={deletingBadge != null}
+            onOpenChangeAction={(open) => !open && setDialog({ kind: 'closed' })}
             title={t('deleteTitle')}
-            description={t('deleteDescription', { count: deleting?.assignmentCount ?? 0 })}
+            description={t('deleteDescription', { count: deletingBadge?.assignmentCount ?? 0 })}
             confirmLabel={t('delete')}
             variant="destructive"
             pending={deleteAction.isPending}
@@ -146,11 +160,13 @@ function BadgeEditorDialog({
    const [description, setDescription] = useState(badge?.description ?? '');
    const [image, setImage] = useState<File | null>(null);
    const creating = badge == null;
+   const trimmedDescription = description.trim();
+   const canSubmit = trimmedDescription.length > 0 && (!creating || image != null);
 
    function submit() {
-      if (!description.trim() || (creating && !image)) return;
+      if (!canSubmit) return;
       const formData = new FormData();
-      formData.set('description', description.trim());
+      formData.set('description', trimmedDescription);
       if (image) formData.set('image', image);
       action.run(
          () => (badge ? updateBadge(badge.id, formData) : createBadge(formData)),
@@ -205,7 +221,7 @@ function BadgeEditorDialog({
                   <Button type="button" variant="secondary" onClick={() => onOpenChangeAction(false)}>
                      {tCommon('cancel')}
                   </Button>
-                  <Button type="submit" disabled={action.isPending || !description.trim() || (creating && !image)}>
+                  <Button type="submit" disabled={action.isPending || !canSubmit}>
                      {action.isPending ? <Loader2 data-icon="inline-start" className="animate-spin" /> : <ImagePlus data-icon="inline-start" />}
                      {creating ? t('create') : t('save')}
                   </Button>

@@ -64,58 +64,6 @@ const getHomePageData = createServerFn({ method: 'GET' }).handler(async (): Prom
    };
 });
 
-async function getHomeAggregates() {
-   if (cachedHomeAggregates && cachedHomeAggregates.expiresAt > Date.now()) return cachedHomeAggregates.data;
-
-   if (!pendingHomeAggregatesRefresh) {
-      pendingHomeAggregatesRefresh = refreshHomeAggregates().finally(() => {
-         pendingHomeAggregatesRefresh = null;
-      });
-   }
-
-   // retain stale data during refresh, but let the first request populate the page normally
-   return cachedHomeAggregates?.data ?? pendingHomeAggregatesRefresh;
-}
-
-async function refreshHomeAggregates(): Promise<HomeAggregates> {
-   const [playersResponse, mapsResponse] = await Promise.all([
-      optionalApi(
-         publicApi.player
-            .playerControllerGetPlayers({
-               page: 1,
-               limit: TOP_PLAYER_COUNT,
-               includeInactive: 'false',
-               sort: 'rank',
-               sortDirection: 'asc'
-            })
-            .then((response) => response.data)
-      ),
-      optionalApi(
-         publicApi.map
-            .mapControllerGetMapListings({
-               page: 1,
-               limit: TRENDING_MAP_COUNT,
-               status: [HOME_TRENDING_MAP_SEARCH.status],
-               verified: 'true',
-               sortBy: HOME_TRENDING_MAP_SEARCH.sortBy,
-               sortDirection: HOME_TRENDING_MAP_SEARCH.sortDirection
-            })
-            .then((response) => response.data)
-      )
-   ]);
-   const data = {
-      topPlayers: playersResponse?.data ?? [],
-      trendingMaps: mapsResponse?.data ?? []
-   };
-
-   cachedHomeAggregates = {
-      expiresAt: Date.now() + (playersResponse || mapsResponse ? HOME_AGGREGATES_CACHE_MS : HOME_AGGREGATES_RETRY_MS),
-      data
-   };
-
-   return data;
-}
-
 export const Route = createFileRoute('/')({
    validateSearch: (search) => homeSearchSchema.parse(search),
    loaderDeps: ({ search }) => search,
@@ -214,4 +162,56 @@ function HomeRoute() {
          </div>
       </div>
    );
+}
+
+async function getHomeAggregates() {
+   if (cachedHomeAggregates && cachedHomeAggregates.expiresAt > Date.now()) return cachedHomeAggregates.data;
+
+   if (!pendingHomeAggregatesRefresh) {
+      pendingHomeAggregatesRefresh = refreshHomeAggregates().finally(() => {
+         pendingHomeAggregatesRefresh = null;
+      });
+   }
+
+   // retain stale data during refresh, but let the first request populate the page normally
+   return cachedHomeAggregates?.data ?? pendingHomeAggregatesRefresh;
+}
+
+async function refreshHomeAggregates(): Promise<HomeAggregates> {
+   const [playersResponse, mapsResponse] = await Promise.all([
+      optionalApi(
+         publicApi.player
+            .playerControllerGetPlayers({
+               page: 1,
+               limit: TOP_PLAYER_COUNT,
+               includeInactive: 'false',
+               sort: 'rank',
+               sortDirection: 'asc'
+            })
+            .then((response) => response.data)
+      ),
+      optionalApi(
+         publicApi.map
+            .mapControllerGetMapListings({
+               page: 1,
+               limit: TRENDING_MAP_COUNT,
+               status: [HOME_TRENDING_MAP_SEARCH.status],
+               verified: 'true',
+               sortBy: HOME_TRENDING_MAP_SEARCH.sortBy,
+               sortDirection: HOME_TRENDING_MAP_SEARCH.sortDirection
+            })
+            .then((response) => response.data)
+      )
+   ]);
+   const data = {
+      topPlayers: playersResponse?.data ?? [],
+      trendingMaps: mapsResponse?.data ?? []
+   };
+
+   cachedHomeAggregates = {
+      expiresAt: Date.now() + (playersResponse || mapsResponse ? HOME_AGGREGATES_CACHE_MS : HOME_AGGREGATES_RETRY_MS),
+      data
+   };
+
+   return data;
 }

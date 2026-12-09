@@ -1,9 +1,7 @@
 import { linkOptions } from '@tanstack/react-router';
-import { z } from 'zod';
 
-const settingsTabSchema = z.enum(['account', 'connections', 'perks', 'developer']);
-export const SETTINGS_TABS = settingsTabSchema.options;
-export type SettingsTab = z.infer<typeof settingsTabSchema>;
+export type SettingsTab = 'account' | 'connections' | 'perks' | 'developer';
+export const SETTINGS_TABS: readonly SettingsTab[] = ['account', 'connections', 'perks', 'developer'];
 
 export function buildSettingsLocation(tab: SettingsTab) {
    if (tab === 'account') return linkOptions({ to: '/settings/account' });

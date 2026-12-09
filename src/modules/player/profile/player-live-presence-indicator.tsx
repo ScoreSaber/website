@@ -1,21 +1,16 @@
 'use client';
 
-import type { MouseEvent } from 'react';
-import type { ReactNode } from 'react';
-import { createContext, useContext } from 'react';
-import { useMemo } from 'react';
-import { useState } from 'react';
+import { createContext, useContext, useMemo, useState, type MouseEvent, type ReactNode } from 'react';
 
 import { useQuery } from '@tanstack/react-query';
 import { ExternalLink, MonitorPlay, Radio } from 'lucide-react';
 import { useTranslations } from 'use-intl';
 
-import { Badge } from '@/components/ui/badge';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 
 import { env } from '@/env';
-import { getLudusPlayerPresence, getPublicPlayerMatchId, type LudusPlayerPresence } from '@/modules/live/ludus/packets';
+import { getLudusPlayerPresence, getPublicPlayerMatchId } from '@/modules/live/ludus/packets';
 import { useLudus, type LudusState } from '@/modules/live/ludus/use-ludus';
 import { api } from '@/shared/api/ApiInstance';
 import { getArcviewerUrl } from '@/shared/arcviewer-url';
@@ -27,20 +22,8 @@ type PlayerLivePresenceState = Pick<LudusState, 'status' | 'rooms' | 'scores'>;
 
 const PlayerLivePresenceContext = createContext<(PlayerLivePresenceState & { enabled: boolean }) | null>(null);
 
-interface PlayerLivePresenceIndicatorProps {
-   playerId: string;
-   className?: string;
-   size?: 'default' | 'compact';
-}
-
 export function PlayerLivePresenceProvider({ children, enabled = true }: { children: ReactNode; enabled?: boolean }) {
-   const ludus = useLudus({
-      enabled,
-      ludusBaseUrl: env.NEXT_PUBLIC_LUDUS_URL,
-      roomContext: 'PUBLIC_PRESENCE',
-      clientType: 'WEBSITE'
-   });
-
+   const ludus = useLudus({ enabled, ludusBaseUrl: env.NEXT_PUBLIC_LUDUS_URL, roomContext: 'PUBLIC_PRESENCE', clientType: 'WEBSITE' });
    const value = useMemo(() => ({ ...ludus, enabled }), [ludus, enabled]);
 
    return <PlayerLivePresenceContext.Provider value={value}>{children}</PlayerLivePresenceContext.Provider>;
@@ -54,71 +37,50 @@ export function useLivePlayersState() {
    return ludus.rooms.some((room) => room.playerIds.length > 0) ? 'available' : 'unavailable';
 }
 
-export function PlayerLivePresenceIndicator({ playerId, className, size }: PlayerLivePresenceIndicatorProps) {
-   const ludus = useLudus({
-      enabled: true,
-      ludusBaseUrl: env.NEXT_PUBLIC_LUDUS_URL,
-      roomContext: 'PUBLIC_PRESENCE',
-      clientType: 'WEBSITE'
-   });
+export function PlayerLivePresenceIndicator({ playerId, className }: { playerId: string; className?: string }) {
+   const ludus = useLudus({ enabled: true, ludusBaseUrl: env.NEXT_PUBLIC_LUDUS_URL, roomContext: 'PUBLIC_PRESENCE', clientType: 'WEBSITE' });
 
-   return <PlayerLivePresenceIndicatorContent playerId={playerId} className={className} size={size} ludus={ludus} />;
+   return ludus.status === 'connected' && ludus.rooms.length > 0 ? <LivePresence playerId={playerId} className={className} ludus={ludus} /> : null;
 }
 
-export function PlayerListLivePresenceIndicator({ playerId, className }: PlayerLivePresenceIndicatorProps) {
+export function PlayerListLivePresenceIndicator({ playerId, className }: { playerId: string; className?: string }) {
    const ludus = useContext(PlayerLivePresenceContext);
-   if (!ludus) return null;
 
-   return <PlayerLivePresenceIndicatorContent playerId={playerId} className={className} size="compact" ludus={ludus} />;
+   return ludus?.status === 'connected' && ludus.rooms.length > 0 ? (
+      <LivePresence playerId={playerId} className={className} ludus={ludus} compact />
+   ) : null;
 }
 
-function useLivePlayerId(playerId: string) {
+function LivePresence({
+   playerId,
+   className,
+   ludus,
+   compact = false
+}: {
+   playerId: string;
+   className?: string;
+   ludus: PlayerLivePresenceState;
+   compact?: boolean;
+}) {
+   const t = useTranslations();
    const { data: aliases } = useQuery({
       queryKey: ['livePlayerIdAliases'],
       queryFn: () => optionalApiData(api.player.playerControllerGetLivePlayerIdAliases()),
       staleTime: 15_000,
       refetchInterval: 30_000
    });
-
-   return aliases?.find((alias) => alias.playerId === playerId)?.livePlayerId ?? playerId;
-}
-
-function PlayerLivePresenceIndicatorContent(props: PlayerLivePresenceIndicatorProps & { ludus: PlayerLivePresenceState }) {
-   if (props.ludus.status !== 'connected' || props.ludus.rooms.length === 0) return null;
-
-   return <RoomPlayerLivePresenceIndicator {...props} />;
-}
-
-function RoomPlayerLivePresenceIndicator({
-   playerId,
-   className,
-   size = 'default',
-   ludus
-}: PlayerLivePresenceIndicatorProps & { ludus: PlayerLivePresenceState }) {
-   const livePlayerId = useLivePlayerId(playerId);
+   const livePlayerId = aliases?.find((alias) => alias.playerId === playerId)?.livePlayerId ?? playerId;
    const matchId = getPublicPlayerMatchId(livePlayerId);
    const presence = useMemo(() => getLudusPlayerPresence(ludus, livePlayerId, matchId), [ludus, livePlayerId, matchId]);
+   const [open, setOpen] = useState(false);
+   const [loaded, setLoaded] = useState(false);
 
    if (!presence.connected) return null;
 
-   return <ConnectedPlayerLivePresenceIndicator playerId={livePlayerId} className={className} size={size} presence={presence} />;
-}
-
-function ConnectedPlayerLivePresenceIndicator({
-   playerId,
-   className,
-   size = 'default',
-   presence
-}: PlayerLivePresenceIndicatorProps & { presence: LudusPlayerPresence }) {
-   const t = useTranslations();
-   const [loaded, setLoaded] = useState(false);
-   const [open, setOpen] = useState(false);
-   const liveViewerUrl = getArcviewerUrl({ playerId });
-   const label = presence.playing ? t('player.livePresence.live') : t('player.livePresence.online');
-   const openLiveViewerAction = (event: MouseEvent<HTMLElement>) => {
+   const liveViewerUrl = getArcviewerUrl({ playerId: livePlayerId });
+   const openLiveViewer = (event: MouseEvent<HTMLElement>) => {
       event.stopPropagation();
-      if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-      if (isMobileViewport()) return;
+      if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || isMobileViewport()) return;
 
       event.preventDefault();
       setOpen(true);
@@ -132,72 +94,68 @@ function ConnectedPlayerLivePresenceIndicator({
             if (!next) setLoaded(false);
          }}
       >
-         <Badge
-            variant="outline"
-            asChild
+         <a
+            href={liveViewerUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            onClick={openLiveViewer}
+            aria-label={t('player.livePresence.openViewer')}
             className={cn(
-               'group justify-start gap-0 rounded-full border-0 bg-transparent font-semibold leading-none text-foreground shadow-none transition-[max-width,background-color,box-shadow] duration-200 ease-out hover:bg-background/90 hover:shadow-md focus-visible:bg-background/90 focus-visible:shadow-md',
-               size === 'compact'
-                  ? 'h-3.5 min-w-3.5 max-w-3.5 p-0.5 text-[9px] hover:max-w-32 focus-visible:max-w-32'
-                  : 'h-5 min-w-5 max-w-5 p-1 text-[10px] hover:max-w-40 focus-visible:max-w-40',
+               'group text-foreground hover:bg-background/90 hover:text-accent-foreground focus-visible:bg-background/90 focus-visible:ring-ring/50 inline-flex w-fit shrink-0 items-center justify-start overflow-hidden rounded-full leading-none font-semibold whitespace-nowrap transition-all duration-200 ease-out outline-none hover:shadow-md focus-visible:shadow-md focus-visible:ring-3',
+               compact
+                  ? 'text-4xs h-3.5 max-w-3.5 min-w-3.5 p-0.5 hover:max-w-32 focus-visible:max-w-32'
+                  : 'text-3xs h-5 max-w-5 min-w-5 p-1 hover:max-w-40 focus-visible:max-w-40',
                className
             )}
          >
-            <a
-               href={liveViewerUrl}
-               target="_blank"
-               rel="noopener noreferrer"
-               onClick={openLiveViewerAction}
-               aria-label={t('player.livePresence.openViewer')}
+            <span
+               className={cn(
+                  'ring-background shrink-0 rounded-full transition-shadow duration-150 group-hover:ring-0 group-focus-visible:ring-0',
+                  compact ? 'size-2 ring-1' : 'size-2.5 ring-2',
+                  presence.playing ? 'bg-chart-primary' : 'bg-status-success'
+               )}
+               aria-hidden="true"
+            />
+            <span
+               className={cn(
+                  'flex items-center overflow-hidden whitespace-nowrap opacity-0 transition-opacity duration-150 group-hover:opacity-100 group-focus-visible:opacity-100',
+                  compact ? 'ml-1' : 'ml-1.5'
+               )}
             >
-               <span
-                  className={cn(
-                     'shrink-0 rounded-full transition-shadow duration-150 group-hover:shadow-none group-focus-visible:shadow-none',
-                     size === 'compact' ? 'size-2 shadow-[0_0_0_1px_var(--background)]' : 'size-2.5 shadow-[0_0_0_2px_var(--background)]',
-                     presence.playing ? 'bg-chart-primary' : 'bg-status-success'
-                  )}
-                  aria-hidden="true"
-               />
-               <span
-                  className={cn(
-                     'flex items-center overflow-hidden whitespace-nowrap opacity-0 transition-opacity duration-150 group-hover:opacity-100 group-focus-visible:opacity-100',
-                     size === 'compact' ? 'ml-1' : 'ml-1.5'
-                  )}
-               >
-                  <span className={cn('leading-none', size === 'compact' ? 'translate-y-0' : '-translate-y-px')}>{label}</span>
-                  <span className={cn('bg-primary/45 w-px shrink-0', size === 'compact' ? 'mx-0.5 h-1.5' : 'mx-1 h-2')} aria-hidden="true" />
-                  <span
-                     className={cn(
-                        'text-muted-foreground font-medium leading-none normal-case',
-                        size === 'compact' ? 'translate-y-0 text-[7.5px]' : '-translate-y-px'
-                     )}
-                  >
-                     {t('player.livePresence.spectateCta')}
-                  </span>
+               <span className={cn('leading-none', !compact && '-translate-y-px')}>
+                  {presence.playing ? t('player.livePresence.live') : t('player.livePresence.online')}
                </span>
-            </a>
-         </Badge>
+               <span className={cn('bg-primary/45 w-px shrink-0', compact ? 'mx-0.5 h-1.5' : 'mx-1 h-2')} aria-hidden="true" />
+               <span className={cn('text-muted-foreground leading-none font-medium normal-case', !compact && '-translate-y-px')}>
+                  {t('player.livePresence.spectateCta')}
+               </span>
+            </span>
+         </a>
          <DialogContent className="w-[90vw] max-w-[90vw] sm:max-w-[90vw]" aria-describedby={undefined} showCloseButton>
             <DialogHeader>
-               <DialogTitle className="flex items-center gap-2">
-                  <Radio className="size-4" />
-                  {t('player.livePresence.viewerTitle')}
-                  <Tooltip>
-                     <TooltipTrigger asChild>
-                        <a
-                           href={liveViewerUrl}
-                           target="_blank"
-                           rel="noopener noreferrer"
-                           aria-label={t('player.livePresence.openViewerNewTab')}
-                           className="text-muted-foreground hover:text-primary transition-colors"
+               <DialogTitle>
+                  <span className="flex items-center gap-2">
+                     <Radio className="size-4" />
+                     {t('player.livePresence.viewerTitle')}
+                     <Tooltip>
+                        <TooltipTrigger
+                           render={
+                              <a
+                                 href={liveViewerUrl}
+                                 target="_blank"
+                                 rel="noopener noreferrer"
+                                 aria-label={t('player.livePresence.openViewerNewTab')}
+                                 className="text-muted-foreground hover:text-primary transition-colors"
+                              />
+                           }
                         >
                            <ExternalLink className="size-3" aria-hidden="true" />
-                        </a>
-                     </TooltipTrigger>
-                     <TooltipContent>
-                        <p>{t('common.openInNewTab')}</p>
-                     </TooltipContent>
-                  </Tooltip>
+                        </TooltipTrigger>
+                        <TooltipContent>
+                           <p>{t('common.openInNewTab')}</p>
+                        </TooltipContent>
+                     </Tooltip>
+                  </span>
                </DialogTitle>
             </DialogHeader>
             <div className="bg-card relative aspect-video max-h-[80vh] w-full overflow-hidden rounded-md border">
@@ -210,7 +168,7 @@ function ConnectedPlayerLivePresenceIndicator({
                   </div>
                )}
                {open && (
-                  <div className="absolute inset-0 overflow-hidden rounded-[inherit]">
+                  <div className="rounded-inherit absolute inset-0 overflow-hidden">
                      <iframe
                         src={liveViewerUrl}
                         title={t('player.livePresence.viewerTitle')}

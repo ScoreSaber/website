@@ -1,9 +1,11 @@
 import '@tanstack/react-start/server-only';
 
 import { getRequestHeaders, setCookie } from '@tanstack/react-start/server';
+import { Result } from 'better-result';
 
 import { env } from '@/env';
-import { getSiteAuthCookieDomain, siteAuthCookieMaxAge } from '@/modules/auth/lib/site-auth-cookie';
+
+const siteAuthCookieMaxAge = 30 * 24 * 60 * 60;
 
 type AuthCookieOptions = {
    httpOnly: boolean;
@@ -48,6 +50,21 @@ function getAuthCookieOptions(): AuthCookieOptions {
    return options;
 }
 
+function getSiteAuthCookieDomain(hostname: string) {
+   if (env.NODE_ENV === 'production' && (hostname === 'scoresaber.com' || hostname.endsWith('.scoresaber.com'))) {
+      return '.scoresaber.com';
+   }
+
+   if (env.NODE_ENV !== 'production') {
+      if (hostname === 'scoresaber.local' || hostname.endsWith('.scoresaber.local')) return '.scoresaber.local';
+      if (hostname === 'scoresaber.localhost' || hostname.endsWith('.scoresaber.localhost')) {
+         return '.scoresaber.localhost';
+      }
+   }
+
+   return undefined;
+}
+
 function clearHostAuthCookie() {
    const options = getAuthCookieOptions();
    setCookie('token', '', {
@@ -67,16 +84,12 @@ function getLastCookieValue(header: string | null, name: string) {
       const [cookieName, ...cookieValueParts] = part.trim().split('=');
       if (cookieName !== name) continue;
 
-      value = decodeCookieValue(cookieValueParts.join('='));
+      const raw = cookieValueParts.join('=');
+      value = Result.unwrapOr(
+         Result.try(() => decodeURIComponent(raw)),
+         raw
+      );
    }
 
    return value;
-}
-
-function decodeCookieValue(value: string) {
-   try {
-      return decodeURIComponent(value);
-   } catch {
-      return value;
-   }
 }

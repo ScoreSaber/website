@@ -2,25 +2,12 @@ import { Result } from 'better-result';
 
 import { env } from '@/env';
 
-const authCookieMaxAge = 600;
-const oauthIntentCookieName = 'scoresaber_oauth_intent';
-const oauthRedirectCookieName = 'scoresaber_oauth_redirect_to';
-
-function getSiteOrigin() {
-   return new URL(env.NEXT_PUBLIC_SITE_URL).origin;
-}
-
 export function getApiOrigin() {
    return new URL(env.NEXT_PUBLIC_API_URL).origin;
 }
 
-function getSiteUrl(path: string) {
+export function getSiteUrl(path: string) {
    return new URL(path, env.NEXT_PUBLIC_SITE_URL).href;
-}
-
-function getSitePath(value: string) {
-   const url = new URL(value, env.NEXT_PUBLIC_SITE_URL);
-   return `${url.pathname}${url.search}${url.hash}`;
 }
 
 export function safeSiteRedirect(value: string | null | undefined, fallback: string) {
@@ -29,14 +16,13 @@ export function safeSiteRedirect(value: string | null | undefined, fallback: str
    return Result.unwrapOr(
       Result.try(() => {
          const url = new URL(value, env.NEXT_PUBLIC_SITE_URL);
-         return url.origin === getSiteOrigin() ? url.href : fallback;
+         return url.origin === new URL(env.NEXT_PUBLIC_SITE_URL).origin ? url.href : fallback;
       }),
       fallback
    );
 }
 
 export function safeSitePath(value: string | null | undefined, fallback: string) {
-   return getSitePath(safeSiteRedirect(value, getSiteUrl(fallback)));
+   const url = new URL(safeSiteRedirect(value, getSiteUrl(fallback)), env.NEXT_PUBLIC_SITE_URL);
+   return `${url.pathname}${url.search}${url.hash}`;
 }
-
-export { authCookieMaxAge, getSiteUrl, oauthIntentCookieName, oauthRedirectCookieName };

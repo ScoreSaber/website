@@ -19,43 +19,24 @@ import { formatEnumLabel } from '@/shared/format/strings';
 
 type RoomFinalScore = LiveMatchRoomControllerGetRoomViewResponse['finalScores'][number];
 
-export function LiveRoomFinalScoresTable({
-   scores,
-   emptyLabel,
-   labels
-}: {
-   scores: RoomFinalScore[];
-   emptyLabel: string;
-   labels: {
-      player: string;
-      rank: string;
-      score: string;
-      accuracy: string;
-      misses: string;
-      completion: string;
-      reportedAt: string;
-      unknownMap: string;
-      unknownPlayer: string;
-   };
-}) {
+export function LiveRoomFinalScoresTable({ scores }: { scores: RoomFinalScore[] }) {
    const t = useTranslations();
-   const groups = getFinalScoreGroups(scores, labels.unknownMap);
-   const replayButtonClassName = 'h-auto w-auto cursor-default p-0 text-muted-foreground hover:bg-transparent hover:text-foreground';
+   const groups = getFinalScoreGroups(scores, t('live.unknownMap'));
 
    return (
       <LiveTableShell className="max-h-[64dvh] min-h-[28rem] shrink-0">
          <Table>
-            <TableHeader className="bg-background/85 sticky top-0 z-10 backdrop-blur-sm">
+            <TableHeader sticky>
                <TableRow>
                   <TableHead className="w-14">
-                     <span className="sr-only">{labels.rank}</span>
+                     <span className="sr-only">{t('live.rank')}</span>
                   </TableHead>
-                  <TableHead>{labels.player}</TableHead>
-                  <TableHead>{labels.score}</TableHead>
-                  <TableHead>{labels.accuracy}</TableHead>
-                  <TableHead>{labels.misses}</TableHead>
-                  <TableHead>{labels.completion}</TableHead>
-                  <TableHead>{labels.reportedAt}</TableHead>
+                  <TableHead>{t('live.player')}</TableHead>
+                  <TableHead>{t('live.score')}</TableHead>
+                  <TableHead>{t('common.accuracy')}</TableHead>
+                  <TableHead>{t('common.misses')}</TableHead>
+                  <TableHead>{t('live.completion')}</TableHead>
+                  <TableHead>{t('live.reportedAt')}</TableHead>
                   <TableHead className="w-10">
                      <span className="sr-only">{t('score.watchReplay')}</span>
                   </TableHead>
@@ -66,7 +47,7 @@ export function LiveRoomFinalScoresTable({
                   groups.map((group) => (
                      <Fragment key={group.key}>
                         <TableRow>
-                           <TableCell colSpan={8} className="text-muted-foreground h-9 px-3 text-xs font-semibold">
+                           <TableCell colSpan={8} variant="section">
                               <div className="flex min-w-0 items-center gap-2">
                                  {group.href ? (
                                     <a
@@ -86,9 +67,9 @@ export function LiveRoomFinalScoresTable({
                         </TableRow>
                         {group.scores.map((score, index) => (
                            <TableRow key={score.id}>
-                              <TableCell className="w-14 whitespace-nowrap">#{index + 1}</TableCell>
+                              <TableCell className="w-14">#{index + 1}</TableCell>
                               <TableCell className="min-w-56">
-                                 <LivePlayerCell player={score.player} unknownLabel={labels.unknownPlayer} />
+                                 <LivePlayerCell player={score.player} unknownLabel={t('live.unknownPlayer')} />
                               </TableCell>
                               <TableCell>{formatNumber(score.modifiedScore ?? score.score)}</TableCell>
                               <TableCell>{score.accuracy == null ? '-' : formatAccuracy(score.accuracy * 100)}</TableCell>
@@ -103,16 +84,21 @@ export function LiveRoomFinalScoresTable({
                                     tooltip={t('score.watchReplay')}
                                     tooltipSide="left"
                                     trigger={({ replayUrl, openReplayAction }) => (
-                                       <Button variant="ghost-icon" size="icon-xs" asChild className={replayButtonClassName}>
-                                          <a
-                                             href={replayUrl}
-                                             target="_blank"
-                                             rel="noopener noreferrer"
-                                             onClick={openReplayAction}
-                                             aria-label={t('score.watchReplay')}
-                                          >
-                                             <Play data-icon />
-                                          </a>
+                                       <Button
+                                          variant="bare"
+                                          size="bare"
+                                          nativeButton={false}
+                                          render={
+                                             <a
+                                                href={replayUrl}
+                                                target="_blank"
+                                                rel="noopener noreferrer"
+                                                onClick={openReplayAction}
+                                                aria-label={t('score.watchReplay')}
+                                             />
+                                          }
+                                       >
+                                          <Play data-icon />
                                        </Button>
                                     )}
                                  />
@@ -123,8 +109,8 @@ export function LiveRoomFinalScoresTable({
                   ))
                ) : (
                   <TableRow>
-                     <TableCell colSpan={8} className="text-muted-foreground h-16 text-center">
-                        {emptyLabel}
+                     <TableCell colSpan={8} variant="empty">
+                        {t('live.noRecentResults')}
                      </TableCell>
                   </TableRow>
                )}

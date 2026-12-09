@@ -67,14 +67,6 @@ export async function completePasswordReset(data: { email: string; challengeId: 
    return completePasswordResetFn({ data });
 }
 
-const getPasswordCredentialFn = createServerFn({ method: 'GET' }).handler(() =>
-   actionApiData(api.auth.passwordAuthControllerGetPasswordCredential(requestOptions()))
-);
-
-export async function getPasswordCredential() {
-   return getPasswordCredentialFn();
-}
-
 const startPasswordSetupFn = createServerFn({ method: 'POST' })
    .validator((email: string) => email)
    .handler(({ data: email }) => actionApiData(api.auth.passwordAuthControllerStartPasswordSetup({ email }, requestOptions())));

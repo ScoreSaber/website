@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, type CSSProperties, type ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
 
 import { getRouteApi } from '@tanstack/react-router';
 import { ChevronDown, ChevronLeft, ChevronRight, ChevronUp } from 'lucide-react';
@@ -33,13 +33,13 @@ import { buildPlayerSummary } from '@/modules/player/player-summary';
 import { PlayerAliases } from '@/modules/player/profile/player-aliases';
 import { PlayerBadges } from '@/modules/player/profile/player-badges';
 import { PlayerLivePresenceIndicator } from '@/modules/player/profile/player-live-presence-indicator';
-import { getProfileAccentProperties } from '@/modules/player/profile/player-profile-accent';
+import type { PlayerProfileCustomizationView } from '@/modules/player/profile/player-profile-customization';
+import type { PlayerProfileStatId } from '@/modules/player/profile/player-profile-layout';
 import { PlayerRelationships } from '@/modules/player/profile/player-relationships';
 import { PlayerAvatar } from '@/modules/player/shared/player-avatar';
 import { PlayerLink } from '@/modules/player/shared/player-link';
 import { WeeklyRankChange } from '@/modules/player/shared/weekly-rank-change';
 import { SlicedProfileLink } from '@/modules/sliced/sliced-profile-link';
-import type { UserControllerUpdateProfileCustomizationPayload } from '@/shared/api/generated/Api';
 import type { PlayerAliasControllerGetAliasesItem, PlayerControllerGetPlayerResponse } from '@/shared/api/generated/ApiParams';
 import { CountryImage } from '@/shared/components/country-image';
 import { DeviceDisplay } from '@/shared/components/device-display';
@@ -52,30 +52,6 @@ import Permissions from '@/shared/permissions';
 
 const rankingsRoute = getRouteApi('/rankings');
 
-const ppBadgeClass =
-   'border-primary/25 bg-primary/15 text-primary-foreground dark:text-primary rounded-full border px-2.5 py-0.5 text-sm font-semibold tabular-nums';
-const ppUnitClass = 'text-[10px] font-medium uppercase';
-const rankPillBaseClass = 'inline-flex items-center gap-2 rounded-md border-l-2 px-2.5 py-1 transition-colors';
-const rankPillClass = cn(rankPillBaseClass, 'border-primary/60 bg-primary/5 hover:bg-primary/10');
-const rankPillAccentClass = cn(
-   rankPillBaseClass,
-   'bg-[color:color-mix(in_srgb,var(--profile-accent)_9%,transparent)] hover:bg-[color:color-mix(in_srgb,var(--profile-accent)_16%,transparent)]'
-);
-
-export type PlayerProfileStatId = NonNullable<UserControllerUpdateProfileCustomizationPayload['statOrder']>[number];
-
-export const PLAYER_PROFILE_STAT_IDS: PlayerProfileStatId[] = [
-   'rankedPlays',
-   'rankedScore',
-   'rankedAcc',
-   'plusOnePP',
-   'totalPlays',
-   'totalScore',
-   'joined',
-   'replayViews',
-   'role'
-];
-
 interface ProfileStatItem {
    id: PlayerProfileStatId;
    icon: IconType;
@@ -85,155 +61,73 @@ interface ProfileStatItem {
    tooltip?: string;
 }
 
-export function PlayerProfileHeader({ player, aliases, actions, customization, plusOneRawPP, children }: PlayerProfileHeaderProps) {
+export function PlayerProfileHeader({
+   player,
+   aliases,
+   actions,
+   customization,
+   children
+}: {
+   player: PlayerControllerGetPlayerResponse;
+   aliases: PlayerAliasControllerGetAliasesItem[];
+   actions: ReactNode;
+   customization: PlayerProfileCustomizationView;
+   children: ReactNode;
+}) {
    const t = useTranslations();
+   const { user } = useAuth();
+   const denyahMode = useDenyahMode();
    const [statsExpanded, setStatsExpanded] = useState(false);
    const { stats } = player;
-   const denyahMode = useDenyahMode();
    const playerSummary = buildPlayerSummary(player, 'text');
-   const { user } = useAuth();
    const moderated = player.banned || player.silenced;
    const restricted = moderated && !Permissions.checkPermissionNumber(user?.permissions ?? 0, Permissions.security.ADMIN);
-   const isActive = !player.inactive && !restricted;
-   const profileAccentStyle = getProfileAccentProperties(customization);
-   const hasCustomAccent = profileAccentStyle !== undefined;
-   const accentColor = 'var(--profile-accent)';
-   const accentTextClass = hasCustomAccent ? 'text-[color:var(--profile-accent)]' : 'text-primary-foreground dark:text-primary';
-   const accentSubtleTextClass = hasCustomAccent
-      ? 'text-[color:var(--profile-accent)] opacity-70'
-      : 'text-primary-foreground/70 dark:text-primary/70';
-   const canApplySupporterNameColorToggle = !Permissions.checkPermissionNumber(player.permissions, Permissions.groups.ALL_STAFF);
-   const playerNameColorClass =
-      customization?.supporterNameColorEnabled === false && canApplySupporterNameColorToggle
-         ? hasCustomAccent
-            ? 'text-[color:var(--profile-accent)]'
-            : 'text-foreground'
-         : undefined;
-   const primaryStatItems: ProfileStatItem[] = [
-      {
-         id: 'rankedPlays',
-         icon: FaTrophy,
-         label: t('player.rankedPlays'),
-         value: formatNumber(stats.totalPlayedRankedLeaderboards),
-         primary: true
-      },
-      {
-         id: 'rankedScore',
-         icon: FaStar,
-         label: t('player.rankedScore'),
-         value: formatNumber(Number(stats.totalRankedScore)),
-         primary: true
-      },
-      {
-         id: 'rankedAcc',
-         icon: FaBullseye,
-         label: t('player.rankedAcc'),
-         value: formatAccuracy(stats.averageAccuracy),
-         primary: true
-      }
-   ];
-   if (plusOneRawPP != null) {
-      primaryStatItems.push({
+   const hasCustomAccent = customization.accentColor !== null;
+   const accentTextClass = hasCustomAccent ? 'text-profile-accent' : 'text-primary-foreground dark:text-primary';
+   const accentSubtleTextClass = hasCustomAccent ? 'text-profile-accent/70' : 'text-primary-foreground/70 dark:text-primary/70';
+   const hidesSupporterNameColor =
+      !customization.supporterNameColorEnabled && !Permissions.checkPermissionNumber(player.permissions, Permissions.groups.ALL_STAFF);
+
+   const statItems: (ProfileStatItem | false)[] = [
+      { id: 'rankedPlays', icon: FaTrophy, label: t('player.rankedPlays'), value: formatNumber(stats.totalPlayedRankedLeaderboards), primary: true },
+      { id: 'rankedScore', icon: FaStar, label: t('player.rankedScore'), value: formatNumber(Number(stats.totalRankedScore)), primary: true },
+      { id: 'rankedAcc', icon: FaBullseye, label: t('player.rankedAcc'), value: formatAccuracy(stats.averageAccuracy), primary: true },
+      stats.plusOnePP != null && {
          id: 'plusOnePP',
          icon: FaStar,
          label: t('player.plusOnePP'),
-         value: `${formatPP(plusOneRawPP)}pp`,
+         value: `${formatPP(stats.plusOnePP)}pp`,
          primary: true,
          tooltip: t('player.plusOnePPHint')
-      });
-   }
-   const secondaryStatItems: ProfileStatItem[] = [
-      {
-         id: 'totalPlays',
-         icon: FaGamepad,
-         label: t('common.totalPlays'),
-         value: formatNumber(stats.totalPlayedLeaderboards)
       },
-      {
-         id: 'totalScore',
-         icon: FaHashtag,
-         label: t('player.totalScore'),
-         value: formatNumber(Number(stats.totalScore))
-      },
-      {
-         id: 'joined',
-         icon: FaCalendarAlt,
-         label: t('player.joined'),
-         value: <Time date={player.createdAt} dateOnly />
-      },
-      {
-         id: 'replayViews',
-         icon: FaEye,
-         label: t('player.replayViews'),
-         value: formatNumber(stats.totalReplayViews)
-      }
-   ];
-   if (playerSummary.hasSpecialRole) {
-      secondaryStatItems.push({
+      { id: 'totalPlays', icon: FaGamepad, label: t('common.totalPlays'), value: formatNumber(stats.totalPlayedLeaderboards) },
+      { id: 'totalScore', icon: FaHashtag, label: t('player.totalScore'), value: formatNumber(Number(stats.totalScore)) },
+      { id: 'joined', icon: FaCalendarAlt, label: t('player.joined'), value: <Time date={player.createdAt} dateOnly /> },
+      { id: 'replayViews', icon: FaEye, label: t('player.replayViews'), value: formatNumber(stats.totalReplayViews) },
+      playerSummary.hasSpecialRole && {
          id: 'role',
          icon: FaShieldAlt,
          label: t('player.role'),
          value: player.role ? normalizePlayerRoleText(player.role) : playerSummary.roleTitle
-      });
-   }
-   const statsById = new Map([...primaryStatItems, ...secondaryStatItems].map((item) => [item.id, item]));
-   const customizedStatOrder = customization?.statOrder ?? (customization?.enabledStatIds ? [...PLAYER_PROFILE_STAT_IDS] : null);
-   const orderedCustomizedStats = customizedStatOrder ? getOrderedProfileStats(customizedStatOrder, statsById) : null;
-   const enabledCustomizedStatIds = customization?.enabledStatIds ?? customization?.statOrder ?? null;
-   const enabledCustomizedStatIdSet = new Set(enabledCustomizedStatIds ?? []);
-   const customizedStats = orderedCustomizedStats?.filter((item) => enabledCustomizedStatIdSet.has(item.id));
-   const hiddenCustomizedStats = orderedCustomizedStats?.filter((item) => !enabledCustomizedStatIdSet.has(item.id)) ?? [];
-   const hasShownCustomizedStats = (customizedStats?.length ?? 0) > 0;
-   const statsToggleLabel = t('player.customization.layout.statsTitle');
-   const hiddenStatsToggle =
-      hiddenCustomizedStats.length > 0 ? (
-         <Runaway enabled={denyahMode}>
-            <Button
-               type="button"
-               variant="ghost"
-               size="icon-xs"
-               className="text-muted-foreground hover:text-foreground hover:bg-transparent active:!scale-100 dark:hover:bg-transparent"
-               aria-expanded={statsExpanded}
-               aria-label={statsToggleLabel}
-               onClick={() => setStatsExpanded((expanded) => !expanded)}
-            >
-               {hasShownCustomizedStats ? (
-                  statsExpanded ? (
-                     <ChevronLeft data-icon />
-                  ) : (
-                     <ChevronRight data-icon />
-                  )
-               ) : statsExpanded ? (
-                  <ChevronUp data-icon />
-               ) : (
-                  <ChevronDown data-icon />
-               )}
-            </Button>
-         </Runaway>
-      ) : null;
-   const accentSurfaceStyle = hasCustomAccent
-      ? {
-           borderColor: `color-mix(in srgb, ${accentColor} 45%, transparent)`,
-           backgroundColor: `color-mix(in srgb, ${accentColor} 13%, transparent)`,
-           color: accentColor
-        }
-      : undefined;
-   const rankPillStyle = hasCustomAccent
-      ? {
-           borderLeftColor: `color-mix(in srgb, ${accentColor} 65%, transparent)`
-        }
-      : undefined;
-   const playerNameClassName = cn('truncate text-xl font-bold', playerNameColorClass);
+      }
+   ];
+   const orderedStats = customization.statOrder
+      .map((id) => statItems.find((item) => item && item.id === id))
+      .filter((item) => item !== undefined && item !== false);
+   const shownStats = orderedStats.filter((item) => customization.enabledStatIds.includes(item.id));
+   const hasHiddenStats = shownStats.length < orderedStats.length;
+   const ExpandIcon = shownStats.length > 0 ? (statsExpanded ? ChevronLeft : ChevronRight) : statsExpanded ? ChevronUp : ChevronDown;
+
    return (
-      <div className="relative z-10" style={profileAccentStyle}>
+      <div className="relative z-10">
          <div className="relative flex items-start">
             <div className="flex min-w-0 flex-1 flex-col items-center gap-3 sm:flex-row sm:items-start sm:gap-5">
                <div className="flex shrink-0 flex-col items-center gap-2">
                   <div className="relative">
                      <PlayerAvatar
                         className={cn(
-                           'h-24 w-24 rounded-full shadow-lg ring-2',
-                           moderated ? 'ring-destructive/40 grayscale' : player.inactive ? 'opacity-60 grayscale' : ''
+                           'size-24 rounded-full shadow-lg ring-2',
+                           moderated ? 'ring-destructive/40 grayscale' : player.inactive && 'opacity-60 grayscale'
                         )}
                         width={96}
                         height={96}
@@ -260,7 +154,14 @@ export function PlayerProfileHeader({ player, aliases, actions, customization, p
                      <div className="flex min-w-0 items-center gap-1.5">
                         <CountryImage country={player.country} size={18} />
                         <h1 className="min-w-0">
-                           <PlayerLink player={player} variant="inline" className={playerNameClassName} />
+                           <PlayerLink
+                              player={player}
+                              variant="inline"
+                              className={cn(
+                                 'truncate text-xl font-bold',
+                                 hidesSupporterNameColor && (hasCustomAccent ? 'text-profile-accent' : 'text-foreground')
+                              )}
+                           />
                         </h1>
                         {playerSummary.steamHref && (
                            <a
@@ -273,15 +174,23 @@ export function PlayerProfileHeader({ player, aliases, actions, customization, p
                               <FaExternalLinkAlt className="size-2.5" aria-hidden="true" />
                            </a>
                         )}
-                        {aliases && <PlayerAliases aliases={aliases} playerId={player.id} />}
+                        <PlayerAliases aliases={aliases} playerId={player.id} />
                      </div>
 
                      {!moderated && <SlicedProfileLink player={player} />}
 
                      {!restricted && (
-                        <StatusBadge tooltip={t('common.performancePoints')} className={ppBadgeClass} style={accentSurfaceStyle}>
+                        <StatusBadge
+                           tooltip={t('common.performancePoints')}
+                           className={cn(
+                              'rounded-full border px-2.5 py-0.5 text-sm font-semibold tabular-nums',
+                              hasCustomAccent
+                                 ? 'border-profile-accent/45 bg-profile-accent/13 text-profile-accent'
+                                 : 'border-primary/25 bg-primary/15 text-primary-foreground dark:text-primary'
+                           )}
+                        >
                            {formatPP(stats.totalPP)}
-                           <span className={cn(ppUnitClass, accentSubtleTextClass)}>{denyahMode ? 'pee pee' : 'pp'}</span>
+                           <span className={cn('text-3xs font-medium uppercase', accentSubtleTextClass)}>{denyahMode ? 'pee pee' : 'pp'}</span>
                         </StatusBadge>
                      )}
 
@@ -296,28 +205,21 @@ export function PlayerProfileHeader({ player, aliases, actions, customization, p
                      )}
 
                      {player.banned && (
-                        <StatusBadge
-                           tooltip={t('player.bannedTooltip')}
-                           className="border-destructive/30 bg-destructive/15 text-destructive rounded-md border px-2 py-0.5 text-xs font-semibold"
-                        >
+                        <StatusBadge tooltip={t('player.bannedTooltip')} className={moderationBadgeClass}>
                            <FaBan className="size-2.5" />
                            {t('player.banned')}
                         </StatusBadge>
                      )}
 
                      {player.silenced && (
-                        <StatusBadge
-                           tooltip={t('player.silencedTooltip')}
-                           className="border-destructive/30 bg-destructive/15 text-destructive rounded-md border px-2 py-0.5 text-xs font-semibold"
-                        >
+                        <StatusBadge tooltip={t('player.silencedTooltip')} className={moderationBadgeClass}>
                            <FaVolumeMute className="size-2.5" />
                            {t('player.silenced')}
                         </StatusBadge>
                      )}
                   </div>
 
-                  {/* rank pills + device */}
-                  {isActive && (
+                  {!player.inactive && !restricted && (
                      <div className="flex flex-wrap items-stretch justify-center gap-2 sm:justify-start">
                         {[
                            {
@@ -340,8 +242,12 @@ export function PlayerProfileHeader({ player, aliases, actions, customization, p
                            <rankingsRoute.Link
                               key={label}
                               search={{ page, countries, highlight: player.id, includeInactive: 'false' }}
-                              className={hasCustomAccent ? rankPillAccentClass : rankPillClass}
-                              style={rankPillStyle}
+                              className={cn(
+                                 'inline-flex items-center gap-2 rounded-md border-l-2 px-2.5 py-1 transition-colors',
+                                 hasCustomAccent
+                                    ? 'border-profile-accent/65 bg-profile-accent/9 hover:bg-profile-accent/16'
+                                    : 'border-primary/60 bg-primary/5 hover:bg-primary/10'
+                              )}
                            >
                               {icon}
                               <div>
@@ -349,7 +255,7 @@ export function PlayerProfileHeader({ player, aliases, actions, customization, p
                                     <div className={cn(accentTextClass, 'text-sm font-bold tabular-nums')}>#{formatNumber(value)}</div>
                                     <WeeklyRankChange change={change} />
                                  </div>
-                                 <div className="text-muted-foreground text-[9px] tracking-wider uppercase">{label}</div>
+                                 <div className="text-muted-foreground text-4xs tracking-wider uppercase">{label}</div>
                               </div>
                            </rankingsRoute.Link>
                         ))}
@@ -357,14 +263,16 @@ export function PlayerProfileHeader({ player, aliases, actions, customization, p
                            (denyahMode ? (
                               <div className="flex flex-col items-center gap-0.5">
                                  <Tooltip>
-                                    <TooltipTrigger asChild>
-                                       <span
-                                          className="flex cursor-help items-center justify-center text-2xl leading-none"
-                                          role="img"
-                                          aria-label={stats.device.hmd}
-                                       >
-                                          🚽
-                                       </span>
+                                    <TooltipTrigger
+                                       render={
+                                          <span
+                                             className="flex cursor-help items-center justify-center text-2xl leading-none"
+                                             role="img"
+                                             aria-label={stats.device.hmd}
+                                          />
+                                       }
+                                    >
+                                       🚽
                                     </TooltipTrigger>
                                     <TooltipContent side="top">{stats.device.hmd}</TooltipContent>
                                  </Tooltip>
@@ -387,54 +295,30 @@ export function PlayerProfileHeader({ player, aliases, actions, customization, p
                      </div>
                   )}
 
-                  {/* stats */}
                   {!restricted && (
-                     <div className="flex flex-col gap-1.5">
-                        {customizedStats ? (
-                           <ProfileStatsRow
-                              items={statsExpanded ? (orderedCustomizedStats ?? customizedStats) : customizedStats}
-                              accentTextClass={accentTextClass}
-                              accentSubtleTextClass={accentSubtleTextClass}
-                              trailingAction={hiddenStatsToggle}
-                           />
-                        ) : (
-                           <>
-                              <ProfileStatsRow
-                                 items={primaryStatItems}
-                                 accentTextClass={accentTextClass}
-                                 accentSubtleTextClass={accentSubtleTextClass}
-                              />
-                              {statsExpanded && (
-                                 <ProfileStatsRow
-                                    items={secondaryStatItems}
-                                    accentTextClass={accentTextClass}
-                                    accentSubtleTextClass={accentSubtleTextClass}
-                                 />
-                              )}
-                              {secondaryStatItems.length > 0 && (
-                                 <div className="flex justify-center sm:justify-start">
-                                    <Runaway enabled={denyahMode}>
-                                       <Button
-                                          type="button"
-                                          variant="ghost"
-                                          size="icon-xs"
-                                          className="text-muted-foreground"
-                                          aria-expanded={statsExpanded}
-                                          aria-label={statsToggleLabel}
-                                          onClick={() => setStatsExpanded((expanded) => !expanded)}
-                                       >
-                                          {statsExpanded ? <ChevronLeft data-icon /> : <ChevronRight data-icon />}
-                                       </Button>
-                                    </Runaway>
-                                 </div>
-                              )}
-                           </>
-                        )}
-                     </div>
-                  )}
-
-                  {!restricted && (
-                     <PlayerBadges badges={player.badges} badgeOrder={customization?.badgeOrder} badgeComments={customization?.badgeComments} />
+                     <>
+                        <ProfileStatsRow
+                           items={statsExpanded ? orderedStats : shownStats}
+                           accentTextClass={accentTextClass}
+                           accentSubtleTextClass={accentSubtleTextClass}
+                        >
+                           {hasHiddenStats && (
+                              <Runaway enabled={denyahMode}>
+                                 <Button
+                                    type="button"
+                                    variant="bare"
+                                    size="icon-xs"
+                                    aria-expanded={statsExpanded}
+                                    aria-label={t('player.customization.layout.statsTitle')}
+                                    onClick={() => setStatsExpanded((expanded) => !expanded)}
+                                 >
+                                    <ExpandIcon data-icon />
+                                 </Button>
+                              </Runaway>
+                           )}
+                        </ProfileStatsRow>
+                        <PlayerBadges badges={player.badges} badgeOrder={customization.badgeOrder} badgeComments={customization.badgeComments} />
+                     </>
                   )}
                </div>
             </div>
@@ -452,20 +336,22 @@ export function PlayerProfileHeader({ player, aliases, actions, customization, p
    );
 }
 
+const moderationBadgeClass = 'border-destructive/30 bg-destructive/15 text-destructive rounded-md border px-2 py-0.5 text-xs font-semibold';
+
 function ProfileStatsRow({
    items,
    accentTextClass,
    accentSubtleTextClass,
-   trailingAction
+   children
 }: {
    items: ProfileStatItem[];
    accentTextClass: string;
    accentSubtleTextClass: string;
-   trailingAction?: ReactNode;
+   children: ReactNode;
 }) {
    const [openTooltipId, setOpenTooltipId] = useState<PlayerProfileStatId | null>(null);
 
-   if (items.length === 0 && !trailingAction) return null;
+   if (items.length === 0 && !children) return null;
 
    return (
       <div className="flex flex-wrap items-center justify-center gap-x-2 gap-y-1.5 sm:justify-start">
@@ -486,23 +372,20 @@ function ProfileStatsRow({
                <Tooltip
                   key={item.id}
                   open={openTooltipId === item.id}
-                  onOpenChange={(open) =>
-                     setOpenTooltipId((current) => {
-                        if (open) return item.id;
-                        return current === item.id ? null : current;
-                     })
-                  }
+                  onOpenChange={(open) => setOpenTooltipId((current) => (open ? item.id : current === item.id ? null : current))}
                >
-                  <TooltipTrigger asChild>
-                     <button
-                        type="button"
-                        className="bg-secondary/35 text-muted-foreground focus-visible:ring-ring inline-flex cursor-help items-center gap-2 rounded-md border px-2.5 py-1 text-left text-xs focus-visible:ring-2 focus-visible:outline-none"
-                        onClick={() => setOpenTooltipId((current) => (current === item.id ? null : item.id))}
-                     >
-                        <Icon className="h-3 w-3 shrink-0" />
-                        <span className={cn('select-none', labelClassName)}>{item.label}</span>
-                        <span className={cn('text-foreground font-semibold', valueClassName)}>{item.value}</span>
-                     </button>
+                  <TooltipTrigger
+                     render={
+                        <button
+                           type="button"
+                           className="bg-secondary/35 text-muted-foreground focus-visible:ring-ring inline-flex cursor-help items-center gap-2 rounded-md border px-2.5 py-1 text-left text-xs focus-visible:ring-2 focus-visible:outline-none"
+                           onClick={() => setOpenTooltipId((current) => (current === item.id ? null : item.id))}
+                        />
+                     }
+                  >
+                     <Icon className="size-3 shrink-0" />
+                     <span className={cn('select-none', labelClassName)}>{item.label}</span>
+                     <span className={cn('text-foreground font-semibold', valueClassName)}>{item.value}</span>
                   </TooltipTrigger>
                   <TooltipContent side="bottom" sideOffset={4} className="max-w-64 text-center">
                      <p>{item.tooltip}</p>
@@ -510,41 +393,18 @@ function ProfileStatsRow({
                </Tooltip>
             );
          })}
-         {trailingAction}
+         {children}
       </div>
    );
 }
 
-function getOrderedProfileStats(statOrder: PlayerProfileStatId[], statsById: Map<PlayerProfileStatId, ProfileStatItem>) {
-   const orderedStats = statOrder.map((statId) => statsById.get(statId)).filter((item): item is ProfileStatItem => item !== undefined);
-   const orderedStatIds = new Set(orderedStats.map((item) => item.id));
-   const remainingStats = PLAYER_PROFILE_STAT_IDS.filter((statId) => !orderedStatIds.has(statId))
-      .map((statId) => statsById.get(statId))
-      .filter((item): item is ProfileStatItem => item !== undefined);
-
-   return [...orderedStats, ...remainingStats];
-}
-
-function StatusBadge({ tooltip, className, style, children }: { tooltip: string; className: string; style?: CSSProperties; children: ReactNode }) {
+function StatusBadge({ tooltip, className, children }: { tooltip: string; className: string; children: ReactNode }) {
    return (
       <Tooltip>
-         <TooltipTrigger asChild>
-            <span className={cn('inline-flex cursor-help items-center gap-1', className)} style={style}>
-               {children}
-            </span>
-         </TooltipTrigger>
+         <TooltipTrigger render={<span className={cn('inline-flex cursor-help items-center gap-1', className)} />}>{children}</TooltipTrigger>
          <TooltipContent>
             <p>{tooltip}</p>
          </TooltipContent>
       </Tooltip>
    );
-}
-
-interface PlayerProfileHeaderProps {
-   player: PlayerControllerGetPlayerResponse;
-   aliases?: PlayerAliasControllerGetAliasesItem[];
-   actions?: ReactNode;
-   customization?: PlayerControllerGetPlayerResponse['profileCustomization'];
-   plusOneRawPP?: number | null;
-   children?: ReactNode;
 }

@@ -52,14 +52,12 @@ export function PageError({ status, message }: PageErrorProps) {
          meta={status != null && <span className="text-muted-foreground/50 font-mono text-xs">{t('error.httpStatus', { status })}</span>}
          actions={
             <>
-               <Button asChild size="sm" variant="secondary" className="cursor-pointer">
-                  <homeRoute.Link>{t('common.goHome')}</homeRoute.Link>
+               <Button render={<homeRoute.Link />} nativeButton={false} size="sm" variant="secondary" className="cursor-pointer">
+                  {t('common.goHome')}
                </Button>
-               <Button asChild size="sm" variant="default" className="cursor-pointer">
-                  <Link to=".">
-                     <RefreshCw data-icon="inline-start" />
-                     {t('common.retry')}
-                  </Link>
+               <Button render={<Link to="." />} nativeButton={false} size="sm" variant="default" className="cursor-pointer">
+                  <RefreshCw data-icon="inline-start" />
+                  {t('common.retry')}
                </Button>
             </>
          }

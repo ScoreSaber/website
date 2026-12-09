@@ -1,188 +1,105 @@
 'use client';
 
-import type { ReactNode } from 'react';
-
-import { ArrowDown, ArrowUp } from 'lucide-react';
 import { useTranslations } from 'use-intl';
 
-import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Label } from '@/components/ui/label';
-import { ScrollArea } from '@/components/ui/scroll-area';
 import { Textarea } from '@/components/ui/textarea';
 
+import { CustomizationSection, CustomizationTab, MoveButtons, moveItem } from '@/modules/player/profile/player-profile-customization-parts';
 import type { PlayerControllerGetPlayerScoresDataItem } from '@/shared/api/generated/ApiParams';
-import { ConditionalOverlay } from '@/shared/components/conditional-overlay';
-import { SupporterRequiredOverlay } from '@/shared/components/supporter-required-overlay';
 import { formatAccuracy, formatNumber, formatPP } from '@/shared/format/helpers';
 
-export const MAX_PINNED_SCORES = 6;
-
+const MAX_PINNED_SCORES = 6;
 const PINNED_SCORE_COMMENT_MAX_LENGTH = 512;
 
-export type PinnedScoreCustomizationScore = PlayerControllerGetPlayerScoresDataItem;
-
 export interface PinnedScoreDraftItem {
-   score: PinnedScoreCustomizationScore;
+   score: PlayerControllerGetPlayerScoresDataItem;
    comment: string;
 }
 
-interface PlayerProfileCustomizationPinnedScoresTabProps {
-   draftItems: PinnedScoreDraftItem[];
-   canUsePinnedScores: boolean;
-   patreonConnected: boolean;
-   onToggleScoreAction: (score: PinnedScoreCustomizationScore, checked: boolean) => void;
-   onUpdateCommentAction: (scoreId: number, comment: string) => void;
-   onMoveScoreAction: (scoreId: number, direction: -1 | 1) => void;
+export function pinScore(items: PinnedScoreDraftItem[], score: PlayerControllerGetPlayerScoresDataItem) {
+   if (items.some((item) => item.score.score.id === score.score.id) || items.length >= MAX_PINNED_SCORES) return items;
+   return [...items, { score, comment: '' }];
 }
 
 export function PlayerProfileCustomizationPinnedScoresTab({
-   draftItems,
-   canUsePinnedScores,
+   items,
+   locked,
    patreonConnected,
-   onToggleScoreAction,
-   onUpdateCommentAction,
-   onMoveScoreAction
-}: PlayerProfileCustomizationPinnedScoresTabProps) {
-   const t = useTranslations();
-
-   return (
-      <ConditionalOverlay
-         shouldShow={() => !canUsePinnedScores}
-         component={SupporterRequiredOverlay}
-         componentProps={{
-            patreonConnected,
-            title: t('player.customization.pinnedScores.lockTitle'),
-            description: t('player.customization.pinnedScores.lockDescription')
-         }}
-         className="flex min-h-0 flex-1 flex-col rounded-none"
-         contentClassName="flex min-h-0 flex-1 flex-col"
-         overlayClassName="min-h-80"
-      >
-         <ScrollArea className="min-h-0 flex-1">
-            <div className="flex flex-col gap-5 px-5 py-4">
-               <CustomizationSection
-                  title={t('player.customization.pinnedScores.selected')}
-                  description={t('player.customization.pinnedScores.selectedCount', {
-                     count: draftItems.length,
-                     max: MAX_PINNED_SCORES
-                  })}
-               >
-                  {draftItems.length > 0 ? (
-                     <div className="flex flex-col">
-                        {draftItems.map((item, index) => {
-                           const scoreId = item.score.score.id;
-                           return (
-                              <PinnedScoreEditorRow
-                                 key={scoreId}
-                                 item={item}
-                                 index={index}
-                                 totalItems={draftItems.length}
-                                 onToggleScoreAction={onToggleScoreAction}
-                                 onUpdateCommentAction={onUpdateCommentAction}
-                                 onMoveScoreAction={onMoveScoreAction}
-                              />
-                           );
-                        })}
-                     </div>
-                  ) : (
-                     <p className="text-muted-foreground rounded-md border border-dashed p-4 text-center text-sm">
-                        {t('player.customization.pinnedScores.emptySelected')}
-                     </p>
-                  )}
-               </CustomizationSection>
-            </div>
-         </ScrollArea>
-      </ConditionalOverlay>
-   );
-}
-
-function PinnedScoreEditorRow({
-   item,
-   index,
-   totalItems,
-   onToggleScoreAction,
-   onUpdateCommentAction,
-   onMoveScoreAction
+   onChange
 }: {
-   item: PinnedScoreDraftItem;
-   index: number;
-   totalItems: number;
-   onToggleScoreAction: (score: PinnedScoreCustomizationScore, checked: boolean) => void;
-   onUpdateCommentAction: (scoreId: number, comment: string) => void;
-   onMoveScoreAction: (scoreId: number, direction: -1 | 1) => void;
+   items: PinnedScoreDraftItem[];
+   locked: boolean;
+   patreonConnected: boolean;
+   onChange: (items: PinnedScoreDraftItem[]) => void;
 }) {
    const t = useTranslations();
-   const scoreId = item.score.score.id;
-   const inputId = `pinned-score-${scoreId}`;
 
    return (
-      <div className="border-border/60 flex flex-col gap-2 border-b py-3 first:pt-0 last:border-b-0">
-         <div className="flex items-start gap-2">
-            <Checkbox id={inputId} checked onCheckedChange={(value) => onToggleScoreAction(item.score, value === true)} className="mt-1" />
-            <Label htmlFor={inputId} className="min-w-0 flex-1 cursor-default">
-               <ScoreSummary score={item.score} />
-            </Label>
-            <div className="flex items-center gap-1">
-               <Button
-                  type="button"
-                  variant="ghost"
-                  size="icon-xs"
-                  disabled={index === 0}
-                  onClick={() => onMoveScoreAction(scoreId, -1)}
-                  aria-label={t('player.customization.pinnedScores.moveUp')}
-               >
-                  <ArrowUp data-icon />
-               </Button>
-               <Button
-                  type="button"
-                  variant="ghost"
-                  size="icon-xs"
-                  disabled={index === totalItems - 1}
-                  onClick={() => onMoveScoreAction(scoreId, 1)}
-                  aria-label={t('player.customization.pinnedScores.moveDown')}
-               >
-                  <ArrowDown data-icon />
-               </Button>
-            </div>
-         </div>
-         <Textarea
-            value={item.comment}
-            resize="none"
-            maxLength={PINNED_SCORE_COMMENT_MAX_LENGTH}
-            placeholder={t('player.customization.pinnedScores.commentPlaceholder')}
-            aria-label={t('player.customization.pinnedScores.commentLabel', { score: item.score.leaderboard.map.songName })}
-            onChange={(event) => onUpdateCommentAction(scoreId, event.target.value)}
-         />
-         <p className="text-muted-foreground text-right text-[11px] tabular-nums">
-            {t('player.customization.pinnedScores.commentCount', {
-               count: item.comment.length,
-               max: PINNED_SCORE_COMMENT_MAX_LENGTH
-            })}
-         </p>
-      </div>
-   );
-}
+      <CustomizationTab
+         locked={locked}
+         patreonConnected={patreonConnected}
+         lockTitle={t('player.customization.pinnedScores.lockTitle')}
+         lockDescription={t('player.customization.pinnedScores.lockDescription')}
+      >
+         <CustomizationSection
+            title={t('player.customization.pinnedScores.selected')}
+            description={t('player.customization.pinnedScores.selectedCount', { count: items.length, max: MAX_PINNED_SCORES })}
+         >
+            {items.length > 0 ? (
+               <div className="flex flex-col">
+                  {items.map((item, index) => {
+                     const { score, leaderboard } = item.score;
+                     const id = `pinned-score-${score.id}`;
 
-function CustomizationSection({ title, description, children }: { title: string; description?: ReactNode; children: ReactNode }) {
-   return (
-      <section className="flex flex-col gap-3">
-         <div className="flex flex-col gap-1">
-            <h3 className="text-sm font-semibold">{title}</h3>
-            {description && <p className="text-muted-foreground text-xs">{description}</p>}
-         </div>
-         {children}
-      </section>
-   );
-}
-
-function ScoreSummary({ score }: { score: PinnedScoreCustomizationScore }) {
-   return (
-      <span className="block min-w-0">
-         <span className="block truncate text-sm font-medium">{score.leaderboard.map.songName}</span>
-         <span className="text-muted-foreground block truncate text-xs">
-            #{formatNumber(score.score.rank)} / {formatAccuracy(score.score.accuracy * 100)} / {formatPP(score.score.pp)}pp
-         </span>
-      </span>
+                     return (
+                        <div key={score.id} className="border-border/60 flex flex-col gap-2 border-b py-3 first:pt-0 last:border-b-0">
+                           <div className="flex items-start gap-2">
+                              <Checkbox
+                                 id={id}
+                                 checked
+                                 onCheckedChange={() => onChange(items.filter((other) => other.score.score.id !== score.id))}
+                                 className="mt-1"
+                              />
+                              <Label htmlFor={id} className="min-w-0 flex-1">
+                                 <span className="block min-w-0">
+                                    <span className="block truncate">{leaderboard.map.songName}</span>
+                                    <span className="text-muted-foreground block truncate text-xs">
+                                       #{formatNumber(score.rank)} / {formatAccuracy(score.accuracy * 100)} / {formatPP(score.pp)}pp
+                                    </span>
+                                 </span>
+                              </Label>
+                              <MoveButtons index={index} count={items.length} onMove={(direction) => onChange(moveItem(items, index, direction))} />
+                           </div>
+                           <Textarea
+                              value={item.comment}
+                              resize="none"
+                              maxLength={PINNED_SCORE_COMMENT_MAX_LENGTH}
+                              placeholder={t('player.customization.pinnedScores.commentPlaceholder')}
+                              aria-label={t('player.customization.pinnedScores.commentLabel', { score: leaderboard.map.songName })}
+                              onChange={(event) =>
+                                 onChange(
+                                    items.map((other) => (other.score.score.id === score.id ? { ...other, comment: event.target.value } : other))
+                                 )
+                              }
+                           />
+                           <p className="text-muted-foreground text-2xs text-right tabular-nums">
+                              {t('player.customization.pinnedScores.commentCount', {
+                                 count: item.comment.length,
+                                 max: PINNED_SCORE_COMMENT_MAX_LENGTH
+                              })}
+                           </p>
+                        </div>
+                     );
+                  })}
+               </div>
+            ) : (
+               <p className="text-muted-foreground rounded-md border border-dashed p-4 text-center text-sm">
+                  {t('player.customization.pinnedScores.emptySelected')}
+               </p>
+            )}
+         </CustomizationSection>
+      </CustomizationTab>
    );
 }

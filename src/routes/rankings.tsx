@@ -141,12 +141,8 @@ function RankingsRoute() {
 }
 
 function buildRankingsLocation(search?: RankingsSearchParams) {
-   return linkOptions({ to: '/rankings', search: normalizeRankingsLocationSearch(search) });
-}
-
-function normalizeRankingsLocationSearch(search?: RankingsSearchParams) {
    const { page = 1, ...rest } = search ?? {};
-   return { page, ...rest };
+   return linkOptions({ to: '/rankings', search: { page, ...rest } });
 }
 
 function parseRankingsSearch(search: SearchParamsRecord) {

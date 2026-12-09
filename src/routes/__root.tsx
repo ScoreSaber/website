@@ -20,7 +20,6 @@ import { BswcLiveNotice } from '@/modules/home/bswc-promo-section';
 import { SlicedPromo } from '@/modules/sliced/sliced-promo';
 import type { RouterContext } from '@/router';
 import { api } from '@/shared/api/server-api';
-import { cn } from '@/shared/format/helpers';
 import { messagesSchema, type Messages } from '@/shared/i18n/messages';
 import { optionalApi } from '@/shared/result/api';
 import { absoluteSiteUrl, SITE_DESCRIPTION, SITE_NAME, buildSeoHead } from '@/shared/seo/metadata';
@@ -30,7 +29,7 @@ import { AppShell } from '@/shell/app-shell';
 import { isMacRequest, isMobileRequest } from '@/shell/platform.server';
 import { parseSidebarCollapsedCookie, SIDEBAR_COLLAPSED_COOKIE_NAME } from '@/shell/sidebar-state';
 
-const themeInitScript = `(function(){var theme='system';try{var stored=localStorage.getItem('${THEME_STORAGE_KEY}');if(stored==='light'||stored==='dark'||stored==='system')theme=stored}catch(e){}var resolved=theme==='system'?(window.matchMedia('${THEME_MEDIA_QUERY}').matches?'dark':'light'):theme;var root=document.documentElement;root.classList.remove('light','dark');root.classList.add(resolved);root.style.colorScheme=resolved;try{document.cookie='${THEME_COOKIE_NAME}='+theme+'; Path=/; Max-Age=31536000; SameSite=Lax'}catch(e){}})()`;
+const themeInitScript = `(function(){var theme='system';try{var stored=localStorage.getItem('${THEME_STORAGE_KEY}');if(stored==='light'||stored==='dark'||stored==='system')theme=stored}catch(e){}var resolved=theme==='system'?(window.matchMedia('${THEME_MEDIA_QUERY}').matches?'dark':'light'):theme;var root=document.documentElement;root.classList.remove('light','dark');root.classList.add(resolved);try{document.cookie='${THEME_COOKIE_NAME}='+theme+'; Path=/; Max-Age=31536000; SameSite=Lax'}catch(e){}})()`;
 const criticalPaintStyles = `@layer theme,base,components,utilities;@layer base{*,::after,::before,::backdrop,::file-selector-button{border-color:var(--border,hsl(0 0% 20%))}body{background:var(--background,hsl(240 10% 4%));color:var(--foreground,hsl(60 7% 90%))}}@layer utilities{.app-container{margin-inline:auto;padding-inline:2rem;max-width:1300px}}`;
 const preloaderStyles = `#app-preloader{position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;background:var(--background,hsl(240 10% 4%));transition:opacity .4s ease,visibility 0s linear .4s;animation:app-preloader-bail 0s linear 4s forwards}html[data-app-ready] #app-preloader{opacity:0;visibility:hidden;pointer-events:none;animation-name:none}#app-preloader svg{width:32px;height:32px;color:var(--muted-foreground,hsl(0 0% 55%));opacity:0;animation:app-preloader-in .3s ease .3s forwards,app-preloader-spin 1s linear infinite}@keyframes app-preloader-in{to{opacity:1}}@keyframes app-preloader-spin{to{transform:rotate(360deg)}}@keyframes app-preloader-bail{to{opacity:0;visibility:hidden}}@media print{#app-preloader{display:none}}@media (prefers-reduced-motion:reduce){#app-preloader{transition:opacity .01s linear,visibility 0s linear .01s}#app-preloader svg{animation:app-preloader-in .01s linear forwards}}`;
 const preloaderFaces = ['400 1rem Geist', '500 1rem Geist', '600 1rem Geist', '700 1rem Geist', "500 1rem 'Geist Pixel'"];
@@ -210,12 +209,7 @@ function RootDocument({
    preload('/fonts/scoresaber-wordmark-mask.svg', { as: 'image', type: 'image/svg+xml', fetchPriority: 'high' });
 
    return (
-      <html
-         lang={locale}
-         className={initialTheme ?? undefined}
-         style={initialTheme ? { colorScheme: initialTheme } : undefined}
-         suppressHydrationWarning
-      >
+      <html lang={locale} className={initialTheme ?? undefined} suppressHydrationWarning>
          <head>
             <script id="theme-init" dangerouslySetInnerHTML={{ __html: themeInitScript }} suppressHydrationWarning />
             <style id="critical-paint" dangerouslySetInnerHTML={{ __html: criticalPaintStyles }} />
@@ -228,7 +222,7 @@ function RootDocument({
             <HeadContent />
             {debugReactScan && <script src="https://unpkg.com/react-scan/dist/auto.global.js" crossOrigin="anonymous" async />}
          </head>
-         <body className={cn('bg-background relative min-h-screen font-sans antialiased')}>
+         <body className="bg-background relative min-h-screen font-sans antialiased">
             <div id="app-preloader" aria-hidden="true">
                <Loader2 />
             </div>

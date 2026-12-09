@@ -17,6 +17,7 @@ const POST_BODY_LENGTH = 500;
 const YOUTUBE_POST_BODY_WORD_LIMIT = 22;
 const SHORT_URL_TIMEOUT_MS = 4_000;
 const YOUTUBE_SHORT_MAX_SECONDS = 3 * 60;
+const MONTH_NAMES = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 
 type SocialSource = HomeNewsSource | 'url';
 
@@ -149,14 +150,16 @@ type XPost = {
    post: HomeNewsPost;
    linkedUrls: string[];
 };
-interface CachedSources {
+
+type CachedSources = {
    patreon: HomeNewsPost[] | null;
    youtube: YouTubeVideo[] | null;
    x: XPost[] | null;
-}
+};
 
 let cachedFeed: { expiresAt: number; feed: HomeNewsFeed } | null = null;
 let pendingRefresh: Promise<void> | null = null;
+let cachedXUserId: string | null = null;
 const cachedSources: CachedSources = {
    patreon: null,
    youtube: null,
@@ -167,7 +170,7 @@ export async function getHomeNewsFeed() {
    if (cachedFeed && cachedFeed.expiresAt > Date.now()) return cachedFeed.feed;
 
    if (!pendingRefresh) {
-      pendingRefresh = refreshHomeNewsFeed().then(() => {
+      pendingRefresh = refreshHomeNewsFeed().finally(() => {
          pendingRefresh = null;
       });
    }
@@ -203,9 +206,9 @@ async function refreshHomeNewsFeed() {
 
 async function loadHomeNewsFeed(): Promise<HomeNewsFeed> {
    const [patreonPosts, youtubeVideos, xPosts] = await Promise.all([
-      fetchOptional('patreon', fetchPatreonPosts),
-      fetchOptional('youtube', fetchYouTubeVideos),
-      fetchOptional('x', fetchXPosts)
+      fetchOptional(fetchPatreonPosts),
+      fetchOptional(fetchYouTubeVideos),
+      fetchOptional(fetchXPosts)
    ]);
 
    if (patreonPosts != null) cachedSources.patreon = patreonPosts;
@@ -236,19 +239,9 @@ function emptyHomeNewsFeed(): HomeNewsFeed {
    };
 }
 
-// null means the source failed, so the feed is degraded rather than legitimately empty
-async function fetchOptional<T>(source: SocialSource, load: () => Promise<T>) {
-   const result = await Result.tryPromise({
-      try: load,
-      catch: (cause) =>
-         new HomeNewsFetchError({
-            source,
-            message: `failed to load ${source} feed`,
-            cause
-         })
-   });
-
-   return Result.match(result, {
+// null means the source failed, so the feed keeps its last cached snapshot for that source
+async function fetchOptional<T>(load: () => Promise<Result<T, HomeNewsFetchError>>): Promise<T | null> {
+   return Result.match(await load(), {
       ok: (value) => value,
       err: (error) => {
          logHomeNewsError(error);
@@ -262,34 +255,85 @@ function logHomeNewsError(error: HomeNewsFetchError) {
    console.warn(`[home news] ${error.message}: ${cause}`);
 }
 
-async function fetchPatreonPosts(): Promise<HomeNewsPost[]> {
-   if (!env.HOME_NEWS_PATREON_ACCESS_TOKEN || !env.HOME_NEWS_PATREON_CAMPAIGN_ID) return [];
+async function fetchPatreonPosts(): Promise<Result<HomeNewsPost[], HomeNewsFetchError>> {
+   if (!env.HOME_NEWS_PATREON_ACCESS_TOKEN || !env.HOME_NEWS_PATREON_CAMPAIGN_ID) return Result.ok([]);
 
    const url = new URL(`https://www.patreon.com/api/oauth2/v2/campaigns/${env.HOME_NEWS_PATREON_CAMPAIGN_ID}/posts`);
    url.searchParams.set('fields[post]', 'title,content,published_at,url,is_public');
    url.searchParams.set('page[count]', String(NEWS_FEED_POST_LIMIT));
 
-   const response = await fetchJson('patreon', url, patreonPostsResponseSchema, { headers: patreonHeaders() });
+   const response = await fetchJson('patreon', url, patreonPostsResponseSchema, {
+      headers: {
+         Authorization: `Bearer ${env.HOME_NEWS_PATREON_ACCESS_TOKEN}`,
+         'User-Agent': 'ScoreSaber Website - Home News Feed'
+      }
+   });
 
-   return (response.data ?? [])
-      .filter((post) => post.attributes.is_public)
-      .sort((a, b) => Date.parse(b.attributes.published_at ?? '') - Date.parse(a.attributes.published_at ?? ''))
-      .map((post) => ({
-         id: `patreon:${post.id}`,
-         source: 'patreon',
-         sourceLabel: 'Patreon',
-         title: post.attributes.title ?? 'Patreon post',
-         body: excerpt(htmlToText(post.attributes.content ?? ''), POST_BODY_LENGTH),
-         href: patreonPostUrl(post),
-         publishedAt: post.attributes.published_at ?? new Date(0).toISOString()
-      }));
+   return response.map((payload) =>
+      (payload.data ?? [])
+         .filter((post) => post.attributes.is_public)
+         .sort((a, b) => Date.parse(b.attributes.published_at ?? '') - Date.parse(a.attributes.published_at ?? ''))
+         .map((post) => ({
+            id: `patreon:${post.id}`,
+            source: 'patreon',
+            sourceLabel: 'Patreon',
+            title: post.attributes.title ?? 'Patreon post',
+            body: excerpt(htmlToText(post.attributes.content ?? ''), POST_BODY_LENGTH),
+            href: patreonPostUrl(post),
+            publishedAt: post.attributes.published_at ?? new Date(0).toISOString()
+         }))
+   );
 }
 
-async function fetchXPosts(): Promise<XPost[]> {
-   if (!env.HOME_NEWS_X_BEARER_TOKEN) return [];
+async function fetchYouTubeVideos(): Promise<Result<YouTubeVideo[], HomeNewsFetchError>> {
+   if (!env.HOME_NEWS_YOUTUBE_API_KEY) return Result.ok([]);
 
-   const userId = await fetchXUserId();
-   const url = new URL(`https://api.x.com/2/users/${userId}/tweets`);
+   const uploadsPlaylistId = HOME_NEWS_YOUTUBE_CHANNEL_ID.replace(/^UC/, 'UU');
+   const playlistUrl = new URL('https://www.googleapis.com/youtube/v3/playlistItems');
+   playlistUrl.searchParams.set('key', env.HOME_NEWS_YOUTUBE_API_KEY);
+   playlistUrl.searchParams.set('part', 'snippet,contentDetails');
+   playlistUrl.searchParams.set('playlistId', uploadsPlaylistId);
+   playlistUrl.searchParams.set('maxResults', String(NEWS_FEED_POST_LIMIT));
+
+   const playlistResult = await fetchJson('youtube', playlistUrl, youtubePlaylistResponseSchema);
+   if (Result.isError(playlistResult)) return playlistResult;
+
+   const items = (playlistResult.value.items ?? []).flatMap((item) => {
+      const id = item.snippet.resourceId.videoId;
+      if (!id || item.snippet.title === 'Private video' || item.snippet.title === 'Deleted video') return [];
+      return [{ id, item }];
+   });
+   if (items.length === 0) return Result.ok([]);
+
+   const videosUrl = new URL('https://www.googleapis.com/youtube/v3/videos');
+   videosUrl.searchParams.set('key', env.HOME_NEWS_YOUTUBE_API_KEY);
+   videosUrl.searchParams.set('part', 'contentDetails');
+   videosUrl.searchParams.set('id', items.map(({ id }) => id).join(','));
+
+   const videosResult = await fetchJson('youtube', videosUrl, youtubeVideosResponseSchema);
+   if (Result.isError(videosResult)) return videosResult;
+
+   const durations = new Map(videosResult.value.items?.map((item) => [item.id, parseYouTubeDuration(item.contentDetails.duration)]));
+
+   return Result.ok(
+      items.map(({ id, item }) => ({
+         id,
+         title: item.snippet.title,
+         description: item.snippet.description,
+         publishedAt: item.contentDetails?.videoPublishedAt ?? item.snippet.publishedAt,
+         imageUrl: getBestYouTubeThumbnail(item.snippet.thumbnails),
+         durationSeconds: durations.get(id) ?? null
+      }))
+   );
+}
+
+async function fetchXPosts(): Promise<Result<XPost[], HomeNewsFetchError>> {
+   if (!env.HOME_NEWS_X_BEARER_TOKEN) return Result.ok([]);
+
+   const userIdResult = await fetchXUserId();
+   if (Result.isError(userIdResult)) return userIdResult;
+
+   const url = new URL(`https://api.x.com/2/users/${userIdResult.value}/tweets`);
    url.searchParams.set('max_results', String(NEWS_FEED_POST_LIMIT));
    url.searchParams.set('tweet.fields', 'author_id,created_at,entities,referenced_tweets');
    url.searchParams.set(
@@ -301,57 +345,234 @@ async function fetchXPosts(): Promise<XPost[]> {
    url.searchParams.set('exclude', 'replies');
 
    const response = await fetchJson('x', url, xPostsResponseSchema, { headers: xHeaders() });
-   const tweetsById = new Map((response.includes?.tweets ?? []).map((tweet) => [tweet.id, tweet]));
-   const usersById = new Map((response.includes?.users ?? []).map((user) => [user.id, user]));
-   const mediaByKey = new Map((response.includes?.media ?? []).map((media) => [media.media_key, media]));
+   if (Result.isError(response)) return response;
 
-   return (response.data ?? []).flatMap((tweet) => {
-      // exclude=replies keeps self-replies, so drop those thread continuations ourselves
-      if (tweet.referenced_tweets?.some((reference) => reference.type === 'replied_to')) return [];
+   const tweetsById = new Map((response.value.includes?.tweets ?? []).map((tweet) => [tweet.id, tweet]));
+   const usersById = new Map((response.value.includes?.users ?? []).map((user) => [user.id, user]));
+   const mediaByKey = new Map((response.value.includes?.media ?? []).map((media) => [media.media_key, media]));
 
-      const repostReference = tweet.referenced_tweets?.find((reference) => reference.type === 'retweeted');
-      const repostedTweet = repostReference ? tweetsById.get(repostReference.id) : undefined;
-      const repostedAuthor = repostedTweet?.author_id ? usersById.get(repostedTweet.author_id) : undefined;
-      const contentTweet = repostedTweet ?? tweet;
-      const quoteReference = contentTweet.referenced_tweets?.find((reference) => reference.type === 'quoted');
-      const quotedTweet = quoteReference ? tweetsById.get(quoteReference.id) : undefined;
-      const quotedAuthor = quotedTweet?.author_id ? usersById.get(quotedTweet.author_id) : undefined;
-      const quotedPost = quotedTweet && quotedAuthor?.username ? toQuotedPost(quotedTweet, quotedAuthor.username, mediaByKey) : undefined;
-      const text = tweetText(contentTweet, quotedPost?.id);
-      const { images, video } = tweetMedia(contentTweet, mediaByKey);
-      if (!text && images.length === 0 && !video && !quotedPost) return [];
+   return Result.ok(
+      (response.value.data ?? []).flatMap((tweet) => {
+         // exclude=replies keeps self-replies, so drop those thread continuations ourselves
+         if (tweet.referenced_tweets?.some((reference) => reference.type === 'replied_to')) return [];
 
-      const originalUsername = repostedAuthor?.username;
-      const sourceLabel = originalUsername ? `@${originalUsername}` : `@${env.HOME_NEWS_X_USERNAME}`;
-      const sourceHref = `https://x.com/${originalUsername ?? env.HOME_NEWS_X_USERNAME}`;
-      const href = originalUsername
-         ? `https://x.com/${originalUsername}/status/${contentTweet.id}`
-         : `https://x.com/${env.HOME_NEWS_X_USERNAME}/status/${tweet.id}`;
+         const repostReference = tweet.referenced_tweets?.find((reference) => reference.type === 'retweeted');
+         const repostedTweet = repostReference ? tweetsById.get(repostReference.id) : undefined;
+         const repostedAuthor = repostedTweet?.author_id ? usersById.get(repostedTweet.author_id) : undefined;
+         const contentTweet = repostedTweet ?? tweet;
+         const quoteReference = contentTweet.referenced_tweets?.find((reference) => reference.type === 'quoted');
+         const quotedTweet = quoteReference ? tweetsById.get(quoteReference.id) : undefined;
+         const quotedAuthor = quotedTweet?.author_id ? usersById.get(quotedTweet.author_id) : undefined;
+         const quotedPost = quotedTweet && quotedAuthor?.username ? toQuotedPost(quotedTweet, quotedAuthor.username, mediaByKey) : undefined;
+         const text = tweetText(contentTweet, quotedPost?.id);
+         const { images, video } = tweetMedia(contentTweet, mediaByKey);
+         if (!text && images.length === 0 && !video && !quotedPost) return [];
 
-      return [
-         {
-            post: {
-               id: `x:${tweet.id}`,
-               source: 'x',
-               sourceLabel,
-               sourceHref,
-               repostedBy: originalUsername
-                  ? {
-                       label: `@${env.HOME_NEWS_X_USERNAME}`,
-                       href: `https://x.com/${env.HOME_NEWS_X_USERNAME}`
-                    }
-                  : undefined,
-               body: excerpt(text, POST_BODY_LENGTH),
-               href,
-               publishedAt: tweet.created_at ?? new Date(0).toISOString(),
-               images,
-               video,
-               quotedPost
-            },
-            linkedUrls: tweetLinkedUrls(contentTweet)
-         }
-      ];
+         const originalUsername = repostedAuthor?.username;
+         const sourceLabel = originalUsername ? `@${originalUsername}` : `@${env.HOME_NEWS_X_USERNAME}`;
+         const sourceHref = `https://x.com/${originalUsername ?? env.HOME_NEWS_X_USERNAME}`;
+         const href = originalUsername
+            ? `https://x.com/${originalUsername}/status/${contentTweet.id}`
+            : `https://x.com/${env.HOME_NEWS_X_USERNAME}/status/${tweet.id}`;
+
+         return [
+            {
+               post: {
+                  id: `x:${tweet.id}`,
+                  source: 'x',
+                  sourceLabel,
+                  sourceHref,
+                  repostedBy: originalUsername
+                     ? {
+                          label: `@${env.HOME_NEWS_X_USERNAME}`,
+                          href: `https://x.com/${env.HOME_NEWS_X_USERNAME}`
+                       }
+                     : undefined,
+                  body: excerpt(text, POST_BODY_LENGTH),
+                  href,
+                  publishedAt: tweet.created_at ?? new Date(0).toISOString(),
+                  images,
+                  video,
+                  quotedPost
+               },
+               linkedUrls: contentTweet.entities?.urls?.map((item) => item.unwound_url ?? item.expanded_url ?? item.url) ?? []
+            }
+         ];
+      })
+   );
+}
+
+async function fetchXUserId(): Promise<Result<string, HomeNewsFetchError>> {
+   if (cachedXUserId) return Result.ok(cachedXUserId);
+
+   const url = new URL(`https://api.x.com/2/users/by/username/${env.HOME_NEWS_X_USERNAME}`);
+   const response = await fetchJson('x', url, xUserResponseSchema, { headers: xHeaders() });
+   if (Result.isError(response)) return response;
+
+   cachedXUserId = response.value.data.id;
+   return Result.ok(cachedXUserId);
+}
+
+function xHeaders() {
+   return { Authorization: `Bearer ${env.HOME_NEWS_X_BEARER_TOKEN}` };
+}
+
+async function fetchJson<TSchema extends z.ZodType>(
+   source: SocialSource,
+   url: URL,
+   schema: TSchema,
+   init?: RequestInit
+): Promise<Result<z.output<TSchema>, HomeNewsFetchError>> {
+   const responseResult = await Result.tryPromise({
+      try: () =>
+         fetch(url, {
+            ...init,
+            cache: 'no-store',
+            signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS)
+         }),
+      catch: (cause) =>
+         new HomeNewsFetchError({
+            source,
+            message: `${source} request failed`,
+            cause
+         })
    });
+   if (Result.isError(responseResult)) return responseResult;
+
+   const response = responseResult.value;
+   if (!response.ok) {
+      return Result.err(
+         new HomeNewsFetchError({
+            source,
+            message: `${source} request failed (${response.status})`,
+            cause: {
+               url: redactedUrl(url),
+               status: response.status,
+               statusText: response.statusText
+            }
+         })
+      );
+   }
+
+   return Result.tryPromise({
+      try: async () => schema.parse(await response.json()),
+      catch: (cause) =>
+         new HomeNewsFetchError({
+            source,
+            message: `${source} response was invalid`,
+            cause
+         })
+   });
+}
+
+async function findLatestRankedBatchVideo(videos: YouTubeVideo[]): Promise<HomeRankedBatchVideo | null> {
+   const video = videos.find(isRankedBatchVideo);
+   if (!video) return null;
+
+   return {
+      id: video.id,
+      title: video.title,
+      body: excerpt(video.description, 320),
+      href: youtubeWatchUrl(video.id),
+      publishedAt: video.publishedAt,
+      imageUrl: (await fetchMaxResThumbnail(video.id)) ?? video.imageUrl,
+      reweightsHref: rankedBatchReweightsHref(video)
+   };
+}
+
+function isRankedBatchVideo(video: YouTubeVideo) {
+   return (
+      video.durationSeconds != null &&
+      video.durationSeconds > YOUTUBE_SHORT_MAX_SECONDS &&
+      /\b(?:ranked\s+(?:maps?\s+)?batch|ranking\s+batch|batch\s+overview)\b/i.test(`${video.title}\n${video.description}`)
+   );
+}
+
+// the search api only returns letterboxed 4:3 thumbnails; the 16:9 maxres
+// variant only exists for some videos, so probe before using it
+async function fetchMaxResThumbnail(videoId: string) {
+   const url = `https://i.ytimg.com/vi/${videoId}/maxresdefault.jpg`;
+   const result = await Result.tryPromise({
+      try: async () => {
+         const response = await fetch(url, {
+            method: 'HEAD',
+            cache: 'no-store',
+            signal: AbortSignal.timeout(SHORT_URL_TIMEOUT_MS)
+         });
+         return response.ok ? url : null;
+      },
+      catch: (cause) =>
+         new HomeNewsFetchError({
+            source: 'youtube',
+            message: 'failed to probe maxres thumbnail',
+            cause
+         })
+   });
+
+   return Result.unwrapOr(result, null);
+}
+
+// reweight wiki pages are keyed by the batch month, e.g. .../reweights/2026/May-2026
+function rankedBatchReweightsHref(video: YouTubeVideo) {
+   const month = MONTH_NAMES.find((name) => new RegExp(`\\b${name}\\b`, 'i').test(video.title));
+   if (!month) return undefined;
+
+   const year = video.title.match(/\b20\d{2}\b/)?.[0] ?? String(new Date(video.publishedAt).getFullYear());
+   return `https://wiki.scoresaber.com/ranking/reweights/${year}/${month}-${year}`;
+}
+
+// drop tweets that only relay content the feed already shows: patreon posts or the ranked batch video
+async function removeDuplicateXPosts(posts: XPost[], latestRankedBatchVideo: HomeRankedBatchVideo | null) {
+   const withResolvedUrls = await Promise.all(
+      posts.map(async ({ post, linkedUrls }) => ({
+         post,
+         urls: await Promise.all(linkedUrls.map(resolveShortUrl))
+      }))
+   );
+
+   return withResolvedUrls
+      .filter(({ urls }) => {
+         if (urls.some(isPatreonPostUrl)) return false;
+         return !latestRankedBatchVideo || !urls.some((url) => getYouTubeVideoId(url) === latestRankedBatchVideo.id);
+      })
+      .map(({ post }) => post);
+}
+
+async function resolveShortUrl(value: string) {
+   if (parseUrl(value)?.hostname !== 't.co') return value;
+
+   const result = await Result.tryPromise({
+      try: async () => {
+         const response = await fetch(value, {
+            method: 'GET',
+            cache: 'no-store',
+            redirect: 'follow',
+            signal: AbortSignal.timeout(SHORT_URL_TIMEOUT_MS)
+         });
+         return response.url;
+      },
+      catch: (cause) =>
+         new HomeNewsFetchError({
+            source: 'url',
+            message: 'failed to resolve short url',
+            cause
+         })
+   });
+
+   return Result.unwrapOr(result, value);
+}
+
+function toYouTubePost(video: YouTubeVideo): HomeNewsPost {
+   return {
+      id: `youtube:${video.id}`,
+      source: 'youtube',
+      sourceLabel: HOME_NEWS_YOUTUBE_HANDLE,
+      sourceHref: `https://www.youtube.com/${HOME_NEWS_YOUTUBE_HANDLE}`,
+      title: video.title,
+      body: wordExcerpt(video.description, YOUTUBE_POST_BODY_WORD_LIMIT),
+      href: youtubeWatchUrl(video.id),
+      publishedAt: video.publishedAt
+   };
 }
 
 function toQuotedPost(tweet: XTweet, authorUsername: string, mediaByKey: Map<string, XMedia>): HomeNewsQuotedPost {
@@ -391,269 +612,6 @@ function toNewsVideo(media: XMedia): HomeNewsVideo | undefined {
    return { playbackUrl, posterUrl: media.preview_image_url };
 }
 
-// the id never changes for a username, so look it up once per process
-let cachedXUserId: string | null = null;
-
-async function fetchXUserId() {
-   if (cachedXUserId) return cachedXUserId;
-
-   const url = new URL(`https://api.x.com/2/users/by/username/${env.HOME_NEWS_X_USERNAME}`);
-   const response = await fetchJson('x', url, xUserResponseSchema, {
-      headers: xHeaders()
-   });
-
-   cachedXUserId = response.data.id;
-   return cachedXUserId;
-}
-
-async function fetchYouTubeVideos(): Promise<YouTubeVideo[]> {
-   if (!env.HOME_NEWS_YOUTUBE_API_KEY) return [];
-
-   const uploadsPlaylistId = HOME_NEWS_YOUTUBE_CHANNEL_ID.replace(/^UC/, 'UU');
-   const url = new URL('https://www.googleapis.com/youtube/v3/playlistItems');
-   url.searchParams.set('key', env.HOME_NEWS_YOUTUBE_API_KEY);
-   url.searchParams.set('part', 'snippet,contentDetails');
-   url.searchParams.set('playlistId', uploadsPlaylistId);
-   url.searchParams.set('maxResults', String(NEWS_FEED_POST_LIMIT));
-
-   const response = await fetchJson('youtube', url, youtubePlaylistResponseSchema);
-   const items = (response.items ?? []).flatMap((item) => {
-      const id = item.snippet.resourceId.videoId;
-      if (!id || item.snippet.title === 'Private video' || item.snippet.title === 'Deleted video') return [];
-      return [{ id, item }];
-   });
-   if (items.length === 0) return [];
-
-   const videosUrl = new URL('https://www.googleapis.com/youtube/v3/videos');
-   videosUrl.searchParams.set('key', env.HOME_NEWS_YOUTUBE_API_KEY);
-   videosUrl.searchParams.set('part', 'contentDetails');
-   videosUrl.searchParams.set('id', items.map(({ id }) => id).join(','));
-
-   const videosResponse = await fetchJson('youtube', videosUrl, youtubeVideosResponseSchema);
-   const durations = new Map(videosResponse.items?.map((item) => [item.id, parseYouTubeDuration(item.contentDetails.duration)]));
-
-   return items.map(({ id, item }) => ({
-      id,
-      title: item.snippet.title,
-      description: item.snippet.description,
-      publishedAt: item.contentDetails?.videoPublishedAt ?? item.snippet.publishedAt,
-      imageUrl: getBestYouTubeThumbnail(item.snippet.thumbnails),
-      durationSeconds: durations.get(id) ?? null
-   }));
-}
-
-// drop tweets that only relay content the feed already shows: patreon posts or the ranked batch video
-async function removeDuplicateXPosts(posts: XPost[], latestRankedBatchVideo: HomeRankedBatchVideo | null) {
-   const withResolvedUrls = await Promise.all(
-      posts.map(async ({ post, linkedUrls }) => ({
-         post,
-         urls: await Promise.all(linkedUrls.map(resolveShortUrl))
-      }))
-   );
-
-   return withResolvedUrls
-      .filter(({ urls }) => {
-         if (urls.some(isPatreonPostUrl)) return false;
-         return !latestRankedBatchVideo || !urls.some((url) => getYouTubeVideoId(url) === latestRankedBatchVideo.id);
-      })
-      .map(({ post }) => post);
-}
-
-async function resolveShortUrl(value: string) {
-   if (!isTwitterShortUrl(value)) return value;
-
-   const result = await Result.tryPromise({
-      try: async () => {
-         const response = await fetch(value, {
-            method: 'GET',
-            cache: 'no-store',
-            redirect: 'follow',
-            signal: AbortSignal.timeout(SHORT_URL_TIMEOUT_MS)
-         });
-
-         return response.url;
-      },
-      catch: (cause) =>
-         new HomeNewsFetchError({
-            source: 'url',
-            message: 'failed to resolve short url',
-            cause
-         })
-   });
-
-   return Result.unwrapOr(result, value);
-}
-
-async function fetchJson<TSchema extends z.ZodType>(source: SocialSource, url: URL, schema: TSchema, init?: RequestInit): Promise<z.output<TSchema>> {
-   const response = await fetch(url, {
-      ...init,
-      cache: 'no-store',
-      signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS)
-   });
-
-   if (!response.ok) {
-      throw new HomeNewsFetchError({
-         source,
-         message: `${source} request failed (${response.status})`,
-         cause: {
-            url: redactedUrl(url),
-            status: response.status,
-            statusText: response.statusText
-         }
-      });
-   }
-
-   return schema.parse(await response.json());
-}
-
-function xHeaders() {
-   return {
-      Authorization: `Bearer ${env.HOME_NEWS_X_BEARER_TOKEN}`
-   };
-}
-
-function patreonHeaders() {
-   return {
-      Authorization: `Bearer ${env.HOME_NEWS_PATREON_ACCESS_TOKEN}`,
-      'User-Agent': 'ScoreSaber Website - Home News Feed'
-   };
-}
-
-function toYouTubePost(video: YouTubeVideo): HomeNewsPost {
-   return {
-      id: `youtube:${video.id}`,
-      source: 'youtube',
-      sourceLabel: HOME_NEWS_YOUTUBE_HANDLE,
-      sourceHref: `https://www.youtube.com/${HOME_NEWS_YOUTUBE_HANDLE}`,
-      title: video.title,
-      body: wordExcerpt(video.description, YOUTUBE_POST_BODY_WORD_LIMIT),
-      href: youtubeWatchUrl(video.id),
-      publishedAt: video.publishedAt
-   };
-}
-
-async function findLatestRankedBatchVideo(videos: YouTubeVideo[]): Promise<HomeRankedBatchVideo | null> {
-   const video = videos.find(isRankedBatchVideo);
-   if (!video) return null;
-
-   return {
-      id: video.id,
-      title: video.title,
-      body: excerpt(video.description, 320),
-      href: youtubeWatchUrl(video.id),
-      publishedAt: video.publishedAt,
-      imageUrl: (await fetchMaxResThumbnail(video.id)) ?? video.imageUrl,
-      reweightsHref: rankedBatchReweightsHref(video)
-   };
-}
-
-const MONTH_NAMES = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
-
-// reweight wiki pages are keyed by the batch month, e.g. .../reweights/2026/May-2026
-function rankedBatchReweightsHref(video: YouTubeVideo) {
-   const month = MONTH_NAMES.find((name) => new RegExp(`\\b${name}\\b`, 'i').test(video.title));
-   if (!month) return undefined;
-
-   const year = video.title.match(/\b20\d{2}\b/)?.[0] ?? String(new Date(video.publishedAt).getFullYear());
-   return `https://wiki.scoresaber.com/ranking/reweights/${year}/${month}-${year}`;
-}
-
-// the search api only returns letterboxed 4:3 thumbnails; the 16:9 maxres
-// variant only exists for some videos, so probe before using it
-async function fetchMaxResThumbnail(videoId: string) {
-   const url = `https://i.ytimg.com/vi/${videoId}/maxresdefault.jpg`;
-   const result = await Result.tryPromise({
-      try: async () => {
-         const response = await fetch(url, {
-            method: 'HEAD',
-            cache: 'no-store',
-            signal: AbortSignal.timeout(SHORT_URL_TIMEOUT_MS)
-         });
-
-         return response.ok ? url : null;
-      },
-      catch: (cause) =>
-         new HomeNewsFetchError({
-            source: 'youtube',
-            message: 'failed to probe maxres thumbnail',
-            cause
-         })
-   });
-
-   return Result.unwrapOr(result, null);
-}
-
-function isRankedBatchVideo(video: YouTubeVideo) {
-   return (
-      video.durationSeconds != null &&
-      video.durationSeconds > YOUTUBE_SHORT_MAX_SECONDS &&
-      /\b(?:ranked\s+(?:maps?\s+)?batch|ranking\s+batch|batch\s+overview)\b/i.test(`${video.title}\n${video.description}`)
-   );
-}
-
-function parseYouTubeDuration(value: string) {
-   const match = value.match(/^P(?:(\d+)D)?T(?:(\d+)H)?(?:(\d+)M)?(?:(\d+(?:\.\d+)?)S)?$/);
-   if (!match) return null;
-
-   const [, days = '0', hours = '0', minutes = '0', seconds = '0'] = match;
-   return Number(days) * 86_400 + Number(hours) * 3_600 + Number(minutes) * 60 + Number(seconds);
-}
-
-function tweetLinkedUrls(tweet: XTweet) {
-   return tweet.entities?.urls?.map((url) => url.unwound_url ?? url.expanded_url ?? url.url) ?? [];
-}
-
-function isPatreonPostUrl(value: string) {
-   const url = parseUrl(value);
-   if (!url) return false;
-
-   const host = stripWww(url.hostname);
-   return (host === 'patreon.com' || host.endsWith('.patreon.com')) && url.pathname.startsWith('/posts/');
-}
-
-function patreonPostUrl(post: PatreonPost) {
-   if (!post.attributes.url) return `https://www.patreon.com/posts/${post.id}`;
-   return URL.canParse(post.attributes.url) ? post.attributes.url : `https://www.patreon.com${post.attributes.url}`;
-}
-
-function isTwitterShortUrl(value: string) {
-   return parseUrl(value)?.hostname === 't.co';
-}
-
-function getYouTubeVideoId(value: string) {
-   const url = parseUrl(value);
-   if (!url) return null;
-
-   const host = stripWww(url.hostname);
-   if (host === 'youtu.be') return url.pathname.split('/').filter(Boolean)[0] ?? null;
-   if (host !== 'youtube.com' && host !== 'm.youtube.com' && host !== 'music.youtube.com') return null;
-   if (url.pathname === '/watch') return url.searchParams.get('v');
-
-   const [kind, id] = url.pathname.split('/').filter(Boolean);
-   return kind === 'shorts' || kind === 'embed' || kind === 'live' ? (id ?? null) : null;
-}
-
-function parseUrl(value: string) {
-   return URL.canParse(value) ? new URL(value) : null;
-}
-
-function redactedUrl(url: URL) {
-   const redacted = new URL(url);
-   if (redacted.searchParams.has('key')) {
-      redacted.searchParams.set('key', '[redacted]');
-   }
-
-   return redacted.toString();
-}
-
-function youtubeWatchUrl(id: string) {
-   return `https://www.youtube.com/watch?v=${id}`;
-}
-
-function getBestYouTubeThumbnail(thumbnails: YouTubeThumbnails | undefined) {
-   return thumbnails?.maxres?.url ?? thumbnails?.standard?.url ?? thumbnails?.high?.url ?? thumbnails?.medium?.url ?? thumbnails?.default?.url;
-}
-
 // expand t.co links to their real urls, drop links to the tweet's own media,
 // strip leftover short links, and decode the html entities x escapes
 function tweetText(tweet: XTweet, omittedTweetId?: string) {
@@ -681,6 +639,64 @@ function getXTweetId(value: string) {
    return statusIndex === -1 ? null : (path[statusIndex + 1] ?? null);
 }
 
+function patreonPostUrl(post: PatreonPost) {
+   if (!post.attributes.url) return `https://www.patreon.com/posts/${post.id}`;
+   return URL.canParse(post.attributes.url) ? post.attributes.url : `https://www.patreon.com${post.attributes.url}`;
+}
+
+function isPatreonPostUrl(value: string) {
+   const url = parseUrl(value);
+   if (!url) return false;
+
+   const host = stripWww(url.hostname);
+   return (host === 'patreon.com' || host.endsWith('.patreon.com')) && url.pathname.startsWith('/posts/');
+}
+
+function getYouTubeVideoId(value: string) {
+   const url = parseUrl(value);
+   if (!url) return null;
+
+   const host = stripWww(url.hostname);
+   if (host === 'youtu.be') return url.pathname.split('/').filter(Boolean)[0] ?? null;
+   if (host !== 'youtube.com' && host !== 'm.youtube.com' && host !== 'music.youtube.com') return null;
+   if (url.pathname === '/watch') return url.searchParams.get('v');
+
+   const [kind, id] = url.pathname.split('/').filter(Boolean);
+   return kind === 'shorts' || kind === 'embed' || kind === 'live' ? (id ?? null) : null;
+}
+
+function parseYouTubeDuration(value: string) {
+   const match = value.match(/^P(?:(\d+)D)?T(?:(\d+)H)?(?:(\d+)M)?(?:(\d+(?:\.\d+)?)S)?$/);
+   if (!match) return null;
+
+   const [, days = '0', hours = '0', minutes = '0', seconds = '0'] = match;
+   return Number(days) * 86_400 + Number(hours) * 3_600 + Number(minutes) * 60 + Number(seconds);
+}
+
+function getBestYouTubeThumbnail(thumbnails: YouTubeThumbnails | undefined) {
+   return thumbnails?.maxres?.url ?? thumbnails?.standard?.url ?? thumbnails?.high?.url ?? thumbnails?.medium?.url ?? thumbnails?.default?.url;
+}
+
+function youtubeWatchUrl(id: string) {
+   return `https://www.youtube.com/watch?v=${id}`;
+}
+
+function redactedUrl(url: URL) {
+   const redacted = new URL(url);
+   if (redacted.searchParams.has('key')) {
+      redacted.searchParams.set('key', '[redacted]');
+   }
+   return redacted.toString();
+}
+
+function parseUrl(value: string) {
+   return URL.canParse(value) ? new URL(value) : null;
+}
+
+function stripWww(hostname: string) {
+   return hostname.toLowerCase().replace(/^www\./, '');
+}
+
 function htmlToText(value: string) {
    return normalizeWhitespace(
       sanitizeHtml(value, {
@@ -704,8 +720,4 @@ function wordExcerpt(value: string, wordLimit: number) {
    const words = normalizeWhitespace(value).split(' ').filter(Boolean);
    if (words.length <= wordLimit) return words.join(' ');
    return `${words.slice(0, wordLimit).join(' ')}...`;
-}
-
-function stripWww(hostname: string) {
-   return hostname.toLowerCase().replace(/^www\./, '');
 }

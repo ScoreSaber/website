@@ -33,26 +33,29 @@ export function apiResult<T>(promise: Promise<T>): Promise<Result<T, ApiError>> 
    });
 }
 
+// page-level fetch -- returns data or error info for inline rendering
+// 404 still triggers notFound() so the router renders the not-found page
 export async function pageApiData<T>(promise: Promise<ApiResponse<T>>): Promise<PageDataResult<T>> {
-   const result = await pageApi(promise);
+   const result = await apiResult(promise);
 
-   if (!result.ok) {
-      return result;
+   if (Result.isOk(result)) {
+      return { ok: true, data: result.value.data };
    }
 
-   return {
-      ok: true,
-      data: result.data.data
-   };
+   return matchError(result.error, {
+      ApiNotFoundError: () => {
+         throw notFound();
+      },
+      ApiRequestError: (error): PageDataResult<T> => ({
+         ok: false,
+         status: error.status,
+         message: error.message
+      })
+   });
 }
 
 export async function optionalApi<T>(promise: Promise<T>): Promise<T | null> {
-   const result = await apiResult(promise);
-
-   return Result.match(result, {
-      ok: (value) => value,
-      err: () => null
-   });
+   return Result.unwrapOr(await apiResult(promise), null);
 }
 
 export async function optionalApiData<T>(promise: Promise<ApiResponse<T>>): Promise<T | null> {
@@ -72,27 +75,6 @@ export async function queryApiData<T>(promise: Promise<ApiResponse<T>>) {
 
 export function pageDataOk<T>(data: T): PageDataResult<T> {
    return { ok: true, data };
-}
-
-// page-level fetch -- returns data or error info for inline rendering
-// 404 still triggers notFound() so Next.js renders the not-found page
-async function pageApi<T>(promise: Promise<T>): Promise<PageDataResult<T>> {
-   const result = await apiResult(promise);
-
-   if (Result.isOk(result)) {
-      return { ok: true, data: result.value };
-   }
-
-   return matchError(result.error, {
-      ApiNotFoundError: () => {
-         throw notFound();
-      },
-      ApiRequestError: (error): PageDataResult<T> => ({
-         ok: false,
-         status: error.status,
-         message: error.message
-      })
-   });
 }
 
 function toApiError(cause: unknown) {

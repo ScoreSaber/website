@@ -4,11 +4,14 @@ import { useEffect, useRef, useState } from 'react';
 
 import { Loader2 } from 'lucide-react';
 
-import type { MetricKey, PlayerChartStats } from '@/modules/player/chart/chart-types';
-import type { PlayerControllerGetPlayerHistoryItem } from '@/shared/api/generated/ApiParams';
+import type { PlayerChartProps } from '@/modules/player/chart/player-chart';
 import { dynamic } from '@/shared/components/dynamic';
 
-export function PlayerChartLazy({ playerId, stats, history, enabledMetrics }: PlayerChartLazyProps) {
+const PlayerChart = dynamic(() => import('@/modules/player/chart/player-chart').then((mod) => mod.PlayerChart), {
+   loading: () => <ChartSkeleton />
+});
+
+export function PlayerChartLazy(props: PlayerChartProps) {
    const containerRef = useRef<HTMLDivElement>(null);
    const [shouldLoad, setShouldLoad] = useState(false);
 
@@ -38,7 +41,7 @@ export function PlayerChartLazy({ playerId, stats, history, enabledMetrics }: Pl
 
    return (
       <div ref={containerRef} className="min-h-100">
-         {shouldLoad ? <PlayerChart playerId={playerId} stats={stats} history={history} enabledMetrics={enabledMetrics} /> : <ChartSkeleton />}
+         {shouldLoad ? <PlayerChart {...props} /> : <ChartSkeleton />}
       </div>
    );
 }
@@ -50,14 +53,3 @@ function ChartSkeleton() {
       </div>
    );
 }
-
-const PlayerChart = dynamic(() => import('@/modules/player/chart/player-chart').then((mod) => mod.PlayerChart), {
-   loading: () => <ChartSkeleton />
-});
-
-type PlayerChartLazyProps = {
-   playerId: string;
-   stats: PlayerChartStats;
-   history: PlayerControllerGetPlayerHistoryItem[];
-   enabledMetrics?: MetricKey[];
-};

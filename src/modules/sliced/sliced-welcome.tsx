@@ -15,10 +15,8 @@ export function SlicedWelcome() {
          <p className="text-muted-foreground flex flex-wrap items-center justify-center gap-x-3 gap-y-2 text-center">
             {t.rich('promo.signedOut', {
                link: (chunks) => (
-                  <Button asChild>
-                     <Link to="/login" search={{ redirectTo: '/sliced' }}>
-                        {chunks}
-                     </Link>
+                  <Button nativeButton={false} render={<Link to="/login" search={{ redirectTo: '/sliced' }} />}>
+                     {chunks}
                   </Button>
                ),
                rest: (chunks) => <span>{chunks}</span>

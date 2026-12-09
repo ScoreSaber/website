@@ -1,5 +1,5 @@
 import type { LiveRoomPlayerListRow } from '@/modules/live/components/live-room-player-list';
-import type { useLudus } from '@/modules/live/ludus/use-ludus';
+import type { LudusReplayScore, LudusRoomState } from '@/modules/live/ludus/packets/protobuf';
 import type {
    LiveMatchRoomControllerListRoomsItem,
    LiveTournamentRosterControllerListAuthorizedPlayersItem,
@@ -12,31 +12,31 @@ export type RoomPlayerDraft = {
    playerId: string;
    player: NonNullable<LiveTournamentRosterControllerListAuthorizedPlayersItem['player']> | null;
    teamName: string | null;
-   role: 'PLAYER';
    active: boolean;
 };
-
-type LiveLudusRoom = ReturnType<typeof useLudus>['rooms'][number];
 
 const roomPlaybackFreshMs = 5_000;
 
 export function getAddedTeamIds(
    teams: LiveTournamentRosterControllerListTeamsItem[],
    authorizedPlayers: LiveTournamentRosterControllerListAuthorizedPlayersItem[],
-   playerIds: Set<string>
+   playerIds: ReadonlySet<string>
 ) {
-   return teams.flatMap((team) => {
-      const teamPlayers = authorizedPlayers.filter((player) => player.teamId === team.id);
-      if (teamPlayers.length === 0) return [];
-      return teamPlayers.every((player) => playerIds.has(player.playerId)) ? [team.id] : [];
-   });
+   return new Set(
+      teams
+         .filter((team) => {
+            const teamPlayers = authorizedPlayers.filter((player) => player.teamId === team.id);
+            return teamPlayers.length > 0 && teamPlayers.every((player) => playerIds.has(player.playerId));
+         })
+         .map((team) => team.id)
+   );
 }
 
 export function getRoomPlayerRows(
    roomPlayers: RoomPlayerDraft[],
    members: RoomMember[],
-   ludusRoom: LiveLudusRoom | null,
-   roomScores: ReturnType<typeof useLudus>['scores'],
+   ludusRoom: LudusRoomState | null,
+   roomScores: LudusReplayScore[],
    connectedLabel: string,
    countdownLabel: string | null
 ): LiveRoomPlayerListRow[] {
@@ -57,7 +57,6 @@ export function getRoomPlayerRows(
          playerId: player.playerId,
          player: player.player,
          teamName: player.teamName,
-         role: player.role,
          member: member ? { ...member, connected } : null,
          active: member?.active ?? player.active,
          isBot,
@@ -66,25 +65,17 @@ export function getRoomPlayerRows(
          downloadState: playerState?.downloadState ?? (hasLiveRoomState ? 'NONE' : member?.downloadState),
          readyState: playerState?.readyState ?? 'NOT_READY',
          errorMessage: playerState?.errorMessage,
-         score: score
-            ? {
-                 rank: score.rank || null,
-                 score: score.score,
-                 accuracy: score.accuracy,
-                 combo: score.combo,
-                 notesMissed: score.notesMissed
-              }
-            : null
+         score: score ? { ...score, rank: score.rank || null } : null
       };
    });
 }
 
-export function getRoomPlayback(ludusRoom: LiveLudusRoom | null, roomScores: ReturnType<typeof useLudus>['scores'], nowMs: number) {
+export function getRoomPlayback(ludusRoom: LudusRoomState | null, roomScores: LudusReplayScore[], nowMs: number) {
    const freshScores = roomScores.filter((score) => {
       const sourceTimeMs = score.sourceServerTimeUnixMs > 0 ? score.sourceServerTimeUnixMs : score.sourceReceivedAtUnixMs;
       return nowMs - sourceTimeMs <= roomPlaybackFreshMs;
    });
-   if (freshScores.length === 0) return { playing: ludusRoom?.playStatus === 'PLAYING', songPositionMs: null };
+   if (freshScores.length === 0) return { playing: ludusRoom?.playing ?? false, songPositionMs: null };
 
    const playingIds = new Set((ludusRoom?.playerStates ?? []).filter((player) => player.playState === 'PLAYING').map((player) => player.playerId));
    const tickingScoreIds = playingIds.size > 0 ? playingIds : new Set(freshScores.map((score) => score.playerId));

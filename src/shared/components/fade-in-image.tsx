@@ -1,78 +1,44 @@
 'use client';
 
-import { type ComponentProps, type CSSProperties, memo, useEffect, useRef, useState } from 'react';
-
-import { Skeleton } from '@/components/ui/skeleton';
+import { type ComponentProps, memo, useEffect, useRef, useState } from 'react';
 
 import { cn } from '@/shared/format/helpers';
 
-// next/image carries a lot of per-instance overhead (two contexts, multiple
-// hooks, getImgProps + an inner ImageElement wrapper, plus image.decode on
-// load). with `images.unoptimized: true` set globally there's no benefit, so
-// we render a plain <img> here. callers can still pass `fill`/`sizes` for api
-// compatibility -- sizes is ignored, fill maps to absolute positioning.
 type FadeInImageProps = Omit<ComponentProps<'img'>, 'ref'> & {
    alt: string;
    fill?: boolean;
-   sizes?: string;
    unoptimized?: boolean;
    priority?: boolean;
 };
 
-const FILL_STYLE: CSSProperties = { position: 'absolute', inset: 0, width: '100%', height: '100%' };
-
-function FadeInImageImpl({
-   className,
-   onLoad,
-   fill,
-   sizes: _sizes,
-   unoptimized: _unoptimized,
-   priority,
-   style,
-   alt,
-   loading,
-   fetchPriority,
-   ...props
-}: FadeInImageProps) {
-   const [isLoaded, setIsLoaded] = useState(() => priority === true);
+function FadeInImageImpl({ className, onLoad, fill, unoptimized: _unoptimized, priority, alt, loading, fetchPriority, ...props }: FadeInImageProps) {
+   // priority images skip the skeleton and the fade
+   const [phase, setPhase] = useState<'loading' | 'fading-in' | 'shown'>(priority ? 'shown' : 'loading');
    const imgRef = useRef<HTMLImageElement>(null);
 
-   // pull rounded-* classes so the skeleton matches
-   const roundedClasses =
-      !isLoaded && className
-         ? className
-              .split(/\s+/)
-              .filter((c) => /^(?:[\w-]+:)*rounded/.test(c))
-              .join(' ')
-         : '';
-
-   // check if image is already cached after hydration
+   // cached images can finish before hydration attaches onLoad
    useEffect(() => {
       const img = imgRef.current;
-      if (img?.complete && img.naturalWidth > 0) {
-         setIsLoaded(true);
-      }
+      if (img?.complete && img.naturalWidth > 0) setPhase((current) => (current === 'loading' ? 'fading-in' : current));
    }, []);
-
-   const mergedStyle: CSSProperties = fill ? { ...FILL_STYLE, color: 'transparent', ...style } : { color: 'transparent', ...style };
 
    return (
       <div className={cn('relative isolate', fill ? 'absolute inset-0' : 'inline-flex')}>
-         {!isLoaded && <Skeleton className={cn('absolute inset-0 -z-10', roundedClasses)} />}
          <img
             {...props}
             alt={alt}
             ref={imgRef}
             loading={priority ? 'eager' : (loading ?? 'lazy')}
             fetchPriority={priority ? 'high' : fetchPriority}
-            style={mergedStyle}
             className={cn(
-               'motion-safe:transition-opacity motion-safe:duration-300 motion-safe:ease-out',
-               isLoaded ? 'opacity-100' : 'opacity-0',
+               'text-transparent',
+               fill && 'absolute inset-0 size-full',
+               phase === 'loading' && 'bg-accent animate-pulse',
+               phase === 'fading-in' && 'motion-safe:animate-in motion-safe:fade-in motion-safe:duration-300',
                className
             )}
             onLoad={(e) => {
-               setIsLoaded(true);
+               setPhase((current) => (current === 'loading' ? 'fading-in' : current));
                onLoad?.(e);
             }}
          />

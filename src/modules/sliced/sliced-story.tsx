@@ -89,14 +89,20 @@ export function SlicedStory({ story, slug, years, card, onCardChange }: SlicedSt
                {years.length > 1 && (
                   <nav aria-label={t('story.years')} className="flex min-w-0 flex-wrap gap-1">
                      {years.map((year) => (
-                        <Button key={year} asChild size="xs" variant={year === story.year ? 'secondary' : 'ghost'}>
-                           <Link
-                              to="/sliced/$playerId/{-$year}"
-                              params={{ playerId: slug, year }}
-                              aria-current={year === story.year ? 'page' : undefined}
-                           >
-                              {year}
-                           </Link>
+                        <Button
+                           key={year}
+                           size="xs"
+                           variant={year === story.year ? 'secondary' : 'ghost'}
+                           nativeButton={false}
+                           render={
+                              <Link
+                                 to="/sliced/$playerId/{-$year}"
+                                 params={{ playerId: slug, year }}
+                                 aria-current={year === story.year ? 'page' : undefined}
+                              />
+                           }
+                        >
+                           {year}
                         </Button>
                      ))}
                   </nav>

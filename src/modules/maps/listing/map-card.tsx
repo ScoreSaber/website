@@ -4,7 +4,7 @@ import { FaDrum, FaKey, FaMusic } from 'react-icons/fa';
 import { useTranslations } from 'use-intl';
 
 import { getDisplayLeaderboards } from '@/modules/maps/map-leaderboards';
-import { MapDifficultyChips } from '@/modules/maps/shared/map-difficulty-chips';
+import { MapDifficultyChips, type StarRangeFilter } from '@/modules/maps/shared/map-difficulty-chips';
 import { SongCard } from '@/modules/maps/shared/song-card';
 import type { MapControllerGetMapByIdResponse, MapControllerGetMapListingsDataItem } from '@/shared/api/generated/ApiParams';
 import { formatNumber } from '@/shared/format/helpers';
@@ -15,10 +15,7 @@ interface MapCardProps {
    map: MapControllerGetMapListingsDataItem | MapControllerGetMapByIdResponse;
    className?: string;
    expandLowest?: boolean;
-   starRange?: {
-      min: number;
-      max: number;
-   };
+   starRange?: StarRangeFilter;
    showChips?: boolean;
    compact?: boolean;
    variant?: 'default' | 'home';
@@ -42,6 +39,7 @@ export function MapCard({
    const displayLeaderboards = getDisplayLeaderboards(map.leaderboards);
    const status = getHighestStatus(displayLeaderboards);
    const homeVariant = variant === 'home';
+   const beatSaverHref = map.bsid ? `https://beatsaver.com/maps/${map.bsid}` : null;
 
    return (
       <SongCard
@@ -69,12 +67,12 @@ export function MapCard({
          background={background}
          coverPriority={coverPriority}
          coverBadge={
-            homeVariant && map.bsid ? (
+            homeVariant && beatSaverHref ? (
                <a
-                  href={`https://beatsaver.com/maps/${map.bsid}`}
+                  href={beatSaverHref}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="bg-background/85 text-muted-foreground hover:text-primary flex max-w-20 items-center justify-center gap-1 rounded px-1.5 py-0.75 text-[10px] leading-tight font-medium backdrop-blur-sm transition-colors"
+                  className="bg-background/85 text-muted-foreground hover:text-primary text-3xs flex max-w-20 items-center justify-center gap-1 rounded px-1.5 py-0.75 leading-tight font-medium backdrop-blur-sm transition-colors"
                >
                   <FaKey className="size-2" />
                   <span className="font-mono">{map.bsid}</span>
@@ -89,9 +87,9 @@ export function MapCard({
          mobileMetadata={
             homeVariant ? undefined : (
                <>
-                  {map.bsid && (
+                  {beatSaverHref && (
                      <a
-                        href={`https://beatsaver.com/maps/${map.bsid}`}
+                        href={beatSaverHref}
                         target="_blank"
                         rel="noopener noreferrer"
                         className="hover:text-primary relative z-40 flex items-center gap-1 transition-colors"
@@ -113,9 +111,9 @@ export function MapCard({
          }
          desktopMetadata={
             <>
-               {map.bsid && (
+               {beatSaverHref && (
                   <a
-                     href={`https://beatsaver.com/maps/${map.bsid}`}
+                     href={beatSaverHref}
                      target="_blank"
                      rel="noopener noreferrer"
                      className="text-muted-foreground hover:text-primary relative z-40 flex items-center gap-1.5 text-xs transition-colors"

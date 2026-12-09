@@ -1,6 +1,6 @@
 'use client';
 
-import { Badge } from '@/components/ui/badge';
+import { badgeVariants } from '@/components/ui/badge';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 
 import { cn } from '@/shared/format/helpers';
@@ -17,17 +17,19 @@ interface DifficultyPillProps {
 export function DifficultyPill({ difficultyValue, difficultyName, starValue, size = 'default', className }: DifficultyPillProps) {
    const displayValue = starValue ? `${starValue.toFixed(2)}★` : difficultyName;
    const badge = (
-      <Badge
-         variant="difficulty"
+      <span
+         data-slot="badge"
+         data-variant="difficulty"
          className={cn(
-            starValue && 'cursor-help',
-            size === 'compact' && 'h-4 max-w-10 rounded-sm px-1 py-0 text-[9px] leading-none',
+            badgeVariants({ variant: 'difficulty', size: size === 'compact' ? 'xs' : 'default' }),
             getDifficultyBgClass(difficultyValue),
+            starValue && 'cursor-help',
+            size === 'compact' && 'max-w-10',
             className
          )}
       >
          {displayValue}
-      </Badge>
+      </span>
    );
 
    // no tooltip when showing the fallback difficulty name -- it would just repeat what's already visible
@@ -37,7 +39,7 @@ export function DifficultyPill({ difficultyValue, difficultyName, starValue, siz
 
    return (
       <Tooltip>
-         <TooltipTrigger asChild>{badge}</TooltipTrigger>
+         <TooltipTrigger render={badge} />
          <TooltipContent>
             <p>{difficultyName}</p>
          </TooltipContent>

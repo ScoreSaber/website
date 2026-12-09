@@ -3,7 +3,7 @@ import '@tanstack/react-start/server-only';
 import { Result, TaggedError } from 'better-result';
 import * as z from 'zod';
 
-import type { HomeBswcMatch, HomeBswcPromo, HomeBswcTeam } from './bswc';
+import type { HomeBswcMatch, HomeBswcPromo } from './bswc';
 
 const CUBE_API_BASE_URL = 'https://api.cube.community/trpc';
 const CUBE_TOURNAMENT_ID = 'bswc-2026';
@@ -45,7 +45,6 @@ const cubeLiveMatchSchema = z.object({
    matchId: z.string().nullable().optional()
 });
 
-type CubeTeam = z.infer<typeof cubeTeamSchema>;
 type CubeMatch = z.infer<typeof cubeMatchSchema>;
 
 let cachedPromo: { expiresAt: number; promo: HomeBswcPromo | null } | null = null;
@@ -55,7 +54,7 @@ export async function getHomeBswcPromo() {
    if (cachedPromo && cachedPromo.expiresAt > Date.now()) return cachedPromo.promo;
 
    if (!pendingRefresh) {
-      pendingRefresh = refreshHomeBswcPromo().then(() => {
+      pendingRefresh = refreshHomeBswcPromo().finally(() => {
          pendingRefresh = null;
       });
    }
@@ -65,24 +64,7 @@ export async function getHomeBswcPromo() {
 }
 
 async function refreshHomeBswcPromo() {
-   const result = await Result.tryPromise({
-      try: loadHomeBswcPromo,
-      catch: (cause) =>
-         new BswcFetchError({
-            procedure: 'refresh',
-            message: 'background refresh failed',
-            status: null,
-            cause
-         })
-   });
-   const promo = Result.match(result, {
-      ok: (value) => value,
-      err: (error) => {
-         logBswcError(error);
-         return null;
-      }
-   });
-
+   const promo = await loadHomeBswcPromo();
    cachedPromo = {
       expiresAt: Date.now() + (promo ? BSWC_CACHE_MS : BSWC_RETRY_MS),
       promo
@@ -91,26 +73,29 @@ async function refreshHomeBswcPromo() {
 
 async function loadHomeBswcPromo(): Promise<HomeBswcPromo | null> {
    const [tournament, matches, live] = await Promise.all([
-      fetchOptional('tournaments.getTourney', () => fetchCubeTrpc('tournaments.getTourney', cubeTournamentSchema)),
-      fetchOptional('bracket.getMatches', () => fetchCubeTrpc('bracket.getMatches', z.array(cubeMatchSchema))),
-      fetchOptional('bracket.getOnGoingMatch', () => fetchCubeTrpc('bracket.getOnGoingMatch', cubeLiveMatchSchema))
+      fetchOptionalTrpc('tournaments.getTourney', cubeTournamentSchema),
+      fetchOptionalTrpc('bracket.getMatches', z.array(cubeMatchSchema)),
+      fetchOptionalTrpc('bracket.getOnGoingMatch', cubeLiveMatchSchema)
    ]);
 
    if (!matches) return null;
 
    const now = Date.now();
-   const nextMatches = matches
-      .filter((match) => match.time && match.team1 && match.team2 && match.status !== 'COMPLETE')
-      .map(toHomeMatch)
+   const upcomingMatches = matches
+      .filter((match) => match.status !== 'COMPLETE')
+      .flatMap((match) => {
+         const scheduled = toScheduledMatch(match);
+         return scheduled ? [scheduled] : [];
+      })
       .sort((a, b) => Date.parse(a.startsAt) - Date.parse(b.startsAt));
-   const delayedMatch = findDelayedMatch(nextMatches, now);
-   const futureMatch = nextMatches.find((match) => Date.parse(match.startsAt) > now) ?? null;
 
-   const liveMatch = live?.live && live.matchId ? (matches.find((match) => match.id === live.matchId) ?? null) : null;
+   const delayedMatch = findDelayedMatch(upcomingMatches, now);
+   const futureMatch = upcomingMatches.find((match) => Date.parse(match.startsAt) > now) ?? null;
+   const liveRawMatch = live?.live && live.matchId ? (matches.find((match) => match.id === live.matchId) ?? null) : null;
 
    return {
       name: tournament?.name ?? 'Beat Saber World Cup 2026',
-      summary: withoutTrailingFullStop(tournament?.summary),
+      summary: tournament?.summary?.replace(/\.$/, '') ?? null,
       bannerUrl: tournament?.banner ?? null,
       backgroundUrl: tournament?.background ?? null,
       infoHref: CUBE_TOURNAMENT_URL,
@@ -118,13 +103,32 @@ async function loadHomeBswcPromo(): Promise<HomeBswcPromo | null> {
       twitchHref: CUBE_TWITCH_URL,
       twitchChannel: CUBE_TWITCH_CHANNEL,
       nextMatch: delayedMatch ?? futureMatch,
-      liveMatch: liveMatch && liveMatch.time && liveMatch.team1 && liveMatch.team2 ? toHomeMatch(liveMatch) : null
+      liveMatch: liveRawMatch ? toScheduledMatch(liveRawMatch) : null
    };
 }
 
-async function fetchOptional<T>(procedure: string, load: () => Promise<T>) {
-   const result = await Result.tryPromise({
-      try: load,
+async function fetchOptionalTrpc<TSchema extends z.ZodType>(procedure: string, dataSchema: TSchema): Promise<z.output<TSchema> | null> {
+   const result = await fetchCubeTrpc(procedure, dataSchema);
+   return Result.match(result, {
+      ok: (value) => value,
+      err: (error) => {
+         const cause = error.cause instanceof Error ? error.cause.message : String(error.cause);
+         console.warn(`[home bswc] ${error.message}: ${cause}`);
+         return null;
+      }
+   });
+}
+
+async function fetchCubeTrpc<TSchema extends z.ZodType>(procedure: string, dataSchema: TSchema): Promise<Result<z.output<TSchema>, BswcFetchError>> {
+   const url = new URL(`${CUBE_API_BASE_URL}/${procedure}`);
+   url.searchParams.set('input', JSON.stringify({ json: { tournamentId: CUBE_TOURNAMENT_ID } }));
+
+   const responseResult = await Result.tryPromise({
+      try: () =>
+         fetch(url, {
+            cache: 'no-store',
+            signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS)
+         }),
       catch: (cause) =>
          new BswcFetchError({
             procedure,
@@ -133,68 +137,63 @@ async function fetchOptional<T>(procedure: string, load: () => Promise<T>) {
             cause
          })
    });
+   if (Result.isError(responseResult)) return responseResult;
 
-   return Result.match(result, {
-      ok: (value) => value,
-      err: (error) => {
-         logBswcError(error);
-         return null;
-      }
-   });
-}
-
-function logBswcError(error: BswcFetchError) {
-   const cause = error.cause instanceof Error ? error.cause.message : String(error.cause);
-   console.warn(`[home bswc] ${error.message}: ${cause}`);
-}
-
-async function fetchCubeTrpc<TSchema extends z.ZodType>(procedure: string, dataSchema: TSchema) {
-   const url = new URL(`${CUBE_API_BASE_URL}/${procedure}`);
-   url.searchParams.set('input', JSON.stringify({ json: { tournamentId: CUBE_TOURNAMENT_ID } }));
-
-   const response = await fetch(url, {
-      cache: 'no-store',
-      signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS)
-   });
-
+   const response = responseResult.value;
    if (!response.ok) {
-      throw new BswcFetchError({
-         procedure,
-         message: `${procedure} request failed (${response.status})`,
-         status: response.status,
-         cause: response.statusText
-      });
+      return Result.err(
+         new BswcFetchError({
+            procedure,
+            message: `${procedure} request failed (${response.status})`,
+            status: response.status,
+            cause: response.statusText
+         })
+      );
    }
 
-   const payload = z
-      .object({
-         result: z
-            .object({
-               data: z.object({ json: dataSchema.optional() }).optional()
-            })
-            .optional()
-      })
-      .parse(await response.json());
-   const data = payload.result?.data?.json;
+   const payloadSchema = z.object({
+      result: z
+         .object({
+            data: z.object({ json: dataSchema.optional() }).optional()
+         })
+         .optional()
+   });
 
+   const payloadResult = await Result.tryPromise({
+      try: async () => payloadSchema.parse(await response.json()),
+      catch: (cause) =>
+         new BswcFetchError({
+            procedure,
+            message: `${procedure} response was invalid`,
+            status: response.status,
+            cause
+         })
+   });
+   if (Result.isError(payloadResult)) return payloadResult;
+
+   const data = payloadResult.value.result?.data?.json;
    if (data == null) {
-      throw new BswcFetchError({
-         procedure,
-         message: `${procedure} response did not include data`,
-         status: response.status,
-         cause: payload
-      });
+      return Result.err(
+         new BswcFetchError({
+            procedure,
+            message: `${procedure} response did not include data`,
+            status: response.status,
+            cause: payloadResult.value
+         })
+      );
    }
 
-   return data;
+   return Result.ok(data);
 }
 
-function toHomeMatch(match: CubeMatch): HomeBswcMatch {
+function toScheduledMatch(match: CubeMatch): HomeBswcMatch | null {
+   if (!match.time || !match.team1 || !match.team2) return null;
+
    return {
       id: match.id,
-      startsAt: new Date(match.time ?? 0).toISOString(),
-      team1: toHomeTeam(match.team1),
-      team2: toHomeTeam(match.team2)
+      startsAt: new Date(match.time).toISOString(),
+      team1: { name: match.team1.name, imageUrl: match.team1.image ?? null },
+      team2: { name: match.team2.name, imageUrl: match.team2.image ?? null }
    };
 }
 
@@ -206,15 +205,4 @@ function findDelayedMatch(matches: HomeBswcMatch[], now: number) {
    }
 
    return null;
-}
-
-function toHomeTeam(team: CubeTeam | null): HomeBswcTeam {
-   return {
-      name: team?.name ?? 'TBD',
-      imageUrl: team?.image ?? null
-   };
-}
-
-function withoutTrailingFullStop(text: string | null | undefined) {
-   return text?.replace(/\.$/, '') ?? null;
 }

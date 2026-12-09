@@ -11,8 +11,7 @@ import { SetPageBackground } from '@/shell/background/page-background-provider';
 
 const getLiveTeamsData = createServerFn({ method: 'GET' })
    .validator((data: { tournamentId: string }) => data)
-   .handler(async ({ data }) => {
-      const tournamentId = data.tournamentId;
+   .handler(async ({ data: { tournamentId } }) => {
       const [settings, teams] = await Promise.all([
          optionalApiData(api.livePlatform.liveTournamentControllerGetSettings({ tournamentId })),
          optionalApiData(api.livePlatform.liveTournamentRosterControllerListTeams({ tournamentId }))

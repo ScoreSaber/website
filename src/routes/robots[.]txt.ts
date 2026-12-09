@@ -6,7 +6,7 @@ import { absoluteSiteUrl } from '@/shared/seo/metadata';
 export const Route = createFileRoute('/robots.txt')({
    server: {
       handlers: {
-         GET: () => getRobotsTxt()
+         GET: getRobotsTxt
       }
    }
 });

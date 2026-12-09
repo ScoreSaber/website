@@ -17,7 +17,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { useActionMutation } from '@/hooks/use-action-mutation';
 import { assignLiveRole, deleteLiveRole, unassignLiveRole, upsertLiveRole } from '@/modules/live/actions/admin';
 import { LiveTournamentPlayerSelectDialog } from '@/modules/live/components/live-tournament-player-select-dialog';
-import { CheckboxRow, FormField, LiveActionHeader, LiveRowActions, LiveSection, LiveTableShell } from '@/modules/live/components/live-ui';
+import { CheckboxRow, FormField, LiveRowActions, LiveSection, LiveTableShell } from '@/modules/live/components/live-ui';
 import type { LiveTournamentRosterControllerUpsertRolePayload } from '@/shared/api/generated/Api';
 import type {
    LiveTournamentControllerGetWorkflowOptionsResponse,
@@ -201,7 +201,7 @@ export function LiveRolesPanel({
                         <TableHead>{t('role')}</TableHead>
                         <TableHead>{t('permissions')}</TableHead>
                         <TableHead className="w-0 text-right">
-                           <LiveActionHeader label={tc('actions')} />
+                           <span className="sr-only">{tc('actions')}</span>
                         </TableHead>
                      </TableRow>
                   </TableHeader>
@@ -228,7 +228,7 @@ export function LiveRolesPanel({
                                     <div className="mt-3 flex max-w-xl flex-wrap gap-1">
                                        {role.assignments.length > 0 ? (
                                           role.assignments.map((assignment) => (
-                                             <Badge key={assignment.playerId} variant="outline" className="gap-1">
+                                             <Badge key={assignment.playerId} variant="outline">
                                                 {assignment.player?.name ?? t('unknownPlayer')}
                                                 <button
                                                    type="button"
@@ -285,7 +285,7 @@ export function LiveRolesPanel({
                         })
                      ) : (
                         <TableRow>
-                           <TableCell colSpan={3} className="text-muted-foreground h-20 text-center">
+                           <TableCell colSpan={3} variant="empty">
                               {t('noRoles')}
                            </TableCell>
                         </TableRow>
@@ -296,7 +296,7 @@ export function LiveRolesPanel({
          </LiveSection>
 
          <Dialog open={editorOpen} onOpenChange={setEditorOpen}>
-            <DialogContent className="h-dvh max-h-dvh max-w-none overflow-hidden rounded-none border-0 p-0 sm:h-auto sm:max-h-[calc(100dvh-2rem)] sm:max-w-xl sm:rounded-lg sm:border">
+            <DialogContent size="flush" className="sm:max-w-xl">
                <form
                   className="flex h-full min-h-0 flex-col sm:max-h-[calc(100dvh-2rem)]"
                   onSubmit={(event) => {
@@ -346,7 +346,7 @@ export function LiveRolesPanel({
                         ))}
                      </div>
                   </div>
-                  <DialogFooter className="bg-background border-t p-4 sm:p-6">
+                  <DialogFooter inset>
                      <Button type="button" variant="secondary" onClick={() => setEditorOpen(false)} disabled={pending}>
                         {tc('cancel')}
                      </Button>
@@ -379,7 +379,7 @@ export function LiveRolesPanel({
             }}
             onSelectAction={assignPlayerToRole}
             players={authorizedPlayers}
-            disabledPlayerIds={assignCandidate?.assignments.map((assignment) => assignment.playerId) ?? []}
+            disabledPlayerIds={new Set(assignCandidate?.assignments.map((assignment) => assignment.playerId))}
             title={t('assignPlayer')}
          />
       </>

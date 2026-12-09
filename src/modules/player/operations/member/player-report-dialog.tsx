@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useId, useState } from 'react';
+import { useId, useState } from 'react';
 
 import { useTranslations } from 'use-intl';
 
@@ -8,8 +8,8 @@ import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Textarea } from '@/components/ui/textarea';
 
+import type { useActionMutation } from '@/hooks/use-action-mutation';
 import { reportPlayer, type PlayerReportReason } from '@/modules/player/actions/user/member';
-import type { OperationAction } from '@/modules/player/operations/operation-action';
 import { ConfirmDialog } from '@/shared/components/confirm-dialog';
 
 type ReportReasonLabelKey = 'inappropriateProfile' | 'impersonation' | 'harassment' | 'cheating' | 'other';
@@ -26,7 +26,7 @@ const reportReasons: ReportReason[] = [
 interface PlayerReportDialogProps {
    open: boolean;
    playerId: string;
-   action: OperationAction;
+   action: ReturnType<typeof useActionMutation>;
    onOpenChangeAction: (open: boolean) => void;
 }
 
@@ -36,14 +36,20 @@ export function PlayerReportDialog({ open, playerId, action, onOpenChangeAction 
    const detailsId = useId();
    const [reason, setReason] = useState<PlayerReportReason>('INAPPROPRIATE_PROFILE');
    const [details, setDetails] = useState('');
+   const [wasOpen, setWasOpen] = useState(open);
    const pending = action.isPending;
+   const reportReasonItems = reportReasons.map((option) => ({
+      value: option.value,
+      label: t(`player.reportReasons.${option.labelKey}`)
+   }));
 
-   useEffect(() => {
-      if (!open) return;
-
-      setReason('INAPPROPRIATE_PROFILE');
-      setDetails('');
-   }, [open]);
+   if (open !== wasOpen) {
+      setWasOpen(open);
+      if (open) {
+         setReason('INAPPROPRIATE_PROFILE');
+         setDetails('');
+      }
+   }
 
    function handleReport() {
       action.run(
@@ -70,6 +76,7 @@ export function PlayerReportDialog({ open, playerId, action, onOpenChangeAction 
                <Label htmlFor={reasonId}>{t('player.reportReason')}</Label>
                <Select
                   value={reason}
+                  items={reportReasonItems}
                   onValueChange={(value) => {
                      const nextReason = reportReasons.find((option) => option.value === value)?.value;
                      if (nextReason) setReason(nextReason);
@@ -80,9 +87,9 @@ export function PlayerReportDialog({ open, playerId, action, onOpenChangeAction 
                      <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
-                     {reportReasons.map((option) => (
+                     {reportReasonItems.map((option) => (
                         <SelectItem key={option.value} value={option.value}>
-                           {t(`player.reportReasons.${option.labelKey}`)}
+                           {option.label}
                         </SelectItem>
                      ))}
                   </SelectContent>

@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 
 import { Result } from 'better-result';
 import { ChevronDown, ChevronUp, Image as ImageIcon, Pin } from 'lucide-react';
@@ -23,16 +23,14 @@ interface BackgroundDebugPanelProps {
 }
 
 export function BackgroundDebugPanel({ results, onSwap }: BackgroundDebugPanelProps) {
-   const [minimized, setMinimized] = useState<boolean>(() => {
-      if (globalThis.window === undefined) return false;
-      return Result.unwrapOr(readStorageValue(MINIMIZED_STORAGE_KEY), null) === 'true';
-   });
+   const [minimized, setMinimizedState] = useState(() => Result.unwrapOr(readStorageValue(MINIMIZED_STORAGE_KEY), null) === 'true');
    const [openIds, setOpenIds] = useState<Set<string>>(new Set());
    const [pinnedIds, setPinnedIds] = useState<Set<string>>(new Set());
 
-   useEffect(() => {
-      writeStorageValue(MINIMIZED_STORAGE_KEY, String(minimized));
-   }, [minimized]);
+   function setMinimized(next: boolean) {
+      setMinimizedState(next);
+      writeStorageValue(MINIMIZED_STORAGE_KEY, String(next));
+   }
 
    if (results.length === 0) return null;
 
@@ -40,8 +38,8 @@ export function BackgroundDebugPanel({ results, onSwap }: BackgroundDebugPanelPr
       return (
          <Button
             size="icon-sm"
-            variant="secondary"
-            className="fixed top-4 right-4 z-50 shadow-lg backdrop-blur"
+            variant="overlay"
+            className="fixed top-4 right-4 z-50"
             onClick={() => setMinimized(false)}
             aria-label="expand page background debug"
          >
@@ -115,65 +113,58 @@ function DebugItem({ rank, result, open, pinned, onOpenChange, onTogglePin, onSw
    const d = result.diagnostics;
 
    return (
-      <Collapsible open={open} onOpenChange={onOpenChange} className="border-border/40 rounded border">
+      <Collapsible open={open} onOpenChange={onOpenChange} render={<div className="border-border/40 rounded border" />}>
          <div className="flex items-center gap-1 pr-1">
-            <CollapsibleTrigger className="hover:bg-muted/50 flex min-w-0 flex-1 cursor-default items-center gap-2 p-2 text-left">
+            <CollapsibleTrigger
+               render={<button type="button" className="hover:bg-muted/50 flex min-w-0 flex-1 cursor-default items-center gap-2 p-2 text-left" />}
+            >
                <span className="text-muted-foreground w-6 font-mono text-xs">#{rank}</span>
-               <img src={result.url} alt="" className="h-10 w-10 rounded object-cover" />
+               <img src={result.url} alt="" className="size-10 rounded object-cover" />
                <div className="min-w-0 flex-1">
                   <div className="font-mono text-xs">{result.score.toFixed(4)}</div>
-                  <div className="text-muted-foreground truncate text-[10px]">{result.url}</div>
+                  <div className="text-muted-foreground text-3xs truncate">{result.url}</div>
                </div>
             </CollapsibleTrigger>
-            <Button
-               size="icon-xs"
-               variant="ghost"
-               className={cn('cursor-pointer', pinned && 'text-primary')}
-               onClick={onTogglePin}
-               aria-label={pinned ? 'unpin item' : 'pin item'}
-            >
-               <Pin className={cn('size-3', pinned && 'fill-current')} />
+            <Button size="icon-xs" variant="ghost" className="cursor-pointer" onClick={onTogglePin} aria-label={pinned ? 'unpin item' : 'pin item'}>
+               <Pin className={cn('size-3', pinned && 'text-primary fill-current')} />
             </Button>
          </div>
-         <Separator className="bg-border/40" />
-         <CollapsibleContent className="flex flex-col gap-1 px-2 py-2 font-mono text-[10px]">
-            <div>
-               avg sat: {percentFormatter.format(d.avgSaturation)} &nbsp;|&nbsp; avg lightness: {percentFormatter.format(d.avgLightness)}
-            </div>
-            <div className="text-muted-foreground mt-1 font-semibold">hue dist (current multiplier)</div>
-            <div>blue/purple 200-320 x1.6: {percentFormatter.format(d.hueBuckets.bluePurple)}</div>
-            <div>teal/cyan 160-200 x1.5: {percentFormatter.format(d.hueBuckets.tealCyan)}</div>
-            <div>red &lt;30 | &gt;330 x0.7: {percentFormatter.format(d.hueBuckets.redWarm)}</div>
-            <div>orange/yellow 30-70 x0.5: {percentFormatter.format(d.hueBuckets.orangeYellow)}</div>
-            <div>green 70-160 x1.0: {percentFormatter.format(d.hueBuckets.other)}</div>
-            <div className="text-muted-foreground mt-1 font-semibold">lightness dist (sat-aware multiplier)</div>
-            <div>very bright &gt;0.6 x(0.05+s*0.25): {percentFormatter.format(d.lightnessBuckets.veryBright)}</div>
-            <div>bright 0.45-0.6 x(0.2+s*0.5): {percentFormatter.format(d.lightnessBuckets.bright)}</div>
-            <div>mid 0.15-0.45 x1.0: {percentFormatter.format(d.lightnessBuckets.mid)}</div>
-            <div>dark 0.08-0.15 x0.75: {percentFormatter.format(d.lightnessBuckets.dark)}</div>
-            <div>very dark &lt;0.08 x0.4: {percentFormatter.format(d.lightnessBuckets.veryDark)}</div>
-            <div className="text-muted-foreground mt-1 font-semibold">region boost (positives only, peak x3 -&gt; edge x1)</div>
-            <div>positives in core (middle 25%): {percentFormatter.format(d.region.positiveCoreShare)}</div>
-            <div>avg boost on positives: x{d.region.avgBoostOnPositive.toFixed(2)}</div>
-            <div>bright-in-core share (center-bright penalty): {percentFormatter.format(d.region.brightInCoreShare)}</div>
-            <div className="text-muted-foreground mt-1 font-semibold">post multipliers (applied after per-pixel sum)</div>
-            <div>raw score (pre-post): {d.post.rawScore.toFixed(4)}</div>
-            <div>sat gate x{d.post.satGate.toFixed(3)} (sat&gt;=0.5: 1, else (sat/0.5)^0.8)</div>
-            <div>hue concentration x{d.post.hueConcentrationPenalty.toFixed(3)} (kicks in &gt;95% in one bucket)</div>
-            <div className="mt-2 flex gap-1">
-               <div className="bg-secondary/60 flex h-6 flex-1 items-center justify-center gap-1 rounded-md text-[10px]">
-                  <CopyButton value={() => formatStats(result)} size="sm" errorMessage="copy failed" />
-                  copy stats
+         <Separator />
+         <CollapsibleContent>
+            <div className="text-3xs flex flex-col gap-1 p-2 font-mono">
+               <div>
+                  avg sat: {percentFormatter.format(d.avgSaturation)} &nbsp;|&nbsp; avg lightness: {percentFormatter.format(d.avgLightness)}
                </div>
-               <Button
-                  size="sm"
-                  variant="secondary"
-                  className="h-6 flex-1 cursor-pointer text-[10px]"
-                  onClick={() => onSwap(result.url, result.intensity)}
-               >
-                  <ImageIcon className="size-3" />
-                  swap background
-               </Button>
+               <div className="text-muted-foreground mt-1 font-semibold">hue dist (current multiplier)</div>
+               <div>blue/purple 200-320 x1.6: {percentFormatter.format(d.hueBuckets.bluePurple)}</div>
+               <div>teal/cyan 160-200 x1.5: {percentFormatter.format(d.hueBuckets.tealCyan)}</div>
+               <div>red &lt;30 | &gt;330 x0.7: {percentFormatter.format(d.hueBuckets.redWarm)}</div>
+               <div>orange/yellow 30-70 x0.5: {percentFormatter.format(d.hueBuckets.orangeYellow)}</div>
+               <div>green 70-160 x1.0: {percentFormatter.format(d.hueBuckets.other)}</div>
+               <div className="text-muted-foreground mt-1 font-semibold">lightness dist (sat-aware multiplier)</div>
+               <div>very bright &gt;0.6 x(0.05+s*0.25): {percentFormatter.format(d.lightnessBuckets.veryBright)}</div>
+               <div>bright 0.45-0.6 x(0.2+s*0.5): {percentFormatter.format(d.lightnessBuckets.bright)}</div>
+               <div>mid 0.15-0.45 x1.0: {percentFormatter.format(d.lightnessBuckets.mid)}</div>
+               <div>dark 0.08-0.15 x0.75: {percentFormatter.format(d.lightnessBuckets.dark)}</div>
+               <div>very dark &lt;0.08 x0.4: {percentFormatter.format(d.lightnessBuckets.veryDark)}</div>
+               <div className="text-muted-foreground mt-1 font-semibold">region boost (positives only, peak x3 -&gt; edge x1)</div>
+               <div>positives in core (middle 25%): {percentFormatter.format(d.region.positiveCoreShare)}</div>
+               <div>avg boost on positives: x{d.region.avgBoostOnPositive.toFixed(2)}</div>
+               <div>bright-in-core share (center-bright penalty): {percentFormatter.format(d.region.brightInCoreShare)}</div>
+               <div className="text-muted-foreground mt-1 font-semibold">post multipliers (applied after per-pixel sum)</div>
+               <div>raw score (pre-post): {d.post.rawScore.toFixed(4)}</div>
+               <div>sat gate x{d.post.satGate.toFixed(3)} (sat&gt;=0.5: 1, else (sat/0.5)^0.8)</div>
+               <div>hue concentration x{d.post.hueConcentrationPenalty.toFixed(3)} (kicks in &gt;95% in one bucket)</div>
+               <div className="mt-2 flex gap-1">
+                  <div className="bg-secondary/60 text-3xs flex h-6 flex-1 items-center justify-center gap-1 rounded-md">
+                     <CopyButton value={formatStats(result)} size="sm" errorMessage="copy failed" />
+                     copy stats
+                  </div>
+                  <Button size="xs" variant="secondary" className="flex-1 cursor-pointer" onClick={() => onSwap(result.url, result.intensity)}>
+                     <ImageIcon className="size-3" />
+                     swap background
+                  </Button>
+               </div>
             </div>
          </CollapsibleContent>
       </Collapsible>

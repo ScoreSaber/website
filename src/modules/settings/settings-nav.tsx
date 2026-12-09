@@ -28,17 +28,15 @@ export function SettingsNav({ activeTab }: { activeTab: SettingsTab }) {
       <Tabs value={activeTab}>
          <TabsList variant="pill">
             {visibleTabs.map((tab) => (
-               <TabsTrigger key={tab} value={tab} asChild>
-                  <Link {...buildSettingsLocation(tab)} resetScroll={false}>
-                     {TAB_ICONS[tab]}
-                     {tab === 'account'
-                        ? t('settings.tabs.account')
-                        : tab === 'connections'
-                          ? t('settings.tabs.connections')
-                          : tab === 'perks'
-                            ? t('settings.perks.replaySlots.title')
-                            : t('settings.tabs.developer')}
-                  </Link>
+               <TabsTrigger key={tab} value={tab} nativeButton={false} render={<Link {...buildSettingsLocation(tab)} resetScroll={false} />}>
+                  {TAB_ICONS[tab]}
+                  {tab === 'account'
+                     ? t('settings.tabs.account')
+                     : tab === 'connections'
+                       ? t('settings.tabs.connections')
+                       : tab === 'perks'
+                         ? t('settings.perks.replaySlots.title')
+                         : t('settings.tabs.developer')}
                </TabsTrigger>
             ))}
          </TabsList>

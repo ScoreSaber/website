@@ -40,10 +40,6 @@ export function LiveSection({ title, icon, actions, children }: { title: string;
    );
 }
 
-export function LiveActionHeader({ label }: { label: string }) {
-   return <span className="sr-only">{label}</span>;
-}
-
 export function LiveTableShell({ className, children }: { className?: string; children: ReactNode }) {
    return <div className={cn('min-h-0 overflow-y-auto rounded-md border bg-background/70 shadow-sm backdrop-blur-sm', className)}>{children}</div>;
 }
@@ -68,7 +64,7 @@ export function CheckboxRow({
    onCheckedChangeAction: (checked: boolean) => void;
 }) {
    return (
-      <Label className="hover:bg-muted/50 flex cursor-pointer items-center gap-2 rounded-md border px-3 py-2 text-sm has-disabled:cursor-not-allowed has-disabled:opacity-50">
+      <Label variant="option" className="cursor-pointer">
          <Checkbox
             checked={checked}
             onCheckedChange={(value) => onCheckedChangeAction(value === true)}

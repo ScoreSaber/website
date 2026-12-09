@@ -39,6 +39,12 @@ type OAuthClientSummary = OAuthClientControllerListClientsResponse['clients'][nu
 
 const OAUTH_SCOPES: OAuthScope[] = ['identity', 'identity.providers'];
 
+type DeveloperDialogState =
+   | { kind: 'form'; target: OAuthClientSummary | 'new' }
+   | { kind: 'secret'; clientId: string; clientSecret: string }
+   | { kind: 'revoke'; client: OAuthClientSummary }
+   | null;
+
 interface DeveloperSectionProps {
    clients: OAuthClientSummary[] | null;
 }
@@ -48,18 +54,14 @@ export function DeveloperSection({ clients }: DeveloperSectionProps) {
    const { user } = useAuth();
    const rotateMutation = useActionMutation<{ clientSecret: string }>();
    const revokeMutation = useActionMutation<{ success: boolean }>();
-   const [formTarget, setFormTarget] = useState<OAuthClientSummary | 'new' | null>(null);
-   const [secret, setSecret] = useState<{ clientId: string; clientSecret: string } | null>(null);
-   const [revokeTarget, setRevokeTarget] = useState<OAuthClientSummary | null>(null);
+   const [dialog, setDialog] = useState<DeveloperDialogState>(null);
 
    if (!user) {
       return (
          <div className="flex flex-col items-center justify-center py-12">
-            <Button asChild className="cursor-pointer">
-               <loginRoute.Link search={{ redirectTo: developerRoute.id }}>
-                  <LogIn data-icon="inline-start" />
-                  {t('sidebar.logIn')}
-               </loginRoute.Link>
+            <Button nativeButton={false} className="cursor-pointer" render={<loginRoute.Link search={{ redirectTo: developerRoute.id }} />}>
+               <LogIn data-icon="inline-start" />
+               {t('sidebar.logIn')}
             </Button>
          </div>
       );
@@ -67,92 +69,102 @@ export function DeveloperSection({ clients }: DeveloperSectionProps) {
 
    if (!Permissions.checkPermissionNumber(user.permissions, Permissions.security.EXTERNAL_DEV)) {
       return (
-         <Card variant="settings">
-            <CardContent className="text-muted-foreground px-5 py-8 text-sm">{t('settings.developer.noAccess')}</CardContent>
+         <Card variant="settings" size="sm">
+            <CardContent>
+               <p className="text-muted-foreground py-3 text-sm">{t('settings.developer.noAccess')}</p>
+            </CardContent>
          </Card>
       );
    }
 
    if (!clients) {
       return (
-         <Card variant="settings">
-            <CardContent className="text-muted-foreground px-5 py-8 text-sm">{t('settings.developer.loadFailed')}</CardContent>
+         <Card variant="settings" size="sm">
+            <CardContent>
+               <p className="text-muted-foreground py-3 text-sm">{t('settings.developer.loadFailed')}</p>
+            </CardContent>
          </Card>
       );
    }
 
    const submitRevoke = () => {
-      if (!revokeTarget) {
+      if (dialog?.kind !== 'revoke') {
          return;
       }
 
+      const { client } = dialog;
       revokeMutation.runKeyed(
          'revoke',
-         () => revokeOAuthClient(revokeTarget.id),
+         () => revokeOAuthClient(client.id),
          t('settings.developer.revoked'),
          t('settings.developer.revokeFailed'),
-         () => setRevokeTarget(null)
+         () => setDialog(null)
       );
    };
 
    return (
       <>
-         <Card variant="settings" className="gap-4 py-5">
-            <CardHeader className="gap-4 px-5">
+         <Card variant="settings" size="sm">
+            <CardHeader>
                <div className="min-w-0">
-                  <CardTitle className="text-base">{t('settings.developer.title')}</CardTitle>
+                  <CardTitle>{t('settings.developer.title')}</CardTitle>
                   <p className="text-muted-foreground mt-1 text-sm text-pretty">{t('settings.developer.description')}</p>
                </div>
                <CardAction>
-                  <Button type="button" onClick={() => setFormTarget('new')} className="cursor-pointer">
+                  <Button type="button" onClick={() => setDialog({ kind: 'form', target: 'new' })} className="cursor-pointer">
                      <Plus data-icon="inline-start" />
                      {t('settings.developer.create')}
                   </Button>
                </CardAction>
             </CardHeader>
-            <CardContent className="flex flex-col gap-3 px-5">
-               {clients.length === 0 ? (
-                  <p className="text-muted-foreground py-6 text-center text-sm">{t('settings.developer.empty')}</p>
-               ) : (
-                  clients.map((client) => (
-                     <ClientRow
-                        key={client.id}
-                        client={client}
-                        rotatePending={rotateMutation.isPendingKey(`rotate-${client.id}`)}
-                        onEdit={() => setFormTarget(client)}
-                        onRotate={() =>
-                           rotateMutation.runKeyed(
-                              `rotate-${client.id}`,
-                              () => rotateOAuthClientSecret(client.id),
-                              t('settings.developer.rotated'),
-                              t('settings.developer.rotateFailed'),
-                              (value) => setSecret({ clientId: client.clientId, clientSecret: value.clientSecret })
-                           )
-                        }
-                        onRevoke={() => setRevokeTarget(client)}
-                     />
-                  ))
-               )}
+            <CardContent>
+               <div className="flex flex-col gap-3">
+                  {clients.length === 0 ? (
+                     <p className="text-muted-foreground py-6 text-center text-sm">{t('settings.developer.empty')}</p>
+                  ) : (
+                     clients.map((client) => (
+                        <ClientRow
+                           key={client.id}
+                           client={client}
+                           rotatePending={rotateMutation.isPendingKey(`rotate-${client.id}`)}
+                           onEdit={() => setDialog({ kind: 'form', target: client })}
+                           onRotate={() =>
+                              rotateMutation.runKeyed(
+                                 `rotate-${client.id}`,
+                                 () => rotateOAuthClientSecret(client.id),
+                                 t('settings.developer.rotated'),
+                                 t('settings.developer.rotateFailed'),
+                                 (value) => setDialog({ kind: 'secret', clientId: client.clientId, clientSecret: value.clientSecret })
+                              )
+                           }
+                           onRevoke={() => setDialog({ kind: 'revoke', client })}
+                        />
+                     ))
+                  )}
+               </div>
             </CardContent>
          </Card>
 
          <ClientFormDialog
-            target={formTarget}
-            onClose={() => setFormTarget(null)}
-            onCreated={(value) => setSecret({ clientId: value.client.clientId, clientSecret: value.clientSecret })}
+            target={dialog?.kind === 'form' ? dialog.target : null}
+            onClose={() => setDialog(null)}
+            onCreated={(value) => setDialog({ kind: 'secret', clientId: value.client.clientId, clientSecret: value.clientSecret })}
          />
 
-         <SecretDialog secret={secret} onClose={() => setSecret(null)} />
+         <SecretDialog
+            secret={dialog?.kind === 'secret' ? { clientId: dialog.clientId, clientSecret: dialog.clientSecret } : null}
+            onClose={() => setDialog(null)}
+         />
 
          <ConfirmDialog
-            open={revokeTarget !== null}
-            onOpenChangeAction={(open) => !open && setRevokeTarget(null)}
+            open={dialog?.kind === 'revoke'}
+            onOpenChangeAction={(open) => !open && setDialog(null)}
             title={t('settings.developer.revoke')}
-            description={t('settings.developer.revokeDesc', { name: revokeTarget?.name ?? '' })}
+            description={t('settings.developer.revokeDesc', { name: dialog?.kind === 'revoke' ? dialog.client.name : '' })}
             confirmLabel={t('settings.developer.revoke')}
             pending={revokeMutation.isPendingKey('revoke')}
             variant="destructive"
-            confirmationText={revokeTarget?.name}
+            confirmationText={dialog?.kind === 'revoke' ? dialog.client.name : undefined}
             onConfirmAction={submitRevoke}
          />
       </>
@@ -200,13 +212,7 @@ function ClientRow({
                   {rotatePending ? <Loader2 data-icon="inline-start" className="animate-spin" /> : <KeyRound data-icon="inline-start" />}
                   {t('settings.developer.rotate')}
                </Button>
-               <Button
-                  type="button"
-                  variant="outline"
-                  size="sm"
-                  onClick={onRevoke}
-                  className="text-destructive hover:text-destructive cursor-pointer"
-               >
+               <Button type="button" variant="destructive-outline" size="sm" onClick={onRevoke} className="cursor-pointer">
                   <Trash2 data-icon="inline-start" />
                   {t('settings.developer.revoke')}
                </Button>
@@ -244,42 +250,44 @@ function ClientFormDialog({
    onClose: () => void;
    onCreated: (value: { client: OAuthClientSummary; clientSecret: string }) => void;
 }) {
+   const targetKey = target === null ? null : target === 'new' ? 'new' : String(target.id);
+
+   return (
+      <Dialog open={target !== null} onOpenChange={(open) => !open && onClose()}>
+         <DialogContent className="sm:max-w-lg">
+            {target !== null && <ClientFormBody key={targetKey} editing={target === 'new' ? null : target} onClose={onClose} onCreated={onCreated} />}
+         </DialogContent>
+      </Dialog>
+   );
+}
+
+function ClientFormBody({
+   editing,
+   onClose,
+   onCreated
+}: {
+   editing: OAuthClientSummary | null;
+   onClose: () => void;
+   onCreated: (value: { client: OAuthClientSummary; clientSecret: string }) => void;
+}) {
    const t = useTranslations();
    const createMutation = useActionMutation<{ client: OAuthClientSummary; clientSecret: string }>();
    const updateMutation = useActionMutation<OAuthClientSummary>();
-   const editing = target !== null && target !== 'new' ? target : null;
-   const [name, setName] = useState('');
-   const [description, setDescription] = useState('');
-   const [redirectUris, setRedirectUris] = useState('');
-   const [scopes, setScopes] = useState<OAuthScope[]>(['identity']);
-   const [initializedFor, setInitializedFor] = useState<number | 'new' | null>(null);
+   const [name, setName] = useState(editing?.name ?? '');
+   const [description, setDescription] = useState(editing?.description ?? '');
+   const [redirectUris, setRedirectUris] = useState(editing?.redirectUris.join('\n') ?? '');
+   const [scopes, setScopes] = useState<OAuthScope[]>(
+      editing
+         ? editing.allowedScopes.split(' ').filter((scope): scope is OAuthScope => OAUTH_SCOPES.some((option) => option === scope))
+         : ['identity']
+   );
 
    const pending = createMutation.isPending || updateMutation.isPending;
-
-   // sync form state when the dialog opens for a different target
-   const targetKey = target === null ? null : target === 'new' ? 'new' : target.id;
-   if (target !== null && initializedFor !== targetKey) {
-      setInitializedFor(targetKey);
-      setName(editing?.name ?? '');
-      setDescription(editing?.description ?? '');
-      setRedirectUris(editing?.redirectUris.join('\n') ?? '');
-      setScopes(
-         editing
-            ? editing.allowedScopes.split(' ').filter((scope): scope is OAuthScope => OAUTH_SCOPES.some((option) => option === scope))
-            : ['identity']
-      );
-   }
-
    const parsedUris = redirectUris
       .split('\n')
       .map((uri) => uri.trim())
       .filter(Boolean);
    const submitDisabled = pending || name.trim().length < 3 || parsedUris.length === 0 || scopes.length === 0;
-
-   const close = () => {
-      setInitializedFor(null);
-      onClose();
-   };
 
    function submit(event: SubmitEvent<HTMLFormElement>) {
       event.preventDefault();
@@ -300,7 +308,7 @@ function ClientFormDialog({
             () => updateOAuthClient(editing.id, draft),
             t('settings.developer.saved'),
             t('settings.developer.saveFailed'),
-            close
+            onClose
          );
       } else {
          createMutation.runKeyed(
@@ -308,10 +316,7 @@ function ClientFormDialog({
             () => createOAuthClient(draft),
             t('settings.developer.created'),
             t('settings.developer.createFailed'),
-            (value) => {
-               close();
-               onCreated(value);
-            }
+            onCreated
          );
       }
    }
@@ -321,71 +326,65 @@ function ClientFormDialog({
    };
 
    return (
-      <Dialog open={target !== null} onOpenChange={(open) => !open && close()}>
-         <DialogContent className="sm:max-w-lg">
-            <DialogHeader>
-               <DialogTitle>{editing ? t('settings.developer.editTitle') : t('settings.developer.createTitle')}</DialogTitle>
-               <DialogDescription>{t('settings.developer.formDescription')}</DialogDescription>
-            </DialogHeader>
-            <form className="flex flex-col gap-4" onSubmit={submit}>
-               <div className="flex flex-col gap-2">
-                  <Label htmlFor="oauth-client-name">{t('settings.developer.nameLabel')}</Label>
-                  <Input
-                     id="oauth-client-name"
-                     value={name}
-                     minLength={3}
-                     maxLength={128}
-                     disabled={pending}
-                     onChange={(event) => setName(event.target.value)}
-                  />
-               </div>
-               <div className="flex flex-col gap-2">
-                  <Label htmlFor="oauth-client-description">{t('settings.developer.descriptionLabel')}</Label>
-                  <Input
-                     id="oauth-client-description"
-                     value={description}
-                     maxLength={512}
-                     disabled={pending}
-                     onChange={(event) => setDescription(event.target.value)}
-                  />
-               </div>
-               <div className="flex flex-col gap-2">
-                  <Label htmlFor="oauth-client-redirects">{t('settings.developer.redirectUrisLabel')}</Label>
-                  <Textarea
-                     id="oauth-client-redirects"
-                     value={redirectUris}
-                     rows={3}
-                     disabled={pending}
-                     placeholder={'https://example.com/callback'}
-                     onChange={(event) => setRedirectUris(event.target.value)}
-                  />
-                  <p className="text-muted-foreground text-xs">{t('settings.developer.redirectUrisHelp')}</p>
-               </div>
-               <div className="flex flex-col gap-2">
-                  <Label>{t('settings.developer.scopesLabel')}</Label>
-                  {OAUTH_SCOPES.map((scope) => (
-                     <label key={scope} className="flex items-center gap-2 text-sm">
-                        <Checkbox
-                           checked={scopes.includes(scope)}
-                           disabled={pending}
-                           onCheckedChange={(checked) => toggleScope(scope, checked === true)}
-                        />
-                        {scope === 'identity' ? t('settings.developer.scopeIdentity') : t('settings.developer.scopeIdentityProviders')}
-                     </label>
-                  ))}
-               </div>
-               <DialogFooter>
-                  <Button type="button" variant="secondary" disabled={pending} onClick={close} className="cursor-pointer">
-                     {t('common.cancel')}
-                  </Button>
-                  <Button type="submit" disabled={submitDisabled} className="cursor-pointer">
-                     {pending && <Loader2 data-icon="inline-start" className="animate-spin" />}
-                     {editing ? t('common.save') : t('settings.developer.create')}
-                  </Button>
-               </DialogFooter>
-            </form>
-         </DialogContent>
-      </Dialog>
+      <>
+         <DialogHeader>
+            <DialogTitle>{editing ? t('settings.developer.editTitle') : t('settings.developer.createTitle')}</DialogTitle>
+            <DialogDescription>{t('settings.developer.formDescription')}</DialogDescription>
+         </DialogHeader>
+         <form className="flex flex-col gap-4" onSubmit={submit}>
+            <div className="flex flex-col gap-2">
+               <Label htmlFor="oauth-client-name">{t('settings.developer.nameLabel')}</Label>
+               <Input
+                  id="oauth-client-name"
+                  value={name}
+                  minLength={3}
+                  maxLength={128}
+                  disabled={pending}
+                  onChange={(event) => setName(event.target.value)}
+               />
+            </div>
+            <div className="flex flex-col gap-2">
+               <Label htmlFor="oauth-client-description">{t('settings.developer.descriptionLabel')}</Label>
+               <Input
+                  id="oauth-client-description"
+                  value={description}
+                  maxLength={512}
+                  disabled={pending}
+                  onChange={(event) => setDescription(event.target.value)}
+               />
+            </div>
+            <div className="flex flex-col gap-2">
+               <Label htmlFor="oauth-client-redirects">{t('settings.developer.redirectUrisLabel')}</Label>
+               <Textarea
+                  id="oauth-client-redirects"
+                  value={redirectUris}
+                  rows={3}
+                  disabled={pending}
+                  placeholder={'https://example.com/callback'}
+                  onChange={(event) => setRedirectUris(event.target.value)}
+               />
+               <p className="text-muted-foreground text-xs">{t('settings.developer.redirectUrisHelp')}</p>
+            </div>
+            <div className="flex flex-col gap-2">
+               <Label>{t('settings.developer.scopesLabel')}</Label>
+               {OAUTH_SCOPES.map((scope) => (
+                  <label key={scope} className="flex items-center gap-2 text-sm">
+                     <Checkbox checked={scopes.includes(scope)} disabled={pending} onCheckedChange={(checked) => toggleScope(scope, checked)} />
+                     {scope === 'identity' ? t('settings.developer.scopeIdentity') : t('settings.developer.scopeIdentityProviders')}
+                  </label>
+               ))}
+            </div>
+            <DialogFooter>
+               <Button type="button" variant="secondary" disabled={pending} onClick={onClose} className="cursor-pointer">
+                  {t('common.cancel')}
+               </Button>
+               <Button type="submit" disabled={submitDisabled} className="cursor-pointer">
+                  {pending && <Loader2 data-icon="inline-start" className="animate-spin" />}
+                  {editing ? t('common.save') : t('settings.developer.create')}
+               </Button>
+            </DialogFooter>
+         </form>
+      </>
    );
 }
 

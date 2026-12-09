@@ -12,14 +12,6 @@ export interface OAuthClientDraft {
    allowedScopes?: OAuthScope[];
 }
 
-const listOAuthClientsFn = createServerFn({ method: 'GET' }).handler(() =>
-   actionApiData(api.oAuth.oAuthClientControllerListClients({ cache: 'no-store' }))
-);
-
-export async function listOAuthClients() {
-   return listOAuthClientsFn();
-}
-
 const createOAuthClientFn = createServerFn({ method: 'POST' })
    .validator((data: OAuthClientDraft) => data)
    .handler(({ data }) => actionApiData(api.oAuth.oAuthClientControllerCreateClient(data)));

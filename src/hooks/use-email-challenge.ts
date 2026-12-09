@@ -37,8 +37,8 @@ export function useEmailChallenge<TChallenge extends EmailChallenge, TVerifyResu
 }: UseEmailChallengeOptions<TChallenge, TVerifyResult>) {
    const [email, setEmail] = useState('');
    const [code, setCode] = useState('');
-   const [challenge, setChallenge] = useState<TChallenge | null>(null);
-   const [challengeEmail, setChallengeEmail] = useState('');
+   const [activeChallenge, setActiveChallenge] = useState<{ challenge: TChallenge; email: string } | null>(null);
+   const challenge = activeChallenge?.challenge ?? null;
    const resendSeconds = useCountdownSeconds(challenge?.resendAvailableAt);
    const expirySeconds = useCountdownSeconds(challenge?.expiresAt);
 
@@ -49,8 +49,7 @@ export function useEmailChallenge<TChallenge extends EmailChallenge, TVerifyResu
       },
       onMutate: onStartMutate,
       onSuccess: (value) => {
-         setChallenge(value.challenge);
-         setChallengeEmail(value.email);
+         setActiveChallenge(value);
          setCode('');
          onStarted?.(value.challenge);
       },
@@ -59,8 +58,8 @@ export function useEmailChallenge<TChallenge extends EmailChallenge, TVerifyResu
 
    const verifyMutation = useMutation({
       mutationFn: async () => {
-         if (!challenge) throw new Error(missingChallengeMessage);
-         return verify(challenge.challengeId, code, challengeEmail);
+         if (!activeChallenge) throw new Error(missingChallengeMessage);
+         return verify(activeChallenge.challenge.challengeId, code, activeChallenge.email);
       },
       onMutate: onVerifyMutate,
       onSuccess: (value) => onVerified?.(value),
@@ -68,8 +67,7 @@ export function useEmailChallenge<TChallenge extends EmailChallenge, TVerifyResu
    });
 
    function clearChallenge() {
-      setChallenge(null);
-      setChallengeEmail('');
+      setActiveChallenge(null);
       setCode('');
    }
 

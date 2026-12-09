@@ -119,11 +119,9 @@ export function SongInfoCard({
                   {showSongAuthor && (
                      <>
                         <span className="shrink-0">{tc('common.by')}</span>
-                        <LinkedNames
-                           className={cn('ml-1 min-w-0 truncate', NAV_CARD_ABOVE_OVERLAY)}
-                           linkClassName="truncate text-foreground font-normal"
-                           name={songAuthorName}
-                        />
+                        <span className={cn('ml-1 min-w-0 truncate [&_button]:truncate [&_button]:font-normal', NAV_CARD_ABOVE_OVERLAY)}>
+                           <LinkedNames name={songAuthorName} />
+                        </span>
                      </>
                   )}
                </div>
@@ -144,11 +142,9 @@ export function SongInfoCard({
                   {showSongAuthor && (
                      <>
                         <span>{tc('common.by')}</span>
-                        <LinkedNames
-                           className={cn('ml-1', NAV_CARD_ABOVE_OVERLAY)}
-                           linkClassName="text-foreground font-normal"
-                           name={songAuthorName}
-                        />
+                        <span className={cn('ml-1 [&_button]:font-normal', NAV_CARD_ABOVE_OVERLAY)}>
+                           <LinkedNames name={songAuthorName} />
+                        </span>
                      </>
                   )}
                </div>
@@ -157,17 +153,14 @@ export function SongInfoCard({
                <div
                   className={cn(
                      'text-muted-foreground overflow-hidden text-ellipsis whitespace-nowrap',
-                     compact ? 'text-[11px] leading-tight' : '-mt-1.5 text-center',
+                     compact ? 'text-2xs leading-tight' : '-mt-1.5 text-center',
                      !compact && (cq ? '@min-[600px]/scorecard:mt-0 @min-[600px]/scorecard:text-left' : 'lg:mt-0 lg:text-left')
                   )}
                >
                   <span className="capitalize">{tc('common.mappedBy')}</span>
-                  <LinkedNames
-                     className={cn('mr-1 ml-1', NAV_CARD_ABOVE_OVERLAY)}
-                     linkClassName={cn('text-foreground font-normal', compact && 'text-[11px]')}
-                     name={levelAuthorName}
-                     splitCommas
-                  />
+                  <span className={cn('mx-1 [&_button]:font-normal', compact && '[&_button]:text-2xs', NAV_CARD_ABOVE_OVERLAY)}>
+                     <LinkedNames name={levelAuthorName} splitCommas />
+                  </span>
                   {showCreatedDate && (
                      <span className="text-muted-foreground">
                         <Time date={createdDate} short className="text-sm" />

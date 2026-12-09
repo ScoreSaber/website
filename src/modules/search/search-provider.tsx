@@ -2,6 +2,8 @@
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 
+type OmniSearchSession = { status: 'closed' } | { status: 'open'; initialQuery: string | null };
+
 type OmniSearchContextValue = {
    open: boolean;
    setOpen: (open: boolean) => void;
@@ -14,19 +16,27 @@ type OmniSearchContextValue = {
 const OmniSearchContext = createContext<OmniSearchContextValue | null>(null);
 
 export function OmniSearchProvider({ children }: { children: React.ReactNode }) {
-   const [open, setOpen] = useState(false);
-   const [initialQuery, setInitialQuery] = useState<string | null>(null);
+   const [session, setSession] = useState<OmniSearchSession>({ status: 'closed' });
 
-   const toggle = useCallback(() => setOpen((prev) => !prev), []);
-
-   const openWithQuery = useCallback((query: string) => {
-      setInitialQuery(query);
-      setOpen(true);
+   const setOpen = useCallback((nextOpen: boolean) => {
+      setSession((current) => {
+         if (!nextOpen) return { status: 'closed' };
+         return current.status === 'open' ? current : { status: 'open', initialQuery: null };
+      });
    }, []);
 
-   const clearInitialQuery = useCallback(() => setInitialQuery(null), []);
+   const toggle = useCallback(() => {
+      setSession((current) => (current.status === 'open' ? { status: 'closed' } : { status: 'open', initialQuery: null }));
+   }, []);
 
-   // ctrl+k / cmd+k global shortcut
+   const openWithQuery = useCallback((query: string) => {
+      setSession({ status: 'open', initialQuery: query });
+   }, []);
+
+   const clearInitialQuery = useCallback(() => {
+      setSession((current) => (current.status === 'open' ? { status: 'open', initialQuery: null } : current));
+   }, []);
+
    useEffect(() => {
       function handleKeyDown(e: KeyboardEvent) {
          if ((e.metaKey || e.ctrlKey) && (e.key === 'k' || e.key === '/')) {
@@ -37,6 +47,9 @@ export function OmniSearchProvider({ children }: { children: React.ReactNode }) 
       document.addEventListener('keydown', handleKeyDown);
       return () => document.removeEventListener('keydown', handleKeyDown);
    }, [toggle]);
+
+   const open = session.status === 'open';
+   const initialQuery = session.status === 'open' ? session.initialQuery : null;
 
    const value = useMemo(
       () => ({ open, setOpen, toggle, initialQuery, openWithQuery, clearInitialQuery }),

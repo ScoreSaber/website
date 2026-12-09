@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 
 import { Pin } from 'lucide-react';
 import { useTranslations } from 'use-intl';
@@ -28,39 +28,24 @@ type PinnedScorePanel = 'details' | 'history';
 
 const ScoreHistory = dynamic(() => import('@/modules/scores/score-history').then((mod) => mod.ScoreHistory));
 
-interface PlayerPinnedScoresSectionProps {
-   pinnedScores: PinnedScore[];
-   showSeparator?: boolean;
-}
-
-export function PlayerPinnedScoresSection({ pinnedScores, showSeparator = true }: PlayerPinnedScoresSectionProps) {
+export function PlayerPinnedScoresSection({ pinnedScores, showSeparator }: { pinnedScores: PinnedScore[]; showSeparator: boolean }) {
    const t = useTranslations();
    const denyahMode = useDenyahMode();
-   const [activeScorePanel, setActiveScorePanel] = useState<{ scoreId: number; panel: PinnedScorePanel } | null>(null);
+   const [openPanel, setOpenPanel] = useState<{ scoreId: number; panel: PinnedScorePanel } | null>(null);
+   const activeScorePanel = openPanel && pinnedScores.some((pinnedScore) => pinnedScore.score.score.id === openPanel.scoreId) ? openPanel : null;
    const visiblePinnedScores = activeScorePanel
       ? pinnedScores.filter((pinnedScore) => pinnedScore.score.score.id === activeScorePanel.scoreId)
       : pinnedScores;
 
-   useEffect(() => {
-      if (activeScorePanel && !pinnedScores.some((pinnedScore) => pinnedScore.score.score.id === activeScorePanel.scoreId)) {
-         setActiveScorePanel(null);
-      }
-   }, [activeScorePanel, pinnedScores]);
-
-   if (pinnedScores.length === 0) return null;
-
    function toggleScorePanel(scoreId: number, panel: PinnedScorePanel) {
-      setActiveScorePanel((current) => {
-         if (current?.scoreId === scoreId && current.panel === panel) return null;
-         return { scoreId, panel };
-      });
+      setOpenPanel(activeScorePanel?.scoreId === scoreId && activeScorePanel.panel === panel ? null : { scoreId, panel });
    }
 
    return (
       <div className="py-4">
          {showSeparator && <Separator variant="gradient" className="mb-4" />}
          <div className="mb-3 flex min-w-0 items-center justify-center gap-2 text-center">
-            <Pin className="size-4 text-[color:var(--profile-accent,var(--primary))]" aria-hidden />
+            <Pin className="text-profile-accent size-4" aria-hidden />
             <h2 className="truncate text-sm font-semibold">{t('player.customization.pinnedScores.profileTitle')}</h2>
          </div>
          <div className="grid grid-cols-1 gap-2 md:grid-cols-6">
@@ -146,10 +131,8 @@ function PinnedScoreCard({
                   </div>
                   <div className="flex min-w-0 flex-1 flex-col gap-1">
                      <div className="flex min-w-0 items-center gap-1.5">
-                        <span className="shrink-0 text-xs font-semibold text-[color:var(--profile-accent,var(--primary))] tabular-nums">
-                           #{formatNumber(score.rank)}
-                        </span>
-                        <span className="text-muted-foreground shrink-0 text-[10px]">
+                        <span className="text-profile-accent shrink-0 text-xs font-semibold tabular-nums">#{formatNumber(score.rank)}</span>
+                        <span className="text-muted-foreground text-3xs shrink-0">
                            <Time short date={score.createdAt} />
                         </span>
                         {trimmedComment && <PinnedScoreComment comment={trimmedComment} />}
@@ -216,10 +199,10 @@ function getPinnedScoreGridPlacement(index: number, total: number) {
 function PinnedScoreComment({ comment }: { comment: string }) {
    return (
       <>
-         <span className="text-muted-foreground/50 shrink-0 text-[10px]">/</span>
+         <span className="text-muted-foreground/50 text-3xs shrink-0">/</span>
          <Tooltip>
-            <TooltipTrigger asChild>
-               <span className={cn('text-muted-foreground min-w-0 truncate text-[10px] font-medium', 'max-w-28 sm:max-w-36')}>{comment}</span>
+            <TooltipTrigger render={<span className="text-muted-foreground text-3xs max-w-28 min-w-0 truncate font-medium sm:max-w-36" />}>
+               {comment}
             </TooltipTrigger>
             <TooltipContent side="bottom" sideOffset={4} className="max-w-72 text-center">
                <p>{comment}</p>

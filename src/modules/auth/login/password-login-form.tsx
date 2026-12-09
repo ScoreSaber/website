@@ -19,17 +19,10 @@ import { useEmailChallenge } from '@/hooks/use-email-challenge';
 import { completePasswordReset, loginWithPassword, startPasswordReset, type CredentialAuthActionValue } from '@/modules/auth/actions/credentials';
 import { unwrapAction } from '@/shared/result/action';
 
-interface ChallengeState {
-   challengeId: string;
-   expiresAt: string;
-   resendAvailableAt: string;
-}
-
-type FeedbackState = {
-   variant: 'default' | 'destructive';
-   title: string;
-   description?: string;
-} | null;
+type PasswordLoginStatus =
+   | { kind: 'idle' }
+   | { kind: 'feedback'; variant: 'default' | 'destructive'; title: string; description?: string }
+   | { kind: 'support-required' };
 
 export function PasswordLoginForm({
    redirectTo,
@@ -44,11 +37,9 @@ export function PasswordLoginForm({
    const router = useRouter();
    const [mode, setMode] = useState<'login' | 'reset'>(initialMode);
    const loginPasswordInputRef = useRef<HTMLInputElement>(null);
-   const hasLoginPasswordRef = useRef(false);
    const [hasLoginPassword, setHasLoginPassword] = useState(false);
    const [resetPassword, setResetPassword] = useState('');
-   const [feedback, setFeedback] = useState<FeedbackState>(null);
-   const [supportRequired, setSupportRequired] = useState(false);
+   const [status, setStatus] = useState<PasswordLoginStatus>({ kind: 'idle' });
 
    const onAuthenticated = async (value: CredentialAuthActionValue) => {
       if (value.status === 'authenticated') {
@@ -57,31 +48,34 @@ export function PasswordLoginForm({
          return;
       }
 
-      setSupportRequired(true);
+      setStatus({ kind: 'support-required' });
    };
 
    const { email, setEmail, code, setCode, challenge, clearChallenge, resendSeconds, expirySeconds, startMutation, verifyMutation } =
-      useEmailChallenge<ChallengeState, CredentialAuthActionValue>({
+      useEmailChallenge({
          start: async (email) => unwrapAction(await startPasswordReset(email)),
          verify: async (challengeId, code, email) => unwrapAction(await completePasswordReset({ email, challengeId, code, password: resetPassword })),
          missingChallengeMessage: t('login.email.missingChallenge'),
-         onStartMutate: () => setFeedback(null),
+         onStartMutate: () => setStatus({ kind: 'idle' }),
          onStarted: () =>
-            setFeedback({
+            setStatus({
+               kind: 'feedback',
                variant: 'default',
                title: t('login.email.sentToast'),
                description: t('login.email.sentDescription')
             }),
          onStartError: (error) =>
-            setFeedback({
+            setStatus({
+               kind: 'feedback',
                variant: 'destructive',
                title: t('login.email.sendFailedToast'),
                description: error.message || t('login.email.sendFailedToast')
             }),
-         onVerifyMutate: () => setFeedback(null),
+         onVerifyMutate: () => setStatus({ kind: 'idle' }),
          onVerified: onAuthenticated,
          onVerifyError: (error) =>
-            setFeedback({
+            setStatus({
+               kind: 'feedback',
                variant: 'destructive',
                title: t('login.password.resetFailedToast'),
                description: error.message || t('login.password.resetFailedToast')
@@ -90,10 +84,11 @@ export function PasswordLoginForm({
 
    const loginMutation = useMutation({
       mutationFn: async (credentials: { email: string; password: string }) => unwrapAction(await loginWithPassword(credentials)),
-      onMutate: () => setFeedback(null),
+      onMutate: () => setStatus({ kind: 'idle' }),
       onSuccess: onAuthenticated,
       onError: (error) =>
-         setFeedback({
+         setStatus({
+            kind: 'feedback',
             variant: 'destructive',
             title: t('login.password.failedToast'),
             description: error.message || t('login.password.failedToast')
@@ -102,29 +97,12 @@ export function PasswordLoginForm({
 
    const pending = loginMutation.isPending || startMutation.isPending || verifyMutation.isPending;
 
-   const syncHasLoginPassword = (value: string) => {
-      const nextHasPassword = value.length > 0;
-
-      if (hasLoginPasswordRef.current === nextHasPassword) return;
-
-      hasLoginPasswordRef.current = nextHasPassword;
-      setHasLoginPassword(nextHasPassword);
-   };
-
-   const clearLoginPassword = () => {
-      if (loginPasswordInputRef.current) loginPasswordInputRef.current.value = '';
-
-      if (!hasLoginPasswordRef.current) return;
-
-      hasLoginPasswordRef.current = false;
-      setHasLoginPassword(false);
-   };
-
    const switchMode = (nextMode: 'login' | 'reset') => {
       setMode(nextMode);
-      clearLoginPassword();
+      if (loginPasswordInputRef.current) loginPasswordInputRef.current.value = '';
+      setHasLoginPassword(false);
       setResetPassword('');
-      setFeedback(null);
+      setStatus({ kind: 'idle' });
       clearChallenge();
    };
 
@@ -171,7 +149,7 @@ export function PasswordLoginForm({
                      ref={loginPasswordInputRef}
                      autoComplete="current-password"
                      disabled={pending}
-                     onChange={(event) => syncHasLoginPassword(event.target.value)}
+                     onChange={(event) => setHasLoginPassword(event.target.value.length > 0)}
                   />
                </div>
                <Button type="submit" disabled={!email || !hasLoginPassword || pending} className="cursor-pointer">
@@ -280,15 +258,15 @@ export function PasswordLoginForm({
             </>
          )}
 
-         {feedback && (
-            <Alert variant={feedback.variant}>
-               {feedback.variant === 'destructive' ? <TriangleAlert aria-hidden /> : <CircleCheck aria-hidden />}
-               <AlertTitle>{feedback.title}</AlertTitle>
-               {feedback.description && <AlertDescription>{feedback.description}</AlertDescription>}
+         {status.kind === 'feedback' && (
+            <Alert variant={status.variant}>
+               {status.variant === 'destructive' ? <TriangleAlert aria-hidden /> : <CircleCheck aria-hidden />}
+               <AlertTitle>{status.title}</AlertTitle>
+               {status.description && <AlertDescription>{status.description}</AlertDescription>}
             </Alert>
          )}
 
-         {supportRequired && (
+         {status.kind === 'support-required' && (
             <Alert variant="warning">
                <TriangleAlert aria-hidden />
                <AlertTitle>{t('login.email.supportTitle')}</AlertTitle>

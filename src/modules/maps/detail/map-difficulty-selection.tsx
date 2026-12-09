@@ -1,13 +1,14 @@
 'use client';
 
-import { useEffect, useState, useTransition } from 'react';
+import { useTransition } from 'react';
 
+import { Select as SelectPrimitive } from '@base-ui/react/select';
 import { useRouter } from '@tanstack/react-router';
 import { FaChartLine, FaChevronDown, FaCircle, FaGavel, FaMusic, FaStar } from 'react-icons/fa';
 import { useTranslations } from 'use-intl';
 import { z } from 'zod';
 
-import { Select, SelectContent, SelectGroup, SelectItem, SelectLabel, SelectTrigger } from '@/components/ui/select';
+import { Select, SelectContent, SelectGroup, SelectItem, SelectLabel } from '@/components/ui/select';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 
 import type { LeaderboardSearchParams } from '@/modules/maps/detail/map-leaderboard-view/map-leaderboard-view-types';
@@ -22,6 +23,7 @@ import { getDifficultyTextClass, getDifficultyTintClass } from '@/shared/format/
 const selectLeaderboardId = z.coerce.number().int().gt(0);
 
 type MapDifficultyItem = MapControllerGetMapByIdResponse['leaderboards'][number];
+type MapTranslator = ReturnType<typeof useTranslations<'map'>>;
 
 interface MapDifficultySelectionProps {
    mapInfo: MapControllerGetMapByIdResponse;
@@ -31,32 +33,23 @@ interface MapDifficultySelectionProps {
    className?: string;
 }
 
-type MapTranslator = ReturnType<typeof useTranslations<'map'>>;
-
 export function MapDifficultySelection({ mapInfo, activeLeaderboardId, activeGameMode, linkSearchParams, className }: MapDifficultySelectionProps) {
    const t = useTranslations('map');
    const router = useRouter();
-   const [pendingId, setPendingId] = useState<number>(activeLeaderboardId);
-   const [, startTransition] = useTransition();
+   const [isLoading, startTransition] = useTransition();
 
    const sortedItems = getDisplayLeaderboards(mapInfo.leaderboards, activeGameMode);
    const activeItem = sortedItems.find((item) => item.id === activeLeaderboardId) ?? sortedItems[0];
    const activeRankRequestLeaderboardIds = getActiveRankRequestLeaderboardIds(mapInfo.rankRequest);
-
-   useEffect(() => {
-      setPendingId(activeLeaderboardId);
-   }, [activeLeaderboardId]);
-
-   const isLoading = pendingId !== activeLeaderboardId;
    const linkSearch = { ...linkSearchParams, page: linkSearchParams?.page ?? 1 };
 
-   function handleValueChange(value: string) {
+   function handleValueChange(value: string | null) {
+      if (!value) return;
       const result = selectLeaderboardId.safeParse(value);
       if (!result.success || result.data === activeLeaderboardId) return;
 
-      setPendingId(result.data);
-      startTransition(() => {
-         void router.navigate({
+      startTransition(async () => {
+         await router.navigate({
             to: '/map/$id/difficulty/$leaderboardId',
             params: { id: mapInfo.id, leaderboardId: result.data },
             search: linkSearch
@@ -65,11 +58,16 @@ export function MapDifficultySelection({ mapInfo, activeLeaderboardId, activeGam
    }
 
    return (
-      <Select value={String(activeLeaderboardId)} onValueChange={handleValueChange} disabled={isLoading}>
-         <SelectTrigger
-            size="compact"
+      <Select
+         value={String(activeLeaderboardId)}
+         items={sortedItems.map((item) => ({ value: String(item.id), label: getDifficultyLabel(item.difficulty) }))}
+         onValueChange={handleValueChange}
+         disabled={isLoading}
+      >
+         <SelectPrimitive.Trigger
+            data-slot="select-trigger"
             className={cn(
-               'min-w-0 select-none shadow-none [&_svg.lucide-chevron-down]:hidden',
+               'focus-visible:border-ring focus-visible:ring-ring/50 flex h-auto w-auto min-w-0 cursor-default items-center justify-between gap-2 rounded-md border px-2.5 py-1.5 text-xs whitespace-nowrap transition-colors duration-150 outline-none select-none focus-visible:ring-3 disabled:cursor-not-allowed disabled:opacity-50',
                getDifficultyTintClass(activeItem.difficulty),
                className
             )}
@@ -89,24 +87,20 @@ export function MapDifficultySelection({ mapInfo, activeLeaderboardId, activeGam
                   {isLoading ? <Icons.spinner className="size-3 animate-spin" /> : <FaChevronDown className="size-2.5 shrink-0 opacity-70" />}
                </span>
             </span>
-         </SelectTrigger>
-         <SelectContent position="popper" align="start">
+         </SelectPrimitive.Trigger>
+         <SelectContent alignItemWithTrigger={false} align="start">
             <SelectGroup>
                <SelectLabel>{t('difficulty')}</SelectLabel>
-               {sortedItems.map((item) => {
-                  const isActive = item.id === activeLeaderboardId;
-
-                  return (
-                     <SelectItem key={item.id} value={String(item.id)} textValue={getDifficultyLabel(item.difficulty)} className="cursor-pointer">
-                        <DifficultyItemContent
-                           item={item}
-                           isActive={isActive}
-                           hasActiveRankRequest={activeRankRequestLeaderboardIds.has(item.id)}
-                           t={t}
-                        />
-                     </SelectItem>
-                  );
-               })}
+               {sortedItems.map((item) => (
+                  <SelectItem key={item.id} value={String(item.id)} label={getDifficultyLabel(item.difficulty)} className="cursor-pointer">
+                     <DifficultyItemContent
+                        item={item}
+                        isActive={item.id === activeLeaderboardId}
+                        hasActiveRankRequest={activeRankRequestLeaderboardIds.has(item.id)}
+                        t={t}
+                     />
+                  </SelectItem>
+               ))}
             </SelectGroup>
          </SelectContent>
       </Select>
@@ -119,67 +113,57 @@ function DifficultyItemContent({
    hasActiveRankRequest,
    t,
    tooltipCursorClass,
-   starsClassName,
-   scoreStatsClassName,
-   showStats = true
+   scoreStatsClassName
 }: {
    item: MapDifficultyItem;
    isActive: boolean;
    hasActiveRankRequest: boolean;
    t: MapTranslator;
    tooltipCursorClass?: string;
-   starsClassName?: string;
    scoreStatsClassName?: string;
-   showStats?: boolean;
 }) {
-   const isRanked = item.realm.leaderboardStatus === 'RANKED';
-   const hasStars = isRanked && item.realm.stars > 0;
+   const hasStars = item.realm.leaderboardStatus === 'RANKED' && item.realm.stars > 0;
 
    return (
       <>
          <FaCircle className={cn('size-1.5 shrink-0', getDifficultyTextClass(item.difficulty))} />
          <span className="text-xs">{getDifficultyLabel(item.difficulty)}</span>
          {hasActiveRankRequest && (
-            <Tooltip delayDuration={500}>
-               <TooltipTrigger asChild>
-                  <span className={cn('text-link flex items-center', tooltipCursorClass)} aria-label={t('activeRankRequest')}>
-                     <FaGavel className="size-2.5" />
-                  </span>
+            <Tooltip>
+               <TooltipTrigger
+                  delay={500}
+                  render={<span className={cn('text-link flex items-center', tooltipCursorClass)} aria-label={t('activeRankRequest')} />}
+               >
+                  <FaGavel className="size-2.5" />
                </TooltipTrigger>
                <TooltipContent>{t('activeRankRequest')}</TooltipContent>
             </Tooltip>
          )}
 
-         {showStats && (
-            <span className={cn('ml-auto flex items-center gap-2', isActive ? 'text-foreground/70' : 'text-muted-foreground/60')}>
-               {hasStars && (
-                  <span className={cn('flex items-center gap-0.5', starsClassName)}>
-                     <FaStar className="size-2" />
-                     <span className="text-[10px]">{item.realm.stars.toFixed(2)}</span>
-                  </span>
-               )}
-               <Tooltip delayDuration={1200}>
-                  <TooltipTrigger asChild>
-                     <span className={cn('flex items-center gap-0.5', scoreStatsClassName, tooltipCursorClass)}>
-                        <FaMusic className="size-2" />
-                        <span className="text-[10px]">{formatNumber(item.totalScores)}</span>
-                     </span>
+         <span className={cn('ml-auto flex items-center gap-2', isActive ? 'text-foreground/70' : 'text-muted-foreground/60')}>
+            {hasStars && (
+               <span className="flex items-center gap-0.5">
+                  <FaStar className="size-2" />
+                  <span className="text-3xs">{item.realm.stars.toFixed(2)}</span>
+               </span>
+            )}
+            <Tooltip>
+               <TooltipTrigger delay={1200} render={<span className={cn('flex items-center gap-0.5', scoreStatsClassName, tooltipCursorClass)} />}>
+                  <FaMusic className="size-2" />
+                  <span className="text-3xs">{formatNumber(item.totalScores)}</span>
+               </TooltipTrigger>
+               <TooltipContent>{t('totalScores')}</TooltipContent>
+            </Tooltip>
+            {item.dailyScores > 0 && (
+               <Tooltip>
+                  <TooltipTrigger delay={1200} render={<span className={cn('flex items-center gap-0.5', scoreStatsClassName, tooltipCursorClass)} />}>
+                     <FaChartLine className="size-2" />
+                     <span className="text-3xs">+{formatNumber(item.dailyScores)}</span>
                   </TooltipTrigger>
-                  <TooltipContent>{t('totalScores')}</TooltipContent>
+                  <TooltipContent>{t('scoresToday')}</TooltipContent>
                </Tooltip>
-               {item.dailyScores > 0 && (
-                  <Tooltip delayDuration={1200}>
-                     <TooltipTrigger asChild>
-                        <span className={cn('flex items-center gap-0.5', scoreStatsClassName, tooltipCursorClass)}>
-                           <FaChartLine className="size-2" />
-                           <span className="text-[10px]">+{formatNumber(item.dailyScores)}</span>
-                        </span>
-                     </TooltipTrigger>
-                     <TooltipContent>{t('scoresToday')}</TooltipContent>
-                  </Tooltip>
-               )}
-            </span>
-         )}
+            )}
+         </span>
       </>
    );
 }

@@ -10,7 +10,7 @@ import { CHRISTMAS_THEME_ENABLED } from '@/shell/christmas';
 
 const BLOCK = 2;
 const DRIFT_BLOCKS = 5;
-const DRIFT_HEIGHT = DRIFT_BLOCKS * BLOCK;
+const DRIFT_HEIGHT = DRIFT_BLOCKS * BLOCK; // svg sits at -top-2.5 to match
 const ICICLE_HEIGHT = 7;
 const HEIGHT = DRIFT_HEIGHT + 1 + ICICLE_HEIGHT;
 const TAPER_COLUMNS = 14;
@@ -35,7 +35,7 @@ function buildDrift(width: number) {
 }
 
 const spriteClass =
-   'pointer-events-none absolute bottom-full drop-shadow-[0_0_1px_rgb(15_23_42/0.3)] [image-rendering:pixelated] dark:drop-shadow-none [@media(max-height:760px)]:hidden';
+   'pointer-events-none absolute bottom-full drop-shadow-sm [image-rendering:pixelated] dark:drop-shadow-none [@media(max-height:760px)]:hidden';
 
 export function SidebarFooterSeparator({ withScene = false }: { withScene?: boolean }) {
    if (!CHRISTMAS_THEME_ENABLED) return <Separator />;
@@ -61,15 +61,9 @@ function SnowySeparator({ withScene }: { withScene: boolean }) {
       <div ref={wrapperRef} className="relative">
          <Separator />
          {width > 0 && (
-            <svg
-               aria-hidden
-               width={width}
-               height={HEIGHT}
-               className="pointer-events-none absolute left-0 [shape-rendering:crispEdges]"
-               style={{ top: -DRIFT_HEIGHT }}
-            >
-               <path d={drift} className="fill-slate-200 dark:fill-slate-100" />
-               <path d={icicles} className="fill-slate-300" />
+            <svg aria-hidden width={width} height={HEIGHT} className="pointer-events-none absolute -top-2.5 left-0 [shape-rendering:crispEdges]">
+               <path d={drift} className="fill-border dark:fill-foreground" />
+               <path d={icicles} className="fill-muted-foreground/40 dark:fill-foreground/80" />
             </svg>
          )}
          {withScene && (

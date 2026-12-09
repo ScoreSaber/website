@@ -32,11 +32,6 @@ interface MapLeaderboardViewProps<TLocation> {
    leaderboard: MapLeaderboard;
    leaderboardScores: LeaderboardScores;
    search: LeaderboardSearchParams;
-   currentPage: number;
-   currentSearch?: string;
-   highlight?: number;
-   rankRequest?: RankRequest | null;
-   defaultTab?: MapLeaderboardTab;
    buildLocation: RouteLocationBuilder<LeaderboardSearchParams, TLocation>;
    parseSearch: (search: SearchParamsRecord) => LeaderboardSearchParams | null;
 }

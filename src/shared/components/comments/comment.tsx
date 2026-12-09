@@ -45,7 +45,6 @@ export function Comment({
    deleteDescription
 }: CommentProps) {
    const t = useTranslations();
-   const tc = useTranslations();
    const [isEditing, setIsEditing] = useState(false);
    const [showDeleteDialog, setShowDeleteDialog] = useState(false);
    const [deleted, setDeleted] = useState(false);
@@ -102,24 +101,12 @@ export function Comment({
                   {(canEdit || canDelete) && !isEditing && (
                      <div className="ml-auto flex gap-1 opacity-0 transition-opacity group-hover:opacity-100">
                         {canEdit && (
-                           <Button
-                              variant="ghost"
-                              size="icon-xs"
-                              className="text-muted-foreground hover:text-foreground"
-                              onClick={handleEdit}
-                              disabled={pending}
-                           >
+                           <Button variant="muted" size="icon-xs" onClick={handleEdit} disabled={pending}>
                               <FaPencilAlt data-icon />
                            </Button>
                         )}
                         {canDelete && (
-                           <Button
-                              variant="ghost"
-                              size="icon-xs"
-                              className="text-muted-foreground hover:text-destructive"
-                              onClick={() => setShowDeleteDialog(true)}
-                              disabled={pending}
-                           >
+                           <Button variant="destructive-ghost" size="icon-xs" onClick={() => setShowDeleteDialog(true)} disabled={pending}>
                               <FaTrash data-icon />
                            </Button>
                         )}
@@ -139,12 +126,12 @@ export function Comment({
                            size="sm"
                         />
                         <InputGroupAddon align="block-end">
-                           <InputGroupText className="text-xs">
-                              {t('comments.charCount', { count: editedText.length, max: maxLength })}
+                           <InputGroupText>
+                              <span className="text-xs">{t('comments.charCount', { count: editedText.length, max: maxLength })}</span>
                            </InputGroupText>
                            <div className="ml-auto flex gap-1.5">
                               <InputGroupButton variant="ghost" size="sm" onClick={handleCancelEdit} disabled={pending}>
-                                 {tc('common.cancel')}
+                                 {t('common.cancel')}
                               </InputGroupButton>
                               <InputGroupButton
                                  variant="default"
@@ -153,7 +140,7 @@ export function Comment({
                                  disabled={pending || editedText.trim().length === 0}
                                  className="relative cursor-pointer"
                               >
-                                 <span className={editMutation.isPending ? 'invisible' : undefined}>{tc('common.save')}</span>
+                                 <span className={editMutation.isPending ? 'invisible' : undefined}>{t('common.save')}</span>
                                  {editMutation.isPending && <Loader2 className="absolute size-3.5 animate-spin" />}
                               </InputGroupButton>
                            </div>
@@ -177,7 +164,7 @@ export function Comment({
             onOpenChangeAction={setShowDeleteDialog}
             title={deleteTitle ?? t('comments.deleteComment')}
             description={deleteDescription ?? t('comments.deleteCommentDesc')}
-            confirmLabel={tc('common.delete')}
+            confirmLabel={t('common.delete')}
             pending={deleteMutation.isPending}
             variant="destructive"
             onConfirmAction={() =>

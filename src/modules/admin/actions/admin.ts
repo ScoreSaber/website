@@ -55,18 +55,19 @@ const addOfficialBuildCompatibilityFn = createServerFn({ method: 'POST' })
    .handler(({ data }) => actionApiData(api.adminUploadTrust.adminUploadTrustControllerAddOfficialBuildCompatibility({ toGameVersion: data })));
 
 function readBadgeForm(formData: FormData) {
-   const image = formData.get('image');
-   const description = formData.get('description');
-
-   if (typeof description !== 'string' || description.trim().length === 0 || description.trim().length > 128) {
+   const descriptionEntry = formData.get('description');
+   const description = descriptionEntry === null || descriptionEntry instanceof File ? '' : descriptionEntry.trim();
+   if (description.length === 0 || description.length > 128) {
       return actionFailure('Badge description must be between 1 and 128 characters');
    }
+
+   const image = formData.get('image');
    if (image instanceof File && image.size > maxBadgeImageSize) {
       return actionFailure('Badge image must be 10MB or smaller');
    }
 
    return actionSuccess({
-      description: description.trim(),
+      description,
       image: image instanceof File && image.size > 0 ? image : null
    });
 }

@@ -61,9 +61,7 @@ export function Time({
 
       return (
          <Tooltip>
-            <TooltipTrigger asChild>
-               <span className={cn(className, 'cursor-help')}>{displayText}</span>
-            </TooltipTrigger>
+            <TooltipTrigger render={<span className={cn(className, 'cursor-help')} />}>{displayText}</TooltipTrigger>
             <TooltipContent>
                <p>{fullDate}</p>
             </TooltipContent>
@@ -81,14 +79,16 @@ export function Time({
 
    return (
       <Tooltip>
-         <TooltipTrigger asChild>
-            <span
-               className={cn(className, 'cursor-help', short && 'whitespace-nowrap', longShortTimeClassName)}
-               style={shortTimeStyle}
-               suppressHydrationWarning
-            >
-               {displayText}
-            </span>
+         <TooltipTrigger
+            render={
+               <span
+                  className={cn(className, 'cursor-help', short && 'whitespace-nowrap', longShortTimeClassName)}
+                  style={shortTimeStyle}
+                  suppressHydrationWarning
+               />
+            }
+         >
+            {displayText}
          </TooltipTrigger>
          <TooltipContent>
             <p>{fullDate}</p>
@@ -134,11 +134,6 @@ function createTimeFormatters(locale: string) {
       monthYear: new Intl.DateTimeFormat(locale, {
          month: 'long',
          year: 'numeric'
-      }),
-      shortDate: new Intl.DateTimeFormat(locale, {
-         month: 'short',
-         day: 'numeric',
-         year: '2-digit'
       }),
       mediumDate: new Intl.DateTimeFormat(locale, {
          dateStyle: 'medium'

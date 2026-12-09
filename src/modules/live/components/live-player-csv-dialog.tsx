@@ -11,7 +11,7 @@ import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Textarea } from '@/components/ui/textarea';
 
-const CSV_TEXTAREA_CLASS = 'h-[min(52dvh,28rem)] min-h-48 field-sizing-fixed resize-none overflow-auto font-mono text-sm sm:min-h-64';
+const CSV_TEXTAREA_CLASS = 'h-[min(52dvh,28rem)] min-h-48 field-sizing-fixed overflow-auto sm:min-h-64';
 
 export type LivePlayerCsvRow = {
    playerId: string;
@@ -72,6 +72,9 @@ export function LivePlayerCsvImportDialog({
                placeholder={includeTeam ? t('playersCsvPlaceholder') : t('roomCsvPlaceholder')}
                disabled={pending}
                className={CSV_TEXTAREA_CLASS}
+               font="mono"
+               size="sm"
+               resize="none"
             />
             <DialogFooter>
                <Button type="button" variant="secondary" onClick={() => onOpenChangeAction(false)} disabled={pending}>
@@ -120,7 +123,7 @@ export function LivePlayerCsvExportDialog({
             <DialogHeader>
                <DialogTitle>{title}</DialogTitle>
             </DialogHeader>
-            <Textarea value={csv} readOnly className={CSV_TEXTAREA_CLASS} />
+            <Textarea value={csv} readOnly className={CSV_TEXTAREA_CLASS} font="mono" size="sm" resize="none" />
             <DialogFooter>
                <Button type="button" variant="secondary" onClick={() => onOpenChangeAction(false)}>
                   {t('closePicker')}

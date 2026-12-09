@@ -1,6 +1,6 @@
 import type { ChartDataset, ChartOptions } from 'chart.js';
 
-import { type MetricKey, type MetricLabel, METRICS, type PlayerChartMetricStat, type PlayerChartStats, type TimeRange } from './chart-types';
+import { type MetricKey, type MetricLabel, METRICS, type PlayerChartStats, type TimeRange } from './chart-types';
 
 import type { PlayerControllerGetPlayerHistoryItem } from '@/shared/api/generated/ApiParams';
 import type { ChartColors } from '@/shared/components/chart/use-chart-colors';
@@ -13,18 +13,18 @@ interface DatedChartPoint {
    y: number | null;
 }
 
-function getSortedPlayerHistory(history: PlayerControllerGetPlayerHistoryItem[]) {
+export function getSortedPlayerHistory(history: PlayerControllerGetPlayerHistoryItem[]) {
    return [...history].sort((a, b) => new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime());
 }
 
-function getTimeRangePlayerHistory(history: PlayerControllerGetPlayerHistoryItem[], timeRange: TimeRange, now: Date) {
+export function getTimeRangePlayerHistory(history: PlayerControllerGetPlayerHistoryItem[], timeRange: TimeRange, now: Date) {
    if (timeRange === 'all') return history;
 
    const earliestTime = now.getTime() - Number(timeRange) * DAY_MS;
    return history.filter((entry) => new Date(entry.createdAt).getTime() >= earliestTime);
 }
 
-function getPlayerChartNowValues(stats: PlayerChartStats) {
+export function getPlayerChartNowValues(stats: PlayerChartStats) {
    return {
       rank: stats.rank === -1 ? null : stats.rank,
       totalPP: stats.totalPP,
@@ -33,7 +33,7 @@ function getPlayerChartNowValues(stats: PlayerChartStats) {
    };
 }
 
-function getVisibleChartDayCount(history: PlayerControllerGetPlayerHistoryItem[], now: Date) {
+export function getVisibleChartDayCount(history: PlayerControllerGetPlayerHistoryItem[], now: Date) {
    if (history.length === 0) return 1;
 
    const firstTime = new Date(history[0].createdAt).getTime();
@@ -41,7 +41,7 @@ function getVisibleChartDayCount(history: PlayerControllerGetPlayerHistoryItem[]
    return Math.max(1, days);
 }
 
-function getPlayerChartPadding(pointCount: number) {
+export function getPlayerChartPadding(pointCount: number) {
    if (pointCount >= MIN_CHART_POINTS) return 0;
    return Math.ceil((MIN_CHART_POINTS - pointCount) / 2);
 }
@@ -101,7 +101,7 @@ function padChartPoints(values: DatedChartPoint[], chartPadding: number, minTime
    return [...leading, ...values, ...trailing];
 }
 
-function buildPlayerChartDatasets({
+export function buildPlayerChartDatasets({
    activeKeys,
    sortedHistory,
    fullHistory,
@@ -183,7 +183,7 @@ function buildPlayerChartDatasets({
    });
 }
 
-function buildPlayerChartScales({
+export function buildPlayerChartScales({
    activeKeys,
    chartColors,
    isSingle,
@@ -255,7 +255,7 @@ function buildPlayerChartScales({
    return result;
 }
 
-function buildPlayerChartMetricStats({
+export function buildPlayerChartMetricStats({
    activeKeys,
    sortedHistory,
    fullHistory,
@@ -271,7 +271,7 @@ function buildPlayerChartMetricStats({
    nowValues: Record<MetricKey, number | null>;
    nowTime: number;
    changeLabel: string;
-}): PlayerChartMetricStat[] {
+}) {
    const previousHistoryByCreatedAt = getPreviousHistoryByCreatedAt(fullHistory);
    const latestHistoryEntry = fullHistory[fullHistory.length - 1];
 
@@ -315,14 +315,3 @@ function buildPlayerChartMetricStats({
       return { key, current, change: avgPerDay, changeLabel, peak };
    });
 }
-
-export {
-   buildPlayerChartDatasets,
-   buildPlayerChartMetricStats,
-   buildPlayerChartScales,
-   getPlayerChartNowValues,
-   getPlayerChartPadding,
-   getSortedPlayerHistory,
-   getTimeRangePlayerHistory,
-   getVisibleChartDayCount
-};

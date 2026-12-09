@@ -25,15 +25,11 @@ export function RankRequestCreateOperation({ open, mapInfo, action, onOpenChange
    const tRR = useTranslations();
    const [description, setDescription] = useState('');
    const [selectedLeaderboards, setSelectedLeaderboards] = useState<number[]>([]);
-   const pending = action.isPending;
 
-   function closeDialog() {
-      onOpenChangeAction(false);
-   }
-
-   function resetDialog() {
+   function resetAndClose() {
       setDescription('');
       setSelectedLeaderboards([]);
+      onOpenChangeAction(false);
    }
 
    function toggleLeaderboard(id: number) {
@@ -46,10 +42,7 @@ export function RankRequestCreateOperation({ open, mapInfo, action, onOpenChange
          () => createRankRequest(mapInfo.id, description, selectedLeaderboards),
          tRR('rankRequest.requestSubmitted'),
          tRR('rankRequest.failedToCreateRequest'),
-         () => {
-            resetDialog();
-            closeDialog();
-         }
+         resetAndClose
       );
    }
 
@@ -57,15 +50,12 @@ export function RankRequestCreateOperation({ open, mapInfo, action, onOpenChange
       <ConfirmDialog
          open={open}
          onOpenChangeAction={(isOpen) => {
-            if (!isOpen) {
-               resetDialog();
-               closeDialog();
-            }
+            if (!isOpen) resetAndClose();
          }}
          title={tRR('rankRequest.createRankRequest')}
          description={tRR('rankRequest.createRankDesc')}
          confirmLabel={tRR('common.submit')}
-         pending={pending}
+         pending={action.isPending}
          disabled={!description || selectedLeaderboards.length === 0}
          onConfirmAction={handleCreateRequest}
       >
@@ -76,7 +66,7 @@ export function RankRequestCreateOperation({ open, mapInfo, action, onOpenChange
                   {mapInfo.leaderboards
                      .filter((lb) => lb.rawDifficulty.endsWith('_SoloStandard'))
                      .map((lb) => (
-                        <Label key={lb.id} className="font-normal">
+                        <Label key={lb.id} variant="plain">
                            <Checkbox checked={selectedLeaderboards.includes(lb.id)} onCheckedChange={() => toggleLeaderboard(lb.id)} />
                            {getDifficultyLabel(lb.difficulty)}
                         </Label>

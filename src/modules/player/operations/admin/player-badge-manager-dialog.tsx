@@ -10,6 +10,7 @@ import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
+import { InputGroup, InputGroupAddon, InputGroupInput } from '@/components/ui/input-group';
 
 import { useActionMutation } from '@/hooks/use-action-mutation';
 import { getAdminBadges } from '@/modules/admin/actions/admin';
@@ -44,7 +45,7 @@ export function PlayerBadgeManagerDialog({
 
    return (
       <Dialog open={open} onOpenChange={onOpenChangeAction}>
-         <DialogContent className="h-dvh max-h-dvh max-w-none overflow-hidden rounded-none border-0 p-0 sm:h-auto sm:max-h-[calc(100dvh-2rem)] sm:max-w-2xl sm:rounded-lg sm:border">
+         <DialogContent size="flush" className="sm:max-w-2xl">
             {loading ? (
                <div className="flex min-h-64 items-center justify-center">
                   <Loader2 className="text-muted-foreground size-5 animate-spin" />
@@ -118,15 +119,19 @@ function BadgeEditor({
 
    return (
       <div className="flex max-h-dvh min-h-0 flex-col sm:max-h-[calc(100dvh-2rem)]">
-         <DialogHeader className="p-6 pb-3">
+         <DialogHeader inset>
             <DialogTitle>{t('player.badges.manage')}</DialogTitle>
             <DialogDescription>{t('player.badges.manageDescription')}</DialogDescription>
          </DialogHeader>
-         <div className="relative px-6 pb-4">
-            <Search className="text-muted-foreground absolute top-2.5 left-8 size-4" />
-            <Input value={search} onChange={(event) => setSearch(event.target.value)} placeholder={t('player.badges.search')} className="pl-8" />
+         <div className="px-6 pb-4">
+            <InputGroup>
+               <InputGroupAddon>
+                  <Search />
+               </InputGroupAddon>
+               <InputGroupInput value={search} onChange={(event) => setSearch(event.target.value)} placeholder={t('player.badges.search')} />
+            </InputGroup>
          </div>
-         <div className="min-h-0 flex-1 overflow-y-auto border-y">
+         <div className="min-h-0 flex-1 overflow-y-auto border-t">
             {visibleBadges.length === 0 ? (
                <p className="text-muted-foreground p-8 text-center text-sm">{t('player.badges.empty')}</p>
             ) : (
@@ -161,7 +166,7 @@ function BadgeEditor({
                })
             )}
          </div>
-         <DialogFooter className="bg-background p-4 sm:p-6">
+         <DialogFooter inset>
             <Button type="button" variant="secondary" onClick={() => onOpenChangeAction(false)}>
                {t('common.cancel')}
             </Button>

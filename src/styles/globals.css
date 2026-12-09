@@ -74,7 +74,6 @@
    --font-sans: 'Geist', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
    --font-pixel: 'Geist Pixel', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 
-   /* mobile bar offsets -- bar height + safe area for pwa standalone mode */
    --content-offset-top: 3rem;
    --content-offset-bottom: 4rem;
 
@@ -97,6 +96,7 @@
    --border: hsl(20 5.9% 90%);
    --input: hsl(20 5.9% 90%);
    --ring: hsl(20 14.3% 4.1%);
+   --link: hsl(211 80% 45%);
    --radius: 0.5rem;
    --overlay: hsl(0 0% 0%);
    --badge-foreground: hsl(0 0% 100%);
@@ -106,7 +106,6 @@
    --chart-metric-acc: hsl(142 76% 36%);
    --chart-metric-plays: hsl(173 58% 39%);
 
-   /* scoresaber colors -- shared across themes */
    --chart-primary: hsl(202 76% 56%);
    --difficulty-easy: #3cb371;
    --difficulty-normal: #59b0f4;
@@ -133,39 +132,17 @@
    --status-success: hsl(142 76% 36%);
    --status-warning: hsl(45 93% 47%);
    --status-error: hsl(0 84% 60%);
-}
+   --saber-left: #ef4444;
+   --saber-right: #3b82f6;
+   --cut-distance: #34d399;
+   --outcome-quit: #f59e0b;
+   --outcome-restart: #0ea5e9;
+   --vote-up: #4ade80;
+   --vote-neutral: #facc15;
+   --vote-down: #f87171;
+   --brand-patreon: #ff424d;
 
-.dark {
-   color-scheme: dark;
-   --background: hsl(240 10% 4%);
-   --foreground: hsl(60 7% 90%);
-   --card: hsl(240 33% 1%);
-   --card-foreground: hsl(60 9.1% 97.8%);
-   --popover: hsl(20 14.3% 4.1%);
-   --popover-foreground: hsl(60 9.1% 97.8%);
-   --primary: hsl(47.9 95.8% 53.1%);
-   --primary-foreground: hsl(26 83.3% 14.1%);
-   --secondary: hsl(12 6.5% 15.1%);
-   --secondary-foreground: hsl(60 9.1% 97.8%);
-   --muted: hsl(12 6.5% 15.1%);
-   --muted-foreground: hsl(24 5.4% 63.9%);
-   --accent: hsl(12 6.5% 15.1%);
-   --accent-foreground: hsl(60 9.1% 97.8%);
-   --destructive: hsl(2 74% 66%);
-   --destructive-foreground: hsl(60 9.1% 97.8%);
-   --border: hsl(0 0% 20%);
-   --input: hsl(12 6.5% 15.1%);
-   --ring: hsl(35.5 91.7% 32.9%);
-
-   /* only the colors that actually differ from light */
-   --chart-grid: hsl(60 9.1% 97.8%);
-   --score-accuracy-good: hsl(60 9.1% 97.8%);
-
-   --role-default: var(--foreground);
-}
-
-@media (prefers-color-scheme: dark) {
-   :root:not(.light) {
+   @variant dark {
       color-scheme: dark;
       --background: hsl(240 10% 4%);
       --foreground: hsl(60 7% 90%);
@@ -173,8 +150,6 @@
       --card-foreground: hsl(60 9.1% 97.8%);
       --popover: hsl(20 14.3% 4.1%);
       --popover-foreground: hsl(60 9.1% 97.8%);
-      --primary: hsl(47.9 95.8% 53.1%);
-      --primary-foreground: hsl(26 83.3% 14.1%);
       --secondary: hsl(12 6.5% 15.1%);
       --secondary-foreground: hsl(60 9.1% 97.8%);
       --muted: hsl(12 6.5% 15.1%);
@@ -182,10 +157,10 @@
       --accent: hsl(12 6.5% 15.1%);
       --accent-foreground: hsl(60 9.1% 97.8%);
       --destructive: hsl(2 74% 66%);
-      --destructive-foreground: hsl(60 9.1% 97.8%);
       --border: hsl(0 0% 20%);
       --input: hsl(12 6.5% 15.1%);
       --ring: hsl(35.5 91.7% 32.9%);
+      --link: hsl(204 90% 66%);
       --chart-grid: hsl(60 9.1% 97.8%);
       --score-accuracy-good: hsl(60 9.1% 97.8%);
    }
@@ -217,8 +192,11 @@
    --color-card: var(--card);
    --color-card-foreground: var(--card-foreground);
    --color-badge-foreground: var(--badge-foreground);
+   --color-link: var(--link);
+   --color-profile-accent: var(--profile-accent, var(--primary));
+   --color-profile-accent-foreground: var(--profile-accent-foreground, var(--primary-foreground));
+   --color-profile-accent-active-foreground: var(--profile-accent-active-foreground, var(--profile-accent-foreground, var(--primary-foreground)));
 
-   /* scoresaber colors */
    --color-chart-primary: var(--chart-primary);
    --color-difficulty-easy: var(--difficulty-easy);
    --color-difficulty-normal: var(--difficulty-normal);
@@ -245,6 +223,22 @@
    --color-status-success: var(--status-success);
    --color-status-warning: var(--status-warning);
    --color-status-error: var(--status-error);
+   --color-saber-left: var(--saber-left);
+   --color-saber-right: var(--saber-right);
+   --color-cut-distance: var(--cut-distance);
+   --color-outcome-quit: var(--outcome-quit);
+   --color-outcome-restart: var(--outcome-restart);
+   --color-vote-up: var(--vote-up);
+   --color-vote-neutral: var(--vote-neutral);
+   --color-vote-down: var(--vote-down);
+   --color-brand-patreon: var(--brand-patreon);
+
+   --ease-snappy: cubic-bezier(0.2, 0, 0, 1);
+
+   --text-4xs: 0.5625rem;
+   --text-3xs: 0.625rem;
+   --text-2xs: 0.6875rem;
+   --text-xs-plus: 0.8125rem;
 
    --radius-sm: calc(var(--radius) - 4px);
    --radius-md: calc(var(--radius) - 2px);
@@ -289,6 +283,68 @@
    max-width: 1300px;
 }
 
+@utility rounded-inherit {
+   border-radius: inherit;
+}
+
+@utility pt-safe {
+   padding-top: env(safe-area-inset-top, 0px);
+}
+
+@utility pb-safe {
+   padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+@utility slice-cell-tone {
+   background-color: rgb(var(--cell-rgb) / 0.15);
+   color: rgb(var(--cell-rgb));
+}
+
+@utility transition-height {
+   transition-property: height;
+}
+
+@utility transition-max-height {
+   transition-property: max-height;
+}
+
+@utility transition-width {
+   transition-property: width;
+}
+
+@utility transition-padding-left {
+   transition-property: padding-left;
+}
+
+@utility transition-transform-opacity {
+   transition-property: transform, opacity;
+}
+
+@utility transition-opacity-scale {
+   transition-property: opacity, scale;
+}
+
+@utility transition-stack {
+   transition-property: opacity, transform, filter;
+   will-change: opacity, transform, filter;
+}
+
+@utility transition-stroke-dashoffset {
+   transition-property: stroke-dashoffset;
+}
+
+@utility transition-chip {
+   transition-property: box-shadow, filter, opacity, padding;
+}
+
+@utility transition-border-shadow {
+   transition-property: border-color, box-shadow;
+}
+
+@utility transition-interactive {
+   transition-property: color, background-color, border-color, scale;
+}
+
 @utility scrollbar-none {
    scrollbar-width: none;
    &::-webkit-scrollbar {
@@ -317,13 +373,11 @@
       touch-action: manipulation;
    }
 
-   /* unified focus ring -- single outline in primary color */
    *:focus-visible {
       outline: 1.5px solid var(--primary);
       outline-offset: 2px;
    }
 
-   /* inputs/textareas handle focus internally */
    input:focus-visible,
    textarea:focus-visible,
    select:focus-visible {
@@ -464,14 +518,14 @@
       opacity: 0;
    }
    to {
-      height: var(--radix-collapsible-content-height);
+      height: var(--collapsible-panel-height);
       opacity: 1;
    }
 }
 
 @keyframes collapsible-up {
    from {
-      height: var(--radix-collapsible-content-height);
+      height: var(--collapsible-panel-height);
       opacity: 1;
    }
    to {
@@ -569,19 +623,6 @@
    }
 }
 
-.pixel-snowflake {
-   animation: pixel-snowfall linear infinite;
-   position: absolute;
-   top: -5vh;
-   will-change: transform;
-}
-
-@media (prefers-reduced-motion: reduce) {
-   .pixel-snowflake {
-      display: none;
-   }
-}
-
 @keyframes pixel-snowfall {
    from {
       transform: translate3d(var(--snow-x-start), 0, 0);
@@ -618,11 +659,10 @@ html {
    scrollbar-gutter: stable;
 }
 
-/* slight scale bump on wide screens -- uses font-size so all rem-based
-   tailwind utilities scale up without breaking radix positioning or canvas */
+/* font-size so rem utilities scale without breaking popup positioning or canvas */
 @media (min-width: 1280px) {
    html {
-      font-size: 18px; /* 16 * 1.1 */
+      font-size: 18px;
    }
 }
 
@@ -672,7 +712,6 @@ body[data-scroll-locked] {
    }
 }
 
-/* pwa standalone -- safe area aware content offsets */
 @supports (padding: env(safe-area-inset-bottom)) {
    :root {
       --content-offset-top: calc(3rem + env(safe-area-inset-top, 0px));

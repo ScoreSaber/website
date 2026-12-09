@@ -4,18 +4,6 @@ import { Result, TaggedError } from 'better-result';
 
 import { CopyButton } from '@/shared/components/copy-button';
 
-class NoticeTemplateCopyError extends TaggedError('NoticeTemplateCopyError')<{
-   message: string;
-   cause: unknown;
-}> {}
-
-function noticeTemplateCopyError(cause: unknown) {
-   return new NoticeTemplateCopyError({
-      message: 'failed to copy copyright notice template',
-      cause
-   });
-}
-
 const noticeTemplateFields = [
    {
       label: 'Subject',
@@ -65,32 +53,10 @@ ${noticeTemplateFields.map((field) => `<li><strong>${field.label}:</strong> ${fi
 
 const noticeTemplateText = noticeTemplateFields.map((field) => `- ${field.label}:\n  ${field.placeholder}`).join('\n');
 
-function getNoticeTemplateWriter() {
-   if (globalThis.ClipboardItem !== undefined && navigator.clipboard?.write) {
-      const html = new Blob([noticeTemplateHtml], { type: 'text/html' });
-      const text = new Blob([noticeTemplateText], { type: 'text/plain' });
-
-      return () =>
-         navigator.clipboard.write([
-            new ClipboardItem({
-               'text/html': html,
-               'text/plain': text
-            })
-         ]);
-   }
-
-   return navigator.clipboard?.writeText ? () => navigator.clipboard.writeText(noticeTemplateText) : null;
-}
-
-async function writeNoticeTemplate() {
-   const write = getNoticeTemplateWriter();
-   if (!write) return Result.err(noticeTemplateCopyError(new Error('clipboard unavailable')));
-
-   return Result.tryPromise({
-      try: write,
-      catch: noticeTemplateCopyError
-   });
-}
+class NoticeTemplateCopyError extends TaggedError('NoticeTemplateCopyError')<{
+   message: string;
+   cause: unknown;
+}> {}
 
 export function CopyrightNoticeTemplate() {
    return (
@@ -108,4 +74,38 @@ export function CopyrightNoticeTemplate() {
          </ul>
       </div>
    );
+}
+
+async function writeNoticeTemplate() {
+   const write = getNoticeTemplateWriter();
+   if (!write) return Result.err(noticeTemplateCopyError(new Error('clipboard unavailable')));
+
+   return Result.tryPromise({
+      try: write,
+      catch: noticeTemplateCopyError
+   });
+}
+
+function getNoticeTemplateWriter() {
+   if (globalThis.ClipboardItem !== undefined && navigator.clipboard?.write) {
+      const html = new Blob([noticeTemplateHtml], { type: 'text/html' });
+      const text = new Blob([noticeTemplateText], { type: 'text/plain' });
+
+      return () =>
+         navigator.clipboard.write([
+            new ClipboardItem({
+               'text/html': html,
+               'text/plain': text
+            })
+         ]);
+   }
+
+   return navigator.clipboard?.writeText ? () => navigator.clipboard.writeText(noticeTemplateText) : null;
+}
+
+function noticeTemplateCopyError(cause: unknown) {
+   return new NoticeTemplateCopyError({
+      message: 'failed to copy copyright notice template',
+      cause
+   });
 }

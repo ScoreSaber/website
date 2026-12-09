@@ -4,7 +4,7 @@ import { useCallback, useEffect, useRef } from 'react';
 
 import { useRouter } from '@tanstack/react-router';
 
-import { getRouteHref, preloadRouteLocation, type RouteLocation } from '@/shared/url-state/route-location';
+import { getRouteHref, type RouteLocation } from '@/shared/url-state/route-location';
 
 const ROUTE_PRELOAD_DELAY_MS = 30;
 
@@ -22,7 +22,7 @@ export function useRouteHrefPreload() {
 
    const preloadNow = useCallback(
       <const TLocation>(location: RouteLocation<TLocation>) => {
-         void preloadRouteLocation(router, location);
+         void router.preloadRoute(location);
       },
       [router]
    );

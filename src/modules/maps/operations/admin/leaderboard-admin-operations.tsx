@@ -33,29 +33,29 @@ export function LeaderboardAdminOperations({ activeOperation, leaderboardId, act
    const tLB = useTranslations();
    const [starValue, setStarValue] = useState('');
    const pending = action.isPending;
-   const rankStarsValid = positiveNumberInput.safeParse(starValue).success;
-   const setStarsValid = nonnegativeNumberInput.safeParse(starValue).success;
+   const starMode = activeOperation === 'rank-lb' ? 'rank' : activeOperation === 'set-pp' ? 'set' : null;
+   const starSchema = starMode === 'rank' ? positiveNumberInput : nonnegativeNumberInput;
+   const starsValid = starSchema.safeParse(starValue).success;
 
    function closeDialog() {
       onOpenChangeAction(false);
    }
 
-   function handlePPAction(mode: 'rank' | 'set') {
-      const starsResult = (mode === 'rank' ? positiveNumberInput : nonnegativeNumberInput).safeParse(starValue);
+   function handlePPAction() {
+      if (!starMode) return;
+      const starsResult = starSchema.safeParse(starValue);
       if (!starsResult.success) return;
 
       const maxPP = starsToPP(starsResult.data);
-
-      const clearPP = () => {
-         setStarValue('');
-         closeDialog();
-      };
-
-      const run = mode === 'rank' ? () => rankLeaderboard(leaderboardId, maxPP) : () => setManualPP(leaderboardId, maxPP);
-      const successMessage = mode === 'rank' ? tLB('leaderboard.leaderboardRanked') : tLB('leaderboard.starsUpdated');
-      const errorMessage = mode === 'rank' ? tLB('leaderboard.failedToRank') : tLB('leaderboard.failedToSetStars');
-
-      action.run(run, successMessage, errorMessage, clearPP);
+      action.run(
+         starMode === 'rank' ? () => rankLeaderboard(leaderboardId, maxPP) : () => setManualPP(leaderboardId, maxPP),
+         starMode === 'rank' ? tLB('leaderboard.leaderboardRanked') : tLB('leaderboard.starsUpdated'),
+         starMode === 'rank' ? tLB('leaderboard.failedToRank') : tLB('leaderboard.failedToSetStars'),
+         () => {
+            setStarValue('');
+            closeDialog();
+         }
+      );
    }
 
    return (
@@ -116,13 +116,13 @@ export function LeaderboardAdminOperations({ activeOperation, leaderboardId, act
          />
 
          <ConfirmDialog
-            open={activeOperation === 'rank-lb'}
+            open={starMode != null}
             onOpenChangeAction={onOpenChangeAction}
-            title={tLB('leaderboard.rank')}
-            description={tLB('leaderboard.rankStarsDialogDesc')}
-            confirmLabel={tLB('leaderboard.rank')}
+            title={starMode === 'rank' ? tLB('leaderboard.rank') : tLB('leaderboard.setStars')}
+            description={starMode === 'rank' ? tLB('leaderboard.rankStarsDialogDesc') : tLB('leaderboard.setStarsDialogDesc')}
+            confirmLabel={starMode === 'rank' ? tLB('leaderboard.rank') : tLB('leaderboard.setStars')}
             pending={pending}
-            disabled={!rankStarsValid}
+            disabled={!starsValid}
             textInput={{
                label: tLB('leaderboard.stars'),
                value: starValue,
@@ -133,28 +133,7 @@ export function LeaderboardAdminOperations({ activeOperation, leaderboardId, act
                min: 0,
                step: 'any'
             }}
-            onConfirmAction={() => handlePPAction('rank')}
-         />
-
-         <ConfirmDialog
-            open={activeOperation === 'set-pp'}
-            onOpenChangeAction={onOpenChangeAction}
-            title={tLB('leaderboard.setStars')}
-            description={tLB('leaderboard.setStarsDialogDesc')}
-            confirmLabel={tLB('leaderboard.setStars')}
-            pending={pending}
-            disabled={!setStarsValid}
-            textInput={{
-               label: tLB('leaderboard.stars'),
-               value: starValue,
-               onValueChangeAction: setStarValue,
-               placeholder: tLB('leaderboard.stars'),
-               required: true,
-               type: 'number',
-               min: 0,
-               step: 'any'
-            }}
-            onConfirmAction={() => handlePPAction('set')}
+            onConfirmAction={handlePPAction}
          />
       </>
    );

@@ -7,7 +7,7 @@ import { useTranslations } from 'use-intl';
 
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
 
-import type { LiveTab } from '@/modules/live/live-tabs';
+export type LiveTab = 'settings' | 'players' | 'teams' | 'roles' | 'rooms';
 
 type LiveRouteId = Extract<RouteIds<RegisteredRouter['routeTree']>, `/live/$tournamentId/${LiveTab}`>;
 type LiveNavItem = { tab: LiveTab; to: LiveRouteId; icon: React.ReactNode };
@@ -27,11 +27,14 @@ export function LiveNav({ tournamentId, activeTab }: { tournamentId: string; act
       <Tabs value={activeTab} orientation="vertical">
          <TabsList variant="sidebar">
             {LIVE_NAV_ITEMS.map((item) => (
-               <TabsTrigger key={item.tab} value={item.tab} asChild>
-                  <Link to={item.to} params={{ tournamentId }} resetScroll={false}>
-                     {item.icon}
-                     {t(item.tab)}
-                  </Link>
+               <TabsTrigger
+                  key={item.tab}
+                  value={item.tab}
+                  nativeButton={false}
+                  render={<Link to={item.to} params={{ tournamentId }} resetScroll={false} />}
+               >
+                  {item.icon}
+                  {t(item.tab)}
                </TabsTrigger>
             ))}
          </TabsList>

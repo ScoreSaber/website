@@ -2,58 +2,40 @@
 
 import { useEffect, type ReactNode } from 'react';
 
-import { getProfileAccentProperties, type PlayerProfileCustomizationStyle } from '@/modules/player/profile/player-profile-accent';
+import { withDefaultAccentForegrounds, type PlayerProfileCustomizationStyle } from '@/modules/player/profile/player-profile-accent';
+import type { CssVariables } from '@/modules/player/shared/css-variables';
 
-interface PlayerProfileAccentScopeProps {
-   customization: PlayerProfileCustomizationStyle | null | undefined;
-   children: ReactNode;
-}
+type StyleEntry = [name: string, value: string | null];
 
-export function PlayerProfileAccentScope({ customization, children }: PlayerProfileAccentScopeProps) {
-   const accentProperties = getProfileAccentProperties(customization);
-   const accentColor = accentProperties?.['--profile-accent'];
-   const accentForegroundColor = accentProperties?.['--profile-accent-foreground'];
-   const accentForegroundActiveColor = accentProperties?.['--profile-accent-active-foreground'];
+export function PlayerProfileAccentScope({ customization, children }: { customization: PlayerProfileCustomizationStyle; children: ReactNode }) {
+   const { accentColor, accentForegroundColor, accentForegroundActiveColor } = withDefaultAccentForegrounds(customization);
+   const accentVariables: CssVariables = {
+      '--profile-accent': accentColor ?? undefined,
+      '--profile-accent-foreground': accentForegroundColor ?? undefined,
+      '--profile-accent-active-foreground': accentForegroundActiveColor ?? undefined
+   };
 
    useEffect(() => {
-      const root = document.documentElement;
-      const previousAccent = root.style.getPropertyValue('--profile-accent');
-      const previousAccentForeground = root.style.getPropertyValue('--profile-accent-foreground');
-      const previousAccentActiveForeground = root.style.getPropertyValue('--profile-accent-active-foreground');
-
-      if (accentColor && accentForegroundColor && accentForegroundActiveColor) {
-         root.style.setProperty('--profile-accent', accentColor);
-         root.style.setProperty('--profile-accent-foreground', accentForegroundColor);
-         root.style.setProperty('--profile-accent-active-foreground', accentForegroundActiveColor);
-      } else {
-         root.style.removeProperty('--profile-accent');
-         root.style.removeProperty('--profile-accent-foreground');
-         root.style.removeProperty('--profile-accent-active-foreground');
-      }
-
-      return () => {
-         if (previousAccent) {
-            root.style.setProperty('--profile-accent', previousAccent);
-         } else {
-            root.style.removeProperty('--profile-accent');
-         }
-
-         if (previousAccentForeground) {
-            root.style.setProperty('--profile-accent-foreground', previousAccentForeground);
-         } else {
-            root.style.removeProperty('--profile-accent-foreground');
-         }
-
-         if (previousAccentActiveForeground) {
-            root.style.setProperty('--profile-accent-active-foreground', previousAccentActiveForeground);
-         } else {
-            root.style.removeProperty('--profile-accent-active-foreground');
+      const root = document.documentElement.style;
+      const apply = (entries: StyleEntry[]) => {
+         for (const [name, value] of entries) {
+            if (value) root.setProperty(name, value);
+            else root.removeProperty(name);
          }
       };
+      const next: StyleEntry[] = [
+         ['--profile-accent', accentColor],
+         ['--profile-accent-foreground', accentForegroundColor],
+         ['--profile-accent-active-foreground', accentForegroundActiveColor]
+      ];
+      const previous = next.map(([name]): StyleEntry => [name, root.getPropertyValue(name)]);
+
+      apply(next);
+      return () => apply(previous);
    }, [accentColor, accentForegroundColor, accentForegroundActiveColor]);
 
    return (
-      <div className="contents" style={accentProperties}>
+      <div className="contents" style={accentVariables}>
          {children}
       </div>
    );

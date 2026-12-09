@@ -5,24 +5,24 @@ type RankRequest = NonNullable<MapControllerGetMapByIdResponse['rankRequest']>;
 type RankRequestStatus = RankRequest['approvalStatus'];
 type RankRequestTab = 'leaderboard' | 'rank-request';
 
-const activeRankRequestStatuses = new Set<RankRequestStatus>(['PENDING', 'QUALIFIED']);
+const ACTIVE_RANK_REQUEST_STATUSES = new Set<RankRequestStatus>(['PENDING', 'QUALIFIED']);
 
-function isActiveRankRequestStatus(status: RankRequestStatus) {
-   return activeRankRequestStatuses.has(status);
+export function isActiveRankRequest(rankRequest?: RankRequest | null): rankRequest is RankRequest {
+   return rankRequest != null && ACTIVE_RANK_REQUEST_STATUSES.has(rankRequest.approvalStatus);
 }
 
-function getRankRequestDifficulty(rankRequest: RankRequest, leaderboardId: number) {
+export function getRankRequestDifficulty(rankRequest: RankRequest, leaderboardId: number) {
    return rankRequest.difficulties.find((difficulty) => difficulty.leaderboard.id === leaderboardId);
 }
 
-function getRankRequestDisplayStatus(rankRequest: RankRequest, leaderboardId: number) {
-   if (!isActiveRankRequestStatus(rankRequest.approvalStatus)) return rankRequest.approvalStatus;
+export function getRankRequestDisplayStatus(rankRequest: RankRequest, leaderboardId: number) {
+   if (!ACTIVE_RANK_REQUEST_STATUSES.has(rankRequest.approvalStatus)) return rankRequest.approvalStatus;
 
    return getRankRequestDifficulty(rankRequest, leaderboardId)?.approvalStatus ?? rankRequest.approvalStatus;
 }
 
-// embed only copy for metadata; don't use in UI since it is not localized
-function getRankRequestStatusLabel(status: RankRequestStatus) {
+// embed-only copy for metadata; not localized
+export function getRankRequestStatusLabel(status: RankRequestStatus) {
    switch (status) {
       case 'APPROVED':
          return 'Approved';
@@ -36,38 +36,28 @@ function getRankRequestStatusLabel(status: RankRequestStatus) {
    }
 }
 
-function isActiveRankRequest(rankRequest?: RankRequest | null): rankRequest is RankRequest {
-   return rankRequest != null && isActiveRankRequestStatus(rankRequest.approvalStatus);
-}
-
-function getActiveRankRequestLeaderboardIds(rankRequest?: RankRequest | null) {
+export function getActiveRankRequestLeaderboardIds(rankRequest?: RankRequest | null) {
    if (!isActiveRankRequest(rankRequest)) return new Set<number>();
 
    return new Set(rankRequest.difficulties.map((difficulty) => difficulty.leaderboard.id));
 }
 
-function getDefaultRankRequestLeaderboardId(rankRequest?: RankRequest | null) {
-   const rankRequestLeaderboards =
-      rankRequest?.difficulties.map((difficulty) => ({
-         id: difficulty.leaderboard.id,
-         difficulty: difficulty.leaderboard.difficulty.difficulty,
-         rawDifficulty: difficulty.leaderboard.difficulty.rawDifficulty
-      })) ?? [];
-
-   if (rankRequestLeaderboards.length === 0) return null;
-
-   return getDefaultLeaderboardId(rankRequestLeaderboards);
-}
-
-function getDefaultMapLeaderboardId(mapInfo: MapControllerGetMapByIdResponse, tab?: RankRequestTab) {
+export function getDefaultMapLeaderboardId(mapInfo: MapControllerGetMapByIdResponse, tab?: RankRequestTab) {
    if (tab === 'rank-request') {
-      return getDefaultRankRequestLeaderboardId(mapInfo.rankRequest) ?? getDefaultLeaderboardId(mapInfo.leaderboards);
+      const rankRequestLeaderboards =
+         mapInfo.rankRequest?.difficulties.map((difficulty) => ({
+            id: difficulty.leaderboard.id,
+            difficulty: difficulty.leaderboard.difficulty.difficulty,
+            rawDifficulty: difficulty.leaderboard.difficulty.rawDifficulty
+         })) ?? [];
+
+      if (rankRequestLeaderboards.length > 0) return getDefaultLeaderboardId(rankRequestLeaderboards);
    }
 
    return getDefaultLeaderboardId(mapInfo.leaderboards);
 }
 
-function getRankRequestQualifyGate(
+export function getRankRequestQualifyGate(
    rankRequest: RankRequest | null | undefined,
    { leaderboardId, selectedOnly = false, now }: { leaderboardId: number; selectedOnly?: boolean; now: number }
 ) {
@@ -90,13 +80,3 @@ function isRequestLessThanMonthOld(createdAt: string, now: number) {
    queuedForOneMonthAt.setMonth(queuedForOneMonthAt.getMonth() + 1);
    return now < queuedForOneMonthAt.getTime();
 }
-
-export {
-   getActiveRankRequestLeaderboardIds,
-   getDefaultMapLeaderboardId,
-   getRankRequestDifficulty,
-   getRankRequestDisplayStatus,
-   getRankRequestStatusLabel,
-   getRankRequestQualifyGate,
-   isActiveRankRequest
-};

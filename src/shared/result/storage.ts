@@ -66,18 +66,49 @@ export function removeStorageValue(key: string): Result<void, StorageAccessError
    });
 }
 
+export function readStorageJson<T>(key: string, schema: z.ZodType<T>): Result<T | null, StorageAccessError | JsonParseError> {
+   return Result.gen(function* () {
+      const raw = yield* readStorageValue(key);
+
+      if (raw == null) {
+         return Result.ok(null);
+      }
+
+      const parsed = yield* parseJsonValue(raw, schema, `localStorage key "${key}"`);
+      return Result.ok(parsed);
+   });
+}
+
+export function writeStorageJson(key: string, value: JsonValue): Result<void, StorageAccessError | JsonSerializeError> {
+   return Result.gen(function* () {
+      const serialized = yield* stringifyJsonValue(value, `localStorage key "${key}"`);
+      yield* writeStorageValue(key, serialized);
+      return Result.ok();
+   });
+}
+
 function parseJsonValue<T>(value: string, schema: z.ZodType<T>, source: string): Result<T, JsonParseError> {
-   return Result.flatten(
-      Result.try({
-         try: () => Result.ok(schema.parse(JSON.parse(value))),
-         catch: (cause) =>
-            new JsonParseError({
-               message: `failed to parse json from ${source}`,
-               source,
-               cause
-            })
-      })
-   );
+   const parsed = Result.try({
+      try: () => schema.safeParse(JSON.parse(value)),
+      catch: (cause) =>
+         new JsonParseError({
+            message: `failed to parse json from ${source}`,
+            source,
+            cause
+         })
+   });
+   if (Result.isError(parsed)) return parsed;
+   if (!parsed.value.success) {
+      return Result.err(
+         new JsonParseError({
+            message: `failed to parse json from ${source}`,
+            source,
+            cause: parsed.value.error
+         })
+      );
+   }
+
+   return Result.ok(parsed.value.data);
 }
 
 function stringifyJsonValue(value: JsonValue, source: string): Result<string, JsonSerializeError> {
@@ -93,26 +124,5 @@ function stringifyJsonValue(value: JsonValue, source: string): Result<string, Js
             source,
             cause
          })
-   });
-}
-
-export function readStorageJson<T>(key: string, schema: z.ZodType<T>): Result<T | null, StorageAccessError | JsonParseError> {
-   return Result.gen(function* () {
-      const raw = yield* readStorageValue(key);
-
-      if (raw == null) {
-         return Result.ok(null);
-      }
-
-      const parsed = yield* parseJsonValue<T>(raw, schema, `localStorage key "${key}"`);
-      return Result.ok(parsed);
-   });
-}
-
-export function writeStorageJson(key: string, value: JsonValue): Result<void, StorageAccessError | JsonSerializeError> {
-   return Result.gen(function* () {
-      const serialized = yield* stringifyJsonValue(value, `localStorage key "${key}"`);
-      yield* writeStorageValue(key, serialized);
-      return Result.ok();
    });
 }

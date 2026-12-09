@@ -4,6 +4,7 @@ import type { ComponentType, HTMLAttributes, ReactNode } from 'react';
 import { useState } from 'react';
 
 import { ChevronRight } from 'lucide-react';
+import { useTranslations } from 'use-intl';
 
 import { Button } from '@/components/ui/button';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
@@ -18,17 +19,6 @@ interface LoginProviderPickerProps {
    steamHref: string;
    patreonHref: string;
    discordHref: string;
-   labels: {
-      scoresaber: string;
-      steam: string;
-      meta: string;
-      patreon: string;
-      discord: string;
-   };
-   metaTooltip: string;
-   showOtherMethodsLabel: string;
-   hideOtherMethodsLabel: string;
-   secondaryDescription: string;
    onPasswordSelect: () => void;
    onMetaSelect: () => void;
 }
@@ -37,29 +27,31 @@ interface ProviderIconButtonProps {
    icon?: ProviderIcon;
    label: string;
    href?: string;
-   active?: boolean;
-   disabled?: boolean;
    onClick?: () => void;
    tooltip?: string;
-   usePointerCursor?: boolean;
-   className?: string;
    tabIndex?: number;
    children?: ReactNode;
 }
 
-export function LoginProviderPicker({
-   steamHref,
-   patreonHref,
-   discordHref,
-   labels,
-   metaTooltip,
-   showOtherMethodsLabel,
-   hideOtherMethodsLabel,
-   secondaryDescription,
-   onPasswordSelect,
-   onMetaSelect
-}: LoginProviderPickerProps) {
+export function LoginProviderPicker({ steamHref, patreonHref, discordHref, onPasswordSelect, onMetaSelect }: LoginProviderPickerProps) {
+   const t = useTranslations();
    const [isExpanded, setIsExpanded] = useState(false);
+
+   const renderPrimaryProviders = (tabIndex?: number) => (
+      <>
+         <ProviderIconButton label={t('common.scoreSaber')} onClick={onPasswordSelect} tabIndex={tabIndex}>
+            <Image src="/scoresaber.svg" width={32} height={32} alt={t('common.scoreSaber')} className="size-8" />
+         </ProviderIconButton>
+         <ProviderIconButton icon={Icons.steam} label={t('common.providers.STEAM')} href={steamHref} tabIndex={tabIndex} />
+         <ProviderIconButton
+            icon={Icons.meta}
+            label={t('common.providers.OCULUS')}
+            onClick={onMetaSelect}
+            tooltip={t('login.metaProviderTooltip')}
+            tabIndex={tabIndex}
+         />
+      </>
+   );
 
    return (
       <div className="relative flex h-32 flex-col items-center">
@@ -71,31 +63,15 @@ export function LoginProviderPicker({
                   isExpanded ? 'pointer-events-none opacity-0' : 'opacity-100'
                )}
             >
-               <ProviderIconButton
-                  label={labels.scoresaber}
-                  onClick={onPasswordSelect}
-                  usePointerCursor={false}
-                  tabIndex={isExpanded ? -1 : undefined}
-               >
-                  <Image src="/scoresaber.svg" width={32} height={32} alt={labels.scoresaber} className="size-8" />
-               </ProviderIconButton>
-               <ProviderIconButton icon={Icons.steam} label={labels.steam} href={steamHref} tabIndex={isExpanded ? -1 : undefined} />
-               <ProviderIconButton
-                  icon={Icons.meta}
-                  label={labels.meta}
-                  onClick={onMetaSelect}
-                  tooltip={metaTooltip}
-                  usePointerCursor={false}
-                  tabIndex={isExpanded ? -1 : undefined}
-               />
+               {renderPrimaryProviders(isExpanded ? -1 : undefined)}
                <Button
-                  variant="ghost"
+                  variant="muted"
                   size="icon-sm"
-                  aria-label={showOtherMethodsLabel}
+                  pill
+                  aria-label={t('login.showOtherMethods')}
                   aria-expanded={isExpanded}
                   onClick={() => setIsExpanded(true)}
                   tabIndex={isExpanded ? -1 : undefined}
-                  className="text-muted-foreground hover:text-foreground rounded-full transition-opacity duration-200"
                >
                   <ChevronRight data-icon />
                </Button>
@@ -107,32 +83,26 @@ export function LoginProviderPicker({
                   isExpanded ? 'opacity-100' : 'pointer-events-none opacity-0'
                )}
             >
+               {renderPrimaryProviders(isExpanded ? undefined : -1)}
                <ProviderIconButton
-                  label={labels.scoresaber}
-                  onClick={onPasswordSelect}
-                  usePointerCursor={false}
-                  tabIndex={isExpanded ? undefined : -1}
-               >
-                  <Image src="/scoresaber.svg" width={32} height={32} alt={labels.scoresaber} className="size-8" />
-               </ProviderIconButton>
-               <ProviderIconButton icon={Icons.steam} label={labels.steam} href={steamHref} tabIndex={isExpanded ? undefined : -1} />
-               <ProviderIconButton
-                  icon={Icons.meta}
-                  label={labels.meta}
-                  onClick={onMetaSelect}
-                  tooltip={metaTooltip}
-                  usePointerCursor={false}
+                  icon={Icons.patreon}
+                  label={t('common.providers.PATREON')}
+                  href={patreonHref}
                   tabIndex={isExpanded ? undefined : -1}
                />
-               <ProviderIconButton icon={Icons.patreon} label={labels.patreon} href={patreonHref} tabIndex={isExpanded ? undefined : -1} />
-               <ProviderIconButton icon={Icons.discordColor} label={labels.discord} href={discordHref} tabIndex={isExpanded ? undefined : -1} />
+               <ProviderIconButton
+                  icon={Icons.discordColor}
+                  label={t('common.providers.DISCORD')}
+                  href={discordHref}
+                  tabIndex={isExpanded ? undefined : -1}
+               />
                <Button
-                  variant="ghost"
+                  variant="muted"
                   size="icon-sm"
-                  aria-label={hideOtherMethodsLabel}
+                  pill
+                  aria-label={t('login.hideOtherMethods')}
                   onClick={() => setIsExpanded(false)}
                   tabIndex={isExpanded ? undefined : -1}
-                  className="text-muted-foreground hover:text-foreground rounded-full"
                >
                   <ChevronRight data-icon className="rotate-180" />
                </Button>
@@ -145,25 +115,13 @@ export function LoginProviderPicker({
                isExpanded ? 'opacity-100' : 'opacity-0'
             )}
          >
-            {secondaryDescription}
+            {t('login.secondaryDescription')}
          </p>
       </div>
    );
 }
 
-function ProviderIconButton({
-   icon: Icon,
-   label,
-   href,
-   active,
-   disabled,
-   onClick,
-   tooltip,
-   usePointerCursor = true,
-   className,
-   tabIndex,
-   children
-}: ProviderIconButtonProps) {
+function ProviderIconButton({ icon: Icon, label, href, onClick, tooltip, tabIndex, children }: ProviderIconButtonProps) {
    const content = (
       <>
          {children ?? (Icon ? <Icon className="size-7 fill-current" aria-hidden /> : null)}
@@ -171,48 +129,28 @@ function ProviderIconButton({
       </>
    );
 
-   const buttonClassName = cn(
-      'border-border/70 bg-background/78 text-muted-foreground size-14 rounded-md border backdrop-blur-xl transition-[background-color,color,scale] active:scale-[0.96] sm:size-16',
-      active && 'bg-accent/70 text-foreground ring-primary/35 ring-1',
-      !disabled && 'hover:bg-accent/70 hover:text-foreground',
-      disabled && 'hover:bg-background/78 hover:text-muted-foreground active:scale-100',
-      className
+   const button = href ? (
+      <Button
+         variant="overlay"
+         size="icon"
+         nativeButton={false}
+         className="size-14 cursor-pointer sm:size-16"
+         render={<a href={href} aria-label={label} tabIndex={tabIndex} />}
+      >
+         {content}
+      </Button>
+   ) : (
+      <Button type="button" variant="overlay" size="icon" tabIndex={tabIndex} aria-label={label} onClick={onClick} className="size-14 sm:size-16">
+         {content}
+      </Button>
    );
 
-   function withTooltip(button: ReactNode) {
-      if (!tooltip) return button;
+   if (!tooltip) return button;
 
-      return (
-         <Tooltip>
-            <TooltipTrigger asChild>{button}</TooltipTrigger>
-            <TooltipContent>{tooltip}</TooltipContent>
-         </Tooltip>
-      );
-   }
-
-   if (!href) {
-      return withTooltip(
-         <Button
-            variant="ghost"
-            size="icon"
-            disabled={disabled && !tooltip}
-            aria-disabled={disabled || undefined}
-            aria-pressed={onClick ? active : undefined}
-            tabIndex={disabled && tooltip ? -1 : tabIndex}
-            aria-label={label}
-            onClick={disabled ? undefined : onClick}
-            className={cn(buttonClassName, disabled ? 'cursor-default opacity-55' : usePointerCursor ? 'cursor-pointer' : 'cursor-default')}
-         >
-            {content}
-         </Button>
-      );
-   }
-
-   return withTooltip(
-      <Button variant="ghost" size="icon" asChild className={cn(buttonClassName, 'cursor-pointer')}>
-         <a href={href} aria-label={label} tabIndex={tabIndex}>
-            {content}
-         </a>
-      </Button>
+   return (
+      <Tooltip>
+         <TooltipTrigger render={button} />
+         <TooltipContent>{tooltip}</TooltipContent>
+      </Tooltip>
    );
 }

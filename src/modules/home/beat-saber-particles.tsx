@@ -41,104 +41,6 @@ type Particle = {
    depthAlpha: number;
 };
 
-function createParticle(width: number, height: number, animated: boolean): Particle {
-   const depth = 1 - Math.floor(Math.random() * Z_VALUE_MAX) / Z_LAYERS;
-   const angle = DIRECTION - SPREAD + Math.random() * SPREAD * 2;
-   const step = (SPEED_MIN + Math.random() * (SPEED_MAX - SPEED_MIN)) * MOVE_SPEED_SCALE * depth;
-
-   return {
-      x: Math.random() * width,
-      y: Math.random() * height,
-      vx: animated ? Math.cos(angle) * step : 0,
-      vy: animated ? Math.sin(angle) * step : 0,
-      size: SIZE_MIN + Math.random() * (SIZE_MAX - SIZE_MIN),
-      sizeVelocity: animated ? SIZE_SPEED * ANIMATION_SPEED_SCALE * Math.random() * (Math.random() >= 0.5 ? 1 : -1) : 0,
-      opacity: OPACITY_MIN + Math.random() * (OPACITY_MAX - OPACITY_MIN),
-      opacityVelocity: animated ? OPACITY_SPEED * ANIMATION_SPEED_SCALE * Math.random() * (Math.random() >= 0.5 ? 1 : -1) : 0,
-      depthScale: depth,
-      depthAlpha: depth ** Z_OPACITY_RATE
-   };
-}
-
-function fitParticles(particles: Particle[], width: number, height: number, animated: boolean) {
-   const count = Math.round((DENSITY_COUNT * width * height) / DENSITY_AREA);
-
-   while (particles.length > count) particles.pop();
-   while (particles.length < count) particles.push(createParticle(width, height, animated));
-
-   for (const particle of particles) {
-      if (particle.x > width) particle.x = Math.random() * width;
-      if (particle.y > height) particle.y = Math.random() * height;
-   }
-}
-
-function updateParticles(particles: Particle[], width: number, height: number, factor: number) {
-   for (const particle of particles) {
-      particle.x += particle.vx * factor;
-      particle.y += particle.vy * factor;
-
-      const radius = particle.size;
-
-      if (particle.y + radius < 0) {
-         particle.y = height + radius;
-         particle.x = Math.random() * width;
-      } else if (particle.y - radius > height) {
-         particle.y = -radius;
-         particle.x = Math.random() * width;
-      } else if (particle.x + radius < 0) {
-         particle.x = width + radius;
-         particle.y = Math.random() * height;
-      } else if (particle.x - radius > width) {
-         particle.x = -radius;
-         particle.y = Math.random() * height;
-      }
-
-      particle.opacity += particle.opacityVelocity * factor;
-      if (particle.opacity >= OPACITY_MAX) {
-         particle.opacity = OPACITY_MAX;
-         particle.opacityVelocity = -particle.opacityVelocity;
-      } else if (particle.opacity <= OPACITY_MIN) {
-         particle.opacity = OPACITY_MIN;
-         particle.opacityVelocity = -particle.opacityVelocity;
-      }
-
-      particle.size += particle.sizeVelocity * factor;
-      if (particle.size >= SIZE_MAX) {
-         particle.size = SIZE_MAX;
-         particle.sizeVelocity = -particle.sizeVelocity;
-      } else if (particle.size <= SIZE_MIN) {
-         particle.size = SIZE_MIN;
-         particle.sizeVelocity = -particle.sizeVelocity;
-      }
-   }
-}
-
-function drawParticles(ctx: CanvasRenderingContext2D, particles: Particle[], width: number, height: number, offset: number) {
-   ctx.clearRect(0, 0, width, height);
-   ctx.fillStyle = COLOR;
-
-   for (const particle of particles) {
-      const y = particle.y - offset;
-      const radius = particle.size * particle.depthScale;
-
-      if (y + radius < 0 || y - radius > height) continue;
-
-      ctx.globalAlpha = particle.opacity * particle.depthAlpha;
-
-      if (CHRISTMAS_THEME_ENABLED) {
-         const side = Math.max(1, radius * 1.6);
-         ctx.fillRect(particle.x, y, side, side);
-         continue;
-      }
-
-      ctx.beginPath();
-      ctx.arc(particle.x, y, radius, 0, TAU);
-      ctx.fill();
-   }
-
-   ctx.globalAlpha = 1;
-}
-
 export function BeatSaberParticles() {
    const wrapperRef = useRef<HTMLDivElement>(null);
    const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -178,13 +80,11 @@ export function BeatSaberParticles() {
 
          if (!resizeCanvas) return;
 
-         const ratio = 1;
-
          canvasHeight = wanted;
          canvas.style.height = `${canvasHeight}px`;
-         canvas.width = Math.round(fieldWidth * ratio);
-         canvas.height = Math.round(canvasHeight * ratio);
-         ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+         canvas.width = Math.round(fieldWidth);
+         canvas.height = Math.round(canvasHeight);
+         ctx.setTransform(1, 0, 0, 1, 0, 0);
       };
 
       const render = () => {
@@ -286,4 +186,102 @@ export function BeatSaberParticles() {
          <canvas ref={canvasRef} className="absolute inset-x-0 top-0 w-full" aria-hidden />
       </div>
    );
+}
+
+function fitParticles(particles: Particle[], width: number, height: number, animated: boolean) {
+   const count = Math.round((DENSITY_COUNT * width * height) / DENSITY_AREA);
+
+   while (particles.length > count) particles.pop();
+   while (particles.length < count) particles.push(createParticle(width, height, animated));
+
+   for (const particle of particles) {
+      if (particle.x > width) particle.x = Math.random() * width;
+      if (particle.y > height) particle.y = Math.random() * height;
+   }
+}
+
+function createParticle(width: number, height: number, animated: boolean): Particle {
+   const depth = 1 - Math.floor(Math.random() * Z_VALUE_MAX) / Z_LAYERS;
+   const angle = DIRECTION - SPREAD + Math.random() * SPREAD * 2;
+   const step = (SPEED_MIN + Math.random() * (SPEED_MAX - SPEED_MIN)) * MOVE_SPEED_SCALE * depth;
+
+   return {
+      x: Math.random() * width,
+      y: Math.random() * height,
+      vx: animated ? Math.cos(angle) * step : 0,
+      vy: animated ? Math.sin(angle) * step : 0,
+      size: SIZE_MIN + Math.random() * (SIZE_MAX - SIZE_MIN),
+      sizeVelocity: animated ? SIZE_SPEED * ANIMATION_SPEED_SCALE * Math.random() * (Math.random() >= 0.5 ? 1 : -1) : 0,
+      opacity: OPACITY_MIN + Math.random() * (OPACITY_MAX - OPACITY_MIN),
+      opacityVelocity: animated ? OPACITY_SPEED * ANIMATION_SPEED_SCALE * Math.random() * (Math.random() >= 0.5 ? 1 : -1) : 0,
+      depthScale: depth,
+      depthAlpha: depth ** Z_OPACITY_RATE
+   };
+}
+
+function updateParticles(particles: Particle[], width: number, height: number, factor: number) {
+   for (const particle of particles) {
+      particle.x += particle.vx * factor;
+      particle.y += particle.vy * factor;
+
+      const radius = particle.size;
+
+      if (particle.y + radius < 0) {
+         particle.y = height + radius;
+         particle.x = Math.random() * width;
+      } else if (particle.y - radius > height) {
+         particle.y = -radius;
+         particle.x = Math.random() * width;
+      } else if (particle.x + radius < 0) {
+         particle.x = width + radius;
+         particle.y = Math.random() * height;
+      } else if (particle.x - radius > width) {
+         particle.x = -radius;
+         particle.y = Math.random() * height;
+      }
+
+      particle.opacity += particle.opacityVelocity * factor;
+      if (particle.opacity >= OPACITY_MAX) {
+         particle.opacity = OPACITY_MAX;
+         particle.opacityVelocity = -particle.opacityVelocity;
+      } else if (particle.opacity <= OPACITY_MIN) {
+         particle.opacity = OPACITY_MIN;
+         particle.opacityVelocity = -particle.opacityVelocity;
+      }
+
+      particle.size += particle.sizeVelocity * factor;
+      if (particle.size >= SIZE_MAX) {
+         particle.size = SIZE_MAX;
+         particle.sizeVelocity = -particle.sizeVelocity;
+      } else if (particle.size <= SIZE_MIN) {
+         particle.size = SIZE_MIN;
+         particle.sizeVelocity = -particle.sizeVelocity;
+      }
+   }
+}
+
+function drawParticles(ctx: CanvasRenderingContext2D, particles: Particle[], width: number, height: number, offset: number) {
+   ctx.clearRect(0, 0, width, height);
+   ctx.fillStyle = COLOR;
+
+   for (const particle of particles) {
+      const y = particle.y - offset;
+      const radius = particle.size * particle.depthScale;
+
+      if (y + radius < 0 || y - radius > height) continue;
+
+      ctx.globalAlpha = particle.opacity * particle.depthAlpha;
+
+      if (CHRISTMAS_THEME_ENABLED) {
+         const side = Math.max(1, radius * 1.6);
+         ctx.fillRect(particle.x, y, side, side);
+         continue;
+      }
+
+      ctx.beginPath();
+      ctx.arc(particle.x, y, radius, 0, TAU);
+      ctx.fill();
+   }
+
+   ctx.globalAlpha = 1;
 }

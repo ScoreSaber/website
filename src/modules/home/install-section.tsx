@@ -39,31 +39,25 @@ export function InstallSection() {
    return (
       <section id="get-started" className="scroll-mt-24 pb-2">
          <div className="mb-6 flex flex-col items-center gap-2 text-center">
-            <h2 className="text-2xl font-bold sm:text-[26px]">{t('install.title')}</h2>
+            <h2 className="text-2xl font-bold">{t('install.title')}</h2>
             <p className="text-muted-foreground max-w-2xl text-sm leading-relaxed">{t('install.description')}</p>
          </div>
          <div className="grid gap-4 md:grid-cols-3">
             {cards.map((card) => (
-               <Card key={card.key} variant="settings" className="h-full gap-3 overflow-hidden py-4">
-                  <CardHeader className="items-center justify-items-center gap-2 px-5 text-center">
+               <Card key={card.key} variant="settings" size="sm" className="h-full overflow-hidden">
+                  <CardHeader className="items-center justify-items-center text-center">
                      <div className="flex size-13 items-center justify-center">{card.icon}</div>
-                     <div className="flex flex-col gap-1">
-                        <CardTitle className="text-base">{card.title}</CardTitle>
-                     </div>
+                     <CardTitle>{card.title}</CardTitle>
                   </CardHeader>
-                  <CardFooter className="px-5">
-                     <Button asChild className="w-full cursor-pointer" variant={card.primary ? 'default' : 'secondary'}>
-                        {card.href ? (
-                           <a href={card.href} target="_blank" rel="noreferrer">
-                              {card.action}
-                              <ExternalLink data-icon />
-                           </a>
-                        ) : (
-                           <questRoute.Link search={{ step: 1 }}>
-                              {card.action}
-                              <ArrowRight data-icon />
-                           </questRoute.Link>
-                        )}
+                  <CardFooter>
+                     <Button
+                        nativeButton={false}
+                        className="w-full cursor-pointer"
+                        variant={card.primary ? 'default' : 'secondary'}
+                        render={card.href ? <a href={card.href} target="_blank" rel="noreferrer" /> : <questRoute.Link search={{ step: 1 }} />}
+                     >
+                        {card.action}
+                        {card.href ? <ExternalLink data-icon /> : <ArrowRight data-icon />}
                      </Button>
                   </CardFooter>
                </Card>

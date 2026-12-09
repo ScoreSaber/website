@@ -16,88 +16,57 @@ import { disableAlias, disableAllAliases } from '@/modules/player/actions/user/m
 import type { PlayerAliasControllerGetAliasesItem } from '@/shared/api/generated/ApiParams';
 import Permissions from '@/shared/permissions';
 
-interface PlayerAliasesProps {
-   aliases: PlayerAliasControllerGetAliasesItem[];
-   playerId: string;
-}
-
-export function PlayerAliases({ aliases, playerId }: PlayerAliasesProps) {
+export function PlayerAliases({ aliases, playerId }: { aliases: PlayerAliasControllerGetAliasesItem[]; playerId: string }) {
    const t = useTranslations();
    const { user } = useAuth();
-   const isOwnProfile = user?.id === playerId;
    const isAdmin = Permissions.checkPermissionNumber(user?.permissions ?? 0, Permissions.security.ADMIN);
-   const canDelete = isOwnProfile || isAdmin;
-
+   const canDelete = user?.id === playerId || isAdmin;
    const [aliasList, setAliasList] = useState(aliases);
-   const activeAliases = aliasList.filter((a) => !a.disabled);
-   const disabledAliases = aliasList.filter((a) => a.disabled);
-   const [disablingId, setDisablingId] = useState<number | null>(null);
-   const [clearingAll, setClearingAll] = useState(false);
-   const busy = disablingId !== null || clearingAll;
+   const [pending, setPending] = useState<number | 'all' | null>(null);
+   const activeAliases = aliasList.filter((alias) => !alias.disabled);
+   const disabledAliases = isAdmin ? aliasList.filter((alias) => alias.disabled) : [];
 
-   if (activeAliases.length === 0 && (!isAdmin || disabledAliases.length === 0)) return null;
+   if (activeAliases.length === 0 && disabledAliases.length === 0) return null;
 
-   function markDisabled(ids: number[]) {
-      if (isAdmin) {
-         // move to disabled section
-         setAliasList((prev) => prev.map((a) => (ids.includes(a.id) ? { ...a, disabled: true } : a)));
-      } else {
-         // remove from list entirely
-         setAliasList((prev) => prev.filter((a) => !ids.includes(a.id)));
+   async function disable(target: number | 'all') {
+      setPending(target);
+      const result = target === 'all' ? await disableAllAliases(playerId) : await disableAlias(playerId, target);
+      setPending(null);
+
+      if (!result.ok) {
+         toast.error(target === 'all' ? t('player.failedToClearAliases') : t('player.failedToRemoveAlias'));
+         return;
       }
-   }
 
-   async function handleDisable(aliasId: number) {
-      setDisablingId(aliasId);
-      const result = await disableAlias(playerId, aliasId);
-      if (result.ok) {
-         markDisabled([aliasId]);
-         toast.success(t('player.aliasRemoved'));
-      } else {
-         toast.error(t('player.failedToRemoveAlias'));
-      }
-      setDisablingId(null);
-   }
-
-   async function handleClearAll() {
-      setClearingAll(true);
-      const result = await disableAllAliases(playerId);
-      if (result.ok) {
-         markDisabled(activeAliases.map((a) => a.id));
-         toast.success(t('player.allAliasesCleared'));
-      } else {
-         toast.error(t('player.failedToClearAliases'));
-      }
-      setClearingAll(false);
+      const ids = target === 'all' ? activeAliases.map((alias) => alias.id) : [target];
+      setAliasList((current) =>
+         isAdmin
+            ? current.map((alias) => (ids.includes(alias.id) ? { ...alias, disabled: true } : alias))
+            : current.filter((alias) => !ids.includes(alias.id))
+      );
+      toast.success(target === 'all' ? t('player.allAliasesCleared') : t('player.aliasRemoved'));
    }
 
    return (
       <Popover>
-         <PopoverTrigger asChild>
-            <Button
-               variant="ghost"
-               size="icon-xs"
-               className="text-muted-foreground hover:text-foreground size-auto p-0 hover:bg-transparent"
-               aria-label={t('player.viewPreviousNames')}
-            >
-               <FaChevronDown data-icon />
-            </Button>
+         <PopoverTrigger render={<Button variant="bare" size="bare" aria-label={t('player.viewPreviousNames')} />}>
+            <FaChevronDown className="size-3" />
          </PopoverTrigger>
-         <PopoverContent className="w-auto min-w-48 cursor-default p-3" align="start">
+         <PopoverContent size="sm" className="w-auto min-w-48 cursor-default" align="start">
             {activeAliases.length > 0 && (
                <>
                   <div className="mb-2 flex items-center justify-between">
                      <p className="text-muted-foreground text-xs font-medium">{t('player.previousNames')}</p>
-                     {canDelete && activeAliases.length > 0 && (
+                     {canDelete && (
                         <Button
                            variant="ghost-icon"
-                           size="xs"
-                           onClick={handleClearAll}
-                           disabled={busy}
-                           className="relative h-auto cursor-pointer px-0 py-0"
+                           size="bare"
+                           onClick={() => disable('all')}
+                           disabled={pending !== null}
+                           className="relative cursor-pointer"
                         >
-                           <span className={clearingAll ? 'invisible' : undefined}>{t('player.clearAllAliases')}</span>
-                           {clearingAll && <Loader2 className="absolute size-3.5 animate-spin" />}
+                           <span className={pending === 'all' ? 'invisible text-xs' : 'text-xs'}>{t('player.clearAllAliases')}</span>
+                           {pending === 'all' && <Loader2 className="absolute size-3.5 animate-spin" />}
                         </Button>
                      )}
                   </div>
@@ -108,13 +77,13 @@ export function PlayerAliases({ aliases, playerId }: PlayerAliasesProps) {
                            {canDelete && (
                               <Button
                                  variant="ghost-icon"
-                                 size="icon-xs"
-                                 onClick={() => handleDisable(alias.id)}
-                                 disabled={busy}
-                                 className="size-auto cursor-pointer p-0"
+                                 size="bare"
+                                 onClick={() => disable(alias.id)}
+                                 disabled={pending !== null}
+                                 className="cursor-pointer"
                                  aria-label={t('player.removeAlias')}
                               >
-                                 {disablingId === alias.id ? <Loader2 data-icon className="animate-spin" /> : <FaTimes data-icon />}
+                                 {pending === alias.id ? <Loader2 className="size-3 animate-spin" /> : <FaTimes className="size-3" />}
                               </Button>
                            )}
                         </li>
@@ -123,8 +92,7 @@ export function PlayerAliases({ aliases, playerId }: PlayerAliasesProps) {
                </>
             )}
 
-            {/* disabled aliases -- admin only */}
-            {isAdmin && disabledAliases.length > 0 && (
+            {disabledAliases.length > 0 && (
                <>
                   {activeAliases.length > 0 && <Separator className="my-2" />}
                   <p className="text-muted-foreground mb-2 text-xs font-medium">{t('player.disabledAliases')}</p>

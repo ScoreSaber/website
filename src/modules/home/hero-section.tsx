@@ -64,7 +64,7 @@ export function HeroSection() {
    return (
       <section className="relative z-10 px-4 pt-20 pb-12 sm:px-6 sm:pt-24 sm:pb-16 lg:px-10 lg:pb-14">
          <div className="relative mx-auto flex max-w-3xl flex-col items-center gap-6 text-center">
-            <div className="drop-shadow-[0_14px_36px_hsl(0_0%_0%/0.6)]">
+            <div className="drop-shadow-2xl">
                <SiteLogo size={84} alt={t('hero.logoAlt')} />
             </div>
             <div className="flex flex-col gap-4">
@@ -73,7 +73,7 @@ export function HeroSection() {
                      brand: (chunks) => <ScoreSaberBrand>{chunks}</ScoreSaberBrand>
                   })}
                </h1>
-               <p className="text-muted-foreground mx-auto max-w-2xl text-base leading-relaxed sm:text-[16.5px]">{t('hero.description')}</p>
+               <p className="text-muted-foreground mx-auto max-w-2xl text-base leading-relaxed">{t('hero.description')}</p>
             </div>
 
             <div className="grid w-full max-w-xl grid-cols-3 gap-3 sm:gap-8">
@@ -83,18 +83,18 @@ export function HeroSection() {
             </div>
 
             <div className="flex flex-col items-stretch justify-center gap-3 sm:flex-row sm:items-center">
-               <Button asChild size="lg">
-                  <a href="#get-started">
-                     <Download data-icon />
-                     {t('hero.primaryAction')}
-                  </a>
+               <Button size="lg" nativeButton={false} render={<a href="#get-started" />}>
+                  <Download data-icon />
+                  {t('hero.primaryAction')}
                </Button>
-               <Button asChild variant="menu-filled" size="lg" className="cursor-pointer border-white/20">
-                  {user ? (
-                     <playerRoute.Link params={{ playerId: user.id }}>{t('hero.secondaryActionSignedIn')}</playerRoute.Link>
-                  ) : (
-                     <loginRoute.Link search={{}}>{t('hero.secondaryAction')}</loginRoute.Link>
-                  )}
+               <Button
+                  variant="menu-filled"
+                  size="lg"
+                  nativeButton={false}
+                  className="cursor-pointer"
+                  render={user ? <playerRoute.Link params={{ playerId: user.id }} /> : <loginRoute.Link search={{}} />}
+               >
+                  {user ? t('hero.secondaryActionSignedIn') : t('hero.secondaryAction')}
                </Button>
             </div>
          </div>
@@ -109,15 +109,12 @@ function HeroStat({ stat }: { stat: HomeStat }) {
    return (
       <div className="flex min-w-0 flex-col items-center gap-0.5" aria-label={t('stats.tickerAria', { label: stat.label, value: stat.value })}>
          <div className="relative flex min-w-0 items-center justify-center">
-            <span className="text-primary text-2xl leading-tight font-bold sm:text-[34px]">{stat.value}</span>
-            <span
-               className="home-stat-feed absolute top-1/2 left-full ml-1.5 h-5 w-5 -translate-y-1/2 overflow-hidden text-left sm:h-6 sm:w-6"
-               aria-hidden
-            >
+            <span className="text-primary text-2xl leading-tight font-bold sm:text-4xl">{stat.value}</span>
+            <span className="absolute top-1/2 left-full ml-1.5 h-5 w-5 -translate-y-1/2 overflow-hidden text-left sm:h-6 sm:w-6" aria-hidden>
                {feed.map((event) => (
                   <span
                      key={event.id}
-                     className="home-stat-feed-tick text-primary/75 absolute top-1/2 left-0 text-[10px] font-bold tabular-nums sm:text-xs"
+                     className="home-stat-feed-tick text-primary/75 text-3xs absolute top-1/2 left-0 font-bold tabular-nums sm:text-xs"
                   >
                      +1
                   </span>
@@ -138,7 +135,7 @@ function useStatFeed(avgGrowthPerDay: number) {
          return;
       }
 
-      const removeTimers: number[] = [];
+      const removeTimers = new Set<number>();
       const intervalMs = getStatFeedInterval(avgGrowthPerDay);
 
       const pushEvent = () => {
@@ -147,14 +144,18 @@ function useStatFeed(avgGrowthPerDay: number) {
          setFeed((current) => [event, ...current].slice(0, STAT_FEED_LIMIT));
 
          const timer = window.setTimeout(() => {
+            removeTimers.delete(timer);
             setFeed((current) => current.filter((item) => item.id !== event.id));
          }, STAT_FEED_EVENT_MS);
-         removeTimers.push(timer);
+         removeTimers.add(timer);
       };
 
-      const firstTick = window.setTimeout(pushEvent, intervalMs * 0.45);
+      const firstTick = window.setTimeout(() => {
+         removeTimers.delete(firstTick);
+         pushEvent();
+      }, intervalMs * 0.45);
       const interval = window.setInterval(pushEvent, intervalMs);
-      removeTimers.push(firstTick);
+      removeTimers.add(firstTick);
 
       return () => {
          window.clearInterval(interval);

@@ -6,7 +6,8 @@ import { Loader2, Pin, Save, Settings2 } from 'lucide-react';
 import { useTranslations } from 'use-intl';
 
 import { Button } from '@/components/ui/button';
-import { SheetFooter } from '@/components/ui/sheet';
+import { Sheet, SheetContent, SheetDescription, SheetTitle } from '@/components/ui/sheet';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 
 import { useActionMutation } from '@/hooks/use-action-mutation';
@@ -19,55 +20,52 @@ import {
 } from '@/modules/player/actions/user/profile-customization';
 import type { PlayerExtraAction } from '@/modules/player/operations/player-actions';
 import {
-   DEFAULT_PROFILE_ACCENT_ACTIVE_FOREGROUND_COLOR,
-   DEFAULT_PROFILE_ACCENT_FOREGROUND_COLOR,
-   normalizeProfileCustomizationStyle,
+   normalizeProfileStyle,
+   withDefaultAccentForegrounds,
    type PlayerProfileCustomizationStyle
 } from '@/modules/player/profile/player-profile-accent';
 import { PlayerProfileCustomizationAccountTab } from '@/modules/player/profile/player-profile-customization-account-tab';
 import {
-   BADGE_COMMENT_MAX_LENGTH,
+   createBadgeItems,
    PlayerProfileCustomizationBadgesTab,
+   toBadgeComments,
    type BadgeCustomizationItem
 } from '@/modules/player/profile/player-profile-customization-badges-tab';
+import { PlayerProfileCustomizationLayoutTab } from '@/modules/player/profile/player-profile-customization-layout-tab';
 import {
-   DEFAULT_PROFILE_LAYOUT,
-   PlayerProfileCustomizationLayoutTab,
-   REQUIRED_PROFILE_SECTION_IDS,
-   type ProfileLayoutCustomization
-} from '@/modules/player/profile/player-profile-customization-layout-tab';
-import {
-   MAX_PINNED_SCORES,
+   pinScore,
    PlayerProfileCustomizationPinnedScoresTab,
-   type PinnedScoreCustomizationScore,
    type PinnedScoreDraftItem
 } from '@/modules/player/profile/player-profile-customization-pinned-scores-tab';
-import {
-   PlayerProfileCustomizationSheet,
-   type PlayerProfileCustomizationSheetTab
-} from '@/modules/player/profile/player-profile-customization-sheet';
 import { PlayerProfileCustomizationStyleTab } from '@/modules/player/profile/player-profile-customization-style-tab';
+import { normalizeProfileLayout, type ProfileLayout } from '@/modules/player/profile/player-profile-layout';
 import type { PlayerControllerGetPlayerResponse, PlayerControllerGetPlayerScoresDataItem } from '@/shared/api/generated/ApiParams';
 import { cn } from '@/shared/format/helpers';
 import Permissions from '@/shared/permissions';
 import type { ActionResult } from '@/shared/result/action';
 
-type ProfileCustomizationTab = 'account' | 'style' | 'layout' | 'pinned-scores' | 'badges';
-type PlayerProfileCustomizationView = PlayerControllerGetPlayerResponse['profileCustomization'];
+type CustomizationTab = 'account' | 'style' | 'layout' | 'pinned-scores' | 'badges';
 
-interface PinnedScorePayloadItem {
-   scoreId: number;
-   comment: string;
-}
-
-interface PlayerProfileCustomizationSaveResult {
+interface CustomizationState {
    style: PlayerProfileCustomizationStyle;
    pinnedItems: PinnedScoreDraftItem[];
    badgeItems: BadgeCustomizationItem[];
-   layout: ProfileLayoutCustomization;
+   layout: ProfileLayout;
 }
 
-interface PlayerProfileCustomizationProps {
+interface CustomizationDraft extends CustomizationState {
+   background: { file: File; previewUrl: string } | null;
+}
+
+type CustomizationChanges = Record<'style' | 'pinned' | 'badges' | 'layout', boolean>;
+
+export type PlayerProfileCustomizationView = ReturnType<typeof toView>;
+
+export function PlayerProfileCustomization({
+   player,
+   patreonConnected,
+   children
+}: {
    player: PlayerControllerGetPlayerResponse;
    patreonConnected: boolean;
    children: (props: {
@@ -75,288 +73,142 @@ interface PlayerProfileCustomizationProps {
       profileCustomization: PlayerProfileCustomizationView;
       renderScoreAction: (score: PlayerControllerGetPlayerScoresDataItem) => ReactNode;
    }) => ReactNode;
-}
-
-export function PlayerProfileCustomization({ player, patreonConnected, children }: PlayerProfileCustomizationProps) {
+}) {
    const t = useTranslations();
    const { user } = useAuth();
    const userPerms = user?.permissions ?? 0;
-   const isOwnProfile = user?.id === player.id;
-   const isStaffProfile = Permissions.checkPermissionNumber(userPerms, Permissions.groups.ALL_STAFF);
-   const canUseAccentStyle = Permissions.isPPFarmer(userPerms);
-   const canToggleSupporterNameColor = Permissions.isSupporter(userPerms) && !isStaffProfile;
-   const canUseStyle = canUseAccentStyle || canToggleSupporterNameColor;
-   const canUsePinnedScores = Permissions.isPPFarmer(userPerms);
-   const canUseBadgeCustomization = Permissions.isPPFarmer(userPerms);
-   const canUseLayoutCustomization = Permissions.isPPFarmer(userPerms);
-   const canShowCustomization = isOwnProfile && !player.banned;
-   const rawStyle = player.profileCustomization;
-   const initialStyle = useMemo(
-      () => normalizeProfileCustomizationStyle(rawStyle),
-      [
-         rawStyle.backgroundImage,
-         rawStyle.backgroundImageVersion,
-         rawStyle.accentColor,
-         rawStyle.accentForegroundColor,
-         rawStyle.accentForegroundActiveColor,
-         rawStyle.supporterNameColorEnabled
-      ]
-   );
-   const initialLayout = useMemo(
-      () => normalizeProfileLayout(rawStyle),
-      [rawStyle.statOrder, rawStyle.enabledStatIds, rawStyle.chartMetricIds, rawStyle.sectionOrder]
-   );
-   const [savedStyle, setSavedStyle] = useState(initialStyle);
-   const [draftStyle, setDraftStyle] = useState(initialStyle);
-   const [draftBackgroundFile, setDraftBackgroundFile] = useState<File | null>(null);
-   const [draftBackgroundPreviewUrl, setDraftBackgroundPreviewUrl] = useState<string | null>(null);
-   const initialBadgeItems = useMemo(
-      () => createBadgeItems(player.badges, rawStyle.badgeOrder, rawStyle.badgeComments),
-      [player.badges, rawStyle.badgeOrder, rawStyle.badgeComments]
-   );
-   const [savedBadgeItems, setSavedBadgeItems] = useState(initialBadgeItems);
-   const [draftBadgeItems, setDraftBadgeItems] = useState(initialBadgeItems);
-   const [savedLayout, setSavedLayout] = useState(initialLayout);
-   const [draftLayout, setDraftLayout] = useState(initialLayout);
-   const initialPinnedItems = useMemo(() => createDraftItems(player.pinnedScores), [player.pinnedScores]);
-   const [savedPinnedItems, setSavedPinnedItems] = useState(initialPinnedItems);
-   const [draftItems, setDraftItems] = useState(initialPinnedItems);
-   const savedPayload = useMemo(() => toPinnedScorePayload(savedPinnedItems), [savedPinnedItems]);
-   const savedScoreIds = useMemo(() => new Set(savedPinnedItems.map((item) => item.score.score.id)), [savedPinnedItems]);
-   const [open, setOpen] = useState(false);
-   const [activeTab, setActiveTab] = useState<ProfileCustomizationTab>('account');
-   const draftPayload = useMemo(() => toPinnedScorePayload(draftItems), [draftItems]);
-   const customizationMutation = useActionMutation<PlayerProfileCustomizationSaveResult>();
-   const pinnedDirty = !arePinnedScorePayloadsEqual(savedPayload, draftPayload);
-   const styleDirty = !areProfileCustomizationStylesEqual(savedStyle, draftStyle);
-   const badgeDirty = !areBadgeCustomizationItemsEqual(savedBadgeItems, draftBadgeItems);
-   const layoutDirty = !areProfileLayoutsEqual(savedLayout, draftLayout);
-   const profileDirty = pinnedDirty || styleDirty || badgeDirty || layoutDirty;
-   const profileSaveableDirty =
-      (styleDirty && canUseStyle) ||
-      (pinnedDirty && canUsePinnedScores) ||
-      (badgeDirty && canUseBadgeCustomization) ||
-      (layoutDirty && canUseLayoutCustomization);
-   const profileSaveDisabled = !profileSaveableDirty || customizationMutation.isPending;
-   const profileCustomization = open
-      ? withProfileCustomizations(draftStyle, draftBadgeItems, draftLayout)
-      : withProfileCustomizations(savedStyle, savedBadgeItems, savedLayout);
+   const isPPFarmer = Permissions.isPPFarmer(userPerms);
+   const canToggleSupporterNameColor =
+      Permissions.isSupporter(userPerms) && !Permissions.checkPermissionNumber(userPerms, Permissions.groups.ALL_STAFF);
+   const canUseStyle = isPPFarmer || canToggleSupporterNameColor;
+   const initial = useMemo(() => createState(player), [player]);
+   const [syncedInitial, setSyncedInitial] = useState(initial);
+   const [saved, setSaved] = useState(initial);
+   const [draft, setDraft] = useState<CustomizationDraft | null>(null);
+   const [activeTab, setActiveTab] = useState<CustomizationTab>('account');
+   const mutation = useActionMutation<CustomizationState>();
+   const backgroundPreviewUrl = draft?.background?.previewUrl;
+
+   if (initial !== syncedInitial) {
+      setSyncedInitial(initial);
+      setSaved(initial);
+      setDraft((current) => current && { ...initial, background: null });
+   }
 
    useEffect(() => {
-      setSavedPinnedItems(initialPinnedItems);
-      setDraftItems(initialPinnedItems);
-   }, [initialPinnedItems]);
+      if (backgroundPreviewUrl) return () => URL.revokeObjectURL(backgroundPreviewUrl);
+   }, [backgroundPreviewUrl]);
 
-   useEffect(() => {
-      setSavedBadgeItems(initialBadgeItems);
-      setDraftBadgeItems(initialBadgeItems);
-   }, [initialBadgeItems]);
-
-   useEffect(() => {
-      setSavedLayout(initialLayout);
-      setDraftLayout(initialLayout);
-   }, [initialLayout]);
-
-   useEffect(() => {
-      return () => {
-         if (draftBackgroundPreviewUrl) {
-            URL.revokeObjectURL(draftBackgroundPreviewUrl);
-         }
-      };
-   }, [draftBackgroundPreviewUrl]);
-
-   useEffect(() => {
-      setSavedStyle(initialStyle);
-      setDraftStyle(initialStyle);
-      clearDraftBackgroundFile();
-   }, [initialStyle]);
-
-   if (!canShowCustomization) {
-      return children({
-         extraActions: [],
-         profileCustomization: withProfileCustomizations(initialStyle, initialBadgeItems, initialLayout),
-         renderScoreAction: () => null
-      });
+   if (user?.id !== player.id || player.banned) {
+      return children({ extraActions: [], profileCustomization: toView(initial), renderScoreAction: () => null });
    }
 
-   function changeOpen(nextOpen: boolean) {
-      if (!nextOpen) {
-         setDraftStyle(savedStyle);
-         setDraftItems(savedPinnedItems);
-         setDraftBadgeItems(savedBadgeItems);
-         setDraftLayout(savedLayout);
-         clearDraftBackgroundFile();
-      }
-      setOpen(nextOpen);
+   const current = draft ?? saved;
+   const changes: CustomizationChanges | null = draft && {
+      style: changed(draft, saved, (state) => state.style),
+      pinned: changed(draft, saved, (state) => toPinnedPayload(state.pinnedItems)),
+      badges: changed(draft, saved, (state) => state.badgeItems.map((item) => [item.badge.id, item.comment.trim()])),
+      layout: changed(draft, saved, (state) => state.layout)
+   };
+   const dirty = changes !== null && Object.values(changes).some(Boolean);
+   const saveable = changes !== null && ((changes.style && canUseStyle) || (isPPFarmer && (changes.pinned || changes.badges || changes.layout)));
+
+   function openDraft(tab: CustomizationTab, pinnedItems = saved.pinnedItems) {
+      setDraft({ ...saved, pinnedItems, background: null });
+      setActiveTab(tab);
    }
 
-   function openCustomization() {
-      setDraftStyle(savedStyle);
-      setDraftItems(savedPinnedItems);
-      setDraftBadgeItems(savedBadgeItems);
-      setDraftLayout(savedLayout);
-      clearDraftBackgroundFile();
-      setActiveTab('account');
-      setOpen(true);
+   function updateDraft(update: (draft: CustomizationDraft) => Partial<CustomizationDraft>) {
+      setDraft((current) => current && { ...current, ...update(current) });
    }
 
-   function openWithScore(score: PlayerControllerGetPlayerScoresDataItem) {
-      setDraftStyle(savedStyle);
-      setDraftBadgeItems(savedBadgeItems);
-      setDraftLayout(savedLayout);
-      clearDraftBackgroundFile();
-      setDraftItems(toggleDraftScore(savedPinnedItems, score, true));
-      setActiveTab('pinned-scores');
-      setOpen(true);
-   }
+   async function save(draft: CustomizationDraft, changes: CustomizationChanges): Promise<ActionResult<CustomizationState>> {
+      const stored = player.profileCustomization;
+      const accentStyle = withDefaultAccentForegrounds(isPPFarmer ? draft.style : saved.style);
+      let next: CustomizationState = { ...saved, pinnedItems: isPPFarmer ? draft.pinnedItems : saved.pinnedItems };
 
-   function clearDraftBackgroundFile() {
-      setDraftBackgroundFile(null);
-      setDraftBackgroundPreviewUrl(null);
-   }
-
-   function updateBackgroundFile(file: File) {
-      if (!canUseAccentStyle) return;
-
-      const previewUrl = URL.createObjectURL(file);
-      setDraftBackgroundFile(file);
-      setDraftBackgroundPreviewUrl(previewUrl);
-      setDraftStyle((current) => ({ ...current, backgroundImage: previewUrl, backgroundImageVersion: null }));
-   }
-
-   function resetBackground() {
-      if (!canUseAccentStyle) return;
-
-      clearDraftBackgroundFile();
-      setDraftStyle((current) => ({ ...current, backgroundImage: null, backgroundImageVersion: null }));
-   }
-
-   async function saveProfileCustomizationData(): Promise<ActionResult<PlayerProfileCustomizationSaveResult>> {
-      let nextStyle = savedStyle;
-      let nextBadgeItems = savedBadgeItems;
-      let nextLayout = savedLayout;
-      const draftStyleForSave = materializeProfileCustomizationStyle(draftStyle);
-      const savedStyleForSave = materializeProfileCustomizationStyle(savedStyle);
-
-      if ((styleDirty && canUseStyle) || (badgeDirty && canUseBadgeCustomization) || (layoutDirty && canUseLayoutCustomization)) {
-         const customizationResult = await updateProfileCustomization({
-            accentColor: canUseAccentStyle ? draftStyleForSave.accentColor : savedStyleForSave.accentColor,
-            accentForegroundColor: canUseAccentStyle ? draftStyleForSave.accentForegroundColor : savedStyleForSave.accentForegroundColor,
-            accentForegroundActiveColor: canUseAccentStyle
-               ? draftStyleForSave.accentForegroundActiveColor
-               : savedStyleForSave.accentForegroundActiveColor,
-            supporterNameColorEnabled: canToggleSupporterNameColor ? draftStyle.supporterNameColorEnabled : true,
-            badgeOrder: canUseBadgeCustomization
-               ? (badgeDirty ? draftBadgeItems : savedBadgeItems).map((item) => item.badge.id)
-               : rawStyle.badgeOrder,
-            badgeComments: canUseBadgeCustomization ? toBadgeCommentsPayload(badgeDirty ? draftBadgeItems : savedBadgeItems) : rawStyle.badgeComments,
-            statOrder: canUseLayoutCustomization ? (layoutDirty ? draftLayout.statOrder : savedLayout.statOrder) : rawStyle.statOrder,
-            enabledStatIds: canUseLayoutCustomization
-               ? layoutDirty
-                  ? draftLayout.enabledStatIds
-                  : savedLayout.enabledStatIds
-               : rawStyle.enabledStatIds,
-            chartMetricIds: canUseLayoutCustomization
-               ? layoutDirty
-                  ? draftLayout.chartMetricIds
-                  : savedLayout.chartMetricIds
-               : rawStyle.chartMetricIds,
-            sectionOrder: canUseLayoutCustomization ? (layoutDirty ? draftLayout.sectionOrder : savedLayout.sectionOrder) : rawStyle.sectionOrder
+      if ((changes.style && canUseStyle) || (isPPFarmer && (changes.badges || changes.layout))) {
+         const result = await updateProfileCustomization({
+            accentColor: accentStyle.accentColor,
+            accentForegroundColor: accentStyle.accentForegroundColor,
+            accentForegroundActiveColor: accentStyle.accentForegroundActiveColor,
+            supporterNameColorEnabled: canToggleSupporterNameColor ? draft.style.supporterNameColorEnabled : true,
+            badgeOrder: isPPFarmer ? draft.badgeItems.map((item) => item.badge.id) : stored.badgeOrder,
+            badgeComments: isPPFarmer ? toBadgeComments(draft.badgeItems) : stored.badgeComments,
+            ...(isPPFarmer
+               ? draft.layout
+               : {
+                    statOrder: stored.statOrder,
+                    enabledStatIds: stored.enabledStatIds,
+                    chartMetricIds: stored.chartMetricIds,
+                    sectionOrder: stored.sectionOrder
+                 })
          });
-         if (!customizationResult.ok) return { ok: false, error: customizationResult.error };
+         if (!result.ok) return { ok: false, error: result.error };
 
-         nextStyle = normalizeProfileCustomizationSaveResult(customizationResult.value, canUseAccentStyle ? draftStyleForSave : savedStyleForSave);
-         nextBadgeItems = createBadgeItems(player.badges, customizationResult.value.badgeOrder, customizationResult.value.badgeComments);
-         nextLayout = normalizeProfileLayout(customizationResult.value);
+         next = {
+            ...next,
+            style: withSavedStyle(result.value, accentStyle),
+            badgeItems: createBadgeItems(player.badges, result.value.badgeOrder, result.value.badgeComments),
+            layout: normalizeProfileLayout(result.value)
+         };
       }
 
-      if (styleDirty && canUseStyle && canUseAccentStyle && draftBackgroundFile) {
-         const formData = new FormData();
-         formData.set('backgroundImage', draftBackgroundFile);
+      const { background } = draft;
+      const backgroundRemoved = draft.style.backgroundImage === null && saved.style.backgroundImage !== null;
+      if (changes.style && isPPFarmer && (background || backgroundRemoved)) {
+         const result = background ? await uploadProfileBackground(toBackgroundFormData(background.file)) : await resetProfileBackground();
+         if (!result.ok) return { ok: false, error: result.error };
 
-         const backgroundResult = await uploadProfileBackground(formData);
-         if (!backgroundResult.ok) return { ok: false, error: backgroundResult.error };
-
-         nextStyle = normalizeProfileCustomizationSaveResult(backgroundResult.value, nextStyle);
-      } else if (styleDirty && canUseStyle && canUseAccentStyle && draftStyle.backgroundImage === null && savedStyle.backgroundImage !== null) {
-         const backgroundResult = await resetProfileBackground();
-         if (!backgroundResult.ok) return { ok: false, error: backgroundResult.error };
-
-         nextStyle = normalizeProfileCustomizationSaveResult(backgroundResult.value, nextStyle);
+         next = { ...next, style: withSavedStyle(result.value, next.style) };
       }
 
-      if (pinnedDirty && canUsePinnedScores) {
-         const pinnedResult = await updatePinnedScores({ pinnedScores: draftPayload });
-         if (!pinnedResult.ok) return { ok: false, error: pinnedResult.error };
+      if (changes.pinned && isPPFarmer) {
+         const result = await updatePinnedScores({ pinnedScores: toPinnedPayload(draft.pinnedItems) });
+         if (!result.ok) return { ok: false, error: result.error };
       }
 
-      return {
-         ok: true,
-         value: {
-            style: nextStyle,
-            pinnedItems: canUsePinnedScores ? draftItems : savedPinnedItems,
-            badgeItems: nextBadgeItems,
-            layout: nextLayout
-         }
-      };
+      return { ok: true, value: next };
    }
 
-   function saveProfileCustomization() {
-      customizationMutation.runKeyed(
-         'profile-customization',
-         () => saveProfileCustomizationData(),
+   function saveDraft() {
+      if (!draft || !changes) return;
+
+      mutation.run(
+         () => save(draft, changes),
          t('player.customization.saved'),
          t('player.customization.saveFailed'),
-         ({ style, pinnedItems, badgeItems, layout }) => {
-            const nextLayout = {
-               statOrder: [...layout.statOrder],
-               enabledStatIds: [...layout.enabledStatIds],
-               chartMetricIds: [...layout.chartMetricIds],
-               sectionOrder: [...layout.sectionOrder]
-            };
-
-            setSavedStyle(style);
-            setDraftStyle(style);
-            setSavedPinnedItems(pinnedItems);
-            setDraftItems(pinnedItems);
-            setSavedBadgeItems(badgeItems);
-            setDraftBadgeItems(badgeItems);
-            setSavedLayout(nextLayout);
-            setDraftLayout(nextLayout);
-            clearDraftBackgroundFile();
-            setOpen(false);
+         (next) => {
+            setSaved(next);
+            setDraft(null);
          }
       );
    }
 
-   const extraActions: PlayerExtraAction[] = [
-      {
-         id: 'profile-customization',
-         label: t('player.customization.open'),
-         icon: <Settings2 data-icon="inline-start" />,
-         onSelect: openCustomization
-      }
-   ];
-   const tabs: PlayerProfileCustomizationSheetTab<ProfileCustomizationTab>[] = [
-      {
-         value: 'account',
-         label: t('player.customization.tabs.account'),
-         body: <PlayerProfileCustomizationAccountTab />
-      },
+   const tabs: { value: CustomizationTab; label: string; body: ReactNode }[] = [
+      { value: 'account', label: t('player.customization.tabs.account'), body: <PlayerProfileCustomizationAccountTab /> },
       {
          value: 'style',
          label: t('player.customization.tabs.style'),
          body: (
             <PlayerProfileCustomizationStyleTab
-               draftStyle={draftStyle}
-               canUseAccentStyle={canUseAccentStyle}
+               value={current.style}
+               canUseAccentStyle={isPPFarmer}
                canToggleSupporterNameColor={canToggleSupporterNameColor}
                patreonConnected={patreonConnected}
-               backgroundFile={draftBackgroundFile}
-               savePending={customizationMutation.isPending}
-               onUpdateStyleAction={setDraftStyle}
-               onUpdateBackgroundFileAction={updateBackgroundFile}
-               onResetBackgroundAction={resetBackground}
+               backgroundFileName={draft?.background?.file.name ?? null}
+               savePending={mutation.isPending}
+               onChange={(style) => updateDraft(() => ({ style }))}
+               onBackgroundFileChange={(file) => {
+                  const previewUrl = URL.createObjectURL(file);
+                  updateDraft(({ style }) => ({
+                     background: { file, previewUrl },
+                     style: { ...style, backgroundImage: previewUrl, backgroundImageVersion: null }
+                  }));
+               }}
+               onResetBackground={() =>
+                  updateDraft(({ style }) => ({ background: null, style: { ...style, backgroundImage: null, backgroundImageVersion: null } }))
+               }
             />
          )
       },
@@ -365,41 +217,10 @@ export function PlayerProfileCustomization({ player, patreonConnected, children 
          label: t('player.customization.tabs.layout'),
          body: (
             <PlayerProfileCustomizationLayoutTab
-               draftLayout={draftLayout}
-               canUseLayoutCustomization={canUseLayoutCustomization}
+               layout={current.layout}
+               locked={!isPPFarmer}
                patreonConnected={patreonConnected}
-               onToggleStatAction={(statId, checked) =>
-                  setDraftLayout((current) => ({
-                     ...current,
-                     enabledStatIds: toggleOrderedLayoutItem(current.enabledStatIds, statId, checked, current.statOrder)
-                  }))
-               }
-               onMoveStatAction={(statId, direction) =>
-                  setDraftLayout((current) => {
-                     const statOrder = moveLayoutItem(current.statOrder, statId, direction);
-                     return { ...current, statOrder, enabledStatIds: orderSelectedItems(current.enabledStatIds, statOrder) };
-                  })
-               }
-               onToggleChartMetricAction={(metric, checked) =>
-                  setDraftLayout((current) => ({
-                     ...current,
-                     chartMetricIds: checked
-                        ? toggleOrderedLayoutItem(current.chartMetricIds, metric, true, DEFAULT_PROFILE_LAYOUT.chartMetricIds)
-                        : current.chartMetricIds.filter((item) => item !== metric)
-                  }))
-               }
-               onToggleSectionAction={(sectionId, checked) =>
-                  setDraftLayout((current) => ({
-                     ...current,
-                     sectionOrder:
-                        REQUIRED_PROFILE_SECTION_IDS.includes(sectionId) && !checked
-                           ? current.sectionOrder
-                           : toggleOrderedLayoutItem(current.sectionOrder, sectionId, checked, DEFAULT_PROFILE_LAYOUT.sectionOrder)
-                  }))
-               }
-               onMoveSectionAction={(sectionId, direction) =>
-                  setDraftLayout((current) => ({ ...current, sectionOrder: moveLayoutItem(current.sectionOrder, sectionId, direction) }))
-               }
+               onChange={(layout) => updateDraft(() => ({ layout }))}
             />
          )
       },
@@ -408,12 +229,10 @@ export function PlayerProfileCustomization({ player, patreonConnected, children 
          label: t('player.customization.tabs.pinnedScores'),
          body: (
             <PlayerProfileCustomizationPinnedScoresTab
-               draftItems={draftItems}
-               canUsePinnedScores={canUsePinnedScores}
+               items={current.pinnedItems}
+               locked={!isPPFarmer}
                patreonConnected={patreonConnected}
-               onToggleScoreAction={(score, checked) => setDraftItems((current) => toggleDraftScore(current, score, checked))}
-               onUpdateCommentAction={(scoreId, comment) => setDraftItems((current) => updateDraftComment(current, scoreId, comment))}
-               onMoveScoreAction={(scoreId, direction) => setDraftItems((current) => moveDraftScore(current, scoreId, direction))}
+               onChange={(pinnedItems) => updateDraft(() => ({ pinnedItems }))}
             />
          )
       },
@@ -423,326 +242,145 @@ export function PlayerProfileCustomization({ player, patreonConnected, children 
          body: (
             <PlayerProfileCustomizationBadgesTab
                badges={player.badges}
-               draftItems={draftBadgeItems}
-               canUseBadgeCustomization={canUseBadgeCustomization}
+               items={current.badgeItems}
+               locked={!isPPFarmer}
                patreonConnected={patreonConnected}
-               onToggleBadgeAction={(badge, checked) => setDraftBadgeItems((current) => toggleDraftBadge(current, badge, checked))}
-               onUpdateCommentAction={(badgeId, comment) => setDraftBadgeItems((current) => updateDraftBadgeComment(current, badgeId, comment))}
-               onMoveBadgeAction={(badgeId, direction) => setDraftBadgeItems((current) => moveDraftBadge(current, badgeId, direction))}
+               onChange={(badgeItems) => updateDraft(() => ({ badgeItems }))}
             />
          )
       }
    ];
+   const pinnedScoreIds = new Set(saved.pinnedItems.map((item) => item.score.score.id));
 
    return (
       <>
-         <PlayerProfileCustomizationSheet
-            open={open}
-            onOpenChange={changeOpen}
-            activeTab={activeTab}
-            onActiveTabChange={setActiveTab}
-            title={t('player.customization.title')}
-            description={t('player.customization.description')}
-            tabs={tabs}
-            footer={
-               <SheetFooter className="border-border/60 shrink-0 border-t px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
-                  <p className={cn('text-muted-foreground text-xs', profileDirty && 'text-foreground')}>
-                     {profileDirty ? t('player.customization.unsaved') : t('player.customization.noChanges')}
-                  </p>
-                  <Button type="button" disabled={profileSaveDisabled} onClick={saveProfileCustomization} className="cursor-pointer sm:min-w-24">
-                     {customizationMutation.isPending ? (
-                        <Loader2 data-icon="inline-start" className="animate-spin" />
-                     ) : (
-                        <Save data-icon="inline-start" />
-                     )}
-                     {t('common.save')}
-                  </Button>
-               </SheetFooter>
-            }
-         />
+         <Sheet open={draft !== null} onOpenChange={(open) => !open && setDraft(null)}>
+            <SheetContent className="w-[92vw] overflow-hidden sm:max-w-lg">
+               <div className="flex min-h-0 flex-1 flex-col">
+                  <div className="flex shrink-0 flex-col gap-1.5 px-5 pt-5">
+                     <SheetTitle>{t('player.customization.title')}</SheetTitle>
+                     <SheetDescription>{t('player.customization.description')}</SheetDescription>
+                  </div>
+                  <Tabs
+                     value={activeTab}
+                     onValueChange={(value) => setActiveTab(tabs.find((tab) => tab.value === value)?.value ?? activeTab)}
+                     className="min-h-0 flex-1"
+                  >
+                     <div className="shrink-0 px-5 pt-4">
+                        <TabsList variant="compact-pill" className="justify-start overflow-x-auto">
+                           {tabs.map((tab) => (
+                              <TabsTrigger key={tab.value} value={tab.value}>
+                                 <span className="px-1">{tab.label}</span>
+                              </TabsTrigger>
+                           ))}
+                        </TabsList>
+                     </div>
+                     {tabs.map((tab) => (
+                        <TabsContent key={tab.value} value={tab.value} className="flex min-h-0 flex-col data-hidden:hidden">
+                           {tab.body}
+                        </TabsContent>
+                     ))}
+                  </Tabs>
+                  <div className="border-border/60 flex shrink-0 flex-col gap-2 border-t px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
+                     <p className={cn('text-xs', dirty ? 'text-foreground' : 'text-muted-foreground')}>
+                        {dirty ? t('player.customization.unsaved') : t('player.customization.noChanges')}
+                     </p>
+                     <Button type="button" disabled={!saveable || mutation.isPending} onClick={saveDraft} className="cursor-pointer sm:min-w-24">
+                        {mutation.isPending ? <Loader2 data-icon="inline-start" className="animate-spin" /> : <Save data-icon="inline-start" />}
+                        {t('common.save')}
+                     </Button>
+                  </div>
+               </div>
+            </SheetContent>
+         </Sheet>
          {children({
-            extraActions,
-            profileCustomization,
+            extraActions: [
+               {
+                  id: 'profile-customization',
+                  label: t('player.customization.open'),
+                  icon: <Settings2 data-icon="inline-start" />,
+                  onSelect: () => openDraft('account')
+               }
+            ],
+            profileCustomization: toView(current),
             renderScoreAction: (score) => (
-               <PinnedScoreButton selected={savedScoreIds.has(score.score.id)} onClickAction={() => openWithScore(score)} />
+               <PinnedScoreButton
+                  selected={pinnedScoreIds.has(score.score.id)}
+                  onClick={() => openDraft('pinned-scores', pinScore(saved.pinnedItems, score))}
+               />
             )
          })}
       </>
    );
 }
 
-function PinnedScoreButton({ selected, onClickAction }: { selected: boolean; onClickAction: () => void }) {
+function PinnedScoreButton({ selected, onClick }: { selected: boolean; onClick: () => void }) {
    const t = useTranslations();
-   const [hovered, setHovered] = useState(false);
-   const highlighted = selected || hovered;
-   const pinStyle = highlighted
-      ? {
-           color: 'var(--profile-accent, var(--primary))'
-        }
-      : undefined;
+   const label = selected ? t('player.customization.pinnedScores.editPinnedScore') : t('player.customization.pinnedScores.pinScore');
 
    return (
       <Tooltip>
-         <TooltipTrigger asChild>
-            <Button
-               type="button"
-               variant="ghost-icon"
-               size="icon-lg"
+         <TooltipTrigger
+            render={
+               <button
+                  type="button"
+                  className="group border-border/70 text-muted-foreground/70 focus-visible:ring-ring/50 pointer-events-auto absolute -top-3 -left-3 z-30 size-9 overflow-hidden rounded-full border outline-none focus-visible:ring-3"
+                  aria-label={label}
+                  onClick={onClick}
+               />
+            }
+         >
+            <Pin
                className={cn(
-                  'border-border/70 pointer-events-auto absolute -top-3 -left-3 z-30 size-9 overflow-hidden rounded-full border',
-                  'text-muted-foreground/70'
+                  'group-hover:text-profile-accent group-focus:text-profile-accent absolute right-2 bottom-2 size-2.5 -rotate-42 transition-colors',
+                  selected && 'text-profile-accent fill-current'
                )}
-               aria-label={selected ? t('player.customization.pinnedScores.editPinnedScore') : t('player.customization.pinnedScores.pinScore')}
-               onClick={onClickAction}
-               onPointerEnter={() => setHovered(true)}
-               onPointerLeave={() => setHovered(false)}
-               onFocus={() => setHovered(true)}
-               onBlur={() => setHovered(false)}
-            >
-               <Pin data-icon className={cn('absolute right-2 bottom-2 size-2.5 -rotate-[42deg]', selected && 'fill-current')} style={pinStyle} />
-            </Button>
+            />
          </TooltipTrigger>
          <TooltipContent side="right" align="start">
-            <p>{selected ? t('player.customization.pinnedScores.editPinnedScore') : t('player.customization.pinnedScores.pinScore')}</p>
+            <p>{label}</p>
          </TooltipContent>
       </Tooltip>
    );
 }
 
-function createDraftItems(pinnedScores: PlayerControllerGetPlayerResponse['pinnedScores']): PinnedScoreDraftItem[] {
-   return pinnedScores.map((pinnedScore) => ({
-      score: pinnedScore.score,
-      comment: pinnedScore.comment
-   }));
-}
+function createState(player: PlayerControllerGetPlayerResponse): CustomizationState {
+   const stored = player.profileCustomization;
 
-function createBadgeItems(
-   badges: PlayerControllerGetPlayerResponse['badges'],
-   badgeOrder: number[] | null,
-   badgeComments: Record<string, string> | null
-): BadgeCustomizationItem[] {
-   const badgesById = new Map(badges.map((badge) => [badge.id, badge]));
-   const orderedBadges = badgeOrder ? badgeOrder.map((badgeId) => badgesById.get(badgeId)).filter((badge) => badge !== undefined) : badges;
-
-   return orderedBadges.map((badge) => ({
-      badge,
-      comment: badgeComments?.[String(badge.id)] ?? ''
-   }));
-}
-
-function toggleDraftScore(items: PinnedScoreDraftItem[], score: PinnedScoreCustomizationScore, checked: boolean) {
-   const scoreId = score.score.id;
-   if (!checked) return items.filter((item) => item.score.score.id !== scoreId);
-   if (items.some((item) => item.score.score.id === scoreId) || items.length >= MAX_PINNED_SCORES) return items;
-   return [...items, { score, comment: '' }];
-}
-
-function updateDraftComment(items: PinnedScoreDraftItem[], scoreId: number, comment: string) {
-   return items.map((item) => (item.score.score.id === scoreId ? { ...item, comment } : item));
-}
-
-function moveDraftScore(items: PinnedScoreDraftItem[], scoreId: number, direction: -1 | 1) {
-   const index = items.findIndex((item) => item.score.score.id === scoreId);
-   if (index === -1) return items;
-
-   const nextIndex = index + direction;
-   if (nextIndex < 0 || nextIndex >= items.length) return items;
-
-   const next = [...items];
-   const [removed] = next.splice(index, 1);
-   next.splice(nextIndex, 0, removed);
-   return next;
-}
-
-function toggleDraftBadge(items: BadgeCustomizationItem[], badge: PlayerControllerGetPlayerResponse['badges'][number], checked: boolean) {
-   if (!checked) return items.filter((item) => item.badge.id !== badge.id);
-   if (items.some((item) => item.badge.id === badge.id)) return items;
-   return [...items, { badge, comment: '' }];
-}
-
-function updateDraftBadgeComment(items: BadgeCustomizationItem[], badgeId: number, comment: string) {
-   return items.map((item) => (item.badge.id === badgeId ? { ...item, comment: comment.slice(0, BADGE_COMMENT_MAX_LENGTH) } : item));
-}
-
-function moveDraftBadge(items: BadgeCustomizationItem[], badgeId: number, direction: -1 | 1) {
-   const index = items.findIndex((item) => item.badge.id === badgeId);
-   if (index === -1) return items;
-
-   const nextIndex = index + direction;
-   if (nextIndex < 0 || nextIndex >= items.length) return items;
-
-   const next = [...items];
-   const [removed] = next.splice(index, 1);
-   next.splice(nextIndex, 0, removed);
-   return next;
-}
-
-function toPinnedScorePayload(items: PinnedScoreDraftItem[]): PinnedScorePayloadItem[] {
-   return items.map((item) => ({
-      scoreId: item.score.score.id,
-      comment: item.comment.trim()
-   }));
-}
-
-function toBadgeCommentsPayload(items: BadgeCustomizationItem[]) {
-   const comments: Record<string, string> = {};
-   let hasComments = false;
-
-   for (const item of items) {
-      const comment = item.comment.trim();
-      if (comment.length === 0) continue;
-
-      comments[String(item.badge.id)] = comment;
-      hasComments = true;
-   }
-
-   return hasComments ? comments : null;
-}
-
-function arePinnedScorePayloadsEqual(a: PinnedScorePayloadItem[], b: PinnedScorePayloadItem[]) {
-   if (a.length !== b.length) return false;
-
-   return a.every((item, index) => item.scoreId === b[index].scoreId && item.comment === b[index].comment);
-}
-
-function withProfileCustomizations(
-   style: PlayerProfileCustomizationStyle,
-   badges: BadgeCustomizationItem[],
-   layout: ProfileLayoutCustomization
-): PlayerProfileCustomizationView {
    return {
+      style: normalizeProfileStyle(stored),
+      pinnedItems: player.pinnedScores,
+      badgeItems: createBadgeItems(player.badges, stored.badgeOrder, stored.badgeComments),
+      layout: normalizeProfileLayout(stored)
+   };
+}
+
+function toView({ style, badgeItems, layout }: CustomizationState) {
+   return { ...style, badgeOrder: badgeItems.map((item) => item.badge.id), badgeComments: toBadgeComments(badgeItems), ...layout };
+}
+
+function toPinnedPayload(items: PinnedScoreDraftItem[]) {
+   return items.map((item) => ({ scoreId: item.score.score.id, comment: item.comment.trim() }));
+}
+
+function toBackgroundFormData(file: File) {
+   const formData = new FormData();
+   formData.set('backgroundImage', file);
+   return formData;
+}
+
+function changed(draft: CustomizationState, saved: CustomizationState, pick: (state: CustomizationState) => object) {
+   return JSON.stringify(pick(draft)) !== JSON.stringify(pick(saved));
+}
+
+function withSavedStyle(response: PlayerProfileCustomizationStyle, fallback: PlayerProfileCustomizationStyle) {
+   const style = normalizeProfileStyle(response);
+   if (!style.accentColor) return style;
+
+   const previous = fallback.accentColor === style.accentColor ? withDefaultAccentForegrounds(fallback) : null;
+   return withDefaultAccentForegrounds({
       ...style,
-      badgeOrder: badges.map((item) => item.badge.id),
-      badgeComments: toBadgeCommentsPayload(badges),
-      statOrder: layout.statOrder,
-      enabledStatIds: layout.enabledStatIds,
-      chartMetricIds: layout.chartMetricIds,
-      sectionOrder: layout.sectionOrder
-   };
-}
-
-function areBadgeCustomizationItemsEqual(a: BadgeCustomizationItem[], b: BadgeCustomizationItem[]) {
-   if (a.length !== b.length) return false;
-
-   return a.every((item, index) => item.badge.id === b[index].badge.id && item.comment.trim() === b[index].comment.trim());
-}
-
-function areProfileCustomizationStylesEqual(a: PlayerProfileCustomizationStyle, b: PlayerProfileCustomizationStyle) {
-   const left = normalizeProfileCustomizationStyle(a);
-   const right = normalizeProfileCustomizationStyle(b);
-
-   return (
-      left.accentColor === right.accentColor &&
-      left.backgroundImage === right.backgroundImage &&
-      left.backgroundImageVersion === right.backgroundImageVersion &&
-      left.accentForegroundColor === right.accentForegroundColor &&
-      left.accentForegroundActiveColor === right.accentForegroundActiveColor &&
-      left.supporterNameColorEnabled === right.supporterNameColorEnabled
-   );
-}
-
-function materializeProfileCustomizationStyle(style: PlayerProfileCustomizationStyle) {
-   const normalized = normalizeProfileCustomizationStyle(style);
-   if (!normalized.accentColor) return normalized;
-
-   return {
-      ...normalized,
-      accentForegroundColor: normalized.accentForegroundColor ?? DEFAULT_PROFILE_ACCENT_FOREGROUND_COLOR,
-      accentForegroundActiveColor: normalized.accentForegroundActiveColor ?? DEFAULT_PROFILE_ACCENT_ACTIVE_FOREGROUND_COLOR
-   };
-}
-
-function normalizeProfileCustomizationSaveResult(
-   style: PlayerProfileCustomizationStyle,
-   fallback: PlayerProfileCustomizationStyle
-): PlayerProfileCustomizationStyle {
-   const normalized = normalizeProfileCustomizationStyle(style);
-   if (!normalized.accentColor) return normalized;
-
-   const fallbackStyle = normalizeProfileCustomizationStyle(fallback);
-   const fallbackForegrounds = fallbackStyle.accentColor === normalized.accentColor ? materializeProfileCustomizationStyle(fallbackStyle) : null;
-
-   return {
-      ...normalized,
-      accentForegroundColor:
-         normalized.accentForegroundColor ?? fallbackForegrounds?.accentForegroundColor ?? DEFAULT_PROFILE_ACCENT_FOREGROUND_COLOR,
-      accentForegroundActiveColor:
-         normalized.accentForegroundActiveColor ?? fallbackForegrounds?.accentForegroundActiveColor ?? DEFAULT_PROFILE_ACCENT_ACTIVE_FOREGROUND_COLOR
-   };
-}
-
-function normalizeProfileLayout(
-   customization: Pick<PlayerProfileCustomizationView, 'statOrder' | 'enabledStatIds' | 'chartMetricIds' | 'sectionOrder'>
-): ProfileLayoutCustomization {
-   const statOrder = normalizeFullOrderedLayoutItems(customization.statOrder, DEFAULT_PROFILE_LAYOUT.statOrder);
-   return {
-      statOrder,
-      enabledStatIds: normalizeOrderedLayoutItems(customization.enabledStatIds ?? customization.statOrder, DEFAULT_PROFILE_LAYOUT.enabledStatIds),
-      chartMetricIds: normalizeOrderedLayoutItems(customization.chartMetricIds, DEFAULT_PROFILE_LAYOUT.chartMetricIds),
-      sectionOrder: normalizeRequiredOrderedLayoutItems(customization.sectionOrder, DEFAULT_PROFILE_LAYOUT.sectionOrder, REQUIRED_PROFILE_SECTION_IDS)
-   };
-}
-
-function normalizeFullOrderedLayoutItems<T extends string>(items: T[] | null, defaultOrder: readonly T[]) {
-   const orderedItems = normalizeOrderedLayoutItems(items, defaultOrder);
-   const orderedItemSet = new Set(orderedItems);
-   return [...orderedItems, ...defaultOrder.filter((item) => !orderedItemSet.has(item))];
-}
-
-function normalizeOrderedLayoutItems<T extends string>(items: T[] | null, defaultOrder: readonly T[]) {
-   if (items === null) return [...defaultOrder];
-
-   const allowedItems = new Set(defaultOrder);
-   const seenItems = new Set<T>();
-   return items.filter((item) => {
-      if (!allowedItems.has(item) || seenItems.has(item)) return false;
-      seenItems.add(item);
-      return true;
+      accentForegroundColor: style.accentForegroundColor ?? previous?.accentForegroundColor ?? null,
+      accentForegroundActiveColor: style.accentForegroundActiveColor ?? previous?.accentForegroundActiveColor ?? null
    });
-}
-
-function normalizeRequiredOrderedLayoutItems<T extends string>(items: T[] | null, defaultOrder: readonly T[], requiredItems: readonly T[]) {
-   const orderedItems = normalizeOrderedLayoutItems(items, defaultOrder);
-   const selectedItems = new Set(orderedItems);
-   return [...orderedItems, ...defaultOrder.filter((item) => requiredItems.includes(item) && !selectedItems.has(item))];
-}
-
-function toggleOrderedLayoutItem<T extends string>(items: T[], item: T, checked: boolean, defaultOrder: readonly T[]) {
-   if (!checked) return items.filter((current) => current !== item);
-   if (items.includes(item)) return items;
-
-   const selected = new Set([...items, item]);
-   return defaultOrder.filter((current) => selected.has(current));
-}
-
-function orderSelectedItems<T extends string>(items: T[], order: readonly T[]) {
-   const selected = new Set(items);
-   return order.filter((item) => selected.has(item));
-}
-
-function moveLayoutItem<T>(items: T[], item: T, direction: -1 | 1) {
-   const index = items.indexOf(item);
-   if (index === -1) return items;
-
-   const nextIndex = index + direction;
-   if (nextIndex < 0 || nextIndex >= items.length) return items;
-
-   const next = [...items];
-   const [removed] = next.splice(index, 1);
-   next.splice(nextIndex, 0, removed);
-   return next;
-}
-
-function areProfileLayoutsEqual(a: ProfileLayoutCustomization, b: ProfileLayoutCustomization) {
-   return (
-      areStringArraysEqual(a.statOrder, b.statOrder) &&
-      areStringArraysEqual(a.enabledStatIds, b.enabledStatIds) &&
-      areStringArraysEqual(a.chartMetricIds, b.chartMetricIds) &&
-      areStringArraysEqual(a.sectionOrder, b.sectionOrder)
-   );
-}
-
-function areStringArraysEqual(a: readonly string[], b: readonly string[]) {
-   if (a.length !== b.length) return false;
-   return a.every((item, index) => item === b[index]);
 }

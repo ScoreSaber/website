@@ -25,11 +25,9 @@ export function PlayerProfileCustomizationAccountTab() {
                   <EmptyDescription>{t('player.customization.account.description')}</EmptyDescription>
                </EmptyHeader>
                <EmptyContent>
-                  <Button asChild className="cursor-pointer">
-                     <settingsAccountRoute.Link>
-                        <ExternalLink data-icon="inline-start" />
-                        {t('player.customization.account.open')}
-                     </settingsAccountRoute.Link>
+                  <Button nativeButton={false} render={<settingsAccountRoute.Link />} className="cursor-pointer">
+                     <ExternalLink data-icon="inline-start" />
+                     {t('player.customization.account.open')}
                   </Button>
                </EmptyContent>
             </Empty>

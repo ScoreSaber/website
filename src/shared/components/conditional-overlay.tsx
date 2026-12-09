@@ -26,14 +26,14 @@ export function ConditionalOverlay<TProps extends object>({
    return (
       <div className={cn('relative overflow-hidden', className)}>
          <div
-            className={cn('rounded-[inherit]', show && 'pointer-events-none select-none opacity-35', contentClassName)}
+            className={cn('rounded-inherit', show && 'pointer-events-none select-none opacity-35', contentClassName)}
             inert={show}
             aria-hidden={show}
          >
             {children}
          </div>
          {show && (
-            <div className={cn('absolute inset-0 z-10 flex items-center justify-center rounded-[inherit] bg-background/70 p-4', overlayClassName)}>
+            <div className={cn('absolute inset-0 z-10 flex items-center justify-center rounded-inherit bg-background/70 p-4', overlayClassName)}>
                <OverlayComponent {...componentProps} />
             </div>
          )}

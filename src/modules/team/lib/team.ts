@@ -37,19 +37,19 @@ const teamSchema = z.object({
    TeamMembers: teamMembersSchema
 });
 
+export type TeamMember = z.infer<typeof teamMemberSchema>;
+export type TeamData = z.infer<typeof teamSchema>;
+export type TeamKey = keyof TeamData['TeamMembers'];
+
 class TeamFetchError extends TaggedError('TeamFetchError')<{
    message: string;
    status: number | null;
    cause: unknown;
 }> {}
 
-const fetchTeamJson = createGithubJsonFetcher(
+export const fetchTeam = createGithubJsonFetcher(
    TEAM_FILE_URL,
    teamSchema,
    ({ message, status, cause }) => new TeamFetchError({ message, status, cause }),
    'github team fetch'
 );
-
-export function fetchTeam() {
-   return fetchTeamJson();
-}

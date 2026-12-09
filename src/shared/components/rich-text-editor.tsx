@@ -15,6 +15,7 @@ import {
    AlignLeft,
    AlignRight,
    Bold,
+   Check,
    ChevronDown,
    Code,
    Heading1,
@@ -260,8 +261,8 @@ export function RichTextEditor({ id, value, onChangeAction, placeholder, disable
       <>
          <div
             className={cn(
-               'border-input dark:bg-input/30 overflow-hidden rounded-md border bg-transparent shadow-xs transition-[color,box-shadow]',
-               'focus-within:border-ring focus-within:ring-ring/50 focus-within:ring-[3px]',
+               'border-input dark:bg-input/30 overflow-hidden rounded-md border bg-transparent shadow-xs transition',
+               'focus-within:border-ring focus-within:ring-ring/50 focus-within:ring-3',
                disabled && 'pointer-events-none opacity-50',
                className
             )}
@@ -451,18 +452,20 @@ function hasImageClipboardData(data: DataTransfer | null) {
 function ToolbarButton({ label, icon: Icon, active = false, disabled = false, onClick }: ToolbarButtonProps) {
    return (
       <Tooltip>
-         <TooltipTrigger asChild>
-            <Button
-               type="button"
-               variant={active ? 'secondary' : 'ghost'}
-               size="icon-xs"
-               aria-label={label}
-               disabled={disabled}
-               onClick={onClick}
-               className="cursor-pointer"
-            >
-               <Icon data-icon />
-            </Button>
+         <TooltipTrigger
+            render={
+               <Button
+                  type="button"
+                  variant={active ? 'secondary' : 'ghost'}
+                  size="icon-xs"
+                  aria-label={label}
+                  disabled={disabled}
+                  onClick={onClick}
+                  className="cursor-pointer"
+               />
+            }
+         >
+            <Icon data-icon />
          </TooltipTrigger>
          <TooltipContent>{label}</TooltipContent>
       </Tooltip>
@@ -472,22 +475,18 @@ function ToolbarButton({ label, icon: Icon, active = false, disabled = false, on
 function ToolbarDropdown({ label, icon: Icon, active = false, items }: ToolbarDropdownProps) {
    return (
       <DropdownMenu>
-         <DropdownMenuTrigger asChild>
-            <Button type="button" variant={active ? 'secondary' : 'ghost'} size="xs" aria-label={label} className="cursor-pointer gap-1 px-1.5">
-               <Icon data-icon />
-               <ChevronDown data-icon className="size-2.5 opacity-70" />
-            </Button>
+         <DropdownMenuTrigger
+            render={<Button type="button" variant={active ? 'secondary' : 'ghost'} size="xs" aria-label={label} className="cursor-pointer" />}
+         >
+            <Icon data-icon />
+            <ChevronDown data-icon className="size-2.5 opacity-70" />
          </DropdownMenuTrigger>
          <DropdownMenuContent align="start">
             {items.map((item) => (
-               <DropdownMenuItem
-                  key={item.label}
-                  disabled={item.disabled}
-                  onSelect={() => item.onSelect()}
-                  className={cn(item.active && 'bg-accent text-accent-foreground')}
-               >
+               <DropdownMenuItem key={item.label} disabled={item.disabled} onClick={() => item.onSelect()}>
                   <item.icon data-icon="inline-start" />
                   {item.label}
+                  {item.active && <Check className="ml-auto" aria-hidden="true" />}
                </DropdownMenuItem>
             ))}
          </DropdownMenuContent>

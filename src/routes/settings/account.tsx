@@ -9,21 +9,17 @@ import { getClientRequestHeaders } from '@/shared/api/client-request.server';
 import { api } from '@/shared/api/server-api';
 import { optionalApi } from '@/shared/result/api';
 import { buildNoindexHead } from '@/shared/seo/metadata';
-import { requestOrNotFound } from '@/shared/url-state/params';
+import { requestOrNotFound, searchParam } from '@/shared/url-state/params';
 import { SetPageBackground } from '@/shell/background/page-background-provider';
 
-const trueSearchParamSchema = z
-   .union([
-      z.literal(true),
-      z.literal('true'),
+const accountSettingsSearchSchema = z.object({
+   setupPassword: searchParam(
       z
-         .tuple([z.union([z.literal(true), z.literal('true')])])
-         .rest(z.unknown())
-         .transform(([value]) => value)
-   ])
-   .transform(() => true)
-   .optional();
-const accountSettingsSearchSchema = z.object({ setupPassword: trueSearchParamSchema });
+         .union([z.literal(true), z.literal('true')])
+         .transform(() => true)
+         .optional()
+   )
+});
 
 const getAccountSettingsData = createServerFn({ method: 'GET' }).handler(async () => {
    const [countryReset, connections, passkeys, credential, vanity] = await Promise.all([

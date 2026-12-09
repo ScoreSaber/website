@@ -46,17 +46,18 @@ function QuestPairRoute() {
                   <DeviceCodePanel autoStart className="pt-0" />
                ) : (
                   <div className="flex flex-col gap-3 sm:flex-row sm:justify-center">
-                     <Button asChild className="cursor-pointer">
-                        <loginRoute.Link search={{ redirectTo }}>
-                           <LogIn data-icon="inline-start" />
-                           {t('quest.pairing.loginAction')}
-                        </loginRoute.Link>
+                     <Button nativeButton={false} className="cursor-pointer" render={<loginRoute.Link search={{ redirectTo }} />}>
+                        <LogIn data-icon="inline-start" />
+                        {t('quest.pairing.loginAction')}
                      </Button>
-                     <Button variant="outline" asChild className="cursor-pointer">
-                        <loginRoute.Link search={{ redirectTo, mode: 'signup' }}>
-                           <UserRoundPlus data-icon="inline-start" />
-                           {t('quest.pairing.signupAction')}
-                        </loginRoute.Link>
+                     <Button
+                        variant="outline"
+                        nativeButton={false}
+                        className="cursor-pointer"
+                        render={<loginRoute.Link search={{ redirectTo, mode: 'signup' }} />}
+                     >
+                        <UserRoundPlus data-icon="inline-start" />
+                        {t('quest.pairing.signupAction')}
                      </Button>
                   </div>
                )}

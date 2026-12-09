@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useReducer } from 'react';
+import { useEffect, useReducer, type CSSProperties } from 'react';
 
 import { analyzeImage, type ScoredImage } from './analyze-background';
 
@@ -9,7 +9,6 @@ import { cn } from '@/shared/format/helpers';
 import { BackgroundDebugPanel } from '@/shell/background/page-background-debug';
 
 const BASE_OPACITY = 0.2;
-const FADE_MS = 700;
 const CLEANUP_MS = 1000;
 const MAX_DEBUG_BACKGROUND_CANDIDATES = 8;
 
@@ -37,7 +36,7 @@ interface PageBackgroundState {
 
 type PageBackgroundAction =
    | { type: 'request-start'; requestKey: string }
-   | { type: 'analysis-complete'; requestKey: string; results: ScoredImage[]; pick: ScoredImage; layerId: string }
+   | { type: 'analysis-complete'; requestKey: string; pick: ScoredImage; layerId: string }
    | { type: 'debug-results-complete'; requestKey: string; results: ScoredImage[] }
    | { type: 'transition'; src: string; intensity: number; layerId: string }
    | { type: 'loaded'; src: string }
@@ -50,18 +49,10 @@ const initialState: PageBackgroundState = {
    requestKey: null
 };
 
-// persistent blurred background image with crossfade transitions.
-// lives in the layout so it survives page navigations. pages set
-// the src via SetPageBackground from page-background-provider.
 export function PageBackground({ src, candidates, invertImage, reducedBlur, debugPanel }: PageBackgroundProps) {
    const [{ layers, debugResults }, dispatch] = useReducer(pageBackgroundReducer, initialState);
    const requestKey = JSON.stringify([src, debugPanel ? (candidates ?? []) : []]);
 
-   const transition = useCallback((url: string, intensity: number) => {
-      dispatch({ type: 'transition', src: url, intensity, layerId: Math.random().toString(36).slice(2) });
-   }, []);
-
-   // analyze + crossfade when the requested background changes
    useEffect(() => {
       let cancelled = false;
       dispatch({ type: 'request-start', requestKey });
@@ -71,13 +62,11 @@ export function PageBackground({ src, candidates, invertImage, reducedBlur, debu
          if (cancelled) return;
 
          const pick = { url: src, ...result };
-         dispatch({ type: 'analysis-complete', requestKey, results: [pick], pick, layerId: Math.random().toString(36).slice(2) });
+         dispatch({ type: 'analysis-complete', requestKey, pick, layerId: Math.random().toString(36).slice(2) });
 
-         if (!debugPanel || !candidates || candidates.length <= 1) {
-            return;
-         }
+         if (!debugPanel || !candidates || candidates.length <= 1) return;
 
-         // candidate scoring is debug-only so list pages do not re-load every image for canvas analysis.
+         // debug-only so list pages don't reload every candidate for canvas analysis
          const results = await scoreDebugCandidates(src, candidates, pick);
          if (cancelled || results.length === 0) return;
 
@@ -91,53 +80,50 @@ export function PageBackground({ src, candidates, invertImage, reducedBlur, debu
       };
    }, [requestKey]);
 
-   // two rAFs ensures the browser has painted opacity:0 before we transition to 1
-   const fadeIn = useCallback((targetSrc: string) => {
-      requestAnimationFrame(() => {
-         requestAnimationFrame(() => {
-            dispatch({ type: 'fade-in', src: targetSrc });
-         });
-      });
-   }, []);
-
    function handleLoad(layerSrc: string) {
       dispatch({ type: 'loaded', src: layerSrc });
-      fadeIn(layerSrc);
+      // two frames so opacity 0 paints before the fade starts
+      requestAnimationFrame(() => requestAnimationFrame(() => dispatch({ type: 'fade-in', src: layerSrc })));
    }
 
-   // remove old layers once the newest has faded in
    useEffect(() => {
-      if (layers.length <= 1 || !layers[layers.length - 1]?.loaded) return;
+      if (layers.length <= 1 || !layers.at(-1)?.loaded) return;
 
-      const timeout = setTimeout(() => {
-         dispatch({ type: 'cleanup' });
-      }, CLEANUP_MS);
+      const timeout = setTimeout(() => dispatch({ type: 'cleanup' }), CLEANUP_MS);
       return () => clearTimeout(timeout);
    }, [layers]);
 
    return (
       <>
          <div className="pointer-events-none absolute inset-x-0 top-0 z-0 hidden h-150 overflow-hidden dark:block">
-            {layers.map((layer) => (
-               <Image
-                  key={layer.id}
-                  src={layer.src}
-                  alt=""
-                  fill
-                  className={cn('scale-110 object-cover', reducedBlur ? 'blur-sm' : 'blur-3xl', invertImage && 'invert')}
-                  sizes="100vw"
-                  onLoad={() => handleLoad(layer.src)}
-                  style={{
-                     opacity: layer.opacity * BASE_OPACITY * layer.intensity,
-                     transition: `opacity ${FADE_MS}ms ease-in-out, filter 500ms ease-in-out`
-                  }}
-               />
-            ))}
-            {/* edge vignettes */}
+            {layers.map((layer) => {
+               const style: CSSProperties & { '--layer-opacity': number } = { '--layer-opacity': layer.opacity * BASE_OPACITY * layer.intensity };
+               return (
+                  <Image
+                     key={layer.id}
+                     src={layer.src}
+                     alt=""
+                     fill
+                     className={cn(
+                        'scale-110 object-cover opacity-(--layer-opacity) transition-opacity duration-700 ease-in-out',
+                        reducedBlur ? 'blur-sm' : 'blur-3xl',
+                        invertImage && 'invert'
+                     )}
+                     sizes="100vw"
+                     onLoad={() => handleLoad(layer.src)}
+                     style={style}
+                  />
+               );
+            })}
             <div className="from-background/40 to-background/40 absolute inset-0 bg-linear-to-r via-transparent" />
             <div className="to-background absolute inset-0 bg-linear-to-b from-transparent" />
          </div>
-         {debugPanel && <BackgroundDebugPanel results={debugResults} onSwap={transition} />}
+         {debugPanel && (
+            <BackgroundDebugPanel
+               results={debugResults}
+               onSwap={(url, intensity) => dispatch({ type: 'transition', src: url, intensity, layerId: Math.random().toString(36).slice(2) })}
+            />
+         )}
       </>
    );
 }
@@ -151,7 +137,7 @@ function pageBackgroundReducer(state: PageBackgroundState, action: PageBackgroun
          if (state.requestKey !== action.requestKey) return state;
          return {
             ...state,
-            debugResults: action.results,
+            debugResults: [action.pick],
             layers: addTransitionLayer(state.layers, action.pick.url, action.pick.intensity, action.layerId)
          };
       case 'debug-results-complete':

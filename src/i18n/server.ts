@@ -18,7 +18,7 @@ import zhCnMessages from '../../messages/zh-CN.json';
 import zhTwMessages from '../../messages/zh-TW.json';
 
 import { defaultLocale, locales, parseLocale, type Locale } from '@/i18n/config';
-import { mergeMessages, type Messages } from '@/shared/i18n/messages';
+import { flattenMessages, mergeMessages, type Messages } from '@/shared/i18n/messages';
 
 type AcceptedLocale = {
    value: string;
@@ -46,12 +46,21 @@ const localeMessages = {
    'fi-FI': fiFiMessages
 };
 
-const totalMessageCount = countMessages(enMessages);
-const localeCompletion = new Map(
-   locales.map((locale) => [locale, locale === defaultLocale ? 1 : countTranslatedMessages(enMessages, localeMessages[locale]) / totalMessageCount])
+const enEntries = flattenMessages(enMessages);
+const localeStats = new Map(
+   locales.map((locale) => {
+      if (locale === defaultLocale) return [locale, { completion: 1, visible: true }];
+      const entries = flattenMessages(localeMessages[locale]);
+      let translated = 0;
+      for (const key of enEntries.keys()) {
+         if (entries.get(key)?.trim()) translated += 1;
+      }
+      const visible = [...entries.values()].some((value) => value.trim().length > 0);
+      return [locale, { completion: translated / enEntries.size, visible }];
+   })
 );
 const mergedMessages = new Map<Locale, Messages>();
-const visibleLocales = locales.filter((locale) => locale === defaultLocale || hasMessages(localeMessages[locale]));
+const visibleLocales = locales.filter((locale) => localeStats.get(locale)?.visible ?? false);
 
 export async function getLocale(): Promise<Locale> {
    const cookieLocale = getCookie('locale');
@@ -76,14 +85,10 @@ export function getVisibleLocales(): Locale[] {
    return visibleLocales;
 }
 
-function hasMessages(value: string | Messages): boolean {
-   return typeof value === 'string' ? value.trim().length > 0 : Object.values(value).some(hasMessages);
-}
-
 function getAcceptedLocale(header: string | null): Locale | null {
    for (const { value } of parseAcceptedLocales(header)) {
       const locale = matchLocale(value);
-      if (locale && (localeCompletion.get(locale) ?? 0) >= MIN_AUTO_LOCALE_COMPLETION) return locale;
+      if (locale && (localeStats.get(locale)?.completion ?? 0) >= MIN_AUTO_LOCALE_COMPLETION) return locale;
    }
 
    return null;
@@ -120,15 +125,4 @@ function matchLocale(value: string): Locale | null {
 
    const language = requested.split('-')[0];
    return locales.find((locale) => locale.toLowerCase() === language || locale.toLowerCase().startsWith(`${language}-`)) ?? null;
-}
-
-function countMessages(value: string | Messages): number {
-   return typeof value === 'string' ? 1 : Object.values(value).reduce((total, next) => total + countMessages(next), 0);
-}
-
-function countTranslatedMessages(base: string | Messages, override: string | Messages | undefined): number {
-   if (typeof base === 'string') return typeof override === 'string' && override.trim() ? 1 : 0;
-   if (!override || typeof override === 'string') return 0;
-
-   return Object.entries(base).reduce((total, [key, value]) => total + countTranslatedMessages(value, override[key]), 0);
 }

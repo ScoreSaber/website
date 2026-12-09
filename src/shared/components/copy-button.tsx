@@ -2,7 +2,7 @@
 
 import { type ComponentProps, type MouseEvent, type ReactNode, useEffect, useRef, useState } from 'react';
 
-import { Result, type Result as CopyResult } from 'better-result';
+import { Result } from 'better-result';
 import { Check, Copy } from 'lucide-react';
 import { toast } from 'sonner';
 import { useTranslations } from 'use-intl';
@@ -13,12 +13,12 @@ type MaybePromise<T> = T | Promise<T>;
 type CopyButtonSize = 'xs' | 'sm' | 'md';
 type CopyButtonSource =
    | {
-        value: string | (() => MaybePromise<string>);
+        value: string;
         copyAction?: never;
      }
    | {
         value?: never;
-        copyAction: () => MaybePromise<CopyResult<void, Error>>;
+        copyAction: () => MaybePromise<Result<void, Error>>;
      };
 type CopyButtonRenderState = {
    buttonProps: ComponentProps<'button'>;
@@ -134,7 +134,7 @@ export function CopyButton(props: CopyButtonProps) {
       <button
          {...interactiveProps}
          className={cn(
-            'text-muted-foreground hover:text-primary focus-visible:border-ring focus-visible:ring-ring/50 inline-flex cursor-pointer items-center justify-center rounded-sm transition-colors focus-visible:ring-[3px] focus-visible:outline-hidden disabled:pointer-events-none disabled:opacity-50',
+            'text-muted-foreground hover:text-primary focus-visible:border-ring focus-visible:ring-ring/50 inline-flex cursor-pointer items-center justify-center rounded-sm transition-colors focus-visible:ring-3 focus-visible:outline-hidden disabled:pointer-events-none disabled:opacity-50',
             size === 'xs' ? 'size-3 [&_svg]:size-2' : size === 'sm' ? 'size-4 [&_svg]:size-3' : 'size-6 [&_svg]:size-3.5',
             className
          )}
@@ -144,9 +144,7 @@ export function CopyButton(props: CopyButtonProps) {
    );
 }
 
-async function runCopyAction(source: CopyButtonSource): Promise<CopyResult<void, Error>> {
+async function runCopyAction(source: CopyButtonSource): Promise<Result<void, Error>> {
    if (source.copyAction) return source.copyAction();
-
-   const value = typeof source.value === 'function' ? await source.value() : source.value;
-   return Result.tryPromise(() => navigator.clipboard.writeText(value));
+   return Result.tryPromise(() => navigator.clipboard.writeText(source.value));
 }

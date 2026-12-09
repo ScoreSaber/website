@@ -1,6 +1,6 @@
 'use client';
 
-import { memo, useCallback, useEffect, useRef, useState } from 'react';
+import { type CSSProperties, memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { useRouter } from '@tanstack/react-router';
@@ -33,16 +33,23 @@ import { apiResult } from '@/shared/result/api';
 
 const DEBOUNCE_MS = 300;
 const RESULTS_LIMIT = 6;
+
 type SearchResults = {
    players: PlayerControllerGetPlayersDataItem[];
    maps: MapControllerGetMapListingsDataItem[];
 };
 
-// stable empty reference so consumers don't get a fresh object each render
+type NavigableItem = { type: 'player'; id: string } | { type: 'map'; id: number };
+type SearchViewState = 'hint' | 'searching' | 'empty' | 'results';
+
+const SAFE_AREA_STYLE: CSSProperties & { '--safe-top': string; '--safe-bottom': string } = {
+   '--safe-top': 'env(safe-area-inset-top, 0px)',
+   '--safe-bottom': 'env(safe-area-inset-bottom, 0px)'
+};
+
 const EMPTY_RESULTS: SearchResults = { players: [], maps: [] };
 
-// only reads open/setOpen so this stays stable while typing.
-// query state + ui lives in OmniSearchBody, keeps keystroke re-renders out of Dialog/Presence
+// only reads open/setOpen so Dialog/Presence stay stable while typing in OmniSearchBody
 export function OmniSearch() {
    const { open, setOpen } = useOmniSearch();
    const t = useTranslations();
@@ -52,9 +59,7 @@ export function OmniSearch() {
       setMounted(true);
    }, []);
 
-   // avoid radix id drift on fresh loads:
-   // https://github.com/radix-ui/primitives/issues/3700
-   // https://github.com/shadcn-ui/ui/issues/1018
+   // defer dialog mount to client
    if (!mounted) {
       return null;
    }
@@ -62,8 +67,8 @@ export function OmniSearch() {
    return (
       <Dialog open={open} onOpenChange={setOpen}>
          <DialogContent
-            className="top-0 left-0 flex h-dvh max-w-none translate-x-0 translate-y-0 flex-col gap-0 overflow-hidden rounded-none border-0 p-0 sm:top-[12%] sm:left-1/2 sm:h-auto sm:max-w-xl sm:-translate-x-1/2 sm:rounded-lg sm:border"
-            style={{ paddingTop: 'env(safe-area-inset-top, 0px)', paddingBottom: 'env(safe-area-inset-bottom, 0px)' }}
+            size="flush"
+            className="top-0 left-0 flex h-dvh max-w-none translate-x-0 translate-y-0 flex-col sm:top-[12%] sm:left-1/2 sm:h-auto sm:max-w-xl sm:-translate-x-1/2"
             showCloseButton={false}
          >
             <DialogHeader className="sr-only">
@@ -86,7 +91,6 @@ function OmniSearchBody() {
    const [query, setQuery] = useState('');
    const [debouncedQuery, setDebouncedQuery] = useState('');
    const [focusIndex, setFocusIndex] = useState(0);
-
    const [playersCollapsed, setPlayersCollapsed] = useState(false);
    const [mapsCollapsed, setMapsCollapsed] = useState(false);
 
@@ -117,64 +121,44 @@ function OmniSearchBody() {
          ]);
 
          return {
-            players: playersResult
-               ? Result.match(playersResult, {
-                    ok: (response) => response.data.data ?? [],
-                    err: () => []
-                 })
-               : [],
-            maps: mapsResult
-               ? Result.match(mapsResult, {
-                    ok: (response) => response.data.data ?? [],
-                    err: () => []
-                 })
-               : []
+            players: playersResult ? Result.match(playersResult, { ok: (response) => response.data.data ?? [], err: () => [] }) : [],
+            maps: mapsResult ? Result.match(mapsResult, { ok: (response) => response.data.data ?? [], err: () => [] }) : []
          };
       },
       enabled: searchEnabled,
       staleTime: 30 * 1000,
-      // don't blank the list between keystrokes
       placeholderData: keepPreviousData
    });
 
-   // drop stale results when the query falls below min length
    const results = searchEnabled ? queryData : EMPTY_RESULTS;
 
-   // lock clicks on stale results during refetch -- dodges misclicks on layout shift.
-   // ref keeps row handlers stable through memo
-   const resultsLocked = isPlaceholderData && searchEnabled;
-   const resultsLockedRef = useRef(resultsLocked);
-   resultsLockedRef.current = resultsLocked;
+   // lock clicks on stale placeholder rows during refetch to prevent misclicks on layout shift;
+   // ref keeps row handlers stable across memoized rows
+   const resultsLockedRef = useRef(false);
+   resultsLockedRef.current = isPlaceholderData && searchEnabled;
 
-   const hasSearched = searchEnabled && !loading;
-
-   // true while debouncing or fetching -- query typed but results not back yet
    const inputReady = query.trim().length >= MIN_TEXT_MAP_SEARCH_LENGTH || isMapSearchReady(query);
    const isSearchPending = inputReady && (loading || query.trim() !== trimmedQuery);
+   const viewState = getSearchViewState({
+      hasResults: results.players.length > 0 || results.maps.length > 0,
+      hasSearched: searchEnabled && !loading,
+      inputReady,
+      isSearchPending
+   });
 
-   // flat list of navigable items
-   const flatItems = useCallback((): { type: 'player' | 'map'; index: number }[] => {
-      const items: { type: 'player' | 'map'; index: number }[] = [];
+   const navigableItems = useMemo<NavigableItem[]>(() => {
+      const items: NavigableItem[] = [];
       if (!playersCollapsed) {
-         results.players.forEach((_, i) => items.push({ type: 'player', index: i }));
+         for (const player of results.players) items.push({ type: 'player', id: player.id });
       }
       if (!mapsCollapsed) {
-         results.maps.forEach((_, i) => items.push({ type: 'map', index: i }));
+         for (const map of results.maps) items.push({ type: 'map', id: map.id });
       }
       return items;
    }, [results, playersCollapsed, mapsCollapsed]);
 
-   // clamp focus when items change
-   useEffect(() => {
-      const max = flatItems().length;
-      if (max === 0) {
-         setFocusIndex(0);
-         return;
-      }
-      if (focusIndex >= max) setFocusIndex(max - 1);
-   }, [flatItems, focusIndex]);
+   const activeFocusIndex = navigableItems.length === 0 ? 0 : Math.min(focusIndex, navigableItems.length - 1);
 
-   // reset on close, seed from initialQuery on open
    useEffect(() => {
       if (!open) {
          setQuery('');
@@ -193,12 +177,10 @@ function OmniSearchBody() {
       clearInitialQuery();
    }, [open, initialQuery, clearInitialQuery, debouncedQueryUpdate]);
 
-   // autofocus on open
    useEffect(() => {
-      if (open) {
-         // wait a frame so the dialog animation settles
-         requestAnimationFrame(() => inputRef.current?.focus());
-      }
+      if (!open) return;
+      const frame = requestAnimationFrame(() => inputRef.current?.focus());
+      return () => cancelAnimationFrame(frame);
    }, [open]);
 
    const navigateToPlayer = useCallback(
@@ -208,6 +190,7 @@ function OmniSearchBody() {
       },
       [setOpen, router]
    );
+
    const navigateToMap = useCallback(
       (mapId: number) => {
          setOpen(false);
@@ -215,22 +198,7 @@ function OmniSearchBody() {
       },
       [setOpen, router]
    );
-   const navigateToRankings = useCallback(
-      (search: string) => {
-         setOpen(false);
-         void router.navigate({ to: '/rankings', search: { page: 1, search } });
-      },
-      [setOpen, router]
-   );
-   const navigateToMaps = useCallback(
-      (search: string) => {
-         setOpen(false);
-         void router.navigate({ to: '/maps', search: { search } });
-      },
-      [setOpen, router]
-   );
 
-   // stable handlers so memoized row components don't re-render on every keystroke
    const handleSelectPlayer = useCallback(
       (playerId: string) => {
          if (resultsLockedRef.current) return;
@@ -238,6 +206,7 @@ function OmniSearchBody() {
       },
       [navigateToPlayer]
    );
+
    const handleSelectMap = useCallback(
       (mapId: number) => {
          if (resultsLockedRef.current) return;
@@ -245,41 +214,24 @@ function OmniSearchBody() {
       },
       [navigateToMap]
    );
+
    const handleFocusItem = useCallback((index: number) => setFocusIndex(index), []);
    const handleClose = useCallback(() => setOpen(false), [setOpen]);
 
-   function navigateToFocused() {
-      const items = flatItems();
-      if (items.length === 0) return;
-      const item = items[focusIndex];
-      if (!item) return;
-
-      if (item.type === 'player') {
-         navigateToPlayer(results.players[item.index].id);
-         return;
-      }
-      navigateToMap(results.maps[item.index].id);
-   }
-
-   function scrollToFocused(index: number, max: number) {
+   function scrollToFocused(index: number, count: number) {
       const container = listRef.current;
       if (!container) return;
 
-      // wrapped to first -- snap to top
       if (index === 0) {
          container.scrollTo({ top: 0, behavior: 'smooth' });
          return;
       }
-      // wrapped to last -- snap to bottom
-      if (index === max - 1) {
+      if (index === count - 1) {
          container.scrollTo({ top: container.scrollHeight, behavior: 'smooth' });
          return;
       }
 
-      const active = container.querySelector('[data-focused="true"]');
-      if (active) {
-         active.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
-      }
+      container.querySelector('[data-focused="true"]')?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
    }
 
    function handleInputChange(value: string) {
@@ -289,27 +241,29 @@ function OmniSearchBody() {
    }
 
    function handleKeyDown(e: React.KeyboardEvent) {
-      const items = flatItems();
-      const max = items.length;
+      const count = navigableItems.length;
 
       switch (e.key) {
          case 'ArrowDown': {
             e.preventDefault();
-            const nextDown = (focusIndex + 1) % Math.max(max, 1);
-            setFocusIndex(nextDown);
-            requestAnimationFrame(() => scrollToFocused(nextDown, max));
+            const next = (activeFocusIndex + 1) % Math.max(count, 1);
+            setFocusIndex(next);
+            requestAnimationFrame(() => scrollToFocused(next, count));
             break;
          }
          case 'ArrowUp': {
             e.preventDefault();
-            const nextUp = (focusIndex - 1 + Math.max(max, 1)) % Math.max(max, 1);
-            setFocusIndex(nextUp);
-            requestAnimationFrame(() => scrollToFocused(nextUp, max));
+            const next = (activeFocusIndex - 1 + Math.max(count, 1)) % Math.max(count, 1);
+            setFocusIndex(next);
+            requestAnimationFrame(() => scrollToFocused(next, count));
             break;
          }
          case 'Enter': {
             e.preventDefault();
-            navigateToFocused();
+            const item = navigableItems[activeFocusIndex];
+            if (!item) break;
+            if (item.type === 'player') navigateToPlayer(item.id);
+            else navigateToMap(item.id);
             break;
          }
          case '1': {
@@ -327,29 +281,21 @@ function OmniSearchBody() {
       }
    }
 
-   const totalPlayers = results.players.length;
-   const totalMaps = results.maps.length;
-   const showPlayers = totalPlayers > 0;
-   const showMaps = totalMaps > 0;
-   const showEmpty = hasSearched && !loading && !isSearchPending && totalPlayers === 0 && totalMaps === 0;
-   const showHint = !hasSearched && !loading && !inputReady;
-
-   // track cumulative index for focus
    let currentIndex = 0;
 
    return (
-      <>
-         {/* search input */}
+      <div className="flex min-h-0 flex-1 flex-col pt-(--safe-top) pb-(--safe-bottom)" style={SAFE_AREA_STYLE}>
          <div className="flex items-center gap-3 px-4 py-3">
             <SearchLeadingIcon loading={loading} />
             <Input
                ref={inputRef}
                type="text"
+               variant="bare"
                placeholder={t('search.placeholder')}
                value={query}
                onChange={(e) => handleInputChange(e.target.value)}
                onKeyDown={handleKeyDown}
-               className="h-auto flex-1 rounded-none border-0 bg-transparent px-0 py-0 text-base shadow-none focus-visible:ring-0 dark:bg-transparent"
+               className="flex-1"
                autoComplete="off"
                spellCheck={false}
             />
@@ -357,21 +303,19 @@ function OmniSearchBody() {
          </div>
          <Separator />
 
-         {/* results list */}
          <div ref={listRef} className="min-h-0 flex-1 overflow-x-hidden overflow-y-auto sm:max-h-[min(60vh,500px)] sm:flex-none">
-            {showHint && <div className="text-muted-foreground py-12 text-center text-sm">{t('search.minChars')}</div>}
+            {viewState === 'hint' && <div className="text-muted-foreground py-12 text-center text-sm">{t('search.minChars')}</div>}
 
-            {showEmpty && <div className="text-muted-foreground py-12 text-center text-sm">{t('search.noResults')}</div>}
+            {viewState === 'empty' && <div className="text-muted-foreground py-12 text-center text-sm">{t('search.noResults')}</div>}
 
-            {isSearchPending && !showPlayers && !showMaps && (
+            {viewState === 'searching' && (
                <div className="text-muted-foreground flex items-center justify-center gap-2 py-12 text-sm">
                   <Loader2 className="size-4 animate-spin" />
                   {t('search.searching')}
                </div>
             )}
 
-            {/* players section */}
-            {showPlayers && (
+            {viewState === 'results' && results.players.length > 0 && (
                <PlayerLivePresenceProvider enabled={!playersCollapsed}>
                   <div>
                      <SectionHeader
@@ -379,9 +323,12 @@ function OmniSearchBody() {
                         onToggle={() => setPlayersCollapsed((prev) => !prev)}
                         icon={<Users className="text-muted-foreground size-3.5" />}
                         label={t('search.players')}
-                        count={totalPlayers}
+                        count={results.players.length}
                         kbd="⌘1"
-                        onNavigate={() => navigateToRankings(query.trim())}
+                        onNavigate={() => {
+                           setOpen(false);
+                           void router.navigate({ to: '/rankings', search: { page: 1, search: query.trim() } });
+                        }}
                         navigateTitle={t('search.viewAllRankings')}
                      />
                      {!playersCollapsed &&
@@ -391,7 +338,7 @@ function OmniSearchBody() {
                               <PlayerResult
                                  key={player.id}
                                  player={player}
-                                 focused={focusIndex === itemIndex}
+                                 focused={activeFocusIndex === itemIndex}
                                  itemIndex={itemIndex}
                                  onSelect={handleSelectPlayer}
                                  onFocus={handleFocusItem}
@@ -402,17 +349,19 @@ function OmniSearchBody() {
                </PlayerLivePresenceProvider>
             )}
 
-            {/* maps section */}
-            {showMaps && (
+            {viewState === 'results' && results.maps.length > 0 && (
                <div>
                   <SectionHeader
                      collapsed={mapsCollapsed}
                      onToggle={() => setMapsCollapsed((prev) => !prev)}
                      icon={<FaMap className="text-muted-foreground size-3 fill-current" />}
                      label={t('nav.maps')}
-                     count={totalMaps}
+                     count={results.maps.length}
                      kbd="⌘2"
-                     onNavigate={() => navigateToMaps(query.trim())}
+                     onNavigate={() => {
+                        setOpen(false);
+                        void router.navigate({ to: '/maps', search: { search: query.trim() } });
+                     }}
                      navigateTitle={t('search.viewAllMaps')}
                   />
                   {!mapsCollapsed &&
@@ -422,7 +371,7 @@ function OmniSearchBody() {
                            <MapResult
                               key={map.id}
                               map={map}
-                              focused={focusIndex === itemIndex}
+                              focused={activeFocusIndex === itemIndex}
                               itemIndex={itemIndex}
                               onSelect={handleSelectMap}
                               onFocus={handleFocusItem}
@@ -433,8 +382,7 @@ function OmniSearchBody() {
             )}
          </div>
 
-         {/* footer hints */}
-         {(showPlayers || showMaps) && (
+         {viewState === 'results' && (
             <>
                <Separator />
                <div className="text-muted-foreground hidden items-center gap-3 px-4 py-2 text-xs sm:flex">
@@ -450,11 +398,28 @@ function OmniSearchBody() {
                </div>
             </>
          )}
-      </>
+      </div>
    );
 }
 
-// spinner or magnifier -- only re-renders when loading flips
+function getSearchViewState({
+   hasResults,
+   hasSearched,
+   inputReady,
+   isSearchPending
+}: {
+   hasResults: boolean;
+   hasSearched: boolean;
+   inputReady: boolean;
+   isSearchPending: boolean;
+}): SearchViewState {
+   if (hasResults) return 'results';
+   if (isSearchPending) return 'searching';
+   if (hasSearched) return 'empty';
+   if (!inputReady) return 'hint';
+   return 'searching';
+}
+
 const SearchLeadingIcon = memo(function SearchLeadingIcon({ loading }: { loading: boolean }) {
    return loading ? (
       <Loader2 className="text-muted-foreground size-5 shrink-0 animate-spin" />
@@ -463,19 +428,17 @@ const SearchLeadingIcon = memo(function SearchLeadingIcon({ loading }: { loading
    );
 });
 
-// esc hint + mobile close button -- fully static, never re-renders
 const SearchTrailingControls = memo(function SearchTrailingControls({ onClose }: { onClose: () => void }) {
    return (
       <>
          <Kbd className="hidden sm:inline-flex">Esc</Kbd>
-         <Button variant="ghost" size="icon-xs" onClick={onClose} className="text-muted-foreground hover:bg-transparent sm:hidden">
+         <Button variant="bare" size="icon-xs" onClick={onClose} className="sm:hidden">
             <X data-icon className="size-5" />
          </Button>
       </>
    );
 });
 
-// collapsible section header with kbd hint + external-link button
 function SectionHeader({
    collapsed,
    onToggle,
@@ -515,7 +478,7 @@ function SectionHeader({
 
          <div className="ml-auto flex items-center gap-1.5">
             <Kbd className="hidden sm:inline-flex">
-               <span className="text-[10px]">{kbd}</span>
+               <span className="text-3xs">{kbd}</span>
             </Kbd>
             <Button
                variant="ghost"
@@ -524,7 +487,7 @@ function SectionHeader({
                   e.stopPropagation();
                   onNavigate();
                }}
-               className="size-auto cursor-pointer p-0.5"
+               className="cursor-pointer"
                title={navigateTitle}
             >
                <ExternalLink data-icon className="size-3" />
@@ -534,7 +497,6 @@ function SectionHeader({
    );
 }
 
-// player result row
 const PlayerResult = memo(function PlayerResult({
    player,
    focused,
@@ -580,7 +542,6 @@ const PlayerResult = memo(function PlayerResult({
    );
 });
 
-// map result row
 const MapResult = memo(function MapResult({
    map,
    focused,
@@ -597,10 +558,7 @@ const MapResult = memo(function MapResult({
    const tc = useTranslations();
    const displayLeaderboards = getDisplayLeaderboards(map.leaderboards);
    const status = getHighestStatus(displayLeaderboards);
-
-   // default to highest difficulty expanded
-   const defaultChipId = displayLeaderboards.at(-1)?.id ?? null;
-   const [expandedChipId, setExpandedChipId] = useState<number | null>(defaultChipId);
+   const [expandedChipId, setExpandedChipId] = useState<number | null>(() => displayLeaderboards.at(-1)?.id ?? null);
 
    return (
       <div
@@ -612,15 +570,12 @@ const MapResult = memo(function MapResult({
             focused ? 'bg-accent' : 'hover:bg-accent/50'
          )}
       >
-         {/* accent bar */}
          <div className={cn('absolute top-0 bottom-0 left-0 w-0.75', getStatusAccentClass(status))} />
 
-         {/* cover art */}
          <div className="relative h-12 w-12 shrink-0 overflow-hidden rounded-md shadow-sm">
             <FadeInImage src={map.coverUrl} alt={map.songName} fill className="object-cover" sizes="48px" />
          </div>
 
-         {/* info */}
          <div className="flex min-w-0 flex-1 flex-col gap-0.5">
             <div className="flex items-baseline gap-1.5">
                <span className="text-foreground truncate text-sm font-bold">{map.songName}</span>
@@ -631,7 +586,6 @@ const MapResult = memo(function MapResult({
             <div className="text-muted-foreground truncate text-xs">
                {tc('common.mappedBy')} {map.levelAuthorName} &middot; <Time date={map.createdAt} short />
             </div>
-            {/* difficulty pills */}
             <div className="mt-0.5 flex flex-nowrap items-center gap-1">
                {displayLeaderboards.map((lb) => (
                   <MapDifficultyChip
