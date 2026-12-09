@@ -359,6 +359,10 @@
    ::backdrop,
    ::file-selector-button {
       border-color: var(--border, currentcolor);
+      scrollbar-width: thin;
+   }
+   html {
+      scrollbar-color: color-mix(in oklab, var(--muted-foreground) 40%, transparent) transparent;
    }
    body {
       background-color: var(--background);
