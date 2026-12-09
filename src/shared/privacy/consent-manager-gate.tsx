@@ -3,11 +3,9 @@
 import { useEffect, useState } from 'react';
 
 import { useLocation } from '@tanstack/react-router';
-import { Result } from 'better-result';
 
 import { dynamic } from '@/shared/components/dynamic';
-import { consentStorageKey } from '@/shared/privacy/consent-storage';
-import { readStorageValue } from '@/shared/result/storage';
+import { hasAcknowledgedCookieNotice } from '@/shared/privacy/consent-storage';
 
 const ConsentManager = dynamic(() => import('@/shared/privacy/consent-manager').then((mod) => mod.ConsentManager));
 const CONSENT_IDLE_TIMEOUT_MS = 1500;
@@ -21,7 +19,7 @@ export function ConsentManagerGate() {
       setShouldRender(false);
 
       if (pathname === '/') return;
-      if (Result.unwrapOr(readStorageValue(consentStorageKey), null) !== null) return;
+      if (hasAcknowledgedCookieNotice()) return;
 
       const renderConsentManager = () => setShouldRender(true);
 

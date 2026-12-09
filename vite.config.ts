@@ -91,23 +91,27 @@ export default defineConfig(({ mode }) => {
          sourcemapIgnoreList: (sourcePath) => sourcePath.includes('/node_modules/'),
          proxy
       },
-      plugins: lazyPlugins(() => [
-         tanstackStart({
-            rsc: { enabled: true },
-            router: {
-               codeSplittingOptions: {
-                  splitBehavior: ({ routeId }) => (routeId === '/legal/cookies-policy' ? [] : undefined)
-               }
-            }
-         }),
-         nitro({
-            preset: 'node-server',
-            rolldownConfig: { experimental: { chunkOptimization: { avoidRedundantChunkLoads: false } } }
-         }),
-         rsc(),
-         viteReact(),
-         tailwindcss()
-      ]),
+      plugins: lazyPlugins(() =>
+         mode === 'test'
+            ? []
+            : [
+                 tanstackStart({
+                    rsc: { enabled: true },
+                    router: {
+                       codeSplittingOptions: {
+                          splitBehavior: ({ routeId }) => (routeId === '/legal/cookies-policy' ? [] : undefined)
+                       }
+                    }
+                 }),
+                 nitro({
+                    preset: 'node-server',
+                    rolldownConfig: { experimental: { chunkOptimization: { avoidRedundantChunkLoads: false } } }
+                 }),
+                 rsc(),
+                 viteReact(),
+                 tailwindcss()
+              ]
+      ),
       resolve: {
          tsconfigPaths: true,
          alias: { tslib: 'tslib/tslib.es6.mjs' }
@@ -126,8 +130,10 @@ export default defineConfig(({ mode }) => {
                   'node scripts/api/generate-api-params.ts',
                   'vp fmt src/shared/api/generated'
                ],
-               input: ['scripts/api/**'],
-               output: ['src/shared/api/generated/**']
+               cache: {
+                  input: ['scripts/api/**'],
+                  output: ['src/shared/api/generated/**']
+               }
             },
             'api:regen': {
                command: [

@@ -1,23 +1,13 @@
 packages: []
-allowBuilds:
-   unrs-resolver: true
 catalog:
-   vite: npm:@voidzero-dev/vite-plus-core@0.2.8
-   vite-plus: 0.2.8
+   vite: npm:@voidzero-dev/vite-plus-core@8.3.8001
+   vite-plus: 1.8.0
 overrides:
    defu: 6.1.7
-   fast-uri: 3.1.2
-   flatted: 3.4.2
-   js-yaml: 4.1.1
-   picomatch: 4.0.4
-   postcss: 8.5.14
-   vite: 'catalog:'
-patchedDependencies:
-   better-result@2.8.2: patches/better-result@2.8.2.patch
-   portless@0.15.4: patches/portless@0.15.4.patch
+   fast-uri: 3.1.9
+   flatted: 3.5.1
+   js-yaml: 4.3.2
+   picomatch: 4.0.7
+   postcss: 8.5.34
+   vite@*: 'catalog:'
 minimumReleaseAge: 10080
-peerDependencyRules:
-   allowAny:
-      - vite
-   allowedVersions:
-      vite: '*'

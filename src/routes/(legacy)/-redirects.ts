@@ -105,13 +105,11 @@ export const legacyLeaderboardQuery = z
       search: legacySearchParam,
       countries: optionalQueryString
    })
-   .transform(
-      (query): LeaderboardSearchParams => ({
-         page: query.page,
-         search: query.search,
-         scope: parseCountryRegionParam(query.countries)
-      })
-   );
+   .transform((query): LeaderboardSearchParams => ({
+      page: query.page,
+      search: query.search,
+      scope: parseCountryRegionParam(query.countries)
+   }));
 
 export function parseLegacyRouteId(value: string | undefined) {
    const result = legacyRouteId.safeParse(value);

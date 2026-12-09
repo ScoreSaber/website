@@ -16,19 +16,19 @@ jobs:
 
       steps:
          - name: checkout
-           uses: actions/checkout@v5
+           uses: actions/checkout@v7
 
          - name: setup Vite+
-           uses: voidzero-dev/setup-vp@v1
+           uses: voidzero-dev/setup-vp@v1.22.0
            with:
-              node-version: '24.22.1'
+              run-install: false
               cache: true
 
          - name: install dependencies
            run: vp install --frozen-lockfile
 
          - name: sync with Crowdin
-           uses: crowdin/github-action@v2
+           uses: crowdin/github-action@v3
            with:
               upload_sources: true
               upload_translations: false

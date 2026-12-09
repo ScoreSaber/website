@@ -17,7 +17,7 @@ class SlicedFetchError extends TaggedError('SlicedFetchError')<{
    message: string;
    status: number | null;
    cause: unknown;
-}>() {}
+}> {}
 
 function fetchSlicedJson<T>(url: string, schema: z.ZodType<T>) {
    return Result.tryPromise({

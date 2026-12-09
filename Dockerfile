@@ -1,14 +1,13 @@
 # syntax=docker/dockerfile:1.7
 
-ARG VITE_PLUS_VERSION=0.2.8
-ARG NODE_VERSION=24.22.1
+ARG VITE_PLUS_VERSION=1.8.0
+ARG NODE_VERSION=26.14.0
 
 FROM ghcr.io/voidzero-dev/vite-plus:${VITE_PLUS_VERSION} AS builder
 
 WORKDIR /app
 
 COPY --chown=vp:vp package.json pnpm-lock.yaml pnpm-workspace.yaml .node-version ./
-COPY --chown=vp:vp patches ./patches
 RUN vp install --frozen-lockfile
 
 COPY --chown=vp:vp . .

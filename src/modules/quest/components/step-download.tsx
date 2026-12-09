@@ -16,7 +16,6 @@ import { useAuth } from '@/modules/auth';
 import type { QuestRelease } from '@/modules/quest/lib/releases';
 import { api } from '@/shared/api/ApiInstance';
 import { Time } from '@/shared/components/time';
-import { cn } from '@/shared/format/helpers';
 import { ApiRequestError, queryApiData } from '@/shared/result/api';
 import { getRouteHref } from '@/shared/url-state/route-location';
 
@@ -107,10 +106,9 @@ export function StepDownload({ releases, hasPrereleases, showPrereleases, onTogg
                   pressed={showPrereleases}
                   onPressedChange={onTogglePrereleases}
                   variant="outline"
-                  className="text-xs"
                   aria-label={t('quest.step.3.togglePrereleasesAria')}
                >
-                  {t('quest.step.3.togglePrereleases')}
+                  <span className="text-xs">{t('quest.step.3.togglePrereleases')}</span>
                </Toggle>
             </div>
          ) : null}
@@ -121,10 +119,10 @@ export function StepDownload({ releases, hasPrereleases, showPrereleases, onTogg
                <AlertDescription>{t('quest.step.3.emptyDescription')}</AlertDescription>
             </Alert>
          ) : (
-            <div className="max-h-56 overflow-y-auto rounded-lg border [scrollbar-gutter:stable]">
+            <div className="[&_[data-slot=table-header]]:bg-muted/40 max-h-56 [scrollbar-gutter:stable] overflow-y-auto rounded-lg border [&_[data-slot=table-header]]:backdrop-blur">
                <Table>
-                  <TableHeader className="bg-muted/40 sticky top-0 z-10 backdrop-blur">
-                     <TableRow className="hover:bg-transparent">
+                  <TableHeader className="sticky top-0 z-10">
+                     <TableRow>
                         <TableHead>{t('common.scoreSaber')}</TableHead>
                         <TableHead>{t('quest.step.3.column.bsVersion')}</TableHead>
                         <TableHead className="hidden sm:table-cell">{t('quest.step.3.column.published')}</TableHead>
@@ -149,20 +147,26 @@ export function StepDownload({ releases, hasPrereleases, showPrereleases, onTogg
                                        <ExternalLink className="size-3 opacity-50" aria-hidden />
                                     </a>
                                     {isLatest ? (
-                                       <Badge variant="default" className="text-[10px] tracking-wide uppercase">
-                                          {t('quest.step.3.badge.latest')}
+                                       <Badge variant="default">
+                                          <span className="tracking-wide uppercase">{t('quest.step.3.badge.latest')}</span>
                                        </Badge>
                                     ) : null}
                                     {release.prerelease ? (
-                                       <Badge variant="outline" className="text-[10px] tracking-wide uppercase">
-                                          {t('quest.step.3.badge.prerelease')}
+                                       <Badge variant="outline">
+                                          <span className="tracking-wide uppercase">{t('quest.step.3.badge.prerelease')}</span>
                                        </Badge>
                                     ) : null}
                                  </div>
                               </TableCell>
-                              <TableCell className="font-mono text-xs">{release.bsGameVersion}</TableCell>
-                              <TableCell className="text-muted-foreground hidden text-xs sm:table-cell">
-                                 {release.publishedAt ? <Time date={release.publishedAt} short /> : null}
+                              <TableCell>
+                                 <span className="font-mono text-xs">{release.bsGameVersion}</span>
+                              </TableCell>
+                              <TableCell className="hidden sm:table-cell">
+                                 {release.publishedAt ? (
+                                    <span className="text-muted-foreground text-xs">
+                                       <Time date={release.publishedAt} short />
+                                    </span>
+                                 ) : null}
                               </TableCell>
                               <TableCell className="text-right">
                                  <Button
@@ -170,7 +174,7 @@ export function StepDownload({ releases, hasPrereleases, showPrereleases, onTogg
                                     variant={isLatest ? 'default' : 'outline'}
                                     onClick={() => downloadMutation.mutate(release.tag)}
                                     disabled={downloadMutation.isPending}
-                                    className={cn('cursor-pointer', isPending && 'opacity-80')}
+                                    className="cursor-pointer"
                                  >
                                     {isPending ? <Loader2 className="size-3.5 animate-spin" /> : <Download className="size-3.5" />}
                                     {isPending ? t('quest.step.3.downloadingButton') : t('quest.step.3.downloadButton')}

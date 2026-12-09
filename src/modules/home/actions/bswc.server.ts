@@ -21,7 +21,7 @@ class BswcFetchError extends TaggedError('BswcFetchError')<{
    message: string;
    status: number | null;
    cause: unknown;
-}>() {}
+}> {}
 
 const cubeTournamentSchema = z.object({
    name: z.string().optional(),

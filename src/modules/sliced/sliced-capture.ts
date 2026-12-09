@@ -3,7 +3,7 @@ import { Result, TaggedError } from 'better-result';
 class CardCaptureError extends TaggedError('CardCaptureError')<{
    message: string;
    cause: unknown;
-}>() {}
+}> {}
 
 export async function captureCardPng(node: HTMLElement, width: number, height: number) {
    node.dataset.capturing = '';

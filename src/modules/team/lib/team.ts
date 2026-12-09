@@ -41,7 +41,7 @@ class TeamFetchError extends TaggedError('TeamFetchError')<{
    message: string;
    status: number | null;
    cause: unknown;
-}>() {}
+}> {}
 
 const fetchTeamJson = createGithubJsonFetcher(
    TEAM_FILE_URL,

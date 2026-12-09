@@ -14,13 +14,13 @@ const apiErrorCauseSchema = z.object({
 class ApiNotFoundError extends TaggedError('ApiNotFoundError')<{
    message: string;
    cause: unknown;
-}>() {}
+}> {}
 
 export class ApiRequestError extends TaggedError('ApiRequestError')<{
    message: string;
    status: number | null;
    cause: unknown;
-}>() {}
+}> {}
 
 type ApiError = ApiNotFoundError | ApiRequestError;
 type ApiResponse<T> = { data: T };
@@ -87,7 +87,7 @@ async function pageApi<T>(promise: Promise<T>): Promise<PageDataResult<T>> {
       ApiNotFoundError: () => {
          throw notFound();
       },
-      ApiRequestError: (error) => ({
+      ApiRequestError: (error): PageDataResult<T> => ({
          ok: false,
          status: error.status,
          message: error.message

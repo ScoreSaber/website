@@ -24,7 +24,7 @@ class HomeNewsFetchError extends TaggedError('HomeNewsFetchError')<{
    source: SocialSource;
    message: string;
    cause: unknown;
-}>() {}
+}> {}
 
 const patreonPostSchema = z.object({
    id: z.string(),

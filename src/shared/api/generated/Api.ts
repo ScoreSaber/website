@@ -3112,7 +3112,7 @@ export class Api<SecurityDataType extends unknown> extends HttpClient<SecurityDa
 
 })` Internal Server Error
  */
-      playerControllerGetPlayers: (query: PlayerControllerGetPlayersParams, params: RequestParams = {}) =>
+      playerControllerGetPlayers: (query: PlayerControllerGetPlayersParams = {}, params: RequestParams = {}) =>
          this.request<
             {
                data: {
@@ -3339,7 +3339,7 @@ export class Api<SecurityDataType extends unknown> extends HttpClient<SecurityDa
 
 })` Internal Server Error
  */
-      playerControllerGetPlayerCount: (query: PlayerControllerGetPlayerCountParams, params: RequestParams = {}) =>
+      playerControllerGetPlayerCount: (query: PlayerControllerGetPlayerCountParams = {}, params: RequestParams = {}) =>
          this.request<
             {
                count: number;
@@ -7157,7 +7157,7 @@ export class Api<SecurityDataType extends unknown> extends HttpClient<SecurityDa
 
 }` Not Found
  */
-      leaderboardControllerGetLeaderboardListings: (query: LeaderboardControllerGetLeaderboardListingsParams, params: RequestParams = {}) =>
+      leaderboardControllerGetLeaderboardListings: (query: LeaderboardControllerGetLeaderboardListingsParams = {}, params: RequestParams = {}) =>
          this.request<
             {
                data: {
@@ -15673,7 +15673,7 @@ export class Api<SecurityDataType extends unknown> extends HttpClient<SecurityDa
 
 }` Not Found
  */
-      mapControllerGetMapListings: (query: MapControllerGetMapListingsParams, params: RequestParams = {}) =>
+      mapControllerGetMapListings: (query: MapControllerGetMapListingsParams = {}, params: RequestParams = {}) =>
          this.request<
             {
                data: {
@@ -16566,7 +16566,7 @@ export class Api<SecurityDataType extends unknown> extends HttpClient<SecurityDa
 
 }` Unauthorized
  */
-      authControllerSteamLogin: (query: AuthControllerSteamLoginParams, params: RequestParams = {}) =>
+      authControllerSteamLogin: (query: AuthControllerSteamLoginParams = {}, params: RequestParams = {}) =>
          this.request<
             {
                redirectUrl: string;
@@ -16692,7 +16692,7 @@ export class Api<SecurityDataType extends unknown> extends HttpClient<SecurityDa
 
 }` Unauthorized
  */
-      authControllerPatreonLogin: (query: AuthControllerPatreonLoginParams, params: RequestParams = {}) =>
+      authControllerPatreonLogin: (query: AuthControllerPatreonLoginParams = {}, params: RequestParams = {}) =>
          this.request<
             {
                redirectUrl: string;
@@ -16792,7 +16792,7 @@ export class Api<SecurityDataType extends unknown> extends HttpClient<SecurityDa
 
 })` Bad Request
  */
-      authControllerPatreonCallback: (query: AuthControllerPatreonCallbackParams, params: RequestParams = {}) =>
+      authControllerPatreonCallback: (query: AuthControllerPatreonCallbackParams = {}, params: RequestParams = {}) =>
          this.request<
             any,
             | {
@@ -16892,7 +16892,7 @@ export class Api<SecurityDataType extends unknown> extends HttpClient<SecurityDa
 
 }` Unauthorized
  */
-      authControllerDiscordLogin: (query: AuthControllerDiscordLoginParams, params: RequestParams = {}) =>
+      authControllerDiscordLogin: (query: AuthControllerDiscordLoginParams = {}, params: RequestParams = {}) =>
          this.request<
             {
                redirectUrl: string;
@@ -16992,7 +16992,7 @@ export class Api<SecurityDataType extends unknown> extends HttpClient<SecurityDa
 
 })` Bad Request
  */
-      authControllerDiscordCallback: (query: AuthControllerDiscordCallbackParams, params: RequestParams = {}) =>
+      authControllerDiscordCallback: (query: AuthControllerDiscordCallbackParams = {}, params: RequestParams = {}) =>
          this.request<
             any,
             | {
@@ -21981,7 +21981,7 @@ export class Api<SecurityDataType extends unknown> extends HttpClient<SecurityDa
 
 }` Not Found
  */
-      rankingControllerGetRequests: (query: RankingControllerGetRequestsParams, params: RequestParams = {}) =>
+      rankingControllerGetRequests: (query: RankingControllerGetRequestsParams = {}, params: RequestParams = {}) =>
          this.request<
             {
                data: {

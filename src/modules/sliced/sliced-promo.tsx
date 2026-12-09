@@ -9,7 +9,7 @@ import { Result } from 'better-result';
 import { useAuth } from '@/modules/auth';
 import { getSlicedPromo } from '@/modules/sliced/actions/sliced';
 import { dynamic } from '@/shared/components/dynamic';
-import { consentStorageKey } from '@/shared/privacy/consent-storage';
+import { hasAcknowledgedCookieNotice } from '@/shared/privacy/consent-storage';
 import { readStorageValue, writeStorageValue } from '@/shared/result/storage';
 
 const SlicedPromoCard = dynamic(() => import('@/modules/sliced/sliced-promo-card').then((mod) => mod.SlicedPromoCard));
@@ -22,7 +22,7 @@ export function SlicedPromo() {
    const pathname = useLocation({ select: (location) => location.pathname });
    const cookieNoticeGone = useSyncExternalStore(
       noSubscription,
-      () => pathname === '/' || stored(consentStorageKey) !== null,
+      () => pathname === '/' || hasAcknowledgedCookieNotice(),
       () => false
    );
    const dismissedYear = useSyncExternalStore(

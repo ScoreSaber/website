@@ -1,16 +1,18 @@
+import ts from '@typescript/typescript6';
 import { Err, Ok, Result, TaggedError } from 'better-result';
-import ts from 'typescript';
 import { z } from 'zod';
-
-import type { Messages } from '../src/shared/i18n/messages';
 
 import { readdirSync, readFileSync } from 'node:fs';
 import { writeFile } from 'node:fs/promises';
 import { relative, resolve } from 'node:path';
 
 type Viewport = 'desktop' | 'mobile';
+type Message = { text: string } | { children: Record<string, Message> };
 
-const messagesSchema: z.ZodType<Messages> = z.lazy(() => z.record(z.string(), z.union([z.string(), messagesSchema])));
+const messageSchema: z.ZodType<Message> = z.lazy(() =>
+   z.union([z.string().transform((text) => ({ text })), messagesSchema.transform((children) => ({ children }))])
+);
+const messagesSchema = z.record(z.string(), messageSchema);
 
 interface TranslationUsage {
    file: string;
@@ -63,7 +65,7 @@ class CrowdinRequestError extends TaggedError('CrowdinRequestError')<{
    message: string;
    status: number | null;
    cause: unknown;
-}>() {}
+}> {}
 
 type CrowdinResult<T> = Ok<T, CrowdinRequestError> | Err<T, CrowdinRequestError>;
 
@@ -522,19 +524,16 @@ function routeForFile(file: string) {
    return routeRules.find(([parts]) => parts.some((part) => file.includes(part)))?.[1] ?? `${siteUrl}/maps?verified=true`;
 }
 
-function flattenMessages(source: Messages) {
+function flattenMessages(source: Record<string, Message>) {
    const strings = new Map<string, string>();
    walk(source, []);
    return strings;
 
-   function walk(value: string | Messages, path: string[]) {
-      if (typeof value === 'string') {
-         strings.set(path.join('.'), value);
-         return;
-      }
-
-      for (const [key, child] of Object.entries(value)) {
-         walk(child, [...path, key]);
+   function walk(messages: Record<string, Message>, path: string[]) {
+      for (const [key, message] of Object.entries(messages)) {
+         const messagePath = [...path, key];
+         if ('text' in message) strings.set(messagePath.join('.'), message.text);
+         else walk(message.children, messagePath);
       }
    }
 }

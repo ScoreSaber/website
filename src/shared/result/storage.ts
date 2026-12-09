@@ -1,4 +1,4 @@
-import { Err, Result, TaggedError } from 'better-result';
+import { Result, TaggedError } from 'better-result';
 import { z } from 'zod';
 
 type JsonPrimitive = string | number | boolean | null;
@@ -9,19 +9,19 @@ class StorageAccessError extends TaggedError('StorageAccessError')<{
    key: string;
    operation: 'read' | 'write' | 'remove';
    cause: unknown;
-}>() {}
+}> {}
 
 class JsonParseError extends TaggedError('JsonParseError')<{
    message: string;
    source: string;
    cause: unknown;
-}>() {}
+}> {}
 
 class JsonSerializeError extends TaggedError('JsonSerializeError')<{
    message: string;
    source: string;
    cause: unknown;
-}>() {}
+}> {}
 
 export function readStorageValue(key: string): Result<string | null, StorageAccessError> {
    return Result.try({
@@ -67,24 +67,15 @@ export function removeStorageValue(key: string): Result<void, StorageAccessError
 }
 
 function parseJsonValue<T>(value: string, schema: z.ZodType<T>, source: string): Result<T, JsonParseError> {
-   const parsed = Result.try({
-      try: () => schema.safeParse(JSON.parse(value)),
-      catch: (cause) =>
-         new JsonParseError({
-            message: `failed to parse json from ${source}`,
-            source,
-            cause
-         })
-   });
-
-   if (Result.isError(parsed)) return new Err(parsed.error);
-   if (parsed.value.success) return Result.ok(parsed.value.data);
-
-   return new Err(
-      new JsonParseError({
-         message: `failed to parse json from ${source}`,
-         source,
-         cause: parsed.value.error
+   return Result.flatten(
+      Result.try({
+         try: () => Result.ok(schema.parse(JSON.parse(value))),
+         catch: (cause) =>
+            new JsonParseError({
+               message: `failed to parse json from ${source}`,
+               source,
+               cause
+            })
       })
    );
 }

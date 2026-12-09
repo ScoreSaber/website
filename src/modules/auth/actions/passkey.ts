@@ -16,7 +16,8 @@ export async function getPasskeyLoginOptions() {
    return getPasskeyLoginOptionsFn();
 }
 
-const verifyPasskeyLoginFn = createServerFn({ method: 'POST' })
+// the WebAuthn SDK types permit extension buffers that TanStack's input check rejects
+const verifyPasskeyLoginFn = createServerFn({ method: 'POST', strict: { input: false } })
    .validator((data: { sessionId: string; response: AuthenticationResponseJSON }) => data)
    .handler(async ({ data }): Promise<ActionResult<PasskeyLoginActionValue>> => {
       const result = await actionApiData(
@@ -45,7 +46,7 @@ export async function getPasskeyRegistrationOptions() {
    return getPasskeyRegistrationOptionsFn();
 }
 
-const verifyPasskeyRegistrationFn = createServerFn({ method: 'POST' })
+const verifyPasskeyRegistrationFn = createServerFn({ method: 'POST', strict: { input: false } })
    .validator((data: { response: RegistrationResponseJSON; label?: string }) => data)
    .handler(({ data }) => actionApiData(api.auth.passkeyControllerVerifyRegistration(data, { cache: 'no-store' })));
 

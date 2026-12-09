@@ -1,6 +1,6 @@
 'use client';
 
-import { CategoryScale, Chart as ChartJS, Filler, LinearScale, LineController, LineElement, PointElement, Tooltip } from 'chart.js';
+import { CategoryScale, Chart as ChartJS, Filler, LinearScale, LineElement, PointElement, Tooltip } from 'chart.js';
 import { Line } from 'react-chartjs-2';
 import { useTranslations } from 'use-intl';
 
@@ -9,7 +9,7 @@ import { getChartTooltipColors, getLineChartBaseOptions } from '@/shared/compone
 import { ChartShell } from '@/shared/components/chart/chart-shell';
 import { useChartColors } from '@/shared/components/chart/use-chart-colors';
 
-ChartJS.register(LineController, LinearScale, CategoryScale, PointElement, LineElement, Tooltip, Filler);
+ChartJS.register(LinearScale, CategoryScale, PointElement, LineElement, Tooltip, Filler);
 
 interface ScoreAccuracyChartProps {
    scoreGraph: number[];

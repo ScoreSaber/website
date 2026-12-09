@@ -49,7 +49,7 @@ class QuestReleasesError extends TaggedError('QuestReleasesError')<{
    message: string;
    status: number | null;
    cause: unknown;
-}>() {}
+}> {}
 
 const fetchGithubReleases = createGithubJsonFetcher(
    RELEASES_URL,

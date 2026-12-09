@@ -35,3 +35,4 @@
 # generated
 /scripts/api/openapi.processed.json
 .crowdin-translation-patch
+.vitest/

@@ -7,7 +7,7 @@ import { CopyButton } from '@/shared/components/copy-button';
 class NoticeTemplateCopyError extends TaggedError('NoticeTemplateCopyError')<{
    message: string;
    cause: unknown;
-}>() {}
+}> {}
 
 function noticeTemplateCopyError(cause: unknown) {
    return new NoticeTemplateCopyError({

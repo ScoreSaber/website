@@ -12,7 +12,7 @@ const SCENE_SMEAR_PX = 1;
 class GifExportError extends TaggedError('GifExportError')<{
    message: string;
    cause?: unknown;
-}>() {}
+}> {}
 
 const viewerMessageSchema = z.discriminatedUnion('type', [
    z.object({ type: z.literal('chroviewer:ready') }),
