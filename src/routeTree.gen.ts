@@ -43,7 +43,6 @@ import { Route as SettingsIndexRouteImport } from './routes/settings/index'
 import { Route as SettingsAccountRouteImport } from './routes/settings/account'
 import { Route as SettingsConnectionsRouteImport } from './routes/settings/connections'
 import { Route as SettingsDeveloperRouteImport } from './routes/settings/developer'
-import { Route as SettingsPerksRouteImport } from './routes/settings/perks'
 import { Route as SlicedIndexRouteImport } from './routes/sliced/index'
 import { Route as SlicedCardRouteImport } from './routes/sliced/card'
 import { Route as UPlayerIdRouteRouteImport } from './routes/u/$playerId/route'
@@ -58,8 +57,6 @@ import { Route as LiveTournamentIdSettingsRouteImport } from './routes/live/$tou
 import { Route as LiveTournamentIdTeamsRouteImport } from './routes/live/$tournamentId/teams'
 import { Route as MapIdIndexRouteImport } from './routes/map/$id/index'
 import { Route as RankingRequestRequestIdRouteImport } from './routes/ranking/request/$requestId'
-import { Route as SettingsPerksIndexRouteImport } from './routes/settings/perks/index'
-import { Route as SettingsPerksReplaysRouteImport } from './routes/settings/perks/replays'
 import { Route as SlicedPlayerIdChar123YearChar125RouteImport } from './routes/sliced/$playerId/{-$year}'
 import { Route as LiveTournamentIdRoomsIndexRouteImport } from './routes/live/$tournamentId/rooms/index'
 import { Route as LiveTournamentIdRoomsMatchIdRouteImport } from './routes/live/$tournamentId/rooms/$matchId'
@@ -236,11 +233,6 @@ const SettingsDeveloperRoute = SettingsDeveloperRouteImport.update({
   path: '/settings/developer',
   getParentRoute: () => rootRouteImport,
 } as any)
-const SettingsPerksRoute = SettingsPerksRouteImport.update({
-  id: '/settings/perks',
-  path: '/settings/perks',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const SlicedIndexRoute = SlicedIndexRouteImport.update({
   id: '/sliced/',
   path: '/sliced/',
@@ -313,16 +305,6 @@ const RankingRequestRequestIdRoute = RankingRequestRequestIdRouteImport.update({
   path: '/ranking/request/$requestId',
   getParentRoute: () => rootRouteImport,
 } as any)
-const SettingsPerksIndexRoute = SettingsPerksIndexRouteImport.update({
-  id: '/',
-  path: '/',
-  getParentRoute: () => SettingsPerksRoute,
-} as any)
-const SettingsPerksReplaysRoute = SettingsPerksReplaysRouteImport.update({
-  id: '/replays',
-  path: '/replays',
-  getParentRoute: () => SettingsPerksRoute,
-} as any)
 const SlicedPlayerIdChar123YearChar125Route =
   SlicedPlayerIdChar123YearChar125RouteImport.update({
     id: '/sliced/$playerId/{-$year}',
@@ -386,7 +368,6 @@ export interface FileRoutesByFullPath {
   '/settings/account': typeof SettingsAccountRoute
   '/settings/connections': typeof SettingsConnectionsRoute
   '/settings/developer': typeof SettingsDeveloperRoute
-  '/settings/perks': typeof SettingsPerksRouteWithChildren
   '/sliced/card': typeof SlicedCardRoute
   '/admin/': typeof AdminIndexRoute
   '/live/': typeof LiveIndexRoute
@@ -401,11 +382,9 @@ export interface FileRoutesByFullPath {
   '/live/$tournamentId/settings': typeof LiveTournamentIdSettingsRoute
   '/live/$tournamentId/teams': typeof LiveTournamentIdTeamsRoute
   '/ranking/request/$requestId': typeof RankingRequestRequestIdRoute
-  '/settings/perks/replays': typeof SettingsPerksReplaysRoute
   '/sliced/$playerId/{-$year}': typeof SlicedPlayerIdChar123YearChar125Route
   '/live/$tournamentId/': typeof LiveTournamentIdIndexRoute
   '/map/$id/': typeof MapIdIndexRoute
-  '/settings/perks/': typeof SettingsPerksIndexRoute
   '/map/$id/difficulty/$leaderboardId': typeof MapIdDifficultyLeaderboardIdRouteRoute
   '/live/$tournamentId/rooms/$matchId': typeof LiveTournamentIdRoomsMatchIdRoute
   '/sliced/$playerId/$year/card': typeof SlicedPlayerIdYearCardRoute
@@ -453,11 +432,9 @@ export interface FileRoutesByTo {
   '/live/$tournamentId/settings': typeof LiveTournamentIdSettingsRoute
   '/live/$tournamentId/teams': typeof LiveTournamentIdTeamsRoute
   '/ranking/request/$requestId': typeof RankingRequestRequestIdRoute
-  '/settings/perks/replays': typeof SettingsPerksReplaysRoute
   '/sliced/$playerId/{-$year}': typeof SlicedPlayerIdChar123YearChar125Route
   '/live/$tournamentId': typeof LiveTournamentIdIndexRoute
   '/map/$id': typeof MapIdIndexRoute
-  '/settings/perks': typeof SettingsPerksIndexRoute
   '/map/$id/difficulty/$leaderboardId': typeof MapIdDifficultyLeaderboardIdRouteRoute
   '/live/$tournamentId/rooms/$matchId': typeof LiveTournamentIdRoomsMatchIdRoute
   '/sliced/$playerId/$year/card': typeof SlicedPlayerIdYearCardRoute
@@ -497,7 +474,6 @@ export interface FileRoutesById {
   '/settings/account': typeof SettingsAccountRoute
   '/settings/connections': typeof SettingsConnectionsRoute
   '/settings/developer': typeof SettingsDeveloperRoute
-  '/settings/perks': typeof SettingsPerksRouteWithChildren
   '/sliced/card': typeof SlicedCardRoute
   '/admin/': typeof AdminIndexRoute
   '/live/': typeof LiveIndexRoute
@@ -512,11 +488,9 @@ export interface FileRoutesById {
   '/live/$tournamentId/settings': typeof LiveTournamentIdSettingsRoute
   '/live/$tournamentId/teams': typeof LiveTournamentIdTeamsRoute
   '/ranking/request/$requestId': typeof RankingRequestRequestIdRoute
-  '/settings/perks/replays': typeof SettingsPerksReplaysRoute
   '/sliced/$playerId/{-$year}': typeof SlicedPlayerIdChar123YearChar125Route
   '/live/$tournamentId/': typeof LiveTournamentIdIndexRoute
   '/map/$id/': typeof MapIdIndexRoute
-  '/settings/perks/': typeof SettingsPerksIndexRoute
   '/map/$id/difficulty/$leaderboardId': typeof MapIdDifficultyLeaderboardIdRouteRoute
   '/live/$tournamentId/rooms/$matchId': typeof LiveTournamentIdRoomsMatchIdRoute
   '/sliced/$playerId/$year/card': typeof SlicedPlayerIdYearCardRoute
@@ -557,7 +531,6 @@ export interface FileRouteTypes {
     | '/settings/account'
     | '/settings/connections'
     | '/settings/developer'
-    | '/settings/perks'
     | '/sliced/card'
     | '/admin/'
     | '/live/'
@@ -572,11 +545,9 @@ export interface FileRouteTypes {
     | '/live/$tournamentId/settings'
     | '/live/$tournamentId/teams'
     | '/ranking/request/$requestId'
-    | '/settings/perks/replays'
     | '/sliced/$playerId/{-$year}'
     | '/live/$tournamentId/'
     | '/map/$id/'
-    | '/settings/perks/'
     | '/map/$id/difficulty/$leaderboardId'
     | '/live/$tournamentId/rooms/$matchId'
     | '/sliced/$playerId/$year/card'
@@ -624,11 +595,9 @@ export interface FileRouteTypes {
     | '/live/$tournamentId/settings'
     | '/live/$tournamentId/teams'
     | '/ranking/request/$requestId'
-    | '/settings/perks/replays'
     | '/sliced/$playerId/{-$year}'
     | '/live/$tournamentId'
     | '/map/$id'
-    | '/settings/perks'
     | '/map/$id/difficulty/$leaderboardId'
     | '/live/$tournamentId/rooms/$matchId'
     | '/sliced/$playerId/$year/card'
@@ -667,7 +636,6 @@ export interface FileRouteTypes {
     | '/settings/account'
     | '/settings/connections'
     | '/settings/developer'
-    | '/settings/perks'
     | '/sliced/card'
     | '/admin/'
     | '/live/'
@@ -682,11 +650,9 @@ export interface FileRouteTypes {
     | '/live/$tournamentId/settings'
     | '/live/$tournamentId/teams'
     | '/ranking/request/$requestId'
-    | '/settings/perks/replays'
     | '/sliced/$playerId/{-$year}'
     | '/live/$tournamentId/'
     | '/map/$id/'
-    | '/settings/perks/'
     | '/map/$id/difficulty/$leaderboardId'
     | '/live/$tournamentId/rooms/$matchId'
     | '/sliced/$playerId/$year/card'
@@ -721,7 +687,6 @@ export interface RootRouteChildren {
   SettingsAccountRoute: typeof SettingsAccountRoute
   SettingsConnectionsRoute: typeof SettingsConnectionsRoute
   SettingsDeveloperRoute: typeof SettingsDeveloperRoute
-  SettingsPerksRoute: typeof SettingsPerksRouteWithChildren
   SlicedCardRoute: typeof SlicedCardRoute
   SettingsIndexRoute: typeof SettingsIndexRoute
   SlicedIndexRoute: typeof SlicedIndexRoute
@@ -971,13 +936,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SettingsDeveloperRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/settings/perks': {
-      id: '/settings/perks'
-      path: '/settings/perks'
-      fullPath: '/settings/perks'
-      preLoaderRoute: typeof SettingsPerksRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/sliced/': {
       id: '/sliced/'
       path: '/sliced'
@@ -1075,20 +1033,6 @@ declare module '@tanstack/react-router' {
       fullPath: '/ranking/request/$requestId'
       preLoaderRoute: typeof RankingRequestRequestIdRouteImport
       parentRoute: typeof rootRouteImport
-    }
-    '/settings/perks/': {
-      id: '/settings/perks/'
-      path: '/'
-      fullPath: '/settings/perks/'
-      preLoaderRoute: typeof SettingsPerksIndexRouteImport
-      parentRoute: typeof SettingsPerksRoute
-    }
-    '/settings/perks/replays': {
-      id: '/settings/perks/replays'
-      path: '/replays'
-      fullPath: '/settings/perks/replays'
-      preLoaderRoute: typeof SettingsPerksReplaysRouteImport
-      parentRoute: typeof SettingsPerksRoute
     }
     '/sliced/$playerId/{-$year}': {
       id: '/sliced/$playerId/{-$year}'
@@ -1243,20 +1187,6 @@ const AuthPatreonRouteWithChildren = AuthPatreonRoute._addFileChildren(
   AuthPatreonRouteChildren,
 )
 
-interface SettingsPerksRouteChildren {
-  SettingsPerksReplaysRoute: typeof SettingsPerksReplaysRoute
-  SettingsPerksIndexRoute: typeof SettingsPerksIndexRoute
-}
-
-const SettingsPerksRouteChildren: SettingsPerksRouteChildren = {
-  SettingsPerksReplaysRoute: SettingsPerksReplaysRoute,
-  SettingsPerksIndexRoute: SettingsPerksIndexRoute,
-}
-
-const SettingsPerksRouteWithChildren = SettingsPerksRoute._addFileChildren(
-  SettingsPerksRouteChildren,
-)
-
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AdminRouteRoute: AdminRouteRouteWithChildren,
@@ -1285,7 +1215,6 @@ const rootRouteChildren: RootRouteChildren = {
   SettingsAccountRoute: SettingsAccountRoute,
   SettingsConnectionsRoute: SettingsConnectionsRoute,
   SettingsDeveloperRoute: SettingsDeveloperRoute,
-  SettingsPerksRoute: SettingsPerksRouteWithChildren,
   SlicedCardRoute: SlicedCardRoute,
   SettingsIndexRoute: SettingsIndexRoute,
   SlicedIndexRoute: SlicedIndexRoute,

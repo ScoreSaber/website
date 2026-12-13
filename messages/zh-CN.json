@@ -263,15 +263,7 @@
             "title": "",
             "description": ""
          },
-         "replays5k": {
-            "title": "",
-            "description": ""
-         },
          "supporterRole": {
-            "title": "",
-            "description": ""
-         },
-         "replays20k": {
             "title": "",
             "description": ""
          },
@@ -1324,38 +1316,6 @@
          "setup": "账户设置"
       },
       "perks": {
-         "replaySlots": {
-            "title": "回放槽位",
-            "description": "保护所选的回放",
-            "used": "已使用",
-            "patreonCta": "想要更多槽位？在 Patreon 上支持我们",
-            "supporterCta": "想要更多槽位？升级您的 Patreon 会籍",
-            "protectedTitle": "受保护的回放",
-            "protectedDescription": "正占用槽位的回放",
-            "claimableTitle": "未被保护的回放",
-            "claimableDescription": "即将被删除的回放，您可保护它们",
-            "limitDescription": "在保护另一个回放之前需要先释放一个槽位",
-            "emptyProtected": "还没有被保护的回放",
-            "emptyClaimable": "没有可受保护的最高分回放",
-            "timeRemainingColumn": "剩余时间",
-            "songColumn": "歌曲",
-            "difficultyColumn": "难度",
-            "rankColumn": "排名",
-            "actionColumn": "操作",
-            "claimAction": "保护回放",
-            "claimingAction": "正在保护中",
-            "releaseAction": "释放槽位",
-            "releasingAction": "释放槽位中",
-            "claimedToast": "回放已被保护",
-            "claimFailedToast": "保护回放失败",
-            "releasedToast": "已释放槽位",
-            "releaseFailedToast": "槽位释放失败",
-            "scoreFallback": "成绩 #{scoreId}",
-            "leaderboardFallback": "排行榜 #{leaderboardId}",
-            "unknownDifficulty": "未知难度",
-            "unknownValue": "-",
-            "loadFailed": "无法加载回放槽位"
-         },
          "vanity": {
             "title": "个人资料链接",
             "loadFailed": "无法加载您的个人资料链接",

@@ -263,15 +263,7 @@
             "title": "",
             "description": ""
          },
-         "replays5k": {
-            "title": "",
-            "description": ""
-         },
          "supporterRole": {
-            "title": "",
-            "description": ""
-         },
-         "replays20k": {
             "title": "",
             "description": ""
          },
@@ -1324,38 +1316,6 @@
          "setup": "Konfiguracja"
       },
       "perks": {
-         "replaySlots": {
-            "title": "Miejsca na powtórki",
-            "description": "Zachowaj wybrane powtórki",
-            "used": "wykorzystane",
-            "patreonCta": "Potrzebujesz więcej miejsc? Wspomóż ScoreSaber na Patreon",
-            "supporterCta": "Potrzebujesz więcej miejsc? Ulepsz wsparcie na Patreon",
-            "protectedTitle": "Zachowane powtórki",
-            "protectedDescription": "Te powtórki korzystają z wolnych miejsc",
-            "claimableTitle": "Niezachowane powtórki",
-            "claimableDescription": "Wkrótce zostaną usunięte powtórki, które możesz zachować",
-            "limitDescription": "Zwolnij miejsce, zanim zachowasz kolejną powtórkę",
-            "emptyProtected": "Nie zachowałeś jeszcze żadnej powtórki",
-            "emptyClaimable": "Brak najlepszych powtórek dostępnych do zachowania",
-            "timeRemainingColumn": "Pozostały czas",
-            "songColumn": "Utwór",
-            "difficultyColumn": "Poziom trudności",
-            "rankColumn": "Ranga",
-            "actionColumn": "Działanie",
-            "claimAction": "Zachowaj powtórkę",
-            "claimingAction": "Zachowuję",
-            "releaseAction": "Zwolnij miejsce",
-            "releasingAction": "Zwalniam",
-            "claimedToast": "Powtórka zachowana",
-            "claimFailedToast": "Zachowywanie powtórki nie powiodło się",
-            "releasedToast": "Miejsce zostało zwolnione",
-            "releaseFailedToast": "Zwalnianie miejsca nie powiodło się",
-            "scoreFallback": "Wynik #{scoreId}",
-            "leaderboardFallback": "Tablica wyników #{leaderboardId}",
-            "unknownDifficulty": "Nieznany poziom trudności",
-            "unknownValue": "-",
-            "loadFailed": "Nie mogliśmy załadować miejsc na powtórki"
-         },
          "vanity": {
             "title": "Adres URL Twojego profilu",
             "loadFailed": "Nie mogliśmy załadować twojego adresu URL",

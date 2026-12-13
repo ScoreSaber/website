@@ -263,15 +263,7 @@
             "title": "",
             "description": ""
          },
-         "replays5k": {
-            "title": "",
-            "description": ""
-         },
          "supporterRole": {
-            "title": "",
-            "description": ""
-         },
-         "replays20k": {
             "title": "",
             "description": ""
          },
@@ -1324,38 +1316,6 @@
          "setup": ""
       },
       "perks": {
-         "replaySlots": {
-            "title": "Emplacements de replay",
-            "description": "Protégez les replays sélectionnés",
-            "used": "utilisé",
-            "patreonCta": "Besoin de plus d'emplacements ? Soutenez ScoreSaber sur Patreon",
-            "supporterCta": "Besoin de plus d'emplacements ? Mettez à niveau votre abonnement Patreon",
-            "protectedTitle": "Replays protégés",
-            "protectedDescription": "Ces replays utilisent actuellement des emplacements",
-            "claimableTitle": "Replays non protégés",
-            "claimableDescription": "Replays qui seront bientôt supprimés que vous pouvez protéger",
-            "limitDescription": "Libérez un emplacement avant de pouvoir protéger un autre replay",
-            "emptyProtected": "Aucun replay protégé pour le moment",
-            "emptyClaimable": "Aucun replay de meilleur score à protéger",
-            "timeRemainingColumn": "Temps restant",
-            "songColumn": "Musique",
-            "difficultyColumn": "Difficulté",
-            "rankColumn": "Classement",
-            "actionColumn": "Action",
-            "claimAction": "Protéger le replay",
-            "claimingAction": "Protection en cours",
-            "releaseAction": "Libérer l'emplacement",
-            "releasingAction": "Libération en cours",
-            "claimedToast": "Replay protégé",
-            "claimFailedToast": "Échec de la protection du replay",
-            "releasedToast": "Emplacement de replay libéré",
-            "releaseFailedToast": "Échec de la libération d'emplacement",
-            "scoreFallback": "Score #{scoreId}",
-            "leaderboardFallback": "Classement #{leaderboardId}",
-            "unknownDifficulty": "Difficulté inconnue",
-            "unknownValue": "-",
-            "loadFailed": "Les emplacements de replay n'ont pas pu être chargés"
-         },
          "vanity": {
             "title": "",
             "loadFailed": "",

@@ -263,15 +263,7 @@
             "title": "",
             "description": ""
          },
-         "replays5k": {
-            "title": "",
-            "description": ""
-         },
          "supporterRole": {
-            "title": "",
-            "description": ""
-         },
-         "replays20k": {
             "title": "",
             "description": ""
          },
@@ -1324,38 +1316,6 @@
          "setup": ""
       },
       "perks": {
-         "replaySlots": {
-            "title": "",
-            "description": "",
-            "used": "",
-            "patreonCta": "",
-            "supporterCta": "",
-            "protectedTitle": "",
-            "protectedDescription": "",
-            "claimableTitle": "",
-            "claimableDescription": "",
-            "limitDescription": "",
-            "emptyProtected": "",
-            "emptyClaimable": "",
-            "timeRemainingColumn": "",
-            "songColumn": "",
-            "difficultyColumn": "",
-            "rankColumn": "",
-            "actionColumn": "",
-            "claimAction": "",
-            "claimingAction": "",
-            "releaseAction": "",
-            "releasingAction": "",
-            "claimedToast": "",
-            "claimFailedToast": "",
-            "releasedToast": "",
-            "releaseFailedToast": "",
-            "scoreFallback": "",
-            "leaderboardFallback": "",
-            "unknownDifficulty": "",
-            "unknownValue": "",
-            "loadFailed": ""
-         },
          "vanity": {
             "title": "",
             "loadFailed": "",

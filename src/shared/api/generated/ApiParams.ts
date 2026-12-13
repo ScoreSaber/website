@@ -554,13 +554,7 @@ export type UserControllerUpdateLiveSpectatingResponse = _R<_User['userControlle
 
 export type UserControllerUploadAvatarResponse = _R<_User['userControllerUploadAvatar']>;
 
-export type UserControllerGetReplaySlotsResponse = _R<_User['userControllerGetReplaySlots']>;
-
 export type UserControllerRefreshPatreonBenefitsResponse = _R<_User['userControllerRefreshPatreonBenefits']>;
-
-export type UserControllerClaimReplaySlotResponse = _R<_User['userControllerClaimReplaySlot']>;
-
-export type UserControllerReleaseReplaySlotResponse = _R<_User['userControllerReleaseReplaySlot']>;
 
 export type UserControllerGetConnectionsResponse = _R<_User['userControllerGetConnections']>;
 export type UserControllerGetConnectionsItem = UserControllerGetConnectionsResponse[number];

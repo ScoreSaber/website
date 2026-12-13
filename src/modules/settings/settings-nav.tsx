@@ -1,7 +1,7 @@
 'use client';
 
 import { Link } from '@tanstack/react-router';
-import { CodeXml, Database, Plug, UserCircle2 } from 'lucide-react';
+import { CodeXml, Plug, UserCircle2 } from 'lucide-react';
 import { useTranslations } from 'use-intl';
 
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
@@ -13,7 +13,6 @@ import Permissions from '@/shared/permissions';
 const TAB_ICONS = {
    account: <UserCircle2 className="size-3" />,
    connections: <Plug className="size-3" />,
-   perks: <Database className="size-3" />,
    developer: <CodeXml className="size-3" />
 };
 
@@ -34,9 +33,7 @@ export function SettingsNav({ activeTab }: { activeTab: SettingsTab }) {
                      ? t('settings.tabs.account')
                      : tab === 'connections'
                        ? t('settings.tabs.connections')
-                       : tab === 'perks'
-                         ? t('settings.perks.replaySlots.title')
-                         : t('settings.tabs.developer')}
+                       : t('settings.tabs.developer')}
                </TabsTrigger>
             ))}
          </TabsList>

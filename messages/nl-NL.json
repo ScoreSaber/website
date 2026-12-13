@@ -263,15 +263,7 @@
             "title": "",
             "description": ""
          },
-         "replays5k": {
-            "title": "",
-            "description": ""
-         },
          "supporterRole": {
-            "title": "",
-            "description": ""
-         },
-         "replays20k": {
             "title": "",
             "description": ""
          },
@@ -1324,38 +1316,6 @@
          "setup": ""
       },
       "perks": {
-         "replaySlots": {
-            "title": "Replay vakjes",
-            "description": "Houd geselecteerde replays beschermd",
-            "used": "gebruikt",
-            "patreonCta": "Meer slots nodig? Steun ScoreSaber op Patreon",
-            "supporterCta": "Meer slots nodig? Upgrade je Patreon-steun",
-            "protectedTitle": "Beschermde replays",
-            "protectedDescription": "Deze replays gebruiken momenteel slots",
-            "claimableTitle": "Onbeschermde replays",
-            "claimableDescription": "Replays die binnenkort worden verwijderd en die je kunt beschermen",
-            "limitDescription": "Geef een slot vrij voordat je nog een replay beschermt",
-            "emptyProtected": "Nog geen beschermde replays",
-            "emptyClaimable": "Geen current-best replays beschikbaar om te beschermen",
-            "timeRemainingColumn": "Tijd over",
-            "songColumn": "Lied",
-            "difficultyColumn": "Moeilijkheid",
-            "rankColumn": "Ranken",
-            "actionColumn": "Actie",
-            "claimAction": "Replay beschermen",
-            "claimingAction": "Beschermen",
-            "releaseAction": "Slot vrijgeven",
-            "releasingAction": "Vrijgeven",
-            "claimedToast": "Replay beschermd",
-            "claimFailedToast": "Replay beschermen mislukt",
-            "releasedToast": "Replay slot vrijgegeven",
-            "releaseFailedToast": "Slot vrijgeven mislukt",
-            "scoreFallback": "Score #{scoreId}",
-            "leaderboardFallback": "Leaderboard #{leaderboardId}",
-            "unknownDifficulty": "Onbekende moeilijkheid",
-            "unknownValue": "-",
-            "loadFailed": "Replay slots konden niet worden geladen"
-         },
          "vanity": {
             "title": "",
             "loadFailed": "",

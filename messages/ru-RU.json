@@ -263,17 +263,9 @@
             "title": "Цветное имя на таблице рекордов",
             "description": "Выделяйтесь благодаря цветному имени на каждой таблице рекордов"
          },
-         "replays5k": {
-            "title": "5,000 слотов для повторов",
-            "description": "Защитите до 5,000 повторов сверх стандартного срока хранения"
-         },
          "supporterRole": {
             "title": "Роль Supporter",
             "description": "Показывается в ScoreSaber и Discord"
-         },
-         "replays20k": {
-            "title": "20,000 слотов для повторов",
-            "description": "Защитите до 20,000 повторов сверх стандартного срока хранения"
          },
          "background": {
             "title": "Фон профиля"
@@ -1324,38 +1316,6 @@
          "setup": "Настроить"
       },
       "perks": {
-         "replaySlots": {
-            "title": "Слоты повторов",
-            "description": "Оставить выбранные повторы защищёнными",
-            "used": "использовано",
-            "patreonCta": "Нужно больше слотов? Поддержите ScoreSaber на Patreon",
-            "supporterCta": "Нужно больше слотов? Улучшите свою подписку на Patreon",
-            "protectedTitle": "Защищённые повторы",
-            "protectedDescription": "Данные повторы в настоящее время используют слоты",
-            "claimableTitle": "Незащищённые повторы",
-            "claimableDescription": "Повторы, которые вы можете защитить, в скором времени будут удалены",
-            "limitDescription": "Освободите слот, прежде чем выбрать повтор который хотите защитить",
-            "emptyProtected": "Пока нет защищённых повторов",
-            "emptyClaimable": "Нет доступных повторов для защиты",
-            "timeRemainingColumn": "Времени осталось",
-            "songColumn": "Песня",
-            "difficultyColumn": "Сложность",
-            "rankColumn": "Место",
-            "actionColumn": "Действие",
-            "claimAction": "Защитить повтор",
-            "claimingAction": "Защищаем",
-            "releaseAction": "Освободить слот",
-            "releasingAction": "Освобождение",
-            "claimedToast": "Повтор защищён",
-            "claimFailedToast": "Не удалось защитить повтор",
-            "releasedToast": "Слот повтора освобожден",
-            "releaseFailedToast": "Не удалось освободить слот",
-            "scoreFallback": "Рекорд #{scoreId}",
-            "leaderboardFallback": "Таблица рекордов #{leaderboardId}",
-            "unknownDifficulty": "Неизвестная сложность",
-            "unknownValue": "-",
-            "loadFailed": "Не удалось загрузить слоты для повторов"
-         },
          "vanity": {
             "title": "URL вашего профиля",
             "loadFailed": "Не удалось загрузить персональный URL",

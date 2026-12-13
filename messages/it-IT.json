@@ -263,17 +263,9 @@
             "title": "Nome colorato sulla classifica",
             "description": "Distinguiti in tutte le classifiche grazie al colore del nome da supporter"
          },
-         "replays5k": {
-            "title": "5.000 slot replay",
-            "description": "Proteggi fino a 5.000 replay che non verrebbero normalmente salvati"
-         },
          "supporterRole": {
             "title": "Ruolo supporter",
             "description": "Mostrato su ScoreSaber e Discord"
-         },
-         "replays20k": {
-            "title": "20.000 slot replay",
-            "description": "Proteggi fino a 20.000 replay che non verrebbero normalmente salvati"
          },
          "background": {
             "title": "Sfondo profilo"
@@ -1324,38 +1316,6 @@
          "setup": "Configura"
       },
       "perks": {
-         "replaySlots": {
-            "title": "Slot replay",
-            "description": "Proteggi i replay selezionati",
-            "used": "utilizzati",
-            "patreonCta": "Hai bisogno di più slot? Supporta ScoreSaber su Patreon",
-            "supporterCta": "Hai bisogno di più slot? Aggiorna il tuo supporto Patreon",
-            "protectedTitle": "Replay protetti",
-            "protectedDescription": "Questi replay stanno utilizzando gli slot",
-            "claimableTitle": "Replay non protetti",
-            "claimableDescription": "Replay che verranno eliminati tra poco che puoi proteggere",
-            "limitDescription": "Libera uno slot prima di proteggere un altro replay",
-            "emptyProtected": "Nessun replay attualmente protetto",
-            "emptyClaimable": "Nessun replay disponibile per essere protetto",
-            "timeRemainingColumn": "Tempo rimasto",
-            "songColumn": "Canzone",
-            "difficultyColumn": "Difficoltà",
-            "rankColumn": "Posizione",
-            "actionColumn": "Azione",
-            "claimAction": "Proteggi replay",
-            "claimingAction": "Proteggendo",
-            "releaseAction": "Libera slot",
-            "releasingAction": "Liberazione",
-            "claimedToast": "Replay protetto",
-            "claimFailedToast": "Protezione del replay non riuscita",
-            "releasedToast": "Slot replay liberato",
-            "releaseFailedToast": "Impossibile liberare lo slot",
-            "scoreFallback": "Punteggio #{scoreId}",
-            "leaderboardFallback": "Classifica #{leaderboardId}",
-            "unknownDifficulty": "Difficoltà sconosciuta",
-            "unknownValue": "-",
-            "loadFailed": "Impossibile caricare gli slot dei replay"
-         },
          "vanity": {
             "title": "URL del tuo Profilo",
             "loadFailed": "Impossibile caricare il tuo URL personalizzato",

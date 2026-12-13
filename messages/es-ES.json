@@ -263,16 +263,8 @@
             "title": "Nombre coloreado en las clasificaciones",
             "description": "Destaca con el color de supporter en tu nombre en cualquier tabla de clasificación"
          },
-         "replays5k": {
-            "title": "5.000 espacios de repeticiones",
-            "description": "Protege hasta 5.000 repeticiones fuera de la retención regular"
-         },
          "supporterRole": {
             "title": "Rol de Supporter",
-            "description": ""
-         },
-         "replays20k": {
-            "title": "",
             "description": ""
          },
          "background": {
@@ -1324,38 +1316,6 @@
          "setup": "Configurar"
       },
       "perks": {
-         "replaySlots": {
-            "title": "Espacios de repeticiones",
-            "description": "Mantén ciertas repeticiones protegidas",
-            "used": "usados",
-            "patreonCta": "¿Necesitas más espacios? Apoya ScoreSaber en Patreon",
-            "supporterCta": "¿Necesitas más espacios? Mejora tu support de Patreon",
-            "protectedTitle": "Repeticiones protegidas",
-            "protectedDescription": "Estas repeticiones están usando espacios actualmente",
-            "claimableTitle": "Repeticiones sin proteger",
-            "claimableDescription": "Repeticiones que se borrarán pronto y que puedes proteger",
-            "limitDescription": "Libera un espacio antes de proteger otra repetición",
-            "emptyProtected": "No hay repeticiones protegidas todavía",
-            "emptyClaimable": "No hay repeticiones disponibles para proteger",
-            "timeRemainingColumn": "Tiempo restante",
-            "songColumn": "Canción",
-            "difficultyColumn": "Dificultad",
-            "rankColumn": "Rango",
-            "actionColumn": "Acción",
-            "claimAction": "Proteger repetición",
-            "claimingAction": "Protegiendo",
-            "releaseAction": "Liberar espacio",
-            "releasingAction": "Liberando",
-            "claimedToast": "Repetición protegida",
-            "claimFailedToast": "Error al proteger repetición",
-            "releasedToast": "Espacio de repetición liberado",
-            "releaseFailedToast": "Error al liberar espacio de repetición",
-            "scoreFallback": "Puntuación #{scoreId}",
-            "leaderboardFallback": "Clasificación #{leaderboardId}",
-            "unknownDifficulty": "Dificultad desconocida",
-            "unknownValue": "-",
-            "loadFailed": "No se han podido cargar los espacios de repetición"
-         },
          "vanity": {
             "title": "Tu URL de perfil",
             "loadFailed": "No se pudo cargar tu URL personalizada",

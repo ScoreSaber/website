@@ -154,8 +154,7 @@ function SupportTiers() {
       { Icon: AtSign, title: t('perks.vanity.title'), description: t('perks.vanity.description') },
       { Icon: Paintbrush, title: t('perks.nameColor.title'), description: t('perks.nameColor.description') },
       { Icon: BadgeCheck, title: t('perks.supporterRole.title'), description: t('perks.supporterRole.description') },
-      { Icon: ShieldCheck, title: t('perks.adFree.title'), description: t('perks.adFree.description') },
-      { Icon: Film, title: t('perks.replays5k.title'), description: t('perks.replays5k.description') }
+      { Icon: ShieldCheck, title: t('perks.adFree.title'), description: t('perks.adFree.description') }
    ];
 
    const ppFarmerPerks: Perk[] = [
@@ -163,8 +162,7 @@ function SupportTiers() {
       { Icon: LayoutDashboard, title: t('perks.customization.title'), description: t('perks.customization.description') },
       { Icon: Palette, title: t('perks.accent.title') },
       { Icon: Award, title: t('perks.ppFarmerBadge.title'), description: t('perks.ppFarmerBadge.description') },
-      { Icon: ImageIcon, title: t('perks.background.title') },
-      { Icon: Film, title: t('perks.replays20k.title'), description: t('perks.replays20k.description') }
+      { Icon: ImageIcon, title: t('perks.background.title') }
    ];
 
    return (

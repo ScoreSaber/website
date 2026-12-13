@@ -263,15 +263,7 @@
             "title": "",
             "description": ""
          },
-         "replays5k": {
-            "title": "",
-            "description": ""
-         },
          "supporterRole": {
-            "title": "",
-            "description": ""
-         },
-         "replays20k": {
             "title": "",
             "description": ""
          },
@@ -1324,38 +1316,6 @@
          "setup": ""
       },
       "perks": {
-         "replaySlots": {
-            "title": "Espaços de replay",
-            "description": "Manter os replays selecionados protegidos",
-            "used": "utilizado",
-            "patreonCta": "Precisa de mais espaço? Apoie o ScoreSaber no Patreon",
-            "supporterCta": "Precisa de mais espaço? Aprimore seu suporte no Patreon",
-            "protectedTitle": "Replays protegidos",
-            "protectedDescription": "Estes replays estão usando espaço no momento",
-            "claimableTitle": "Replays desprotegidos",
-            "claimableDescription": "Replays sendo excluídos em breve que você pode proteger",
-            "limitDescription": "Libere um espaço antes de proteger outro replay",
-            "emptyProtected": "Nenhum replay protegido ainda",
-            "emptyClaimable": "Nenhum replay atual disponível para proteger",
-            "timeRemainingColumn": "Tempo restante",
-            "songColumn": "Música",
-            "difficultyColumn": "Dificuldade",
-            "rankColumn": "Classificação",
-            "actionColumn": "Ação",
-            "claimAction": "Proteger replay",
-            "claimingAction": "Protegendo",
-            "releaseAction": "Liberar espaço",
-            "releasingAction": "Liberando",
-            "claimedToast": "Replay protegido",
-            "claimFailedToast": "Falha ao proteger replay",
-            "releasedToast": "Espaço de replay liberado",
-            "releaseFailedToast": "Falha ao liberar espaço",
-            "scoreFallback": "Pontuação #{scoreId}",
-            "leaderboardFallback": "Ranking #{leaderboardId}",
-            "unknownDifficulty": "Dificuldade desconhecida",
-            "unknownValue": "-",
-            "loadFailed": "Não foi possível carregar slots de replay"
-         },
          "vanity": {
             "title": "",
             "loadFailed": "",

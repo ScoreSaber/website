@@ -230,7 +230,7 @@
          },
          "replays": {
             "title": "Replay storage",
-            "description": "Every ranked score is stored as a full replay you can watch back in-game or on the web and that archive grows every day"
+            "description": "Every score is stored as a full replay you can watch back in-game or on the web and that archive grows every day"
          }
       },
       "tiers": {
@@ -263,17 +263,9 @@
             "title": "Coloured leaderboard name",
             "description": "Stand out with the supporter name colour across every leaderboard"
          },
-         "replays5k": {
-            "title": "5,000 replay slots",
-            "description": "Protect up to 5,000 replays outside of regular retention"
-         },
          "supporterRole": {
             "title": "Supporter role",
             "description": "Shown on ScoreSaber and in Discord"
-         },
-         "replays20k": {
-            "title": "20,000 replay slots",
-            "description": "Protect up to 20,000 replays outside of regular retention"
          },
          "background": {
             "title": "Profile background"
@@ -1401,38 +1393,6 @@
          "setup": "Set up"
       },
       "perks": {
-         "replaySlots": {
-            "title": "Replay slots",
-            "description": "Keep selected replays protected",
-            "used": "used",
-            "patreonCta": "Need more slots? Support ScoreSaber on Patreon",
-            "supporterCta": "Need more slots? Upgrade your Patreon support",
-            "protectedTitle": "Protected replays",
-            "protectedDescription": "These replays are currently using slots",
-            "claimableTitle": "Unprotected replays",
-            "claimableDescription": "Replays being deleted soon that you can protect",
-            "limitDescription": "Release a slot before protecting another replay",
-            "emptyProtected": "No protected replays yet",
-            "emptyClaimable": "No current-best replays available to protect",
-            "timeRemainingColumn": "Time remaining",
-            "songColumn": "Song",
-            "difficultyColumn": "Difficulty",
-            "rankColumn": "Rank",
-            "actionColumn": "Action",
-            "claimAction": "Protect replay",
-            "claimingAction": "Protecting",
-            "releaseAction": "Release slot",
-            "releasingAction": "Releasing",
-            "claimedToast": "Replay protected",
-            "claimFailedToast": "Failed to protect replay",
-            "releasedToast": "Replay slot released",
-            "releaseFailedToast": "Failed to release slot",
-            "scoreFallback": "Score #{scoreId}",
-            "leaderboardFallback": "Leaderboard #{leaderboardId}",
-            "unknownDifficulty": "Unknown difficulty",
-            "unknownValue": "-",
-            "loadFailed": "Replay slots could not be loaded"
-         },
          "vanity": {
             "title": "Custom URL",
             "loadFailed": "Couldn't load your vanity URL",
