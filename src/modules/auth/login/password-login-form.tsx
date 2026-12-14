@@ -16,6 +16,7 @@ import { InputOTP, InputOTPGroup, InputOTPSlot } from '@/components/ui/input-otp
 import { Label } from '@/components/ui/label';
 
 import { useEmailChallenge } from '@/hooks/use-email-challenge';
+import { refreshSession } from '@/modules/auth';
 import { completePasswordReset, loginWithPassword, startPasswordReset, type CredentialAuthActionValue } from '@/modules/auth/actions/credentials';
 import { unwrapAction } from '@/shared/result/action';
 
@@ -41,11 +42,9 @@ export function PasswordLoginForm({
    const [resetPassword, setResetPassword] = useState('');
    const [status, setStatus] = useState<PasswordLoginStatus>({ kind: 'idle' });
 
-   const onAuthenticated = async (value: CredentialAuthActionValue) => {
+   const onAuthenticated = (value: CredentialAuthActionValue) => {
       if (value.status === 'authenticated') {
-         await router.invalidate();
-         await router.navigate({ href: redirectTo, replace: true });
-         return;
+         return refreshSession(router, redirectTo);
       }
 
       setStatus({ kind: 'support-required' });

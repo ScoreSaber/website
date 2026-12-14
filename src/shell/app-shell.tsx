@@ -7,9 +7,7 @@ import { Toaster } from '@/components/ui/sonner';
 import { TooltipProvider } from '@/components/ui/tooltip';
 
 import type { Locale } from '@/i18n/config';
-import { AuthProvider } from '@/modules/auth';
 import { OmniSearchProvider } from '@/modules/search/search-provider';
-import type { UserControllerGetMeResponse } from '@/shared/api/generated/ApiParams';
 import { dynamic } from '@/shared/components/dynamic';
 import type { Messages } from '@/shared/i18n/messages';
 import { TranslationContextHighlighter } from '@/shared/i18n/translation-context-highlighter';
@@ -30,7 +28,6 @@ import { PixelSnow } from '@/shell/snow/pixel-snow';
 const OmniSearch = dynamic(() => import('@/modules/search/omni-search').then((mod) => mod.OmniSearch));
 
 export function AppShell({
-   initialUser,
    messages,
    visibleLocales,
    initialSidebarCollapsed,
@@ -41,7 +38,6 @@ export function AppShell({
    debugPageBackground,
    children
 }: {
-   initialUser: UserControllerGetMeResponse | null;
    messages: Messages;
    visibleLocales: Locale[];
    initialSidebarCollapsed: boolean | null;
@@ -60,23 +56,21 @@ export function AppShell({
          {debugBreakpoints && <Breakpoints />}
          <MobileRequestProvider mobile={isMobileRequest}>
             <QueryProvider queryClient={queryClient}>
-               <AuthProvider initialUser={initialUser}>
-                  <TooltipProvider>
-                     <OmniSearchProvider>
-                        <RouteTopLoader />
-                        <SidebarProvider visibleLocales={visibleLocales} initialSidebarCollapsed={initialSidebarCollapsed} isMac={isMac}>
-                           <Sidebar />
-                           <MobileTopBar />
-                           <TranslationContextHighlighter messages={messages} />
-                           <MainContent debugPageBackground={debugPageBackground}>{children}</MainContent>
-                           <MobileBottomBar />
-                           {CHRISTMAS_THEME_ENABLED && <PixelSnow />}
-                        </SidebarProvider>
-                        <OmniSearch />
-                        <Toaster />
-                     </OmniSearchProvider>
-                  </TooltipProvider>
-               </AuthProvider>
+               <TooltipProvider>
+                  <OmniSearchProvider>
+                     <RouteTopLoader />
+                     <SidebarProvider visibleLocales={visibleLocales} initialSidebarCollapsed={initialSidebarCollapsed} isMac={isMac}>
+                        <Sidebar />
+                        <MobileTopBar />
+                        <TranslationContextHighlighter messages={messages} />
+                        <MainContent debugPageBackground={debugPageBackground}>{children}</MainContent>
+                        <MobileBottomBar />
+                        {CHRISTMAS_THEME_ENABLED && <PixelSnow />}
+                     </SidebarProvider>
+                     <OmniSearch />
+                     <Toaster />
+                  </OmniSearchProvider>
+               </TooltipProvider>
             </QueryProvider>
          </MobileRequestProvider>
          <ConsentManagerGate />

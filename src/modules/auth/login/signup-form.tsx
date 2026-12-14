@@ -15,6 +15,7 @@ import { InputOTP, InputOTPGroup, InputOTPSlot } from '@/components/ui/input-otp
 import { Label } from '@/components/ui/label';
 
 import { useEmailChallenge } from '@/hooks/use-email-challenge';
+import { refreshSession } from '@/modules/auth';
 import { completeSignup, startSignup } from '@/modules/auth/actions/credentials';
 import { unwrapAction } from '@/shared/result/action';
 
@@ -53,11 +54,9 @@ export function SignupForm({ redirectTo, onSignInSelect }: { redirectTo: string;
             description: error.message || t('login.email.sendFailedToast')
          }),
       onVerifyMutate: () => setStatus({ kind: 'idle' }),
-      onVerified: async (value) => {
+      onVerified: (value) => {
          if (value.status === 'authenticated') {
-            await router.invalidate();
-            await router.navigate({ href: redirectTo, replace: true });
-            return;
+            return refreshSession(router, redirectTo);
          }
 
          setStatus({ kind: 'support-required' });

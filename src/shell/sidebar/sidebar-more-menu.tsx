@@ -10,9 +10,8 @@ import { Button } from '@/components/ui/button';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { Separator } from '@/components/ui/separator';
 
-import { useAuth } from '@/modules/auth';
+import { refreshSession, useAuth } from '@/modules/auth';
 import { logout } from '@/modules/auth/actions/member';
-import { ppv3Selected } from '@/shared/api/realm';
 import Permissions from '@/shared/permissions';
 import { githubLink } from '@/shell/nav-data';
 import { SidebarAppSettings } from '@/shell/sidebar/sidebar-app-settings';
@@ -40,10 +39,9 @@ export function SidebarMoreMenu({ trigger, side = 'top', align = 'end' }: Sideba
 
    function handleLogout() {
       startTransition(async () => {
-         const leaveMirror = ppv3Selected();
          await logout();
-         if (leaveMirror) window.location.reload();
-         else await router.invalidate();
+         closeMenu();
+         await refreshSession(router);
       });
    }
 

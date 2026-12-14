@@ -2,37 +2,31 @@
 
 import { memo } from 'react';
 
-import { useQuery } from '@tanstack/react-query';
 import { getRouteApi, useLocation, useRouter } from '@tanstack/react-router';
-import { Check, ChevronsUpDown, CircleEllipsis, CircleHelp, EllipsisVertical, ExternalLink, LogIn, Plus, Search } from 'lucide-react';
+import { CircleEllipsis, EllipsisVertical, ExternalLink, LogIn, Search } from 'lucide-react';
 import { FaGlobe } from 'react-icons/fa';
 import { useTranslations } from 'use-intl';
 
 import { Button } from '@/components/ui/button';
 import { Kbd } from '@/components/ui/kbd';
-import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { Separator } from '@/components/ui/separator';
 
 import { useAuth } from '@/modules/auth';
 import { PlayerAvatar } from '@/modules/player/shared/player-avatar';
 import { useOmniSearch } from '@/modules/search/search-provider';
-import { api } from '@/shared/api/ApiInstance';
-import { REALM_COOKIE, ppv3Selected } from '@/shared/api/realm';
 import { CountryImage } from '@/shared/components/country-image';
 import { parseCountryRegionParam } from '@/shared/country-region';
 import { cn, formatNumber, rankToPage } from '@/shared/format/helpers';
 import { getPlayerRoleStyleAndTitle } from '@/shared/format/styling';
-import Permissions from '@/shared/permissions';
-import { queryApiData } from '@/shared/result/api';
 import { isNavActive, socialLinks, visibleNavItems } from '@/shell/nav-data';
 import { NavLink } from '@/shell/nav-link';
 import { useSidebar } from '@/shell/sidebar-provider';
+import { RealmSwitcher } from '@/shell/sidebar/realm-switcher';
 import { SidebarFooterSeparator } from '@/shell/sidebar/sidebar-footer-separator';
 import { SidebarMoreMenu } from '@/shell/sidebar/sidebar-more-menu';
 import { SiteLogo } from '@/shell/site-logo';
 
 const homeRoute = getRouteApi('/');
-const ppv3Route = getRouteApi('/ppv3');
 const loginRoute = getRouteApi('/login');
 const playerRoute = getRouteApi('/u/$playerId');
 const rankingsRoute = getRouteApi('/rankings');
@@ -75,40 +69,7 @@ export function SidebarNav({ onNavigateAction }: { onNavigateAction?: () => void
          <div className="p-4">
             <div className="flex items-center gap-2.5">
                <SidebarBrand alt={t('common.scoreSaberLogo')} onNavigateAction={onNavigateAction} />
-               <div className="-mr-2 ml-auto flex shrink-0 items-center gap-0.5 xl:mr-0">
-                  <Popover>
-                     <PopoverTrigger render={<Button variant="muted" size="icon-xs" aria-label={t('sidebar.switchRealm')} />}>
-                        <ChevronsUpDown data-icon />
-                     </PopoverTrigger>
-                     <PopoverContent
-                        side="right"
-                        align="start"
-                        collisionAvoidance={{ side: 'none', align: 'none', fallbackAxisSide: 'none' }}
-                        collisionPadding={16}
-                        size="sm"
-                        className="w-44 xl:w-56"
-                     >
-                        <div className="mb-2 flex items-center justify-between">
-                           <p className="text-muted-foreground cursor-default text-xs font-medium select-none">{t('sidebar.activeRealm')}</p>
-                           <Button
-                              render={<a href="https://www.patreon.com/posts/157688806" target="_blank" rel="noreferrer" />}
-                              nativeButton={false}
-                              variant="muted"
-                              size="icon-xs"
-                              className="cursor-pointer"
-                           >
-                              <CircleHelp data-icon />
-                           </Button>
-                        </div>
-                        <RealmOptions onNavigateAction={onNavigateAction} />
-                        <Separator className="my-3" />
-                        <Button variant="ghost" size="sm" disabled className="w-full justify-start">
-                           <Plus data-icon />
-                           {t('sidebar.joinRealm')}
-                        </Button>
-                     </PopoverContent>
-                  </Popover>
-               </div>
+               <RealmSwitcher onNavigateAction={onNavigateAction} />
             </div>
 
             {/* social links */}
@@ -268,49 +229,6 @@ export function SidebarNav({ onNavigateAction }: { onNavigateAction?: () => void
                </>
             )}
          </div>
-      </div>
-   );
-}
-
-function RealmOptions({ onNavigateAction }: { onNavigateAction?: () => void }) {
-   const t = useTranslations('sidebar');
-   const { user } = useAuth();
-   const eligible = !!user && Permissions.checkPermissionNumber(user.permissions, Permissions.groups.PP_EARLY_ACCESS);
-   const { data: realms, isLoading } = useQuery({
-      queryKey: ['realms', user?.id],
-      queryFn: () => queryApiData(api.realm.realmControllerGetRealms()),
-      enabled: eligible,
-      staleTime: 60_000
-   });
-   const ppv3Available = eligible && realms?.some((realm) => realm.name === 'PPv3' && realm.isAcceptingScores);
-   const mirrorSelected = !!ppv3Available && ppv3Selected();
-   const showTeaser = !isLoading && !ppv3Available;
-
-   function selectRealm(mirror: boolean) {
-      if (mirrorSelected === mirror) return;
-      document.cookie = mirror ? `${REALM_COOKIE}=PPv3; Path=/; SameSite=Lax` : `${REALM_COOKIE}=; Path=/; Max-Age=0`;
-      window.location.reload();
-   }
-
-   return (
-      <div className="flex flex-col gap-1">
-         <Button
-            variant="ghost"
-            size="sm"
-            className={cn('w-full justify-start', showTeaser && 'cursor-pointer')}
-            nativeButton={!showTeaser}
-            render={showTeaser ? <ppv3Route.Link onClick={onNavigateAction} /> : undefined}
-            disabled={isLoading}
-            aria-pressed={showTeaser ? undefined : mirrorSelected}
-            onClick={showTeaser ? undefined : () => selectRealm(true)}
-         >
-            <Check data-icon className={cn('text-primary', !mirrorSelected && 'invisible')} />
-            {t('ppv3')}
-         </Button>
-         <Button variant="ghost" size="sm" className="w-full justify-start" aria-pressed={!mirrorSelected} onClick={() => selectRealm(false)}>
-            <Check data-icon className={cn('text-primary', mirrorSelected && 'invisible')} />
-            {t('main')}
-         </Button>
       </div>
    );
 }

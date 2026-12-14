@@ -6,6 +6,7 @@ import { useRouter } from '@tanstack/react-router';
 import { toast } from 'sonner';
 import { useTranslations } from 'use-intl';
 
+import { refreshSession } from '@/modules/auth';
 import { getPasskeyLoginOptions, verifyPasskeyLogin } from '@/modules/auth/actions/passkey';
 import { unwrapAction } from '@/shared/result/action';
 
@@ -19,11 +20,9 @@ export function usePasskeyLogin(redirectTo: string) {
          const response = await startAuthentication({ optionsJSON: options });
          return unwrapAction(await verifyPasskeyLogin({ sessionId, response }));
       },
-      onSuccess: async (value) => {
+      onSuccess: (value) => {
          if (value.status === 'authenticated') {
-            await router.invalidate();
-            await router.navigate({ href: redirectTo, replace: true });
-            return;
+            return refreshSession(router, redirectTo);
          }
 
          toast.warning(t('login.email.supportTitle'), { description: t('login.email.supportDescription') });
