@@ -361,8 +361,9 @@
       "metaProviderTooltip": "使用 Meta 登录"
    },
    "sidebar": {
+      "ppv3": "PPv3",
+      "main": "Main",
       "activeRealm": "当前分区",
-      "comingSoon": "敬请期待……",
       "joinRealm": "加入分区",
       "switchRealm": "切换分区",
       "appearance": "外观",

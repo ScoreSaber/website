@@ -4,6 +4,7 @@ import { getCookie, getRequest, setCookie } from '@tanstack/react-start/server';
 import { Result } from 'better-result';
 
 import { Api, type RequestParams } from './generated/Api';
+import { REALM_COOKIE, realmRequest } from './realm';
 
 import { env } from '@/env';
 import { readAuthCookie } from '@/modules/auth/actions/session.server';
@@ -85,6 +86,11 @@ function createServerFetch(credentials: RequestCredentials) {
          headers.set('CF-Access-Client-Secret', env.CF_ACCESS_CLIENT_SECRET);
       }
 
+      const url = getCookie(REALM_COOKIE) === 'PPv3' ? realmRequest(input, init?.method, env.API_URL) : undefined;
+      if (url) {
+         const token = readAuthCookie();
+         if (token) headers.set('Cookie', `token=${token}`);
+      }
       const nextInit: RequestInit = { ...init, headers, credentials };
       if (!init || !('cache' in init)) {
          const cookieHeader = headers.get('Cookie') ?? '';
@@ -94,6 +100,6 @@ function createServerFetch(credentials: RequestCredentials) {
          }
       }
 
-      return fetch(input, nextInit);
+      return fetch(url ?? input, nextInit);
    };
 }

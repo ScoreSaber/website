@@ -25,7 +25,7 @@ interface Permission {
 
 type UpdatePermissionsResult = Extract<Awaited<ReturnType<typeof updatePermissions>>, { ok: true }>['value'];
 
-const PERMISSION_ORDER = ['PANDA', 'ADMIN', 'QATHead', 'CCTHead', 'NAT', 'RT', 'RTR', 'QAT', 'CAT', 'CCT', 'PPV3', 'DEV'];
+const PERMISSION_ORDER = ['PANDA', 'ADMIN', 'QATHead', 'CCTHead', 'NAT', 'RT', 'RTR', 'QAT', 'CAT', 'CCT', 'PPV3', 'PP_EARLY_ACCESS', 'DEV'];
 
 export function PlayerPermissionEditor({
    open,

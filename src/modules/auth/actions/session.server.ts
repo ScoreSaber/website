@@ -4,6 +4,7 @@ import { getRequestHeaders, setCookie } from '@tanstack/react-start/server';
 import { Result } from 'better-result';
 
 import { env } from '@/env';
+import { REALM_COOKIE } from '@/shared/api/realm';
 
 const siteAuthCookieMaxAge = 30 * 24 * 60 * 60;
 
@@ -22,6 +23,7 @@ export function setAuthCookie(token: string) {
 }
 
 export function clearAuthCookie() {
+   setCookie(REALM_COOKIE, '', { path: '/', maxAge: 0 });
    clearHostAuthCookie();
 
    const options = getAuthCookieOptions();

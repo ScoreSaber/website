@@ -18,7 +18,6 @@ import { SongInfoCard } from '@/modules/songs/song-info-card';
 import type { PlayerControllerGetPlayerScoresDataItem } from '@/shared/api/generated/ApiParams';
 import { dynamic } from '@/shared/components/dynamic';
 import { buildSongInfoProps, cn, formatAccuracy, formatPP, getHmdName, isLegacyAccuracyScore } from '@/shared/format/helpers';
-import { starsToPP } from '@/shared/format/star-conversion';
 import { isLeaderboardRanked } from '@/shared/format/styling';
 
 const ScoreHistory = dynamic(() => import('@/modules/scores/score-history').then((mod) => mod.ScoreHistory));
@@ -40,13 +39,7 @@ export function ScoreCard({ playerScore, className, overlayAction, presentation 
    const isRanked = isLeaderboardRanked(leaderboard);
    const weightedPP = formatPP(score.pp * score.weight);
    const weightedPercent = formatAccuracy(score.weight * 100);
-   const fcPPContext = isRanked
-      ? {
-           realmId: leaderboard.realm.realmId,
-           maxPP: starsToPP(leaderboard.realm.stars),
-           positiveModifiers: leaderboard.realm.positiveModifiers
-        }
-      : undefined;
+   const ppContext = isRanked ? { leaderboard, mods: score.mods } : undefined;
 
    const [panelState, setPanelState] = useState<PanelState>({ kind: 'closed' });
    const panelRef = useRef<HTMLDivElement>(null);
@@ -141,7 +134,7 @@ export function ScoreCard({ playerScore, className, overlayAction, presentation 
                      showAccuracy={leaderboard.maxScore > 0}
                      showPP={isRanked}
                      legacyAccuracy={isLegacyAccuracyScore(score.createdAt)}
-                     accuracyPPContext={fcPPContext}
+                     accuracyPPContext={ppContext}
                      useContainerQueries={presentation}
                   />
                </div>
@@ -172,9 +165,7 @@ export function ScoreCard({ playerScore, className, overlayAction, presentation 
                   </div>
                )}
                <div className={cn(transitioning && 'invisible absolute', 'mt-2 lg:mx-6')}>
-                  {showDetails && (
-                     <ScoreDetailsInline score={score} fcPPContext={fcPPContext} leaderboard={leaderboard} onReadyAction={onPanelReady} />
-                  )}
+                  {showDetails && <ScoreDetailsInline score={score} fcPPContext={ppContext} leaderboard={leaderboard} onReadyAction={onPanelReady} />}
                   {showHistory && (
                      <ScoreHistory scoreId={score.id} leaderboard={leaderboard} mapName={leaderboard.map.songName} onReadyAction={onPanelReady} />
                   )}

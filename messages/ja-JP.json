@@ -361,8 +361,9 @@
       "metaProviderTooltip": "Metaでサインイン"
    },
    "sidebar": {
+      "ppv3": "PPv3",
+      "main": "Main",
       "activeRealm": "アクティブレルム",
-      "comingSoon": "近日公開…",
       "joinRealm": "レルムに参加",
       "switchRealm": "レルム変更",
       "appearance": "外観",

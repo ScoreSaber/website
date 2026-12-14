@@ -360,9 +360,19 @@
       "subtitle": "Sign in or create an account with ScoreSaber",
       "metaProviderTooltip": "Meta"
    },
+   "ppv3": {
+      "back": "Back to Main",
+      "status": "403",
+      "unknown": "Early access only. Release date unknown",
+      "days": "Days",
+      "hours": "Hours",
+      "minutes": "Minutes",
+      "seconds": "Seconds"
+   },
    "sidebar": {
+      "ppv3": "PPv3",
+      "main": "Main",
       "activeRealm": "Active Realm",
-      "comingSoon": "Coming soon...",
       "joinRealm": "Join realm",
       "switchRealm": "Switch realm",
       "appearance": "Appearance",

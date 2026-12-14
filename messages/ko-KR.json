@@ -361,8 +361,9 @@
       "metaProviderTooltip": "Meta로 로그인"
    },
    "sidebar": {
+      "ppv3": "PPv3",
+      "main": "Main",
       "activeRealm": "활성 렐름",
-      "comingSoon": "준비 중...",
       "joinRealm": "렐름 참가",
       "switchRealm": "렐름 전환",
       "appearance": "테마",

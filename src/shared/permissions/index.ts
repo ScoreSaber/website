@@ -14,10 +14,12 @@ const permissions = {
    CAT: 4096,
    RTR: 8192,
    EXTERNAL_DEV: 16384,
-   TOURNAMENT_ORGANIZER: 32768
+   TOURNAMENT_ORGANIZER: 32768,
+   PP_EARLY_ACCESS: 65536
 };
 
 const group_permissions = {
+   PP_EARLY_ACCESS: permissions.PP_EARLY_ACCESS | permissions.QATHead | permissions.NAT | permissions.ADMIN | permissions.PANDA,
    ALL_STAFF:
       permissions.RT |
       permissions.QAT |

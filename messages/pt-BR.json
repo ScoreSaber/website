@@ -361,8 +361,9 @@
       "metaProviderTooltip": "Entrar com Meta"
    },
    "sidebar": {
+      "ppv3": "PPv3",
+      "main": "Main",
       "activeRealm": "Realm ativo",
-      "comingSoon": "Em breve...",
       "joinRealm": "Entrar no Realm",
       "switchRealm": "Mudar Realm",
       "appearance": "Aparência",

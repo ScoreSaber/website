@@ -3,6 +3,7 @@
 @import 'tailwindcss';
 @import 'tw-animate-css';
 @import '../modules/sliced/sliced.css';
+@import '../modules/ppv3/realm-teaser.css';
 
 @custom-variant dark {
    &:where(.dark, .dark *) {

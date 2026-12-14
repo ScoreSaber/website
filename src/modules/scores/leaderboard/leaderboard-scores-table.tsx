@@ -21,13 +21,11 @@ import type {
 import { DeviceDisplay } from '@/shared/components/device-display';
 import { Time } from '@/shared/components/time';
 import { cn, formatNumber, getHmdName, isLegacyAccuracyScore } from '@/shared/format/helpers';
-import { starsToPP } from '@/shared/format/star-conversion';
 import { isLeaderboardRanked } from '@/shared/format/styling';
 import Permissions from '@/shared/permissions';
 import { useDesktopLayout } from '@/shared/ui-adjacent/viewport';
 
-// only the scoring bits, so both map-detail leaderboards and score leaderboards fit
-export type ScoredLeaderboard = Pick<LeaderboardControllerGetLeaderboardByIdResponse, 'maxScore' | 'realm'>;
+export type ScoredLeaderboard = Pick<LeaderboardControllerGetLeaderboardByIdResponse, 'id' | 'maxScore' | 'realm'>;
 
 interface LeaderboardScoresTableProps {
    scores: LeaderboardControllerGetLeaderboardScoresByIdDataItem[];
@@ -104,13 +102,7 @@ function LeaderboardScoreCard({
    const [historyExpanded, setHistoryExpanded] = useState(false);
    const desktop = useDesktopLayout('md');
    const legacyAccuracy = isLegacyAccuracyScore(score.createdAt);
-   const fcPPContext = isRanked
-      ? {
-           realmId: leaderboard.realm.realmId,
-           maxPP: starsToPP(leaderboard.realm.stars),
-           positiveModifiers: leaderboard.realm.positiveModifiers
-        }
-      : undefined;
+   const ppContext = isRanked ? { leaderboard, mods: score.mods } : undefined;
 
    const hmdName = getHmdName(score.device, score.legacyHmdId);
    const hasDevice = !!(hmdName || score.device?.controllerLeft || score.device?.controllerRight);
@@ -180,7 +172,7 @@ function LeaderboardScoreCard({
                      showAccuracy={showAccuracy}
                      showPP={isRanked}
                      legacyAccuracy={legacyAccuracy}
-                     accuracyPPContext={fcPPContext}
+                     accuracyPPContext={ppContext}
                      className="mx-auto mt-0 max-w-80 flex-row flex-wrap gap-1.5"
                      timeSet={score.createdAt}
                   />
@@ -227,7 +219,7 @@ function LeaderboardScoreCard({
                      showAccuracy={showAccuracy}
                      showPP={isRanked}
                      legacyAccuracy={legacyAccuracy}
-                     accuracyPPContext={fcPPContext}
+                     accuracyPPContext={ppContext}
                      className="mt-0 items-end"
                   />
                </div>
@@ -254,7 +246,7 @@ function LeaderboardScoreCard({
          </div>
          {detailsExpanded && (
             <div className="mt-2 lg:mx-6">
-               <ScoreDetailsInline score={score} fcPPContext={fcPPContext} />
+               <ScoreDetailsInline score={score} fcPPContext={ppContext} />
             </div>
          )}
          {historyExpanded && (

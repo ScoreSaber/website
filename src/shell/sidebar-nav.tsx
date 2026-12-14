@@ -2,8 +2,9 @@
 
 import { memo } from 'react';
 
+import { useQuery } from '@tanstack/react-query';
 import { getRouteApi, useLocation, useRouter } from '@tanstack/react-router';
-import { Check, ChevronsUpDown, CircleEllipsis, CircleHelp, EllipsisVertical, ExternalLink, LogIn, LogOut, Plus, Search } from 'lucide-react';
+import { Check, ChevronsUpDown, CircleEllipsis, CircleHelp, EllipsisVertical, ExternalLink, LogIn, Plus, Search } from 'lucide-react';
 import { FaGlobe } from 'react-icons/fa';
 import { useTranslations } from 'use-intl';
 
@@ -15,10 +16,14 @@ import { Separator } from '@/components/ui/separator';
 import { useAuth } from '@/modules/auth';
 import { PlayerAvatar } from '@/modules/player/shared/player-avatar';
 import { useOmniSearch } from '@/modules/search/search-provider';
+import { api } from '@/shared/api/ApiInstance';
+import { REALM_COOKIE, ppv3Selected } from '@/shared/api/realm';
 import { CountryImage } from '@/shared/components/country-image';
 import { parseCountryRegionParam } from '@/shared/country-region';
 import { cn, formatNumber, rankToPage } from '@/shared/format/helpers';
 import { getPlayerRoleStyleAndTitle } from '@/shared/format/styling';
+import Permissions from '@/shared/permissions';
+import { queryApiData } from '@/shared/result/api';
 import { isNavActive, socialLinks, visibleNavItems } from '@/shell/nav-data';
 import { NavLink } from '@/shell/nav-link';
 import { useSidebar } from '@/shell/sidebar-provider';
@@ -27,6 +32,7 @@ import { SidebarMoreMenu } from '@/shell/sidebar/sidebar-more-menu';
 import { SiteLogo } from '@/shell/site-logo';
 
 const homeRoute = getRouteApi('/');
+const ppv3Route = getRouteApi('/ppv3');
 const loginRoute = getRouteApi('/login');
 const playerRoute = getRouteApi('/u/$playerId');
 const rankingsRoute = getRouteApi('/rankings');
@@ -66,7 +72,6 @@ export function SidebarNav({ onNavigateAction }: { onNavigateAction?: () => void
 
    return (
       <div className="pt-safe pb-safe flex h-full flex-col">
-         {/* logo + realm switcher */}
          <div className="p-4">
             <div className="flex items-center gap-2.5">
                <SidebarBrand alt={t('common.scoreSaberLogo')} onNavigateAction={onNavigateAction} />
@@ -95,19 +100,7 @@ export function SidebarNav({ onNavigateAction }: { onNavigateAction?: () => void
                               <CircleHelp data-icon />
                            </Button>
                         </div>
-                        <div className="flex flex-col gap-1">
-                           <div className="flex cursor-default items-center gap-2 rounded-md px-2 py-1.5 text-sm">
-                              <Check className="text-primary size-4 shrink-0" />
-                              <span className="flex-1 font-medium select-none">Main</span>
-                              <Button variant="ghost" size="icon-xs" disabled className="shrink-0">
-                                 <LogOut data-icon />
-                              </Button>
-                           </div>
-                           <div className="flex cursor-default items-center gap-2 rounded-md px-2 py-1.5 text-sm opacity-50">
-                              <div className="size-4 shrink-0" />
-                              <span className="flex-1 select-none">{t('sidebar.comingSoon')}</span>
-                           </div>
-                        </div>
+                        <RealmOptions onNavigateAction={onNavigateAction} />
                         <Separator className="my-3" />
                         <Button variant="ghost" size="sm" disabled className="w-full justify-start">
                            <Plus data-icon />
@@ -275,6 +268,49 @@ export function SidebarNav({ onNavigateAction }: { onNavigateAction?: () => void
                </>
             )}
          </div>
+      </div>
+   );
+}
+
+function RealmOptions({ onNavigateAction }: { onNavigateAction?: () => void }) {
+   const t = useTranslations('sidebar');
+   const { user } = useAuth();
+   const eligible = !!user && Permissions.checkPermissionNumber(user.permissions, Permissions.groups.PP_EARLY_ACCESS);
+   const { data: realms, isLoading } = useQuery({
+      queryKey: ['realms', user?.id],
+      queryFn: () => queryApiData(api.realm.realmControllerGetRealms()),
+      enabled: eligible,
+      staleTime: 60_000
+   });
+   const ppv3Available = eligible && realms?.some((realm) => realm.name === 'PPv3' && realm.isAcceptingScores);
+   const mirrorSelected = !!ppv3Available && ppv3Selected();
+   const showTeaser = !isLoading && !ppv3Available;
+
+   function selectRealm(mirror: boolean) {
+      if (mirrorSelected === mirror) return;
+      document.cookie = mirror ? `${REALM_COOKIE}=PPv3; Path=/; SameSite=Lax` : `${REALM_COOKIE}=; Path=/; Max-Age=0`;
+      window.location.reload();
+   }
+
+   return (
+      <div className="flex flex-col gap-1">
+         <Button
+            variant="ghost"
+            size="sm"
+            className={cn('w-full justify-start', showTeaser && 'cursor-pointer')}
+            nativeButton={!showTeaser}
+            render={showTeaser ? <ppv3Route.Link onClick={onNavigateAction} /> : undefined}
+            disabled={isLoading}
+            aria-pressed={showTeaser ? undefined : mirrorSelected}
+            onClick={showTeaser ? undefined : () => selectRealm(true)}
+         >
+            <Check data-icon className={cn('text-primary', !mirrorSelected && 'invisible')} />
+            {t('ppv3')}
+         </Button>
+         <Button variant="ghost" size="sm" className="w-full justify-start" aria-pressed={!mirrorSelected} onClick={() => selectRealm(false)}>
+            <Check data-icon className={cn('text-primary', mirrorSelected && 'invisible')} />
+            {t('main')}
+         </Button>
       </div>
    );
 }

@@ -2,7 +2,6 @@
 
 import { useState, type ChangeEvent } from 'react';
 
-import { useQuery } from '@tanstack/react-query';
 import { Check, Clock, Info, Loader2, RotateCcw, Star, Target, X } from 'lucide-react';
 import { useTranslations } from 'use-intl';
 
@@ -13,17 +12,14 @@ import { Slider } from '@/components/ui/slider';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 
 import { ScoreOutcomeBadge } from '@/modules/scores/score-outcome-badge';
-import type { ScorePPContext } from '@/modules/scores/score-pp-context';
+import { useScorePP, type ScorePPContext } from '@/modules/scores/score-pp-context';
 import type {
    LeaderboardControllerGetLeaderboardScoresByIdDataItem,
    PlayerControllerGetPlayerScoresDataItem
 } from '@/shared/api/generated/ApiParams';
-import { getRealmPPCurve } from '@/shared/api/realm-pp';
 import { Stat } from '@/shared/components/stat';
 import { Time } from '@/shared/components/time';
 import { cn, formatAccuracy, formatNumber, formatPP } from '@/shared/format/helpers';
-import { calculateCurvePP } from '@/shared/format/pp-curve';
-import { optionalApiData } from '@/shared/result/api';
 
 type ScoreStatsScore = PlayerControllerGetPlayerScoresDataItem['score'] | LeaderboardControllerGetLeaderboardScoresByIdDataItem;
 
@@ -192,23 +188,12 @@ function isNumberArray(value: number | readonly number[]): value is readonly num
 
 function AccuracyPreview({ score, ppContext, isCompact }: { score: ScoreStatsScore; ppContext: ScorePPContext; isCompact: boolean }) {
    const t = useTranslations();
-   const maxAccuracyPercent = ppContext.positiveModifiers ? 114 : 100;
+   const maxAccuracyPercent = ppContext.leaderboard.realm.positiveModifiers ? 114 : 100;
    const actualAccuracyPercent = Math.min(maxAccuracyPercent, Math.max(0, score.accuracy * 100));
    const [accuracyPercent, setAccuracyPercent] = useState(actualAccuracyPercent);
    const [accuracyDraft, setAccuracyDraft] = useState<string | null>(null);
-   const { data: ppCurveData, isLoading } = useQuery({
-      queryKey: ['realmPPCurve', ppContext.realmId],
-      queryFn: () => optionalApiData(getRealmPPCurve(ppContext.realmId)),
-      staleTime: 5 * 60 * 1000
-   });
-
-   const ppCurve = ppCurveData ? (ppContext.positiveModifiers ? ppCurveData.positiveModifierCurve : ppCurveData.curve) : null;
-   const previewPP =
-      Math.abs(accuracyPercent - actualAccuracyPercent) < 0.000001
-         ? score.pp
-         : ppCurve
-           ? calculateCurvePP(accuracyPercent / 100, ppContext.maxPP, ppCurve)
-           : null;
+   const { pp, isLoading } = useScorePP(ppContext, accuracyPercent / 100);
+   const previewPP = Math.abs(accuracyPercent - actualAccuracyPercent) < 0.000001 ? score.pp : pp;
 
    function handleInputChange(event: ChangeEvent<HTMLInputElement>) {
       const { value } = event.currentTarget;

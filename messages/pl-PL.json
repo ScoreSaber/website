@@ -361,8 +361,9 @@
       "metaProviderTooltip": "Zaloguj się przez Meta"
    },
    "sidebar": {
+      "ppv3": "PPv3",
+      "main": "Main",
       "activeRealm": "Aktywny realm",
-      "comingSoon": "Już wkrótce...",
       "joinRealm": "Dołącz do realmu",
       "switchRealm": "Zmień realm",
       "appearance": "Wygląd",

@@ -11,15 +11,13 @@ import { ScoreSliceGrid } from './score-slice-grid';
 
 import { Button } from '@/components/ui/button';
 
-import type { ScorePPContext } from '@/modules/scores/score-pp-context';
+import { useScorePP, type ScorePPContext } from '@/modules/scores/score-pp-context';
 import { api } from '@/shared/api/ApiInstance';
 import type { ScoreControllerGetScoreStatsResponse } from '@/shared/api/generated/ApiParams';
-import { getRealmPPCurve } from '@/shared/api/realm-pp';
 import { dynamic } from '@/shared/components/dynamic';
 import { Stat } from '@/shared/components/stat';
 import { cn, formatNumber, formatPP } from '@/shared/format/helpers';
-import { calculateCurvePP } from '@/shared/format/pp-curve';
-import { optionalApiData, queryApiData } from '@/shared/result/api';
+import { queryApiData } from '@/shared/result/api';
 
 type ChartView = 'basic' | 'advanced' | 'distribution';
 
@@ -198,17 +196,7 @@ function ScoreAccuracyOverview({
    const t = useTranslations();
    const leftLabel = t('score.leftShort');
    const rightLabel = t('score.rightShort');
-   const { data: ppCurveData } = useQuery({
-      queryKey: ['realmPPCurve', fcPPContext?.realmId],
-      queryFn: async () => {
-         if (!fcPPContext) return null;
-         return optionalApiData(getRealmPPCurve(fcPPContext.realmId));
-      },
-      enabled: !fullCombo && fcPPContext != null,
-      staleTime: 5 * 60 * 1000
-   });
-   const ppCurve = ppCurveData && fcPPContext ? (fcPPContext.positiveModifiers ? ppCurveData.positiveModifierCurve : ppCurveData.curve) : null;
-   const fcPP = !fullCombo && fcPPContext && ppCurve ? calculateCurvePP(stats.fcAcc, fcPPContext.maxPP, ppCurve) : null;
+   const { pp: fcPP } = useScorePP(fullCombo ? undefined : fcPPContext, stats.fcAcc);
 
    return (
       <div className="flex min-w-0 flex-col gap-4">

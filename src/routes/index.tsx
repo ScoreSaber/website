@@ -1,5 +1,6 @@
 import { createFileRoute, redirect } from '@tanstack/react-router';
 import { createServerFn } from '@tanstack/react-start';
+import { getCookie } from '@tanstack/react-start/server';
 import { useTranslations } from 'use-intl';
 import { z } from 'zod';
 
@@ -19,6 +20,7 @@ import { RankedBatchSection } from '@/modules/home/ranked-batch-section';
 import { TopPlayersColumn } from '@/modules/home/top-players-column';
 import { TrendingMapsColumn } from '@/modules/home/trending-maps-column';
 import type { MapControllerGetMapListingsDataItem, PlayerControllerGetPlayersDataItem } from '@/shared/api/generated/ApiParams';
+import { REALM_COOKIE } from '@/shared/api/realm';
 import { publicApi } from '@/shared/api/server-api';
 import { optionalApi } from '@/shared/result/api';
 import { buildSeoHead } from '@/shared/seo/metadata';
@@ -165,19 +167,26 @@ function HomeRoute() {
 }
 
 async function getHomeAggregates() {
+   if (getCookie(REALM_COOKIE) === 'PPv3') return (await fetchHomeAggregates()).data;
+
    if (cachedHomeAggregates && cachedHomeAggregates.expiresAt > Date.now()) return cachedHomeAggregates.data;
 
    if (!pendingHomeAggregatesRefresh) {
-      pendingHomeAggregatesRefresh = refreshHomeAggregates().finally(() => {
-         pendingHomeAggregatesRefresh = null;
-      });
+      pendingHomeAggregatesRefresh = fetchHomeAggregates()
+         .then((entry) => {
+            cachedHomeAggregates = entry;
+            return entry.data;
+         })
+         .finally(() => {
+            pendingHomeAggregatesRefresh = null;
+         });
    }
 
    // retain stale data during refresh, but let the first request populate the page normally
    return cachedHomeAggregates?.data ?? pendingHomeAggregatesRefresh;
 }
 
-async function refreshHomeAggregates(): Promise<HomeAggregates> {
+async function fetchHomeAggregates() {
    const [playersResponse, mapsResponse] = await Promise.all([
       optionalApi(
          publicApi.player
@@ -203,15 +212,11 @@ async function refreshHomeAggregates(): Promise<HomeAggregates> {
             .then((response) => response.data)
       )
    ]);
-   const data = {
-      topPlayers: playersResponse?.data ?? [],
-      trendingMaps: mapsResponse?.data ?? []
-   };
-
-   cachedHomeAggregates = {
+   return {
       expiresAt: Date.now() + (playersResponse || mapsResponse ? HOME_AGGREGATES_CACHE_MS : HOME_AGGREGATES_RETRY_MS),
-      data
+      data: {
+         topPlayers: playersResponse?.data ?? [],
+         trendingMaps: mapsResponse?.data ?? []
+      }
    };
-
-   return data;
 }

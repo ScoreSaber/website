@@ -15,6 +15,7 @@ import { Route as HealthRouteImport } from './routes/health'
 import { Route as LiveRouteImport } from './routes/live'
 import { Route as LoginRouteImport } from './routes/login'
 import { Route as MapsRouteImport } from './routes/maps'
+import { Route as Ppv3RouteImport } from './routes/ppv3'
 import { Route as QuestRouteImport } from './routes/quest'
 import { Route as RankingsRouteImport } from './routes/rankings'
 import { Route as RobotsDottxtRouteImport } from './routes/robots[.]txt'
@@ -91,6 +92,11 @@ const LoginRoute = LoginRouteImport.update({
 const MapsRoute = MapsRouteImport.update({
   id: '/maps',
   path: '/maps',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const Ppv3Route = Ppv3RouteImport.update({
+  id: '/ppv3',
+  path: '/ppv3',
   getParentRoute: () => rootRouteImport,
 } as any)
 const QuestRoute = QuestRouteImport.update({
@@ -342,6 +348,7 @@ export interface FileRoutesByFullPath {
   '/live': typeof LiveRouteWithChildren
   '/login': typeof LoginRoute
   '/maps': typeof MapsRoute
+  '/ppv3': typeof Ppv3Route
   '/quest': typeof QuestRouteWithChildren
   '/rankings': typeof RankingsRoute
   '/robots.txt': typeof RobotsDottxtRoute
@@ -395,6 +402,7 @@ export interface FileRoutesByTo {
   '/health': typeof HealthRoute
   '/login': typeof LoginRoute
   '/maps': typeof MapsRoute
+  '/ppv3': typeof Ppv3Route
   '/quest': typeof QuestRouteWithChildren
   '/rankings': typeof RankingsRoute
   '/robots.txt': typeof RobotsDottxtRoute
@@ -448,6 +456,7 @@ export interface FileRoutesById {
   '/live': typeof LiveRouteWithChildren
   '/login': typeof LoginRoute
   '/maps': typeof MapsRoute
+  '/ppv3': typeof Ppv3Route
   '/quest': typeof QuestRouteWithChildren
   '/rankings': typeof RankingsRoute
   '/robots.txt': typeof RobotsDottxtRoute
@@ -505,6 +514,7 @@ export interface FileRouteTypes {
     | '/live'
     | '/login'
     | '/maps'
+    | '/ppv3'
     | '/quest'
     | '/rankings'
     | '/robots.txt'
@@ -558,6 +568,7 @@ export interface FileRouteTypes {
     | '/health'
     | '/login'
     | '/maps'
+    | '/ppv3'
     | '/quest'
     | '/rankings'
     | '/robots.txt'
@@ -610,6 +621,7 @@ export interface FileRouteTypes {
     | '/live'
     | '/login'
     | '/maps'
+    | '/ppv3'
     | '/quest'
     | '/rankings'
     | '/robots.txt'
@@ -666,6 +678,7 @@ export interface RootRouteChildren {
   LiveRoute: typeof LiveRouteWithChildren
   LoginRoute: typeof LoginRoute
   MapsRoute: typeof MapsRoute
+  Ppv3Route: typeof Ppv3Route
   QuestRoute: typeof QuestRouteWithChildren
   RankingsRoute: typeof RankingsRoute
   RobotsDottxtRoute: typeof RobotsDottxtRoute
@@ -738,6 +751,13 @@ declare module '@tanstack/react-router' {
       path: '/maps'
       fullPath: '/maps'
       preLoaderRoute: typeof MapsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/ppv3': {
+      id: '/ppv3'
+      path: '/ppv3'
+      fullPath: '/ppv3'
+      preLoaderRoute: typeof Ppv3RouteImport
       parentRoute: typeof rootRouteImport
     }
     '/quest': {
@@ -1194,6 +1214,7 @@ const rootRouteChildren: RootRouteChildren = {
   LiveRoute: LiveRouteWithChildren,
   LoginRoute: LoginRoute,
   MapsRoute: MapsRoute,
+  Ppv3Route: Ppv3Route,
   QuestRoute: QuestRouteWithChildren,
   RankingsRoute: RankingsRoute,
   RobotsDottxtRoute: RobotsDottxtRoute,

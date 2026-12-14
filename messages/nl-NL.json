@@ -361,8 +361,9 @@
       "metaProviderTooltip": "Inloggen met Meta"
    },
    "sidebar": {
+      "ppv3": "PPv3",
+      "main": "Main",
       "activeRealm": "Actieve realm",
-      "comingSoon": "Binnenkort...",
       "joinRealm": "Realm betreden",
       "switchRealm": "Van realm wisselen",
       "appearance": "Weergave",
