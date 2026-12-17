@@ -1,7 +1,7 @@
 # syntax=docker/dockerfile:1.7
 
 ARG VITE_PLUS_VERSION=1.8.0
-ARG NODE_VERSION=26.14.0
+ARG NODE_VERSION=26.15.1
 
 FROM ghcr.io/voidzero-dev/vite-plus:${VITE_PLUS_VERSION} AS builder
 
