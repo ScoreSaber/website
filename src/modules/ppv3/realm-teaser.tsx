@@ -5,11 +5,7 @@ import { useTranslations } from 'use-intl';
 
 import { RealmPortal } from './realm-portal';
 
-const dayMs = 86_400_000;
-const fragments = ['?0', '3F', '7_', '?3', 'E4', '?1', 'FF', '12'];
-const tickOrder = [3, 2, 3, 0, 3, 1, 3, 0];
-const fridayPacific = Date.parse('2026-12-18T00:00:00-08:00');
-const sundayPacific = Date.parse('2026-12-20T00:00:00-08:00');
+const releaseAt = Date.parse('2026-12-19T19:00:00Z');
 
 export function RealmTeaser() {
    const t = useTranslations();
@@ -37,7 +33,7 @@ export function RealmTeaser() {
                </svg>
                {t('ppv3.status')}
             </div>
-            <p className="sr-only">{t('ppv3.unknown')}</p>
+            <p className="sr-only">{t('ppv3.earlyAccess')}</p>
          </div>
          <RealmPortal />
          <Countdown />
@@ -48,43 +44,36 @@ export function RealmTeaser() {
 function Countdown() {
    const t = useTranslations('ppv3');
    const units = [t('days'), t('hours'), t('minutes'), t('seconds')];
-   const [values, setValues] = useState(['??', '3F', '?3', '12']);
+   const [remaining, setRemaining] = useState<number>();
+   const values =
+      remaining === undefined
+         ? ['--', '--', '--', '--']
+         : [Math.floor(remaining / 86_400), Math.floor(remaining / 3600) % 24, Math.floor(remaining / 60) % 60, remaining % 60].map((value) =>
+              String(value).padStart(2, '0')
+           );
 
    useEffect(() => {
-      const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
-      let tick = 0;
       let timer: number | undefined;
-      function change(field: number) {
-         const pool = field === 0 ? weekendHints() : fragments;
-         const draw = Math.random();
-         setValues((current) => {
-            const choices = pool.filter((value) => !current.includes(value));
-            if (!choices.length) return current;
-            const next = choices[Math.floor(draw * choices.length)];
-            return current.map((value, i) => (i === field ? next : value));
-         });
-      }
 
       function sync() {
-         window.clearInterval(timer);
+         window.clearTimeout(timer);
          if (document.hidden) return;
-         change(0);
-         if (!reduced.matches) timer = window.setInterval(() => change(tickOrder[tick++ % tickOrder.length]), 1000);
+         const msLeft = releaseAt - Date.now();
+         setRemaining(Math.max(0, Math.ceil(msLeft / 1000)));
+         if (msLeft > 0) timer = window.setTimeout(sync, msLeft % 1000 || 1000);
       }
       sync();
       document.addEventListener('visibilitychange', sync);
-      reduced.addEventListener('change', sync);
       return () => {
-         window.clearInterval(timer);
+         window.clearTimeout(timer);
          document.removeEventListener('visibilitychange', sync);
-         reduced.removeEventListener('change', sync);
       };
    }, []);
 
    return (
       <div
          className="ppv3-clock text-sliced-fg absolute top-77/100 left-1/2 flex -translate-1/2 items-center justify-center text-center uppercase portrait:top-84/100"
-         aria-hidden
+         role="timer"
       >
          {units.map((unit, i) => (
             <div key={unit} className="ppv3-unit first:text-sliced-yellow relative grid">
@@ -94,12 +83,4 @@ function Countdown() {
          ))}
       </div>
    );
-}
-
-function weekendHints() {
-   const now = Date.now();
-   const first = Math.max(0, Math.ceil((fridayPacific - now) / dayMs));
-   const last = Math.ceil((sundayPacific - now) / dayMs);
-   if (last < 0) return ['??'];
-   return Array.from({ length: last - first + 1 }, (_, i) => `${first + i}?`);
 }

@@ -363,7 +363,7 @@
    "ppv3": {
       "back": "Back to Main",
       "status": "403",
-      "unknown": "Early access only. Release date unknown",
+      "earlyAccess": "Early access only",
       "days": "Days",
       "hours": "Hours",
       "minutes": "Minutes",
