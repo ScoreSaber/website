@@ -30,7 +30,7 @@ const playerRoute = getRouteApi('/u/$playerId');
 
 function CollapsedSidebar({ onExpand }: { onExpand: () => void }) {
    const location = useLocation();
-   const { user } = useAuth();
+   const { user, isSignedOut } = useAuth();
    const { setOpen: setSearchOpen } = useOmniSearch();
    const tNav = useTranslations('nav');
    const tSidebar = useTranslations();
@@ -99,39 +99,41 @@ function CollapsedSidebar({ onExpand }: { onExpand: () => void }) {
          <SidebarFooterSeparator />
 
          <div className="flex flex-col gap-1 p-2">
-            <Tooltip>
-               <TooltipTrigger
-                  render={
-                     <Button
-                        render={
-                           user ? (
-                              <playerRoute.Link params={{ playerId: user.id }} />
-                           ) : (
-                              <loginRoute.Link search={location.pathname === loginRoute.id ? {} : { redirectTo: location.href }} />
-                           )
-                        }
-                        nativeButton={false}
-                        variant="nav"
-                        size="nav"
-                        className="cursor-pointer"
-                     />
-                  }
-               >
-                  {user ? (
-                     <PlayerAvatar
-                        src={user.avatar}
-                        version={user.avatarVersion}
-                        alt={user.name}
-                        width={24}
-                        height={24}
-                        className="size-6 rounded-md"
-                     />
-                  ) : (
-                     <LogIn data-icon />
-                  )}
-               </TooltipTrigger>
-               <TooltipContent side="right">{user ? user.name : tSidebar('sidebar.logIn')}</TooltipContent>
-            </Tooltip>
+            {(user || isSignedOut) && (
+               <Tooltip>
+                  <TooltipTrigger
+                     render={
+                        <Button
+                           render={
+                              user ? (
+                                 <playerRoute.Link params={{ playerId: user.id }} />
+                              ) : (
+                                 <loginRoute.Link search={location.pathname === loginRoute.id ? {} : { redirectTo: location.href }} />
+                              )
+                           }
+                           nativeButton={false}
+                           variant="nav"
+                           size="nav"
+                           className="cursor-pointer"
+                        />
+                     }
+                  >
+                     {user ? (
+                        <PlayerAvatar
+                           src={user.avatar}
+                           version={user.avatarVersion}
+                           alt={user.name}
+                           width={24}
+                           height={24}
+                           className="size-6 rounded-md"
+                        />
+                     ) : (
+                        <LogIn data-icon />
+                     )}
+                  </TooltipTrigger>
+                  <TooltipContent side="right">{user ? user.name : tSidebar('sidebar.logIn')}</TooltipContent>
+               </Tooltip>
+            )}
             <div className="flex justify-center">
                <SidebarMoreMenu
                   side="top"

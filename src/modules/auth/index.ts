@@ -1,8 +1,22 @@
+import { useQuery } from '@tanstack/react-query';
 import { useLoaderData, type RegisteredRouter } from '@tanstack/react-router';
 
+import { getCurrentSession } from './actions/member';
+
 export function useAuth() {
-   const user = useLoaderData({ from: '__root__', select: (data) => data.user });
-   return { user };
+   const hasSession = useLoaderData({ from: '__root__', select: (data) => data.hasSession });
+   const session = useQuery({
+      queryKey: ['current-session'],
+      queryFn: ({ signal }) => getCurrentSession({ signal }),
+      enabled: hasSession,
+      staleTime: 5 * 60 * 1000,
+      retry: 1
+   });
+
+   return {
+      user: hasSession ? (session.data ?? null) : null,
+      isSignedOut: !hasSession || session.data === null
+   };
 }
 
 export async function refreshSession(router: RegisteredRouter, redirectTo?: string) {

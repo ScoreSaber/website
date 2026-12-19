@@ -19,9 +19,7 @@ import { getHomeBswcPromo } from '@/modules/home/actions/bswc.server';
 import { BswcLiveNotice } from '@/modules/home/bswc-promo-section';
 import { PPv3VideoPromo } from '@/modules/ppv3/video-promo';
 import type { RouterContext } from '@/router';
-import { api } from '@/shared/api/server-api';
 import { messagesSchema, type Messages } from '@/shared/i18n/messages';
-import { optionalApi } from '@/shared/result/api';
 import { absoluteSiteUrl, SITE_DESCRIPTION, SITE_NAME, buildSeoHead } from '@/shared/seo/metadata';
 import { parseServerTheme, THEME_COOKIE_NAME, THEME_MEDIA_QUERY, THEME_STORAGE_KEY } from '@/shared/ui-adjacent/theme';
 import { optionalSearchParamString } from '@/shared/url-state/params';
@@ -52,16 +50,13 @@ const rootSearchSchema = z
 const ROOT_DATA_STALE_MS = 5 * 60 * 1000;
 
 const getRootShellData = createServerFn({ method: 'GET' }).handler(async () => {
-   const token = readAuthCookie();
-   const [user, bswc] = await Promise.all([
-      token ? optionalApi(api.user.userControllerGetMe().then((r) => r.data)) : null,
-      BSWC_PROMO_ENABLED ? getHomeBswcPromo() : null
-   ]);
+   const hasSession = Boolean(readAuthCookie());
+   const bswc = BSWC_PROMO_ENABLED ? await getHomeBswcPromo() : null;
    const initialTheme = parseServerTheme(getCookie(THEME_COOKIE_NAME)) ?? null;
    const sidebarCollapsed = parseSidebarCollapsedCookie(getCookie(SIDEBAR_COLLAPSED_COOKIE_NAME));
 
    return {
-      user,
+      hasSession,
       initialTheme,
       sidebarCollapsed,
       isMac: isMacRequest(),

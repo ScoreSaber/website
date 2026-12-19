@@ -1,6 +1,6 @@
 import { createServerFn } from '@tanstack/react-start';
 
-import { clearAuthCookie, setAuthCookie } from '@/modules/auth/actions/session.server';
+import { clearAuthCookie, readAuthCookie, setAuthCookie } from '@/modules/auth/actions/session.server';
 import { getClientRequestHeaders } from '@/shared/api/client-request.server';
 import { api } from '@/shared/api/server-api';
 import { actionApiData, actionSuccess, type ActionResult } from '@/shared/result/action';
@@ -10,6 +10,16 @@ type EmailLoginVerificationActionValue =
    | { status: 'authenticated'; playerId: string }
    | { status: 'pending-game-auth' }
    | { status: 'support-required' };
+
+export const getCurrentSession = createServerFn({ method: 'GET' }).handler(async () => {
+   if (!readAuthCookie()) return null;
+
+   const result = await apiResult(api.user.userControllerGetMe({ signal: AbortSignal.timeout(20000) }));
+   if (result.isOk()) return result.value.data;
+   if (result.error._tag === 'ApiNotFoundError' || result.error.status === 401) return null;
+
+   throw new Error('Unable to load the current session');
+});
 
 const logoutFn = createServerFn({ method: 'POST' }).handler(async () => {
    // don't care if this fails, still clear cookie

@@ -56,7 +56,7 @@ const SidebarBrand = memo(function SidebarBrand({ alt, onNavigateAction }: { alt
 export function SidebarNav({ onNavigateAction }: { onNavigateAction?: () => void }) {
    const location = useLocation();
    const pathname = location.pathname;
-   const { user } = useAuth();
+   const { user, isSignedOut } = useAuth();
    const { setOpen: setSearchOpen } = useOmniSearch();
    const { isMac } = useSidebar();
    const t = useTranslations();
@@ -207,16 +207,20 @@ export function SidebarNav({ onNavigateAction }: { onNavigateAction?: () => void
                </div>
             ) : (
                <>
-                  <Button
-                     render={<loginRoute.Link search={pathname === loginRoute.id ? {} : { redirectTo: location.href }} onClick={onNavigateAction} />}
-                     nativeButton={false}
-                     variant="nav"
-                     size="nav"
-                     className="w-full cursor-pointer justify-start"
-                  >
-                     <LogIn data-icon />
-                     {t('sidebar.logIn')}
-                  </Button>
+                  {isSignedOut && (
+                     <Button
+                        render={
+                           <loginRoute.Link search={pathname === loginRoute.id ? {} : { redirectTo: location.href }} onClick={onNavigateAction} />
+                        }
+                        nativeButton={false}
+                        variant="nav"
+                        size="nav"
+                        className="w-full cursor-pointer justify-start"
+                     >
+                        <LogIn data-icon />
+                        {t('sidebar.logIn')}
+                     </Button>
+                  )}
                   <SidebarMoreMenu
                      side="top"
                      trigger={

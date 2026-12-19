@@ -1,10 +1,11 @@
 import { createCsrfMiddleware, createMiddleware, createStart } from '@tanstack/react-start';
 import { setResponseHeader } from '@tanstack/react-start/server';
 
+import { readAuthCookie } from '@/modules/auth/actions/session.server';
 import { ppv3Selected } from '@/shared/api/realm';
 
 const realmCache = createMiddleware().server(({ next }) => {
-   if (!ppv3Selected()) setResponseHeader('Cache-Control', 'private, no-store');
+   if (readAuthCookie() || !ppv3Selected()) setResponseHeader('Cache-Control', 'private, no-store');
    return next();
 });
 
