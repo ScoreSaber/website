@@ -51,14 +51,6 @@ export async function loadSlicedLinkCard(playerId: string, year: number) {
    return slicedPageData(await fetchSlicedJson(playerFileUrl(slicedBaseUrl(), year, playerId), slicedPlayerSchema));
 }
 
-export async function loadSlicedPromo() {
-   const release = await latestRelease();
-   if (!release) return null;
-   const me = readAuthCookie() ? await optionalApiData(api.user.userControllerGetMe()) : null;
-   if (!me) return { year: release.year, slug: null };
-   return (await hasSlicedFile(playerFileUrl(release.base, release.year, me.id))) ? { year: release.year, slug: me.vanity ?? me.id } : null;
-}
-
 export async function loadSlicedPlayerYear(playerId: string) {
    const release = await latestRelease();
    if (!release) return null;

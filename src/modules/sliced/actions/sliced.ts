@@ -1,7 +1,7 @@
 import { createServerFn } from '@tanstack/react-start';
 import { z } from 'zod';
 
-import { loadSlicedHome, loadSlicedLinkCard, loadSlicedPlayerYear, loadSlicedPromo, loadSlicedStory } from '@/modules/sliced/actions/sliced.server';
+import { loadSlicedHome, loadSlicedLinkCard, loadSlicedPlayerYear, loadSlicedStory } from '@/modules/sliced/actions/sliced.server';
 
 const steamId = z.string().regex(/^\d+$/);
 
@@ -14,8 +14,6 @@ export const getSlicedLinkCard = createServerFn({ method: 'GET' })
    .handler(({ data }) => loadSlicedLinkCard(data.playerId, data.year));
 
 export const getSlicedHome = createServerFn({ method: 'GET' }).handler(loadSlicedHome);
-
-export const getSlicedPromo = createServerFn({ method: 'GET' }).handler(loadSlicedPromo);
 
 export const getSlicedPlayerYear = createServerFn({ method: 'GET' })
    .validator(z.object({ playerId: steamId }))

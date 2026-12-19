@@ -4,6 +4,7 @@ import { Link } from '@tanstack/react-router';
 import { useTranslations } from 'use-intl';
 
 import { RealmPortal } from './realm-portal';
+import { PPv3VideoPromo } from './video-promo';
 
 const releaseAt = Date.parse('2026-12-19T19:00:00Z');
 
@@ -37,6 +38,7 @@ export function RealmTeaser() {
          </div>
          <RealmPortal />
          <Countdown />
+         <PPv3VideoPromo teaser />
       </main>
    );
 }

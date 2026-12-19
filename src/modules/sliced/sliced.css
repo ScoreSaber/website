@@ -38,7 +38,6 @@
    --text-sliced-title: 6.6cqw;
    --text-sliced-end-name: 7cqw;
    --text-sliced-end-year: 11cqw;
-   --text-sliced-promo-year: 13cqw;
    --text-sliced-aside: 0.55em;
 
    --text-sliced-link-foot: 1.04cqw;
@@ -68,7 +67,6 @@
    --sliced-avatar-ring: 0.7cqw;
    --translate-sliced-step: 1.5%;
    --shadow-sliced-button: 1cqw 1cqw 0;
-   --drop-shadow-sliced-promo: 0 10px 24px rgb(0 0 0 / 0.35);
 }
 
 @theme inline {

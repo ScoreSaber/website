@@ -165,3 +165,29 @@ html:has(.ppv3-poster) {
       animation-direction: reverse;
    }
 }
+
+.ppv3-video {
+   width: min(19rem, 25cqw);
+}
+
+.ppv3-poster:has(.ppv3-video) .ppv3-clock {
+   left: 63%;
+   font-size: min(8.4cqw, 17cqh);
+}
+
+@media (orientation: portrait) {
+   .ppv3-video {
+      width: min(19rem, 64cqw, 30cqh);
+   }
+
+   .ppv3-poster:has(.ppv3-video) .ppv3-portal {
+      top: 50%;
+      width: min(76cqw, 36cqh);
+   }
+
+   .ppv3-poster:has(.ppv3-video) .ppv3-clock {
+      top: 71%;
+      left: 50%;
+      font-size: min(11.65cqw, 10cqh);
+   }
+}

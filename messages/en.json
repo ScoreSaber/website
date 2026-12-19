@@ -364,6 +364,8 @@
       "back": "Back to Main",
       "status": "403",
       "earlyAccess": "Early access only",
+      "videoTitle": "PPv3 | Development Update",
+      "dismissVideo": "Dismiss PPv3 video",
       "days": "Days",
       "hours": "Hours",
       "minutes": "Minutes",
@@ -1631,10 +1633,7 @@
       },
       "title": "Sliced",
       "promo": {
-         "signedOut": "<link>Sign in</link><rest>to see your year on ScoreSaber</rest>",
-         "signedIn": "Your year on ScoreSaber is ready",
-         "view": "See your Sliced",
-         "dismiss": "Dismiss"
+         "signedOut": "<link>Sign in</link><rest>to see your year on ScoreSaber</rest>"
       },
       "profileLink": "Sliced {year}",
       "profileLinkTooltip": "{name}'s year on ScoreSaber",

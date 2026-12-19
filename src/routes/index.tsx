@@ -11,14 +11,15 @@ import { getHomeNewsFeed } from '@/modules/home/actions/news.server';
 import { BeatSaberPageBackground } from '@/modules/home/beat-saber-background';
 import { BswcPromoSection } from '@/modules/home/bswc-promo-section';
 import { ChristmasLights } from '@/modules/home/christmas-lights';
+import { FeaturedVideoSection } from '@/modules/home/featured-video-section';
 import { HeroSection } from '@/modules/home/hero-section';
 import { HomeColumn, HomeColumnLink } from '@/modules/home/home-column';
 import { HOME_TRENDING_MAP_SEARCH, TOP_PLAYER_COUNT, TRENDING_MAP_COUNT } from '@/modules/home/home-constants';
 import { InstallSection } from '@/modules/home/install-section';
 import { NewsColumn, NewsColumnActions } from '@/modules/home/news-column';
-import { RankedBatchSection } from '@/modules/home/ranked-batch-section';
 import { TopPlayersColumn } from '@/modules/home/top-players-column';
 import { TrendingMapsColumn } from '@/modules/home/trending-maps-column';
+import { PPV3_VIDEO_ENABLED } from '@/modules/ppv3/video';
 import type { MapControllerGetMapListingsDataItem, PlayerControllerGetPlayersDataItem } from '@/shared/api/generated/ApiParams';
 import { REALM_COOKIE } from '@/shared/api/realm';
 import { publicApi } from '@/shared/api/server-api';
@@ -98,6 +99,7 @@ function HomeRoute() {
    const search = Route.useSearch();
    const t = useTranslations('home');
    const previewBswcLive = search.bswcLive === '1';
+   const showVideoFirst = PPV3_VIDEO_ENABLED || data.prioritizeRankedBatch;
    const showBswcFirst = BSWC_PROMO_ENABLED && (previewBswcLive || data.prioritizeBswc);
 
    return (
@@ -108,9 +110,9 @@ function HomeRoute() {
          <HeroSection />
 
          <div className="relative z-10 mx-auto flex w-full max-w-[1180px] flex-col gap-14 px-4 pt-0 pb-16 sm:px-6 lg:px-10">
-            {data.prioritizeRankedBatch && (
+            {showVideoFirst && (
                <section>
-                  <RankedBatchSection video={data.news.latestRankedBatchVideo} />
+                  <FeaturedVideoSection batch={data.news.latestRankedBatchVideo} />
                </section>
             )}
 
@@ -154,9 +156,9 @@ function HomeRoute() {
                </section>
             )}
 
-            {!data.prioritizeRankedBatch && (
+            {!showVideoFirst && (
                <section>
-                  <RankedBatchSection video={data.news.latestRankedBatchVideo} />
+                  <FeaturedVideoSection batch={data.news.latestRankedBatchVideo} />
                </section>
             )}
 
