@@ -1,7 +1,6 @@
 'use client';
 
 import type { QueryClient } from '@tanstack/react-query';
-import { Outlet, useMatch } from '@tanstack/react-router';
 
 import { Toaster } from '@/components/ui/sonner';
 import { TooltipProvider } from '@/components/ui/tooltip';
@@ -48,9 +47,6 @@ export function AppShell({
    debugPageBackground: boolean;
    children: React.ReactNode;
 }) {
-   const teaser = useMatch({ from: '/ppv3', shouldThrow: false });
-   if (teaser) return <Outlet />;
-
    return (
       <ThemeProvider>
          {debugBreakpoints && <Breakpoints />}

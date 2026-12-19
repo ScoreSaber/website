@@ -1,6 +1,5 @@
 import { createFileRoute, redirect } from '@tanstack/react-router';
 import { createServerFn } from '@tanstack/react-start';
-import { getCookie } from '@tanstack/react-start/server';
 import { useTranslations } from 'use-intl';
 import { z } from 'zod';
 
@@ -21,7 +20,7 @@ import { TopPlayersColumn } from '@/modules/home/top-players-column';
 import { TrendingMapsColumn } from '@/modules/home/trending-maps-column';
 import { PPV3_VIDEO_ENABLED } from '@/modules/ppv3/video';
 import type { MapControllerGetMapListingsDataItem, PlayerControllerGetPlayersDataItem } from '@/shared/api/generated/ApiParams';
-import { REALM_COOKIE } from '@/shared/api/realm';
+import { ppv3Selected } from '@/shared/api/realm';
 import { publicApi } from '@/shared/api/server-api';
 import { optionalApi } from '@/shared/result/api';
 import { buildSeoHead } from '@/shared/seo/metadata';
@@ -169,7 +168,7 @@ function HomeRoute() {
 }
 
 async function getHomeAggregates() {
-   if (getCookie(REALM_COOKIE) === 'PPv3') return (await fetchHomeAggregates()).data;
+   if (!ppv3Selected()) return (await fetchHomeAggregates()).data;
 
    if (cachedHomeAggregates && cachedHomeAggregates.expiresAt > Date.now()) return cachedHomeAggregates.data;
 

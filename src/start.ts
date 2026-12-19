@@ -1,10 +1,10 @@
 import { createCsrfMiddleware, createMiddleware, createStart } from '@tanstack/react-start';
-import { getCookie, setResponseHeader } from '@tanstack/react-start/server';
+import { setResponseHeader } from '@tanstack/react-start/server';
 
-import { REALM_COOKIE } from '@/shared/api/realm';
+import { ppv3Selected } from '@/shared/api/realm';
 
 const realmCache = createMiddleware().server(({ next }) => {
-   if (getCookie(REALM_COOKIE) === 'PPv3') setResponseHeader('Cache-Control', 'private, no-store');
+   if (!ppv3Selected()) setResponseHeader('Cache-Control', 'private, no-store');
    return next();
 });
 

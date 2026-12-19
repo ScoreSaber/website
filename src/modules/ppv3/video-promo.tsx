@@ -7,24 +7,21 @@ import { useTranslations } from 'use-intl';
 
 import { PPV3_VIDEO, PPV3_VIDEO_ENABLED } from './video';
 
-import { cn } from '@/shared/format/helpers';
 import { hasAcknowledgedCookieNotice } from '@/shared/privacy/consent-storage';
 import { readStorageValue, writeStorageValue } from '@/shared/result/storage';
 
 const dismissedKey = 'scoresaber-ppv3-video-dismissed';
 
-export function PPv3VideoPromo({ teaser = false }: { teaser?: boolean }) {
+export function PPv3VideoPromo() {
    const t = useTranslations();
    const pathname = useLocation({ select: (location) => location.pathname });
    const hydrated = useHydrated();
    const [closed, setClosed] = useState(false);
 
-   if (!PPV3_VIDEO_ENABLED || closed) return null;
-   if (!teaser) {
-      if (!hydrated || pathname === '/' || pathname.startsWith('/sliced') || pathname === '/login') return null;
-      if (!hasAcknowledgedCookieNotice()) return null;
-      if (Result.unwrapOr(readStorageValue(dismissedKey), null) === PPV3_VIDEO.href) return null;
-   }
+   if (!PPV3_VIDEO_ENABLED || closed || !hydrated) return null;
+   if (pathname === '/' || pathname.startsWith('/sliced') || pathname === '/login') return null;
+   if (!hasAcknowledgedCookieNotice()) return null;
+   if (Result.unwrapOr(readStorageValue(dismissedKey), null) === PPV3_VIDEO.href) return null;
 
    function dismiss() {
       setClosed(true);
@@ -32,14 +29,7 @@ export function PPv3VideoPromo({ teaser = false }: { teaser?: boolean }) {
    }
 
    return (
-      <aside
-         className={cn(
-            '@container fixed z-1600 overflow-hidden rounded-xl bg-black font-sans text-white shadow-xl ring-1 ring-white/20',
-            teaser
-               ? 'ppv3-video bottom-[max(0.75rem,env(safe-area-inset-bottom))] left-3'
-               : 'right-3 bottom-[calc(var(--content-offset-bottom)+0.75rem)] w-[min(19rem,75vw)] lg:right-4 lg:bottom-4'
-         )}
-      >
+      <aside className="@container fixed right-3 bottom-[calc(var(--content-offset-bottom)+0.75rem)] z-1600 w-[min(19rem,75vw)] overflow-hidden rounded-xl bg-black font-sans text-white shadow-xl ring-1 ring-white/20 lg:right-4 lg:bottom-4">
          <a
             href={PPV3_VIDEO.href}
             target="_blank"

@@ -361,15 +361,8 @@
       "metaProviderTooltip": "Meta"
    },
    "ppv3": {
-      "back": "Back to Main",
-      "status": "403",
-      "earlyAccess": "Early access only",
       "videoTitle": "PPv3 | Development Update",
-      "dismissVideo": "Dismiss PPv3 video",
-      "days": "Days",
-      "hours": "Hours",
-      "minutes": "Minutes",
-      "seconds": "Seconds"
+      "dismissVideo": "Dismiss PPv3 video"
    },
    "sidebar": {
       "ppv3": "PPv3",

@@ -1,9 +1,7 @@
-import { createFileRoute } from '@tanstack/react-router';
-
-import { RealmTeaser } from '@/modules/ppv3/realm-teaser';
-import { buildSeoHead } from '@/shared/seo/metadata';
+import { createFileRoute, redirect } from '@tanstack/react-router';
 
 export const Route = createFileRoute('/ppv3')({
-   head: () => buildSeoHead({ title: 'PPv3', path: '/ppv3', noindex: true }),
-   component: RealmTeaser
+   beforeLoad: () => {
+      throw redirect({ to: '/rankings', search: { page: 1 } });
+   }
 });

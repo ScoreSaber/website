@@ -3,52 +3,42 @@
 import { useState } from 'react';
 
 import { useQuery } from '@tanstack/react-query';
-import { Link, useRouter } from '@tanstack/react-router';
-import { Check, ChevronsUpDown, CircleHelp, LockKeyhole, Plus } from 'lucide-react';
+import { useRouter } from '@tanstack/react-router';
+import { Check, ChevronsUpDown, CircleHelp, Plus } from 'lucide-react';
 import { useTranslations } from 'use-intl';
 
 import { Button } from '@/components/ui/button';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { Separator } from '@/components/ui/separator';
 
-import { refreshSession, useAuth } from '@/modules/auth';
+import { refreshSession } from '@/modules/auth';
 import { api } from '@/shared/api/ApiInstance';
 import { REALM_COOKIE, ppv3Selected } from '@/shared/api/realm';
 import { cn } from '@/shared/format/helpers';
-import Permissions from '@/shared/permissions';
 import { queryApiData } from '@/shared/result/api';
 
 export function RealmSwitcher({ onNavigateAction }: { onNavigateAction?: () => void }) {
    const t = useTranslations('sidebar');
    const router = useRouter();
-   const { user } = useAuth();
    const [open, setOpen] = useState(false);
-   const eligible = !!user && Permissions.checkPermissionNumber(user.permissions, Permissions.groups.PP_EARLY_ACCESS);
-   const realms = useQuery({
-      queryKey: ['realms', user?.id],
+   const { data: available = true } = useQuery({
+      queryKey: ['realms'],
       queryFn: () => queryApiData(api.realm.realmControllerGetRealms()),
-      enabled: eligible
+      select: (realms) => realms.some((realm) => realm.name === 'PPv3' && realm.isAcceptingScores),
+      enabled: open
    });
-   const available = realms.data?.some((realm) => realm.name === 'PPv3' && realm.isAcceptingScores);
-   const showTeaser = !eligible || available === false;
-   const selected = !showTeaser && ppv3Selected();
+   const selected = available && ppv3Selected();
 
    function selectRealm(ppv3: boolean) {
       setOpen(false);
       if (selected === ppv3) return;
-      document.cookie = ppv3 ? `${REALM_COOKIE}=PPv3; Path=/; SameSite=Lax` : `${REALM_COOKIE}=; Path=/; Max-Age=0`;
+      document.cookie = ppv3 ? `${REALM_COOKIE}=; Path=/; Max-Age=0` : `${REALM_COOKIE}=Main; Path=/; SameSite=Lax`;
       onNavigateAction?.();
       void refreshSession(router);
    }
 
    return (
-      <Popover
-         open={open}
-         onOpenChange={(next) => {
-            setOpen(next);
-            if (next && realms.isStale && !realms.isFetching) void realms.refetch();
-         }}
-      >
+      <Popover open={open} onOpenChange={setOpen}>
          <PopoverTrigger
             render={<Button variant="muted" size="icon-xs" className="-mr-2 ml-auto cursor-pointer xl:mr-0" aria-label={t('switchRealm')} />}
          >
@@ -72,17 +62,11 @@ export function RealmSwitcher({ onNavigateAction }: { onNavigateAction?: () => v
                   variant="ghost"
                   size="sm"
                   className="w-full cursor-pointer justify-start"
-                  nativeButton={!showTeaser}
-                  render={showTeaser ? <Link to="/ppv3" onClick={onNavigateAction} /> : undefined}
-                  disabled={!showTeaser && !available && !selected}
-                  aria-pressed={showTeaser ? undefined : selected}
-                  onClick={showTeaser ? undefined : () => selectRealm(true)}
+                  disabled={!available}
+                  aria-pressed={selected}
+                  onClick={() => selectRealm(true)}
                >
-                  {showTeaser ? (
-                     <LockKeyhole data-icon className="text-muted-foreground" />
-                  ) : (
-                     <Check data-icon className={cn('text-primary', !selected && 'invisible')} />
-                  )}
+                  <Check data-icon className={cn('text-primary', !selected && 'invisible')} />
                   {t('ppv3')}
                </Button>
                <Button
