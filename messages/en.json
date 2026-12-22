@@ -23,70 +23,19 @@
       }
    },
    "quest": {
-      "progress": "Step {current} of {total}",
-      "action": {
-         "previous": "Previous",
-         "next": "Next"
-      },
+      "title": "ScoreSaber for Quest",
       "error": {
          "releasesUnavailableTitle": "Couldn't load releases",
          "releasesUnavailableDescription": "We weren't able to reach GitHub to load the available ScoreSaber Quest versions. Please try again in a few minutes"
       },
-      "step": {
-         "1": {
-            "title": "Welcome to the Quest Installer",
-            "intro": "Follow these steps to install ScoreSaber on Quest for Beat Saber",
-            "continueHint": "Click Next to continue"
-         },
-         "2": {
-            "title": "Sign in",
-            "signInPrompt": "To install ScoreSaber on Quest, sign in to the account you want to use on your headset",
-            "signInButton": "Login",
-            "signedInAs": "Signed in as <b>{name}</b>",
-            "continueHint": "Click Next to continue"
-         },
-         "3": {
-            "title": "Your download",
-            "warningTitle": "Do not share this file",
-            "warningDescription": "This download contains your private ScoreSaber credentials. Anyone with the file can submit scores as you!",
-            "privacyNotice": "By downloading ScoreSaber you agree that you have read and agreed to the <link>Privacy Policy</link>",
-            "signInRequiredTitle": "Sign in required",
-            "signInRequiredDescription": "Step back and sign in before you can generate a personalised download",
-            "togglePrereleases": "Show pre-releases",
-            "togglePrereleasesAria": "Toggle pre-release versions",
-            "column": {
-               "bsVersion": "Beat Saber",
-               "published": "Released"
-            },
-            "badge": {
-               "latest": "Latest",
-               "prerelease": "Pre-release"
-            },
-            "downloadButton": "Generate",
-            "downloadingButton": "Generating",
-            "downloadStarted": "Download started",
-            "downloadAuthError": "Your session expired. Please sign in again and retry",
-            "downloadGenericError": "Failed to generate the download. Please try again",
-            "emptyTitle": "No releases available",
-            "emptyDescription": "No quest-mod releases match the current filters",
-            "nextHint": "The next step shows you how to install the mod on your headset"
-         },
-         "4": {
-            "title": "Installation",
-            "intro": "This guide assumes you are using <mbf>MBF</mbf> to mod your game",
-            "connect": "Connect your Quest to your PC or phone and open MBF",
-            "startScreenAlt": "MBF start screen",
-            "addMods": "Click <b>Connect to Quest</b> and select your Quest in the popup that follows. You should see the following screen (you may need to press <b>Add Mods</b> first):",
-            "modsScreenAlt": "MBF mods screen",
-            "upload": "Use the <b>Upload Files</b> button to upload the ScoreSaber .qmod you just downloaded",
-            "finish": "Once it finishes installing you should be good to go!"
-         }
+      "download": {
+         "action": "Beat Saber {version}",
+         "privacyNotice": "By downloading ScoreSaber you agree that you have read and agreed to the <link>Privacy Policy</link>"
       },
-      "footer": {
-         "patreon": "Please consider supporting ScoreSaber on Patreon ❤️",
-         "patreonPerks": "You can get custom profile bios, a fancy leaderboard colour, badge and role",
-         "sourceCode": "Source Code"
+      "install": {
+         "title": "Install it with"
       },
+      "signIn": "Then sign in from Beat Saber with a <link>pairing code</link>",
       "pairing": {
          "title": "Pair ScoreSaber on Quest Standalone",
          "signedOutDescription": "Sign in or create an account, then we'll bring you straight back here with a pairing code",
@@ -110,7 +59,6 @@
       "feedbackHub": "Feedback Hub",
       "livePlatform": "Live",
       "apiDocs": "API Docs",
-      "questInstaller": "Quest Installer",
       "team": "Team",
       "support": "Support ScoreSaber"
    },
@@ -322,7 +270,7 @@
             "title": "Meta PC only",
             "pcOnly": "Use this only if you <strong>actively</strong> submit scores from the <strong>PC</strong> Meta Store version of Beat Saber",
             "newPc": "New <strong>PC</strong> Meta players should install ScoreSaber, open any in-game leaderboard, then sign in here",
-            "quest": "New <strong>Quest Standalone</strong> players should create an account first <signupLink>here</signupLink>, then follow the Quest Installer"
+            "questStandalone": "New <strong>Quest Standalone</strong> players should create an account <signupLink>here</signupLink>, then sign in from ScoreSaber in-game"
          }
       },
       "password": {
@@ -1446,7 +1394,6 @@
          "passkeyLastUsed": "Last used <date></date>",
          "passkeyCreated": "Added <date></date>",
          "deviceLogin": "Sign In on Beat Saber for Quest Standalone",
-         "deviceLoginComingSoon": "(coming soon with the Quest Standalone mod refresh)",
          "deviceLoginHelper": "Get a one-time code to sign in inside the game",
          "deviceLoginAction": "Get code",
          "deviceLoginInstructions": "Enter this code in Beat Saber to sign in there",

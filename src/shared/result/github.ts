@@ -21,7 +21,13 @@ type GithubJsonCacheEntry<T> = {
    staleUntil: number;
 };
 
-export function createGithubJsonFetcher<T, E>(url: string, schema: z.ZodType<T>, toError: GithubJsonErrorFactory<E>, label: string) {
+export function createGithubJsonFetcher<T, E>(
+   url: string,
+   schema: z.ZodType<T>,
+   toError: GithubJsonErrorFactory<E>,
+   label: string,
+   ttlMs = GITHUB_JSON_CACHE_TTL_MS
+) {
    let cached: GithubJsonCacheEntry<T> | null = null;
    let refresh: Promise<Result<T, E>> | null = null;
 
@@ -45,8 +51,8 @@ export function createGithubJsonFetcher<T, E>(url: string, schema: z.ZodType<T>,
                const now = Date.now();
                cached = {
                   value,
-                  expiresAt: now + GITHUB_JSON_CACHE_TTL_MS,
-                  staleUntil: now + GITHUB_JSON_CACHE_TTL_MS + GITHUB_JSON_STALE_WHILE_REVALIDATE_MS
+                  expiresAt: now + ttlMs,
+                  staleUntil: now + ttlMs + GITHUB_JSON_STALE_WHILE_REVALIDATE_MS
                };
             });
          });

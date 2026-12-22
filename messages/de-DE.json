@@ -23,69 +23,12 @@
       }
    },
    "quest": {
-      "progress": "Schritt {current} von {total}",
-      "action": {
-         "previous": "Zurück",
-         "next": "Weiter"
-      },
       "error": {
          "releasesUnavailableTitle": "",
          "releasesUnavailableDescription": "Wir konnten GitHub nicht erreichen, um die verfügbaren Versionen von ScoreSaber für Quest zu laden. Bitte versuche es in ein paar Minuten erneut"
       },
-      "step": {
-         "1": {
-            "title": "",
-            "intro": "Folge diesen Schritten um ScoreSaber für Beat Saber auf der Quest zu installieren",
-            "continueHint": "Klicke Weiter um Fortzufahren"
-         },
-         "2": {
-            "title": "Anmelden",
-            "signInPrompt": "Um ScoreSaber für die Quest zu installieren, melde dich mit dem Konto an, dass du in deinem Headset verwenden möchtest",
-            "signInButton": "Anmelden",
-            "signedInAs": "Angemeldet als <b>{name}</b>",
-            "continueHint": "Klicke Weiter um Fortzufahren"
-         },
-         "3": {
-            "title": "Dein Download",
-            "warningTitle": "Teile diese Datei niemals",
-            "warningDescription": "Diese Datei enthält deine privaten ScoreSaber Anmeldedaten. Jeder mit dieser Dateien kann Spielergebnisse für dich hochladen!",
-            "privacyNotice": "",
-            "signInRequiredTitle": "Anmeldung benötigt",
-            "signInRequiredDescription": "Gehe zum vorherigen Schritt zurück und melde dich an um einen personalisierten Download zu erstellen",
-            "togglePrereleases": "",
-            "togglePrereleasesAria": "",
-            "column": {
-               "bsVersion": "Beat Saber",
-               "published": "Veröffentlicht"
-            },
-            "badge": {
-               "latest": "Neueste Version",
-               "prerelease": "Vorabversion"
-            },
-            "downloadButton": "Erstellen",
-            "downloadingButton": "Am Erstellen",
-            "downloadStarted": "Download gestartet",
-            "downloadAuthError": "",
-            "downloadGenericError": "Fehler beim Erstellen des Downloads. Bitte versuche es erneut",
-            "emptyTitle": "",
-            "emptyDescription": "",
-            "nextHint": ""
-         },
-         "4": {
-            "title": "Installation",
-            "intro": "Diese Anleitung setzt voraus, dass du <mbf>MBF</mbf> verwendest, um dein Spiel zu modifizieren",
-            "connect": "Verbinde deine Quest mit einem PC oder Smartphone und öffne MBF",
-            "startScreenAlt": "",
-            "addMods": "",
-            "modsScreenAlt": "MBF Mods-Bildschirm",
-            "upload": "Verwende den <b>Dateien hochladen</b> Knopf, um die gerade heruntergeladene ScoreSaber .qmod Datei hochzuladen",
-            "finish": "Sobald die Installation abgeschlossen ist, solltest du startklar sein!"
-         }
-      },
-      "footer": {
-         "patreon": "Wir würden uns freuen, wenn du ScoreSaber auf Patreon unterstützt ❤️",
-         "patreonPerks": "Du kannst eine individuelle Profil-Bio, eine besondere Bestenlisten Farbe, ein Abzeichen und eine Rolle erhalten",
-         "sourceCode": "Quellcode"
+      "download": {
+         "privacyNotice": ""
       },
       "pairing": {
          "title": "",
@@ -110,7 +53,6 @@
       "feedbackHub": "Feedback-Hub",
       "livePlatform": "",
       "apiDocs": "API Dokumentation",
-      "questInstaller": "Quest-Installation",
       "team": "Team",
       "support": ""
    },
@@ -321,8 +263,7 @@
          "metaInfo": {
             "title": "Nur Meta PC",
             "pcOnly": "Nur verwenden, wenn du <strong>aktiv</strong> Scores aus der <strong>PC</strong>-Version von Beat Saber aus dem Meta Store einreichst",
-            "newPc": "Neue <strong>PC</strong>-Meta-Spieler sollten ScoreSaber installieren, eine beliebige In-Game-Bestenliste öffnen und sich dann hier anmelden",
-            "quest": "Neue <strong>Quest-Standalone</strong>-Spieler sollten zuerst <signupLink>hier</signupLink> einen Account erstellen und dann dem Quest-Installer folgen"
+            "newPc": "Neue <strong>PC</strong>-Meta-Spieler sollten ScoreSaber installieren, eine beliebige In-Game-Bestenliste öffnen und sich dann hier anmelden"
          }
       },
       "password": {
@@ -1365,7 +1306,6 @@
          "passkeyLastUsed": "",
          "passkeyCreated": "",
          "deviceLogin": "",
-         "deviceLoginComingSoon": "",
          "deviceLoginHelper": "",
          "deviceLoginAction": "",
          "deviceLoginInstructions": "",

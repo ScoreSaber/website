@@ -23,69 +23,12 @@
       }
    },
    "quest": {
-      "progress": "Krok {current} z {total}",
-      "action": {
-         "previous": "Předchozí ",
-         "next": "Další "
-      },
       "error": {
          "releasesUnavailableTitle": "Nepodařilo se načíst vydání",
          "releasesUnavailableDescription": "Nepodařilo se nám spojit s GitHubem pro načtení dostupných verzí ScoreSaberu pro Quest. Zkuste to prosím o pár minut později"
       },
-      "step": {
-         "1": {
-            "title": "Vítejte v instalačním programu pro Quest",
-            "intro": "Následujte tyto kroky pro instalaci ScoreSaberu na Quest pro Beat Saber",
-            "continueHint": "Pokračujte stisknutím tlačítka Další"
-         },
-         "2": {
-            "title": "Přihlásit se",
-            "signInPrompt": "Pro instalaci ScoreSaberu na Quest, přihlašte se do účtu který plánujete používat na vašem headsetu",
-            "signInButton": "Přihlásit se",
-            "signedInAs": "Přihlášen jako <b>{name}</b>",
-            "continueHint": "Pokračujte stisknutím tlačítka Další "
-         },
-         "3": {
-            "title": "Váš soubor pro stažení",
-            "warningTitle": "Nesdílejte tento soubor s ostatními",
-            "warningDescription": "Tento soubor obsahuje vaše soukromé údaje pro přihlášení do ScoreSaberu. Kdokoliv s přístupem k tomuto souboru může nahrávat skóre pod vaší identitou!",
-            "privacyNotice": "Stažením ScoreSaberu souhlasíte s našimi <link>Zásadami ochrany osobních údajů</link>",
-            "signInRequiredTitle": "Vyžadováno přihlášení ",
-            "signInRequiredDescription": "Před generací přizpůsobeného souboru ke stažení se vraťte o krok zpět a přihlaste se",
-            "togglePrereleases": "Zobrazit předběžná vydání",
-            "togglePrereleasesAria": "Přepnout verze předběžného vydání ",
-            "column": {
-               "bsVersion": "Beat Saber",
-               "published": "Vydáno"
-            },
-            "badge": {
-               "latest": "Nejnovější ",
-               "prerelease": "Předběžné vydání "
-            },
-            "downloadButton": "Generovat",
-            "downloadingButton": "Generování",
-            "downloadStarted": "Stahování spuštěno ",
-            "downloadAuthError": "Vaše relace vypršela. Přihlaste se prosím a zkuste to znovu",
-            "downloadGenericError": "Nepovedlo se vygenerovat soubor ke stažení. Zkuste to prosím znovu",
-            "emptyTitle": "Nejsou k dispozici žádná vydání ",
-            "emptyDescription": "Žádný mod pro Quest nesplňuje požadavky vybraných filtrů ",
-            "nextHint": "Další krok vám ukáže, jak nainstalovat mód na váš headset"
-         },
-         "4": {
-            "title": "Instalace",
-            "intro": "Tento průvodce předpokládá, že používáte <mbf>MBF</mbf> k instalaci modifikací pro vaši hru",
-            "connect": "Připojte svůj Quest k počítači nebo telefonu a otevřete MBF",
-            "startScreenAlt": "Počáteční obrazovka MBF",
-            "addMods": "Klikněte na <b>Connect to Quest</b> a vyberte Quest ve vyskakovacím okně. Měli byste vidět následující obrazovku (je možné, že budete muset nejdříve kliknout na <b>Add Mods</b>)",
-            "modsScreenAlt": "Obrazovka módů MBF",
-            "upload": "Použijte tlačítko <b>Upload Files</b> k nahrání staženého souboru ScoreSaber .qmod",
-            "finish": "Jakmile se instalace dokončí, máte hotovo!"
-         }
-      },
-      "footer": {
-         "patreon": "Zvažte prosím podporu ScoreSaber na Patreonu ❤️",
-         "patreonPerks": "Můžete získat vlastní bio profilu, stylovou barvu v žebříčku, odznak a roli",
-         "sourceCode": "Zdrojový kód"
+      "download": {
+         "privacyNotice": "Stažením ScoreSaberu souhlasíte s našimi <link>Zásadami ochrany osobních údajů</link>"
       },
       "pairing": {
          "title": "",
@@ -110,7 +53,6 @@
       "feedbackHub": "Centrum zpětné vazby",
       "livePlatform": "",
       "apiDocs": "API dokumentace",
-      "questInstaller": "Instalátor pro Quest",
       "team": "Tým",
       "support": ""
    },
@@ -321,8 +263,7 @@
          "metaInfo": {
             "title": "",
             "pcOnly": "",
-            "newPc": "",
-            "quest": ""
+            "newPc": ""
          }
       },
       "password": {
@@ -1365,7 +1306,6 @@
          "passkeyLastUsed": "",
          "passkeyCreated": "",
          "deviceLogin": "",
-         "deviceLoginComingSoon": "",
          "deviceLoginHelper": "",
          "deviceLoginAction": "",
          "deviceLoginInstructions": "",

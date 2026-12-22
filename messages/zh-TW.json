@@ -23,69 +23,12 @@
       }
    },
    "quest": {
-      "progress": "",
-      "action": {
-         "previous": "",
-         "next": ""
-      },
       "error": {
          "releasesUnavailableTitle": "",
          "releasesUnavailableDescription": ""
       },
-      "step": {
-         "1": {
-            "title": "",
-            "intro": "",
-            "continueHint": ""
-         },
-         "2": {
-            "title": "",
-            "signInPrompt": "",
-            "signInButton": "",
-            "signedInAs": "",
-            "continueHint": ""
-         },
-         "3": {
-            "title": "",
-            "warningTitle": "",
-            "warningDescription": "",
-            "privacyNotice": "",
-            "signInRequiredTitle": "",
-            "signInRequiredDescription": "",
-            "togglePrereleases": "",
-            "togglePrereleasesAria": "",
-            "column": {
-               "bsVersion": "",
-               "published": ""
-            },
-            "badge": {
-               "latest": "",
-               "prerelease": ""
-            },
-            "downloadButton": "",
-            "downloadingButton": "",
-            "downloadStarted": "",
-            "downloadAuthError": "",
-            "downloadGenericError": "",
-            "emptyTitle": "",
-            "emptyDescription": "",
-            "nextHint": ""
-         },
-         "4": {
-            "title": "",
-            "intro": "",
-            "connect": "",
-            "startScreenAlt": "",
-            "addMods": "",
-            "modsScreenAlt": "",
-            "upload": "",
-            "finish": ""
-         }
-      },
-      "footer": {
-         "patreon": "",
-         "patreonPerks": "",
-         "sourceCode": ""
+      "download": {
+         "privacyNotice": ""
       },
       "pairing": {
          "title": "",
@@ -110,7 +53,6 @@
       "feedbackHub": "",
       "livePlatform": "",
       "apiDocs": "",
-      "questInstaller": "",
       "team": "",
       "support": ""
    },
@@ -321,8 +263,7 @@
          "metaInfo": {
             "title": "",
             "pcOnly": "",
-            "newPc": "",
-            "quest": ""
+            "newPc": ""
          }
       },
       "password": {
@@ -1365,7 +1306,6 @@
          "passkeyLastUsed": "",
          "passkeyCreated": "",
          "deviceLogin": "",
-         "deviceLoginComingSoon": "",
          "deviceLoginHelper": "",
          "deviceLoginAction": "",
          "deviceLoginInstructions": "",

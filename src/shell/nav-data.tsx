@@ -1,5 +1,5 @@
 import type { RegisteredRouter, RouteIds } from '@tanstack/react-router';
-import { BookOpen, Heart, Home, MessageSquareText, RadioTower, Search, Smartphone, Users } from 'lucide-react';
+import { BookOpen, Heart, Home, MessageSquareText, RadioTower, Search, Users } from 'lucide-react';
 import { FaList, FaMap, FaMedal } from 'react-icons/fa';
 import type { Messages } from 'use-intl';
 
@@ -8,7 +8,7 @@ import { Icons } from '@/shared/components/icons';
 import Permissions from '@/shared/permissions';
 
 type NavKey = keyof Messages['nav'];
-export type AppNavRoute = 'home' | 'maps' | 'rankings' | 'rankRequests' | 'live' | 'questInstaller' | 'team' | 'support';
+export type AppNavRoute = 'home' | 'maps' | 'rankings' | 'rankRequests' | 'live' | 'team' | 'support';
 type NavItem = { key: NavKey; shortKey: NavKey; icon: React.ReactNode; route: AppNavRoute };
 type SearchNavItem = { key: NavKey; shortKey: NavKey; icon: React.ReactNode; action: 'search' };
 type InternalSecondaryItem = { key: NavKey; icon: React.ReactNode; route: AppNavRoute; external: false };
@@ -58,7 +58,6 @@ const secondaryItems: (InternalSecondaryItem | ExternalSecondaryItem)[] = [
       href: 'https://hub.scoresaber.com',
       external: true
    },
-   { key: 'questInstaller', icon: <Smartphone data-icon className="size-4" aria-hidden="true" />, route: 'questInstaller', external: false },
    { key: 'team', icon: <Users data-icon className="size-4" aria-hidden="true" />, route: 'team', external: false },
    { key: 'support', icon: <Heart data-icon className="size-4" aria-hidden="true" />, route: 'support', external: false }
 ];
@@ -92,8 +91,6 @@ function navRouteId(route: AppNavRoute): RouteIds<RegisteredRouter['routeTree']>
          return '/ranking/requests';
       case 'live':
          return '/live/';
-      case 'questInstaller':
-         return '/quest';
       case 'team':
          return '/team';
       case 'support':

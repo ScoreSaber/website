@@ -1,55 +1,33 @@
 import { createFileRoute } from '@tanstack/react-router';
 import { createServerFn } from '@tanstack/react-start';
 import { Result } from 'better-result';
-import { z } from 'zod';
 
-import { clampQuestStep, QuestWizard } from '@/modules/quest/components/quest-wizard';
-import { fetchQuestReleases, type QuestRelease } from '@/modules/quest/lib/releases';
+import { fetchQuestRelease } from '@/modules/quest/lib/releases';
+import { QuestDownloadPage } from '@/modules/quest/quest-download-page';
 import { buildSeoHead } from '@/shared/seo/metadata';
 import { SetPageBackground } from '@/shell/background/page-background-provider';
 
-type QuestReleasesState = { releases: QuestRelease[]; loadError: string | null };
-
-const questStepSchema = z
-   .preprocess((val) => (val == null || val === '' ? 1 : val), z.coerce.number().int())
-   .catch(1)
-   .transform(clampQuestStep);
-
-const questSearchSchema = z.object({
-   step: questStepSchema.optional()
-});
-
-const getQuestPageData = createServerFn({ method: 'GET' }).handler(async () => {
-   const result = await fetchQuestReleases();
-
-   return Result.match(result, {
-      ok: (value): QuestReleasesState => ({ releases: value, loadError: null }),
-      err: (error): QuestReleasesState => ({ releases: [], loadError: error.message })
-   });
-});
+const getQuestRelease = createServerFn({ method: 'GET' }).handler(async () => Result.unwrapOr(await fetchQuestRelease(), null));
 
 export const Route = createFileRoute('/quest')({
-   validateSearch: (search) => questSearchSchema.parse(search),
-   loaderDeps: ({ search }) => search,
-   loader: () => getQuestPageData(),
+   loader: () => getQuestRelease(),
    head: () =>
       buildSeoHead({
-         title: 'Quest Installer',
-         description: 'Install and update the ScoreSaber Quest mod for Beat Saber',
+         title: 'ScoreSaber for Quest',
+         description: 'Download the ScoreSaber mod for Beat Saber on Quest Standalone',
          path: '/quest'
       }),
    component: QuestRoute
 });
 
 function QuestRoute() {
-   const searchParams = Route.useSearch();
-   const data = Route.useLoaderData();
+   const release = Route.useLoaderData();
 
    return (
       <div className="relative flex-1 overflow-hidden">
          <SetPageBackground src="/images/banner.jpg" />
-         <div className="app-container relative z-10 p-4 md:p-8">
-            <QuestWizard step={searchParams.step ?? 1} releases={data.releases} loadError={data.loadError} />
+         <div className="app-container relative z-10 flex min-h-[calc(100dvh-4rem)] items-center justify-center p-4 md:p-8">
+            <QuestDownloadPage release={release} />
          </div>
       </div>
    );

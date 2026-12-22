@@ -49,8 +49,7 @@
          "metaInfo": {
             "title": "",
             "pcOnly": "",
-            "newPc": "",
-            "quest": ""
+            "newPc": ""
          }
       },
       "metaProviderTooltip": "Meta"
@@ -88,7 +87,6 @@
          "passkeyLastUsed": "",
          "passkeyCreated": "",
          "deviceLogin": "",
-         "deviceLoginComingSoon": "",
          "deviceLoginHelper": "",
          "deviceLoginAction": "",
          "deviceLoginInstructions": "",

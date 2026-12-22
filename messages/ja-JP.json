@@ -23,69 +23,12 @@
       }
    },
    "quest": {
-      "progress": "ステップ {current} / {total}",
-      "action": {
-         "previous": "前へ",
-         "next": "次へ"
-      },
       "error": {
          "releasesUnavailableTitle": "リリースをロードできませんでした",
          "releasesUnavailableDescription": "GitHub にアクセスできなかったため、利用可能な ScoreSaber Quest バージョンを読み込めませんでした...数分後にもう一度お試しください"
       },
-      "step": {
-         "1": {
-            "title": "Quest インストーラーへようこそ",
-            "intro": "次の手順に従って、Beat Saber 用の ScoreSaber を Quest にインストールしてください",
-            "continueHint": "次へをクリックして続ける"
-         },
-         "2": {
-            "title": "サインイン",
-            "signInPrompt": "Quest に ScoreSaber をインストールするには、ヘッドセットで使用するアカウントにサインインしてください",
-            "signInButton": "ログイン",
-            "signedInAs": "<b>{name}</b> としてサインイン",
-            "continueHint": "次へをクリックして続ける"
-         },
-         "3": {
-            "title": "ダウンロード",
-            "warningTitle": "このファイルを共有しないでください",
-            "warningDescription": "このダウンロードには、あなたの ScoreSaber プライベート認証情報が含まれています...このファイルを持っている人は誰でも、あなたになりすましてスコアを送信できます！",
-            "privacyNotice": "ScoreSaber をダウンロードすることにより、<link>プライバシーポリシー</link>を読み、同意したものとみなされます",
-            "signInRequiredTitle": "サインインが必要です",
-            "signInRequiredDescription": "個人ダウンロードを作成する前に、一度戻ってサインインしてください",
-            "togglePrereleases": "プレリリースを表示",
-            "togglePrereleasesAria": "プレリリースバージョンへ切り替え",
-            "column": {
-               "bsVersion": "Beat Saber",
-               "published": "公開済み"
-            },
-            "badge": {
-               "latest": "最新",
-               "prerelease": "プレリリース"
-            },
-            "downloadButton": "作成",
-            "downloadingButton": "作成中",
-            "downloadStarted": "ダウンロード開始",
-            "downloadAuthError": "セッションの有効期限が切れました。再度サインインしてやり直してください",
-            "downloadGenericError": "ダウンロードの生成に失敗しました。もう一度お試しください",
-            "emptyTitle": "利用可能なリリースはありません",
-            "emptyDescription": "現在のフィルターに一致する quest-mod リリースがありません",
-            "nextHint": "次のステップでは、ヘッドセットにモッドをインストールする方法を説明します"
-         },
-         "4": {
-            "title": "インストール",
-            "intro": "このガイドでは、<mbf>MBF</mbf> を使用してゲームにモッドを導入することを前提としています",
-            "connect": "Quest を PC またはスマートフォンに接続し、MBF を開いてください",
-            "startScreenAlt": "MBF 起動画面",
-            "addMods": "<b>Connect to Quest</b> をクリックし、表示されるポップアップからご自身の Quest を選択してください。次の画面が表示されます(最初に <b>Add Mods</b> を押す必要がある場合があります)：",
-            "modsScreenAlt": "MBF モッド画面",
-            "upload": "<b>Upload Files</b> ボタンを使用して、先ほどダウンロードした ScoreSaber の .qmod ファイルをアップロードしてください",
-            "finish": "インストールが完了すれば、準備は完了です！"
-         }
-      },
-      "footer": {
-         "patreon": "ぜひ Patreon での ScoreSaber のサポートをご検討ください ❤️",
-         "patreonPerks": "カスタムプロフィール Bio、特別なリーダーボードの色、バッジ、役割を取得できます",
-         "sourceCode": "ソースコード"
+      "download": {
+         "privacyNotice": "ScoreSaber をダウンロードすることにより、<link>プライバシーポリシー</link>を読み、同意したものとみなされます"
       },
       "pairing": {
          "title": "",
@@ -110,7 +53,6 @@
       "feedbackHub": "フィードバックハブ",
       "livePlatform": "",
       "apiDocs": "APIドキュメント",
-      "questInstaller": "Questインストーラー",
       "team": "チーム",
       "support": ""
    },
@@ -321,8 +263,7 @@
          "metaInfo": {
             "title": "",
             "pcOnly": "",
-            "newPc": "",
-            "quest": ""
+            "newPc": ""
          }
       },
       "password": {
@@ -1365,7 +1306,6 @@
          "passkeyLastUsed": "",
          "passkeyCreated": "",
          "deviceLogin": "Quest版BeatSaberでサインイン",
-         "deviceLoginComingSoon": "(Quest版MODの更新に伴い、近日公開予定です)",
          "deviceLoginHelper": "",
          "deviceLoginAction": "コードを取得",
          "deviceLoginInstructions": "",

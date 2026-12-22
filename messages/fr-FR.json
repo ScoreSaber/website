@@ -23,69 +23,12 @@
       }
    },
    "quest": {
-      "progress": "Étape {current} sur {total}",
-      "action": {
-         "previous": "Précédent",
-         "next": "Suivant"
-      },
       "error": {
          "releasesUnavailableTitle": "Échec du chargement des versions",
          "releasesUnavailableDescription": "Impossible d'accéder à GitHub afin de charger les versions disponibles de ScoreSaber pour Quest. Veuillez réessayer dans quelques minutes"
       },
-      "step": {
-         "1": {
-            "title": "Bienvenue dans l'installateur pour Quest",
-            "intro": "Veuillez suivre ces étapes pour installer ScoreSaber sur Quest pour Beat Saber",
-            "continueHint": "Cliquez sur Suivant pour continuer"
-         },
-         "2": {
-            "title": "Connexion",
-            "signInPrompt": "Pour installer ScoreSaber sur Quest, connectez-vous au compte que vous souhaitez utiliser sur votre casque",
-            "signInButton": "Se connecter",
-            "signedInAs": "Connecté en tant que <b>{name}</b>",
-            "continueHint": "Cliquez sur Suivant pour continuer"
-         },
-         "3": {
-            "title": "Votre téléchargement",
-            "warningTitle": "Ne partagez pas ce fichier",
-            "warningDescription": "Ce téléchargement contient vos identifiants privés ScoreSaber. N'importe qui avec ce fichier peut soumettre des scores en se faisant passer pour vous !",
-            "privacyNotice": "En téléchargeant ScoreSaber vous confirmez que vous avez lu et accepté la <link>Politique de Confidentialité</link>",
-            "signInRequiredTitle": "Connexion requise",
-            "signInRequiredDescription": "Revenez à l'étape précédente et connectez-vous avant de pouvoir générer un téléchargement personnalisé",
-            "togglePrereleases": "Afficher les préversions",
-            "togglePrereleasesAria": "Activer/désactiver Les versions de pré-version",
-            "column": {
-               "bsVersion": "Beat Saber",
-               "published": "Publié"
-            },
-            "badge": {
-               "latest": "Dernières",
-               "prerelease": "Préversion"
-            },
-            "downloadButton": "Générer",
-            "downloadingButton": "Génération en cours",
-            "downloadStarted": "Téléchargement démarré",
-            "downloadAuthError": "Votre session a expiré. Veuillez vous reconnecter et réessayer",
-            "downloadGenericError": "Échec de la génération du téléchargement. Veuillez réessayer",
-            "emptyTitle": "Aucune version disponible",
-            "emptyDescription": "Aucune version du mod pour Quest ne correspond aux filtres actuels",
-            "nextHint": "L'étape suivante vous montre comment installer le mod sur votre casque"
-         },
-         "4": {
-            "title": "Installation",
-            "intro": "Ce guide part du principe que vous utilisez <mbf>MBF</mbf> pour modder votre jeu",
-            "connect": "Connectez votre Quest à votre PC ou à votre téléphone puis lancez MBF",
-            "startScreenAlt": "Écran de démarrage de MBF",
-            "addMods": "Cliquez sur <b>Connect to Quest</b> et sélectionnez votre Quest dans la fenêtre qui s'affiche. Vous devriez voir l'écran suivant (il se pourrait que vous ayez besoin d'appuyer sur <b>Add Mods</b> d'abord) :",
-            "modsScreenAlt": "Écran des mods de MBF",
-            "upload": "Utilisez le bouton <b>Upload Files</b> pour envoyer le fichier .qmod de ScoreSaber que vous venez de télécharger",
-            "finish": "Une fois l'installation terminée, tout devrait être bon !"
-         }
-      },
-      "footer": {
-         "patreon": "Vous pouvez soutenir ScoreSaber sur Patreon si vous le souhaitez ❤️",
-         "patreonPerks": "Vous pouvez avoir sur votre profil une bio personnalisée, une couleur spéciale dans le classement ainsi qu'un badge et un rôle",
-         "sourceCode": "Code Source"
+      "download": {
+         "privacyNotice": "En téléchargeant ScoreSaber vous confirmez que vous avez lu et accepté la <link>Politique de Confidentialité</link>"
       },
       "pairing": {
          "title": "",
@@ -110,7 +53,6 @@
       "feedbackHub": "Centre des retours",
       "livePlatform": "En direct",
       "apiDocs": "Docs API",
-      "questInstaller": "Installateur Quest",
       "team": "Équipe",
       "support": ""
    },
@@ -321,8 +263,7 @@
          "metaInfo": {
             "title": "",
             "pcOnly": "",
-            "newPc": "",
-            "quest": ""
+            "newPc": ""
          }
       },
       "password": {
@@ -1365,7 +1306,6 @@
          "passkeyLastUsed": "",
          "passkeyCreated": "",
          "deviceLogin": "",
-         "deviceLoginComingSoon": "",
          "deviceLoginHelper": "",
          "deviceLoginAction": "",
          "deviceLoginInstructions": "",

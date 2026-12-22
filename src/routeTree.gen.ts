@@ -37,7 +37,6 @@ import { Route as LiveTournamentIdRouteImport } from './routes/live/$tournamentI
 import { Route as MapIdRouteRouteImport } from './routes/map/$id/route'
 import { Route as OauthAuthorizeRouteImport } from './routes/oauth/authorize'
 import { Route as QuestDownloadRouteImport } from './routes/quest/download'
-import { Route as QuestVersionsRouteImport } from './routes/quest/versions'
 import { Route as QuestPairRouteImport } from './routes/quest_/pair'
 import { Route as RankingRequestsRouteImport } from './routes/ranking/requests'
 import { Route as SettingsIndexRouteImport } from './routes/settings/index'
@@ -204,11 +203,6 @@ const QuestDownloadRoute = QuestDownloadRouteImport.update({
   path: '/download',
   getParentRoute: () => QuestRoute,
 } as any)
-const QuestVersionsRoute = QuestVersionsRouteImport.update({
-  id: '/versions',
-  path: '/versions',
-  getParentRoute: () => QuestRoute,
-} as any)
 const QuestPairRoute = QuestPairRouteImport.update({
   id: '/quest_/pair',
   path: '/quest/pair',
@@ -369,7 +363,6 @@ export interface FileRoutesByFullPath {
   '/live/$tournamentId': typeof LiveTournamentIdRouteWithChildren
   '/oauth/authorize': typeof OauthAuthorizeRoute
   '/quest/download': typeof QuestDownloadRoute
-  '/quest/versions': typeof QuestVersionsRoute
   '/quest/pair': typeof QuestPairRoute
   '/ranking/requests': typeof RankingRequestsRoute
   '/settings/account': typeof SettingsAccountRoute
@@ -421,7 +414,6 @@ export interface FileRoutesByTo {
   '/legal/privacy': typeof LegalPrivacyRoute
   '/oauth/authorize': typeof OauthAuthorizeRoute
   '/quest/download': typeof QuestDownloadRoute
-  '/quest/versions': typeof QuestVersionsRoute
   '/quest/pair': typeof QuestPairRoute
   '/ranking/requests': typeof RankingRequestsRoute
   '/settings/account': typeof SettingsAccountRoute
@@ -477,7 +469,6 @@ export interface FileRoutesById {
   '/live/$tournamentId': typeof LiveTournamentIdRouteWithChildren
   '/oauth/authorize': typeof OauthAuthorizeRoute
   '/quest/download': typeof QuestDownloadRoute
-  '/quest/versions': typeof QuestVersionsRoute
   '/quest_/pair': typeof QuestPairRoute
   '/ranking/requests': typeof RankingRequestsRoute
   '/settings/account': typeof SettingsAccountRoute
@@ -535,7 +526,6 @@ export interface FileRouteTypes {
     | '/live/$tournamentId'
     | '/oauth/authorize'
     | '/quest/download'
-    | '/quest/versions'
     | '/quest/pair'
     | '/ranking/requests'
     | '/settings/account'
@@ -587,7 +577,6 @@ export interface FileRouteTypes {
     | '/legal/privacy'
     | '/oauth/authorize'
     | '/quest/download'
-    | '/quest/versions'
     | '/quest/pair'
     | '/ranking/requests'
     | '/settings/account'
@@ -642,7 +631,6 @@ export interface FileRouteTypes {
     | '/live/$tournamentId'
     | '/oauth/authorize'
     | '/quest/download'
-    | '/quest/versions'
     | '/quest_/pair'
     | '/ranking/requests'
     | '/settings/account'
@@ -907,13 +895,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof QuestDownloadRouteImport
       parentRoute: typeof QuestRoute
     }
-    '/quest/versions': {
-      id: '/quest/versions'
-      path: '/versions'
-      fullPath: '/quest/versions'
-      preLoaderRoute: typeof QuestVersionsRouteImport
-      parentRoute: typeof QuestRoute
-    }
     '/quest_/pair': {
       id: '/quest_/pair'
       path: '/quest/pair'
@@ -1158,12 +1139,10 @@ const LiveRouteWithChildren = LiveRoute._addFileChildren(LiveRouteChildren)
 
 interface QuestRouteChildren {
   QuestDownloadRoute: typeof QuestDownloadRoute
-  QuestVersionsRoute: typeof QuestVersionsRoute
 }
 
 const QuestRouteChildren: QuestRouteChildren = {
   QuestDownloadRoute: QuestDownloadRoute,
-  QuestVersionsRoute: QuestVersionsRoute,
 }
 
 const QuestRouteWithChildren = QuestRoute._addFileChildren(QuestRouteChildren)

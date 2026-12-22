@@ -23,69 +23,12 @@
       }
    },
    "quest": {
-      "progress": "Passo {current} di {total}",
-      "action": {
-         "previous": "Indietro",
-         "next": "Avanti"
-      },
       "error": {
          "releasesUnavailableTitle": "Errore nel caricamento delle release",
          "releasesUnavailableDescription": "Abbiamo riscontrato un errore nel raggiungimento di GitHub per caricare le versioni di ScoreSaber per Quest. Riprova tra qualche minuto"
       },
-      "step": {
-         "1": {
-            "title": "Benvenuti nell'installatore per Quest",
-            "intro": "Segui questi passaggi per installare ScoreSaber su Quest",
-            "continueHint": "Clicca avanti per continuare"
-         },
-         "2": {
-            "title": "Accedi o Registrati",
-            "signInPrompt": "Per installare ScoreSaber su Quest, accedi all'account che vuoi utilizzare sul tuo visore",
-            "signInButton": "Accedi",
-            "signedInAs": "Accesso effettuato come <b>{name}</b>",
-            "continueHint": "Clicca Avanti per continuare"
-         },
-         "3": {
-            "title": "Il tuo download",
-            "warningTitle": "Non condividere questo file con nessuno",
-            "warningDescription": "Questo download contiene le tue credenziali segrete per ScoreSaber. Chiunque abbia accesso a questo file potrà caricare score sul tuo profilo!",
-            "privacyNotice": "Scaricando ScoreSaber accetti di aver letto e accettato <link>l'informativa sulla privacy</link>",
-            "signInRequiredTitle": "Accesso all'account richiesto",
-            "signInRequiredDescription": "Torna indietro e accedi per poter generare il tuo download personale",
-            "togglePrereleases": "Mostra versioni pre-release",
-            "togglePrereleasesAria": "Mostra/nascondi versioni pre-release",
-            "column": {
-               "bsVersion": "Beat Saber",
-               "published": "Rilasciate"
-            },
-            "badge": {
-               "latest": "Ultima versione",
-               "prerelease": "Pre-release"
-            },
-            "downloadButton": "Genera",
-            "downloadingButton": "Generazione in corso",
-            "downloadStarted": "Download iniziato",
-            "downloadAuthError": "La tua sessione è scaduta. Accedi di nuovo e riprova",
-            "downloadGenericError": "Errore nella generazione del download. Riprova",
-            "emptyTitle": "Nessuna versione disponibile",
-            "emptyDescription": "Nessuna mod per Quest corrisponde ai filtri selezionati",
-            "nextHint": "Il passo successivo mostra come installare la mod sul tuo visore"
-         },
-         "4": {
-            "title": "Installazione",
-            "intro": "Questa guida presuppone che stai utilizzando <mbf>MBF</mbf> per moddare il tuo gioco",
-            "connect": "Collega il tuo Quest al tuo PC o cellulare e apri MBF",
-            "startScreenAlt": "Schermata iniziale di MBF",
-            "addMods": "Fai clic su <b>Connect to Quest</b> e nella finestra successiva seleziona il tuo Quest. Dovresti vedere la seguente schermata (potrebbe essere necessario premere <b>Add Mods</b>):",
-            "modsScreenAlt": "Schermata mod di MBF",
-            "upload": "Premi il pulsante <b>Upload Files</b> per caricare il file .qmod di ScoreSaber che hai scaricato prima",
-            "finish": "Una volta che l'installazione è terminata è tutto pronto!"
-         }
-      },
-      "footer": {
-         "patreon": "Supporta ScoreSaber su Patreon ❤️",
-         "patreonPerks": "Avrai accesso a una bio per il tuo profilo, un colore figo sulla classifica, un badge e un ruolo di evidenza",
-         "sourceCode": "Codice Sorgente"
+      "download": {
+         "privacyNotice": "Scaricando ScoreSaber accetti di aver letto e accettato <link>l'informativa sulla privacy</link>"
       },
       "pairing": {
          "title": "Collega ScoreSaber su Quest Standalone",
@@ -110,7 +53,6 @@
       "feedbackHub": "Hub di Feedback",
       "livePlatform": "Diretta",
       "apiDocs": "Documentazione API",
-      "questInstaller": "Installer per Quest",
       "team": "Team",
       "support": "Supporta ScoreSaber"
    },
@@ -321,8 +263,7 @@
          "metaInfo": {
             "title": "Solo per PC Meta",
             "pcOnly": "Usa questo solo se <strong>attivamente</strong> carichi i punteggi dalla versione <strong>PC</strong> del Meta Store di Beat Saber",
-            "newPc": "I nuovi giocatori Meta <strong>PC</strong> dovrebbero installare ScoreSaber, aprire qualsiasi leaderboard in-game, e fare l'accesso",
-            "quest": "I nuovi giocatori <strong>Quest Standalone</strong> devono prima creare un account <signupLink>qui</signupLink>, e poi utilizzare l'installatore per Quest"
+            "newPc": "I nuovi giocatori Meta <strong>PC</strong> dovrebbero installare ScoreSaber, aprire qualsiasi leaderboard in-game, e fare l'accesso"
          }
       },
       "password": {
@@ -1365,7 +1306,6 @@
          "passkeyLastUsed": "Utilizzata l'ultima volta il <date></date>",
          "passkeyCreated": "Aggiunta il <date></date>",
          "deviceLogin": "Accedi a Beat Saber sul Quest",
-         "deviceLoginComingSoon": "(in arrivo prossimamente con la mod per quest aggiornata)",
          "deviceLoginHelper": "Richiedi un codice OTP per accedere nel gioco",
          "deviceLoginAction": "Richiedi codice",
          "deviceLoginInstructions": "Inserisci questo codice su Beat Saber per accedere",

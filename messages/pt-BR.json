@@ -23,69 +23,12 @@
       }
    },
    "quest": {
-      "progress": "Passo {current} de {total}",
-      "action": {
-         "previous": "Anterior",
-         "next": "Próximo"
-      },
       "error": {
          "releasesUnavailableTitle": "Não foi possível carregar as versões",
          "releasesUnavailableDescription": "Não conseguimos alcançar o GitHub para carregar as versões disponíveis do ScoreSaber para o Quest. Por favor, tente novamente em alguns minutos"
       },
-      "step": {
-         "1": {
-            "title": "Bem-vindo ao Instalador do Quest",
-            "intro": "Siga estes passos para instalar o ScoreSaber no Beat Saber para Quest",
-            "continueHint": "Clique em Próximo para prosseguir"
-         },
-         "2": {
-            "title": "Iniciar sessão",
-            "signInPrompt": "Para instalar o ScoreSaber no Quest, Entre na conta que você deseja usar nos seus óculos",
-            "signInButton": "Entrar",
-            "signedInAs": "Conectado como <b>{name}</b>",
-            "continueHint": "Clique em avançar para prosseguir"
-         },
-         "3": {
-            "title": "Seu download",
-            "warningTitle": "Não compartilhe este arquivo",
-            "warningDescription": "Este download contém suas credenciais privadas do ScoreSaber. Qualquer pessoa com o arquivo pode enviar pontuações como você!",
-            "privacyNotice": "Ao baixar o ScoreSaber, você concorda que leu e concordou com a <link>Política de Privacidade</link>",
-            "signInRequiredTitle": "É necessário iniciar sessão",
-            "signInRequiredDescription": "Volte e inicie a sessão antes de gerar um download personalizado",
-            "togglePrereleases": "Exibir pré-lançamentos",
-            "togglePrereleasesAria": "Habilitar versões de pré-lançamento",
-            "column": {
-               "bsVersion": "Beat Saber",
-               "published": "Lançamentos"
-            },
-            "badge": {
-               "latest": "Mais recente",
-               "prerelease": "Pré-lançamento"
-            },
-            "downloadButton": "Gerar",
-            "downloadingButton": "Gerando",
-            "downloadStarted": "Download iniciado",
-            "downloadAuthError": "Sua sessão expirou. Por favor, faça login e tente novamente",
-            "downloadGenericError": "Falha ao gerar o download. Por favor, tente novamente",
-            "emptyTitle": "Nenhuma versão disponível",
-            "emptyDescription": "Nenhum lançamento do mod para o Quest corresponde aos filtros atuais",
-            "nextHint": "O próximo passo mostra como instalar o mod nos seus óculos"
-         },
-         "4": {
-            "title": "Instalação",
-            "intro": "Este guia presume que você está usando o <mbf>MBF</mbf> para modificar seu jogo",
-            "connect": "Conecte seu Quest ao seu PC ou celular e abra o MBF",
-            "startScreenAlt": "Tela inicial do MBF",
-            "addMods": "Clique em <b>Conectar-se à Quest</b> e selecione o seu Quest na janela que se segue. Você verá a seguinte tela (talvez você precise pressionar <b>Adicionar Mods</b> primeiro):",
-            "modsScreenAlt": "Tela de mods do MBF",
-            "upload": "Use o botão <b>Enviar Arquivos</b> para enviar o .qmod do ScoreSaber que você acabou de baixar",
-            "finish": "Assim que terminar a instalação, você estará pronto!"
-         }
-      },
-      "footer": {
-         "patreon": "Por favor, considere apoiar o ScoreSaber no Patreon ❤️",
-         "patreonPerks": "Você pode obter bios de perfil personalizadas, uma elegante cor no placar, uma medalha e um cargo",
-         "sourceCode": "Código Fonte"
+      "download": {
+         "privacyNotice": "Ao baixar o ScoreSaber, você concorda que leu e concordou com a <link>Política de Privacidade</link>"
       },
       "pairing": {
          "title": "",
@@ -110,7 +53,6 @@
       "feedbackHub": "Centro de Feedback",
       "livePlatform": "",
       "apiDocs": "Documentos da API",
-      "questInstaller": "Instalador do Quest",
       "team": "Equipe",
       "support": ""
    },
@@ -321,8 +263,7 @@
          "metaInfo": {
             "title": "",
             "pcOnly": "",
-            "newPc": "",
-            "quest": ""
+            "newPc": ""
          }
       },
       "password": {
@@ -1365,7 +1306,6 @@
          "passkeyLastUsed": "",
          "passkeyCreated": "",
          "deviceLogin": "",
-         "deviceLoginComingSoon": "",
          "deviceLoginHelper": "",
          "deviceLoginAction": "",
          "deviceLoginInstructions": "",

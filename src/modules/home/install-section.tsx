@@ -54,7 +54,7 @@ export function InstallSection() {
                         nativeButton={false}
                         className="w-full cursor-pointer"
                         variant={card.primary ? 'default' : 'secondary'}
-                        render={card.href ? <a href={card.href} target="_blank" rel="noreferrer" /> : <questRoute.Link search={{ step: 1 }} />}
+                        render={card.href ? <a href={card.href} target="_blank" rel="noreferrer" /> : <questRoute.Link />}
                      >
                         {card.action}
                         {card.href ? <ExternalLink data-icon /> : <ArrowRight data-icon />}

@@ -2,62 +2,32 @@ import { createFileRoute } from '@tanstack/react-router';
 import { Result } from 'better-result';
 import { z } from 'zod';
 
-import { fetchQuestReleases, type QuestRelease } from '@/modules/quest/lib/releases';
-import { publicCacheControl } from '@/shared/cache-control';
+import { fetchQuestRelease } from '@/modules/quest/lib/releases';
 
 const questDownloadSearchSchema = z.object({
-   tag: z.string().optional()
+   game: z.string().optional()
 });
 
 export const Route = createFileRoute('/quest/download')({
    validateSearch: (search) => questDownloadSearchSchema.parse(search),
    server: {
       handlers: {
-         GET: ({ request }) => downloadQuestRelease(request)
+         GET: ({ request }) => redirectToQuestDownload(new URL(request.url).searchParams.get('game'))
       }
    }
 });
 
-async function downloadQuestRelease(request: Request) {
-   const tag = new URL(request.url).searchParams.get('tag');
-   if (!tag) {
-      return Response.json({ error: 'missing tag' }, { status: 400 });
+async function redirectToQuestDownload(gameVersion: string | null) {
+   const release = await fetchQuestRelease();
+   if (Result.isError(release)) {
+      return Response.json({ error: 'failed to load release' }, { status: 502 });
    }
 
-   const releasesResult = await fetchQuestReleases();
-   return Result.match(releasesResult, {
-      ok: (releases) => streamReleaseAsset(releases, tag),
-      err: async () => Response.json({ error: 'failed to load releases' }, { status: 502 })
-   });
-}
-
-async function streamReleaseAsset(releases: QuestRelease[], tag: string) {
-   const release = releases.find((r) => r.tag === tag);
-   if (!release) {
-      return Response.json({ error: 'unknown release tag' }, { status: 404 });
+   const { downloads } = release.value;
+   const download = gameVersion ? downloads.find((d) => d.gameVersion === gameVersion) : downloads[0];
+   if (!download) {
+      return Response.json({ error: 'no download for this game version' }, { status: 404 });
    }
 
-   const assetResult = await Result.tryPromise(() =>
-      fetch(release.qmodAssetUrl, {
-         cache: 'no-store',
-         redirect: 'follow'
-      })
-   );
-   if (Result.isError(assetResult)) {
-      return Response.json({ error: 'failed to fetch release asset' }, { status: 502 });
-   }
-
-   const assetResponse = assetResult.value;
-   if (!assetResponse.ok || !assetResponse.body) {
-      return Response.json({ error: 'failed to fetch release asset' }, { status: 502 });
-   }
-
-   const headers = new Headers({
-      'Content-Type': 'application/octet-stream',
-      'Cache-Control': publicCacheControl({ sMaxAge: 86400, staleWhileRevalidate: 86400 })
-   });
-   const contentLength = assetResponse.headers.get('content-length');
-   if (contentLength) headers.set('Content-Length', contentLength);
-
-   return new Response(assetResponse.body, { status: 200, headers });
+   return new Response(null, { status: 302, headers: { Location: download.url, 'Cache-Control': 'no-store' } });
 }

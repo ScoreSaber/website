@@ -5,85 +5,50 @@ import * as z from 'zod';
 
 import { createGithubJsonFetcher } from '@/shared/result/github';
 
-const GITHUB_REPO = 'ScoreSaber/quest-mod';
-const RELEASES_URL = `https://api.github.com/repos/${GITHUB_REPO}/releases`;
-
-const githubAssetSchema = z.object({
-   id: z.number(),
-   name: z.string(),
-   size: z.number(),
-   content_type: z.string(),
-   browser_download_url: z.url()
-});
-
 const githubReleaseSchema = z.object({
-   id: z.number(),
    tag_name: z.string(),
-   name: z.string().nullable().optional(),
-   body: z.string().nullable().optional(),
-   draft: z.boolean(),
-   prerelease: z.boolean(),
-   published_at: z.string().nullable().optional(),
+   published_at: z.string(),
    html_url: z.url(),
-   assets: z.array(githubAssetSchema)
+   assets: z.array(z.object({ name: z.string(), browser_download_url: z.url() }))
 });
-
-const githubReleasesSchema = z.array(githubReleaseSchema);
 
 export type QuestRelease = {
-   tag: string;
-   modVersion: string;
-   bsGameVersion: string;
-   qmodAssetId: number;
-   qmodAssetUrl: string;
-   qmodSize: number;
-   publishedAt: string | null;
-   prerelease: boolean;
-   changelog: string;
+   version: string;
+   publishedAt: string;
    htmlUrl: string;
+   downloads: { gameVersion: string; url: string }[];
 };
 
-const BS_MARKER = /<!--\s*bs:\s*([^\s>][^>]*?)\s*-->/i;
+const QMOD_NAME = /^ScoreSaber-(\d+\.\d+\.\d+)\.qmod$/;
 
-class QuestReleasesError extends TaggedError('QuestReleasesError')<{
+class QuestReleaseError extends TaggedError('QuestReleaseError')<{
    message: string;
    status: number | null;
    cause: unknown;
 }> {}
 
-const fetchGithubReleases = createGithubJsonFetcher(
-   RELEASES_URL,
-   githubReleasesSchema,
-   ({ message, status, cause }) => new QuestReleasesError({ message, status, cause }),
-   'github releases fetch'
+const fetchLatestGithubRelease = createGithubJsonFetcher(
+   'https://api.github.com/repos/ScoreSaber/quest-mod/releases/latest',
+   githubReleaseSchema,
+   (input) => new QuestReleaseError(input),
+   'quest release fetch',
+   5 * 60 * 1000
 );
 
-export async function fetchQuestReleases() {
-   const result = await fetchGithubReleases();
-   return Result.map(result, toQuestReleases);
+export async function fetchQuestRelease() {
+   return Result.map(await fetchLatestGithubRelease(), toQuestRelease);
 }
 
-function toQuestReleases(releases: z.infer<typeof githubReleasesSchema>) {
-   return releases
-      .filter((r) => !r.draft)
-      .flatMap((release) => {
-         const bsGameVersion = release.body?.match(BS_MARKER)?.[1]?.trim() ?? null;
-         const qmodAsset = release.assets.find((a) => a.name.toLowerCase().endsWith('.qmod'));
-         if (!bsGameVersion || !qmodAsset) return [];
-
-         return [
-            {
-               tag: release.tag_name,
-               modVersion: release.tag_name.replace(/^v/i, ''),
-               bsGameVersion,
-               qmodAssetId: qmodAsset.id,
-               qmodAssetUrl: qmodAsset.browser_download_url,
-               qmodSize: qmodAsset.size,
-               publishedAt: release.published_at ?? null,
-               prerelease: release.prerelease,
-               changelog: release.body?.replace(BS_MARKER, '').trim() ?? '',
-               htmlUrl: release.html_url
-            }
-         ];
-      });
+function toQuestRelease(release: z.infer<typeof githubReleaseSchema>): QuestRelease {
+   return {
+      version: release.tag_name.replace(/^v/, ''),
+      publishedAt: release.published_at,
+      htmlUrl: release.html_url,
+      downloads: release.assets
+         .flatMap((asset) => {
+            const gameVersion = asset.name.match(QMOD_NAME)?.[1];
+            return gameVersion ? [{ gameVersion, url: asset.browser_download_url }] : [];
+         })
+         .sort((a, b) => b.gameVersion.localeCompare(a.gameVersion, 'en', { numeric: true }))
+   };
 }

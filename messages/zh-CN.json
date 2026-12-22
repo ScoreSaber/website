@@ -23,69 +23,12 @@
       }
    },
    "quest": {
-      "progress": "第 {current} 步，共 {total} 步",
-      "action": {
-         "previous": "上一步",
-         "next": "下一步"
-      },
       "error": {
          "releasesUnavailableTitle": "无法加载版本",
          "releasesUnavailableDescription": "我们无法连接到 GitHub 来加载可用的 ScoreSaber Quest 版本，请几分钟后再试"
       },
-      "step": {
-         "1": {
-            "title": "欢迎使用 Quest版本安装程序",
-            "intro": "请按照以下步骤操作，即可在 Quest 设备上为《Beat Saber》安装 ScoreSaber",
-            "continueHint": "点击“下一步”继续"
-         },
-         "2": {
-            "title": "登录",
-            "signInPrompt": "要在 Quest 上安装 ScoreSaber，请登录你希望在头显设备上使用的账号",
-            "signInButton": "登录",
-            "signedInAs": "当前登录账号：<b>{name}</b>",
-            "continueHint": "点击“下一步”继续"
-         },
-         "3": {
-            "title": "您的下载文件",
-            "warningTitle": "切勿将此文件分享给他人",
-            "warningDescription": "此下载文件中包含您的 ScoreSaber 的隐私凭证，任何拿到该文件的人，都可以冒充您提交分数！",
-            "privacyNotice": "下载 ScoreSaber 即表示您已阅读并同意<link>隐私政策</link>",
-            "signInRequiredTitle": "需要登录",
-            "signInRequiredDescription": "请先返回上一步登录账号，然后我们才能为您生成您专属的下载文件",
-            "togglePrereleases": "显示预发布版本",
-            "togglePrereleasesAria": "切换至预发布版本",
-            "column": {
-               "bsVersion": "节奏光剑",
-               "published": "已发布"
-            },
-            "badge": {
-               "latest": "最新版",
-               "prerelease": "预发布版本"
-            },
-            "downloadButton": "生成",
-            "downloadingButton": "正在生成",
-            "downloadStarted": "下载已开始",
-            "downloadAuthError": "您的登录会话已过期，请重新登录后重试",
-            "downloadGenericError": "生成下载文件失败，请重试",
-            "emptyTitle": "暂无可用版本",
-            "emptyDescription": "当前筛选项下没有匹配的 Quest 模组版本",
-            "nextHint": "下一步将向您展示如何在头显设备上安装此模组"
-         },
-         "4": {
-            "title": "安装",
-            "intro": "本指南假定您使用 <mbf>MBF</mbf> 来为游戏安装模组",
-            "connect": "将您的 Quest 设备连接到电脑或手机，然后打开 MBF",
-            "startScreenAlt": "MBF 启动界面",
-            "addMods": "点击 <b>连接到</b> 并在下面的弹出窗口中选择你的任务。 您应该看到以下屏幕 (您可能需要按 <b>首先添加Mods</b>)：",
-            "modsScreenAlt": "MBF界面",
-            "upload": "使用 <b>上传文件</b> 按钮上传您刚刚下载的 ScoreSaber .qmod",
-            "finish": "一旦完成安装，您就可以好好享受游戏了！"
-         }
-      },
-      "footer": {
-         "patreon": "请考虑在Patreon上支持ScoreSaber❤️",
-         "patreonPerks": "你可以获得可自定义的自我介绍，更炫酷的排行榜颜色，徽章以及角色",
-         "sourceCode": "源代码"
+      "download": {
+         "privacyNotice": "下载 ScoreSaber 即表示您已阅读并同意<link>隐私政策</link>"
       },
       "pairing": {
          "title": "在Quest一体机上配对ScoreSaber",
@@ -110,7 +53,6 @@
       "feedbackHub": "反馈中心",
       "livePlatform": "直播",
       "apiDocs": "API 文档",
-      "questInstaller": "安装Quest Mod",
       "team": "团队",
       "support": ""
    },
@@ -321,8 +263,7 @@
          "metaInfo": {
             "title": "仅限PC版Meta",
             "pcOnly": "仅在你从 <strong>PC 版 Meta 商店</strong>的 Beat Saber 中 <strong>主动</strong>提交分数时使用",
-            "newPc": "使用<strong> PC 版 Meta 商店</strong> 的新玩家应该安装ScoreSaber mod，并打开游戏中的任何排行榜，然后在这里登录",
-            "quest": "使用 <strong>Quest一体机</strong> 的玩家，需要先在<signupLink>这里</signupLink>创建一个账户，然后按照一体机Mod的安装流程操作"
+            "newPc": "使用<strong> PC 版 Meta 商店</strong> 的新玩家应该安装ScoreSaber mod，并打开游戏中的任何排行榜，然后在这里登录"
          }
       },
       "password": {
@@ -1365,7 +1306,6 @@
          "passkeyLastUsed": "上次使用于<date></date>",
          "passkeyCreated": "添加于<date></date>",
          "deviceLogin": "在Quest端Beat Saber中登录",
-         "deviceLoginComingSoon": "（此功能将在新版Quest模组发布时上线）",
          "deviceLoginHelper": "获取一次性登录码，用于在游戏内登录",
          "deviceLoginAction": "获取登录码",
          "deviceLoginInstructions": "在Beat Saber游戏内输入代码以登录",

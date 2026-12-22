@@ -95,7 +95,7 @@ export function EmailLoginForm({ redirectTo, onSignupSelect }: { redirectTo: str
                   <li>{t.rich('login.email.metaInfo.pcOnly', { strong: metaInfoStrong })}</li>
                   <li>{t.rich('login.email.metaInfo.newPc', { strong: metaInfoStrong })}</li>
                   <li>
-                     {t.rich('login.email.metaInfo.quest', {
+                     {t.rich('login.email.metaInfo.questStandalone', {
                         strong: metaInfoStrong,
                         signupLink: (chunks) => (
                            <button

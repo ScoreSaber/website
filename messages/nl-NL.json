@@ -23,69 +23,12 @@
       }
    },
    "quest": {
-      "progress": "Stap {current} van {total}",
-      "action": {
-         "previous": "Vorige",
-         "next": "Volgende"
-      },
       "error": {
          "releasesUnavailableTitle": "Releases konden niet worden geladen",
          "releasesUnavailableDescription": "We konden GitHub niet bereiken om de beschikbare ScoreSaber Quest versies te laden. Probeer het over een paar minuten opnieuw"
       },
-      "step": {
-         "1": {
-            "title": "Welkom bij de Quest Installer",
-            "intro": "Volg deze stappen om ScoreSaber op Quest voor Beat Saber te installeren",
-            "continueHint": "Klik op Volgende om door te gaan"
-         },
-         "2": {
-            "title": "Inloggen",
-            "signInPrompt": "Log in met het account dat je op je headset wilt gebruiken om ScoreSaber op Quest te installeren",
-            "signInButton": "Inloggen",
-            "signedInAs": "Ingelogd als <b>{name}</b>",
-            "continueHint": "Klik op Volgende om door te gaan"
-         },
-         "3": {
-            "title": "Je download",
-            "warningTitle": "Deel dit bestand niet",
-            "warningDescription": "Deze download bevat je persoonlijke ScoreSaber gegevens. Iedereen met het bestand kan scores als jij indienen!",
-            "privacyNotice": "Door ScoreSaber te downloaden ga je ermee akkoord dat je het <link>Privacybeleid</link> hebt gelezen en ermee instemt",
-            "signInRequiredTitle": "Inloggen vereist",
-            "signInRequiredDescription": "Ga een stap terug en log in voordat je een gepersonaliseerde download kunt genereren",
-            "togglePrereleases": "Pre-releases tonen",
-            "togglePrereleasesAria": "Pre-releaseversies in- of uitschakelen",
-            "column": {
-               "bsVersion": "Beat Saber",
-               "published": "Uitgebracht"
-            },
-            "badge": {
-               "latest": "Nieuwste",
-               "prerelease": "Pre-release"
-            },
-            "downloadButton": "Genereren",
-            "downloadingButton": "Genereren",
-            "downloadStarted": "Download gestart",
-            "downloadAuthError": "Je sessie is verlopen. Log opnieuw in en probeer het nogmaals",
-            "downloadGenericError": "Download genereren mislukt. Probeer het opnieuw",
-            "emptyTitle": "Geen releases beschikbaar",
-            "emptyDescription": "Er zijn geen Quest-modreleases die overeenkomen met de huidige filters",
-            "nextHint": "De volgende stap laat zien hoe je de mod op je headset installeert"
-         },
-         "4": {
-            "title": "Installatie",
-            "intro": "Deze gids gaat ervan uit dat je <mbf>MBF</mbf> gebruikt om je game te modden",
-            "connect": "Verbind je Quest met je pc of telefoon en open MBF",
-            "startScreenAlt": "MBF-startscherm",
-            "addMods": "Klik op <b>Connect to Quest</b> en selecteer je Quest in de popup die daarna verschijnt. Je zou het volgende scherm moeten zien (mogelijk moet je eerst op <b>Add Mods</b> drukken):",
-            "modsScreenAlt": "MBF-modsscherm",
-            "upload": "Gebruik de knop <b>Upload Files</b> om de ScoreSaber .qmod te uploaden die je net hebt gedownload",
-            "finish": "Zodra de installatie is voltooid, ben je klaar om te spelen!"
-         }
-      },
-      "footer": {
-         "patreon": "Overweeg ScoreSaber te steunen op Patreon",
-         "patreonPerks": "Je krijgt aangepaste profielbio's, een chique leaderboard-kleur, een badge en een rol",
-         "sourceCode": "Broncode"
+      "download": {
+         "privacyNotice": "Door ScoreSaber te downloaden ga je ermee akkoord dat je het <link>Privacybeleid</link> hebt gelezen en ermee instemt"
       },
       "pairing": {
          "title": "",
@@ -110,7 +53,6 @@
       "feedbackHub": "Feedback Hub",
       "livePlatform": "Live",
       "apiDocs": "API-docs",
-      "questInstaller": "Quest installatie",
       "team": "Team",
       "support": ""
    },
@@ -321,8 +263,7 @@
          "metaInfo": {
             "title": "",
             "pcOnly": "",
-            "newPc": "",
-            "quest": ""
+            "newPc": ""
          }
       },
       "password": {
@@ -1365,7 +1306,6 @@
          "passkeyLastUsed": "",
          "passkeyCreated": "",
          "deviceLogin": "",
-         "deviceLoginComingSoon": "",
          "deviceLoginHelper": "",
          "deviceLoginAction": "",
          "deviceLoginInstructions": "",
