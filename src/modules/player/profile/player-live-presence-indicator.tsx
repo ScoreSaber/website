@@ -177,9 +177,9 @@ function LivePresence({
                            loaded ? 'opacity-100' : 'opacity-0'
                         )}
                         onLoad={() => setLoaded(true)}
-                        allow="autoplay"
+                        allow="autoplay; clipboard-write; web-share"
                         referrerPolicy="no-referrer"
-                        sandbox="allow-scripts allow-same-origin allow-presentation allow-popups allow-popups-to-escape-sandbox"
+                        sandbox="allow-scripts allow-same-origin allow-downloads allow-presentation allow-popups allow-popups-to-escape-sandbox"
                         allowFullScreen
                      />
                   </div>

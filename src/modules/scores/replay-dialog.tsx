@@ -129,8 +129,9 @@ export function ReplayDialog({ scoreId, trigger, tooltip, tooltipDelayMs, toolti
                            loaded ? 'animate-in fade-in opacity-100 duration-300' : 'opacity-0'
                         )}
                         onLoad={() => setLoaded(true)}
+                        allow="clipboard-write; web-share"
                         referrerPolicy="no-referrer"
-                        sandbox="allow-scripts allow-same-origin allow-presentation allow-popups allow-popups-to-escape-sandbox"
+                        sandbox="allow-scripts allow-same-origin allow-downloads allow-presentation allow-popups allow-popups-to-escape-sandbox"
                         allowFullScreen
                      />
                   </div>
