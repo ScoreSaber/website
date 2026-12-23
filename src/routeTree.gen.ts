@@ -43,6 +43,7 @@ import { Route as SettingsIndexRouteImport } from './routes/settings/index'
 import { Route as SettingsAccountRouteImport } from './routes/settings/account'
 import { Route as SettingsConnectionsRouteImport } from './routes/settings/connections'
 import { Route as SettingsDeveloperRouteImport } from './routes/settings/developer'
+import { Route as SettingsSabersRouteImport } from './routes/settings/sabers'
 import { Route as SlicedIndexRouteImport } from './routes/sliced/index'
 import { Route as SlicedCardRouteImport } from './routes/sliced/card'
 import { Route as UPlayerIdRouteRouteImport } from './routes/u/$playerId/route'
@@ -233,6 +234,11 @@ const SettingsDeveloperRoute = SettingsDeveloperRouteImport.update({
   path: '/settings/developer',
   getParentRoute: () => rootRouteImport,
 } as any)
+const SettingsSabersRoute = SettingsSabersRouteImport.update({
+  id: '/settings/sabers',
+  path: '/settings/sabers',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const SlicedIndexRoute = SlicedIndexRouteImport.update({
   id: '/sliced/',
   path: '/sliced/',
@@ -368,6 +374,7 @@ export interface FileRoutesByFullPath {
   '/settings/account': typeof SettingsAccountRoute
   '/settings/connections': typeof SettingsConnectionsRoute
   '/settings/developer': typeof SettingsDeveloperRoute
+  '/settings/sabers': typeof SettingsSabersRoute
   '/sliced/card': typeof SlicedCardRoute
   '/admin/': typeof AdminIndexRoute
   '/live/': typeof LiveIndexRoute
@@ -419,6 +426,7 @@ export interface FileRoutesByTo {
   '/settings/account': typeof SettingsAccountRoute
   '/settings/connections': typeof SettingsConnectionsRoute
   '/settings/developer': typeof SettingsDeveloperRoute
+  '/settings/sabers': typeof SettingsSabersRoute
   '/sliced/card': typeof SlicedCardRoute
   '/admin': typeof AdminIndexRoute
   '/live': typeof LiveIndexRoute
@@ -474,6 +482,7 @@ export interface FileRoutesById {
   '/settings/account': typeof SettingsAccountRoute
   '/settings/connections': typeof SettingsConnectionsRoute
   '/settings/developer': typeof SettingsDeveloperRoute
+  '/settings/sabers': typeof SettingsSabersRoute
   '/sliced/card': typeof SlicedCardRoute
   '/admin/': typeof AdminIndexRoute
   '/live/': typeof LiveIndexRoute
@@ -531,6 +540,7 @@ export interface FileRouteTypes {
     | '/settings/account'
     | '/settings/connections'
     | '/settings/developer'
+    | '/settings/sabers'
     | '/sliced/card'
     | '/admin/'
     | '/live/'
@@ -582,6 +592,7 @@ export interface FileRouteTypes {
     | '/settings/account'
     | '/settings/connections'
     | '/settings/developer'
+    | '/settings/sabers'
     | '/sliced/card'
     | '/admin'
     | '/live'
@@ -636,6 +647,7 @@ export interface FileRouteTypes {
     | '/settings/account'
     | '/settings/connections'
     | '/settings/developer'
+    | '/settings/sabers'
     | '/sliced/card'
     | '/admin/'
     | '/live/'
@@ -688,6 +700,7 @@ export interface RootRouteChildren {
   SettingsAccountRoute: typeof SettingsAccountRoute
   SettingsConnectionsRoute: typeof SettingsConnectionsRoute
   SettingsDeveloperRoute: typeof SettingsDeveloperRoute
+  SettingsSabersRoute: typeof SettingsSabersRoute
   SlicedCardRoute: typeof SlicedCardRoute
   SettingsIndexRoute: typeof SettingsIndexRoute
   SlicedIndexRoute: typeof SlicedIndexRoute
@@ -935,6 +948,13 @@ declare module '@tanstack/react-router' {
       path: '/settings/developer'
       fullPath: '/settings/developer'
       preLoaderRoute: typeof SettingsDeveloperRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/settings/sabers': {
+      id: '/settings/sabers'
+      path: '/settings/sabers'
+      fullPath: '/settings/sabers'
+      preLoaderRoute: typeof SettingsSabersRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/sliced/': {
@@ -1215,6 +1235,7 @@ const rootRouteChildren: RootRouteChildren = {
   SettingsAccountRoute: SettingsAccountRoute,
   SettingsConnectionsRoute: SettingsConnectionsRoute,
   SettingsDeveloperRoute: SettingsDeveloperRoute,
+  SettingsSabersRoute: SettingsSabersRoute,
   SlicedCardRoute: SlicedCardRoute,
   SettingsIndexRoute: SettingsIndexRoute,
   SlicedIndexRoute: SlicedIndexRoute,

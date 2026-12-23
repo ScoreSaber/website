@@ -1251,6 +1251,7 @@
       "tabs": {
          "account": "Account",
          "connections": "Connections",
+         "sabers": "Sabers",
          "developer": "Developer"
       },
       "account": {
@@ -1403,6 +1404,18 @@
          "deviceCodeExpiresIn": "Expires in {seconds}s",
          "deviceCodeFailed": "Failed to get a code",
          "forgotPassword": "Forgot?"
+      },
+      "sabers": {
+         "title": "Custom sabers",
+         "description": "Turn on Share Custom Saber in the mod to add the sabers you play with and show them on your replays",
+         "empty": "No sabers yet",
+         "loadFailed": "Couldn't load your sabers",
+         "converting": "Converting",
+         "failed": "Couldn't be converted",
+         "delete": "Delete",
+         "deleteDesc": "\"{name}\" will stop showing on your replays. Playing with it again adds it back while Share Custom Saber is on",
+         "deleted": "Saber deleted",
+         "deleteFailed": "Failed to delete saber"
       },
       "developer": {
          "title": "OAuth applications",

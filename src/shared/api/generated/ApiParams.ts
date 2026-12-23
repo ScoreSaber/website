@@ -183,6 +183,7 @@ type _AdminUploadTrust = _ApiInstance['adminUploadTrust'];
 type _AdminUser = _ApiInstance['adminUser'];
 type _AdminVersion = _ApiInstance['adminVersion'];
 type _User = _ApiInstance['user'];
+type _Sabers = _ApiInstance['sabers'];
 
 export type RealmControllerGetRealmsResponse = _R<_Realm['realmControllerGetRealms']>;
 export type RealmControllerGetRealmsItem = RealmControllerGetRealmsResponse[number];
@@ -570,3 +571,15 @@ export type UserControllerGetAccountMergeChallengeResponse = _R<_User['userContr
 export type UserControllerConfirmAccountMergeResponse = _R<_User['userControllerConfirmAccountMerge']>;
 
 export type UserControllerRemoveConnectionResponse = _R<_User['userControllerRemoveConnection']>;
+
+export type SaberControllerListSabersResponse = _R<_Sabers['saberControllerListSabers']>;
+
+export type SaberControllerUploadSaberResponse = _R<_Sabers['saberControllerUploadSaber']>;
+
+export type SaberControllerAddStoredSaberResponse = _R<_Sabers['saberControllerAddStoredSaber']>;
+
+export type SaberControllerAddModelSaberResponse = _R<_Sabers['saberControllerAddModelSaber']>;
+
+export type SaberControllerDeleteSaberResponse = _R<_Sabers['saberControllerDeleteSaber']>;
+
+export type SaberControllerGetSaberResponse = _R<_Sabers['saberControllerGetSaber']>;
