@@ -4,7 +4,7 @@ import { useState } from 'react';
 
 import { useLocation } from '@tanstack/react-router';
 import type { IconType } from 'react-icons';
-import { FaClock, FaTrophy } from 'react-icons/fa';
+import { FaBullseye, FaClock, FaTrophy } from 'react-icons/fa';
 import { useTranslations } from 'use-intl';
 
 import { buttonVariants } from '@/components/ui/button';
@@ -12,6 +12,7 @@ import { buttonVariants } from '@/components/ui/button';
 import { useDenyahMode } from '@/modules/player/denyah/denyah-mode-context';
 import { Runaway } from '@/modules/player/denyah/runaway';
 import type { PlayerProfileCustomizationStyle } from '@/modules/player/profile/player-profile-accent';
+import type { SuggestionList } from '@/modules/player/profile/player-suggestions';
 import type { PlayerControllerGetPlayerScoresSort } from '@/shared/api/generated/ApiParams';
 import { DebouncedSearchInput } from '@/shared/components/debounced-search-input';
 import { Icons } from '@/shared/components/icons';
@@ -24,11 +25,14 @@ type PlayerScoresSearch = SearchParamsRecord & {
    page?: number;
    sort?: PlayerControllerGetPlayerScoresSort;
    search?: string;
+   suggestions?: SuggestionList;
 };
 
-type PendingSort = {
-   sort: PlayerControllerGetPlayerScoresSort;
-   fromSort: PlayerControllerGetPlayerScoresSort;
+type ScoresView = PlayerControllerGetPlayerScoresSort | 'suggestions';
+
+type PendingView = {
+   view: ScoresView;
+   fromView: ScoresView;
    fromPathname: string;
 };
 
@@ -36,46 +40,57 @@ export function PlayerScoresToolbar<TLocation>({
    search,
    buildLocation,
    parseSearch,
-   customization
+   customization,
+   showSuggestions
 }: {
    search: PlayerScoresSearch;
    buildLocation: RouteLocationBuilder<PlayerScoresSearch, TLocation>;
    parseSearch: (search: SearchParamsRecord) => PlayerScoresSearch | null;
    customization: PlayerProfileCustomizationStyle;
+   showSuggestions: boolean;
 }) {
    const t = useTranslations();
    const denyahMode = useDenyahMode();
    const { navigate, preload, cancelPreload } = usePersistedParams({ storageKey: 'player-scores-toolbar', search, buildLocation, parseSearch });
    const pathname = useLocation({ select: (location) => location.pathname });
-   const currentSort = search.sort ?? 'top';
-   const [pendingSort, setPendingSort] = useState<PendingSort | null>(null);
+   const currentView: ScoresView = search.suggestions ? 'suggestions' : (search.sort ?? 'top');
+   const [pendingView, setPendingView] = useState<PendingView | null>(null);
 
-   if (pendingSort && (pendingSort.fromSort !== currentSort || pendingSort.fromPathname !== pathname)) setPendingSort(null);
+   if (pendingView && (pendingView.fromView !== currentView || pendingView.fromPathname !== pathname)) setPendingView(null);
 
-   const sortOptions: { sort: PlayerControllerGetPlayerScoresSort; icon: IconType; label: string }[] = [
-      { sort: 'top', icon: FaTrophy, label: t('player.topScores') },
-      { sort: 'recent', icon: FaClock, label: t('player.recentScores') }
+   const views: { view: ScoresView; icon: IconType; label: string; search: PlayerScoresSearch }[] = [
+      { view: 'top', icon: FaTrophy, label: t('player.topScores'), search: { sort: 'top', suggestions: undefined } },
+      { view: 'recent', icon: FaClock, label: t('player.recentScores'), search: { sort: 'recent', suggestions: undefined } }
    ];
+   if (showSuggestions) {
+      views.push({
+         view: 'suggestions',
+         icon: FaBullseye,
+         label: t('player.suggestions'),
+         search: { sort: undefined, search: undefined, suggestions: 'next' }
+      });
+   }
 
    return (
-      <div className="flex w-88 flex-col items-center gap-3 text-sm">
-         <div className="flex gap-2">
-            {sortOptions.map(({ sort, icon: Icon, label }) => {
-               const loading = pendingSort?.sort === sort;
-               const active = currentSort === sort || loading;
+      <div className="flex w-full flex-col items-center gap-3 text-sm">
+         <div className="flex flex-wrap justify-center gap-2">
+            {views.map(({ view, icon: Icon, label, search: viewSearch }) => {
+               const loading = pendingView?.view === view;
+               const active = currentView === view || loading;
 
                return (
-                  <Runaway key={sort} enabled={denyahMode}>
+                  <Runaway key={view} enabled={denyahMode}>
                      <button
                         type="button"
-                        disabled={pendingSort !== null}
-                        onMouseEnter={() => preload({ sort }, { scroll: false })}
-                        onFocus={() => preload({ sort }, { scroll: false })}
+                        disabled={pendingView !== null}
+                        onMouseEnter={() => preload(viewSearch, { scroll: false })}
+                        onFocus={() => preload(viewSearch, { scroll: false })}
                         onMouseLeave={cancelPreload}
                         onBlur={cancelPreload}
                         onClick={() => {
-                           setPendingSort({ sort, fromSort: currentSort, fromPathname: pathname });
-                           navigate({ sort }, { scroll: false });
+                           if (view === currentView) return;
+                           setPendingView({ view, fromView: currentView, fromPathname: pathname });
+                           navigate(viewSearch, { scroll: false });
                         }}
                         className={cn(
                            active
@@ -90,7 +105,11 @@ export function PlayerScoresToolbar<TLocation>({
                            'cursor-pointer'
                         )}
                      >
-                        {loading ? <Icons.spinner data-icon="inline-start" className="animate-spin" /> : <Icon data-icon="inline-start" />}
+                        {loading ? (
+                           <Icons.spinner data-icon="inline-start" className="animate-spin" />
+                        ) : (
+                           <Icon data-icon="inline-start" className="max-sm:hidden" />
+                        )}
                         {label}
                      </button>
                   </Runaway>
@@ -98,14 +117,17 @@ export function PlayerScoresToolbar<TLocation>({
             })}
          </div>
 
-         <DebouncedSearchInput
-            id="score-search"
-            initialValue={search.search ?? ''}
-            placeholder={t('player.searchScoresPlaceholder')}
-            clearLabel={t('common.clearSearch')}
-            srLabel={t('player.searchScores')}
-            onSearchAction={(value) => navigate({ search: value }, { scroll: false })}
-         />
+         {!search.suggestions && (
+            <DebouncedSearchInput
+               id="score-search"
+               className="w-88 max-w-full"
+               initialValue={search.search ?? ''}
+               placeholder={t('player.searchScoresPlaceholder')}
+               clearLabel={t('common.clearSearch')}
+               srLabel={t('player.searchScores')}
+               onSearchAction={(value) => navigate({ search: value }, { scroll: false })}
+            />
+         )}
       </div>
    );
 }

@@ -16,6 +16,7 @@ import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip
 
 import { useAuth } from '@/modules/auth';
 import { downloadMapPlaylist, getMapPlaylistTitle, type PlaylistInput } from '@/modules/maps/actions/playlist';
+import { savePlaylist } from '@/modules/maps/shared/save-playlist';
 
 interface MapDownloadActionsProps {
    search: PlaylistInput;
@@ -61,12 +62,7 @@ export function MapDownloadActions({ search }: MapDownloadActionsProps) {
          });
          if (!result.ok) return;
 
-         const url = URL.createObjectURL(new Blob([result.value.content], { type: 'application/json;charset=utf-8' }));
-         const link = document.createElement('a');
-         link.href = url;
-         link.download = result.value.fileName;
-         link.click();
-         URL.revokeObjectURL(url);
+         savePlaylist(result.value);
          setOpen(false);
       });
       setPending(false);

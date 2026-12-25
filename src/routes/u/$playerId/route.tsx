@@ -25,6 +25,7 @@ import { PlayerProfileCustomization, type PlayerProfileCustomizationView } from 
 import { PlayerProfileHeader } from '@/modules/player/profile/player-profile-header';
 import { PlayerScoresList } from '@/modules/player/profile/player-scores-list';
 import { PlayerScoresToolbar } from '@/modules/player/profile/player-scores-toolbar';
+import { PlayerSuggestions, type SuggestionList } from '@/modules/player/profile/player-suggestions';
 import type { CssVariables } from '@/modules/player/shared/css-variables';
 import { versionedImageUrl } from '@/modules/player/shared/player-avatar';
 import type {
@@ -33,6 +34,7 @@ import type {
    PlayerControllerGetPlayerScoresDataItem,
    PlayerControllerGetPlayerScoresSort
 } from '@/shared/api/generated/ApiParams';
+import { ppv3Selected } from '@/shared/api/realm';
 import { api, publicApi } from '@/shared/api/server-api';
 import { NotFoundCard } from '@/shared/components/error/not-found-card';
 import { PageError } from '@/shared/components/error/page-error';
@@ -53,13 +55,15 @@ const playerParamsSchema = z.object({
 const playerSearchSchema = z.object({
    sort: ScoreEnum.optional(),
    page: isPageNumber.optional(),
-   search: z.string().min(3).max(64).optional()
+   search: z.string().min(3).max(64).optional(),
+   suggestions: z.enum(['next', 'improve']).optional()
 });
 
 type PlayerProfileSearch = SearchParamsRecord & {
    sort?: PlayerControllerGetPlayerScoresSort;
    page?: number;
    search?: string;
+   suggestions?: SuggestionList;
 };
 
 type BanMetadataAccess = { visible: false } | { visible: true; record: AdminUserControllerGetActiveBanResponse };
@@ -127,7 +131,7 @@ export const Route = createFileRoute('/u/$playerId')({
       parse: (params) => requestOrNotFound(playerParamsSchema.safeParse(params))
    },
    validateSearch: (search): PlayerProfileSearch => requestOrNotFound(playerSearchSchema.safeParse(search)),
-   loaderDeps: ({ search }) => search,
+   loaderDeps: ({ search: { suggestions, page, ...search } }) => ({ ...search, page: suggestions && ppv3Selected() ? undefined : page }),
    loader: ({ params, deps }) => getPlayerProfilePageData({ data: { playerId: params.playerId, search: deps } }),
    head: ({ loaderData }) => buildPlayerProfileHead(loaderData),
    notFoundComponent: () => <NotFoundCard titleKey="playerNotFound" descriptionKey="playerNotFoundDesc" />,
@@ -318,6 +322,7 @@ function buildProfileSections({
          ? (showSeparator: boolean) => (
               <PlayerScoresSection
                  playerId={playerId}
+                 playerName={player.name}
                  scores={scores}
                  search={search}
                  hasScores={player.stats.totalSubmittedPlays > 0}
@@ -337,6 +342,7 @@ function buildProfileSections({
 
 function PlayerScoresSection({
    playerId,
+   playerName,
    scores,
    search,
    hasScores,
@@ -345,6 +351,7 @@ function PlayerScoresSection({
    renderScoreAction
 }: {
    playerId: string;
+   playerName: string;
    scores: NonNullable<PlayerProfilePageData['scores']>;
    search: PlayerProfileSearch;
    hasScores: boolean;
@@ -354,6 +361,8 @@ function PlayerScoresSection({
 }) {
    const t = useTranslations();
    const page = search.page ?? 1;
+   const showSuggestions = ppv3Selected();
+   const suggestions = showSuggestions ? search.suggestions : undefined;
    const buildLocation = (nextSearch?: Partial<PlayerProfileSearch>) => buildPlayerLocation(playerId, nextSearch);
 
    return (
@@ -362,14 +371,23 @@ function PlayerScoresSection({
          {hasScores && (
             <div className="mb-4 flex justify-center">
                <PlayerScoresToolbar
-                  search={{ sort: search.sort ?? 'top', page, search: search.search }}
+                  search={{ sort: search.sort ?? 'top', page, search: search.search, suggestions }}
                   buildLocation={buildLocation}
                   parseSearch={(value) => playerSearchSchema.safeParse({ page: 1, ...value }).data ?? null}
                   customization={customization}
+                  showSuggestions={showSuggestions}
                />
             </div>
          )}
-         {scores.data.length > 0 ? (
+         {hasScores && suggestions ? (
+            <PlayerSuggestions
+               playerId={playerId}
+               playerName={playerName}
+               list={suggestions}
+               page={page}
+               getLocation={(list, nextPage) => buildLocation({ suggestions: list, page: nextPage })}
+            />
+         ) : scores.data.length > 0 ? (
             <PlayerScoresList
                playerScores={scores.data}
                totalItems={scores.metadata.totalItems}

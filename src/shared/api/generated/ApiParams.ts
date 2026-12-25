@@ -235,6 +235,10 @@ export type PlayerRelationshipControllerUnfollowPlayerResponse = _R<_Player['pla
 
 export type PlayerReportControllerSubmitProfileReportResponse = _R<_Player['playerReportControllerSubmitProfileReport']>;
 
+export type SuggestionsControllerGetSuggestionsResponse = _R<_Player['suggestionsControllerGetSuggestions']>;
+
+export type SuggestionsControllerGetPredictionResponse = _R<_Player['suggestionsControllerGetPrediction']>;
+
 export type LeaderboardControllerGetLeaderboardListingsResponse = _R<_Leaderboard['leaderboardControllerGetLeaderboardListings']>;
 export type LeaderboardControllerGetLeaderboardListingsDataItem = LeaderboardControllerGetLeaderboardListingsResponse['data'][number];
 

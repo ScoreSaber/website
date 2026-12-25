@@ -280,6 +280,21 @@ export interface PlayerReportControllerSubmitProfileReportParams {
    id: string;
 }
 
+export interface SuggestionsControllerGetSuggestionsParams {
+   /** @format int64 */
+   id: string;
+}
+
+export interface SuggestionsControllerGetPredictionParams {
+   /** @format int64 */
+   id: string;
+   /**
+    * @min 0
+    * @exclusiveMin true
+    */
+   leaderboardId: number;
+}
+
 export interface LeaderboardControllerGetLeaderboardListingsParams {
    /**
     * Page number
@@ -6717,6 +6732,624 @@ export class Api<SecurityDataType extends unknown> extends HttpClient<SecurityDa
             method: 'POST',
             body: data,
             type: ContentType.Json,
+            format: 'json',
+            ...params
+         }),
+
+      /**
+ * No description
+ *
+ * @tags Player
+ * @name SuggestionsControllerGetSuggestions
+ * @request GET:/api/v2/players/{id}/suggestions
+ * @response `200` `{
+    playNext: ({
+  /** Accuracy from 0 to 1 *\/
+    accuracy: number,
+    pp: number,
+    leaderboard: {
+    id: number,
+    map: {
+    id: number,
+    hash: string,
+    bsid: string | null,
+    songName: string,
+    songSubName: string,
+    songAuthorName: string,
+    levelAuthorName: string,
+    bpm: number,
+    coverUrl: string,
+    verified: boolean,
+
+},
+    difficulty: {
+    id: number,
+    difficulty: number,
+    rawDifficulty: string,
+    gameMode: string,
+
+},
+    maxScore: number,
+    totalScores: number,
+    dailyScores: number,
+    createdAt: string,
+    realm: {
+    realmId: number,
+    realmName: string,
+    leaderboardStatus: "UNRANKED" | "RANKED" | "QUALIFIED" | "LOVED",
+    positiveModifiers: boolean,
+    stars: number,
+    rankedAt: string | null,
+    qualifiedAt: string | null,
+    lovedAt: string | null,
+
+},
+
+},
+  /** Total PP the score would add *\/
+    gain: number,
+  /** Score the player already has *\/
+    current: {
+  /** Accuracy from 0 to 1 *\/
+    accuracy: number,
+    pp: number,
+
+} | null,
+
+})[],
+    improve: ({
+  /** Accuracy from 0 to 1 *\/
+    accuracy: number,
+    pp: number,
+    leaderboard: {
+    id: number,
+    map: {
+    id: number,
+    hash: string,
+    bsid: string | null,
+    songName: string,
+    songSubName: string,
+    songAuthorName: string,
+    levelAuthorName: string,
+    bpm: number,
+    coverUrl: string,
+    verified: boolean,
+
+},
+    difficulty: {
+    id: number,
+    difficulty: number,
+    rawDifficulty: string,
+    gameMode: string,
+
+},
+    maxScore: number,
+    totalScores: number,
+    dailyScores: number,
+    createdAt: string,
+    realm: {
+    realmId: number,
+    realmName: string,
+    leaderboardStatus: "UNRANKED" | "RANKED" | "QUALIFIED" | "LOVED",
+    positiveModifiers: boolean,
+    stars: number,
+    rankedAt: string | null,
+    qualifiedAt: string | null,
+    lovedAt: string | null,
+
+},
+
+},
+  /** Total PP the score would add *\/
+    gain: number,
+  /** Score the player already has *\/
+    current: {
+  /** Accuracy from 0 to 1 *\/
+    accuracy: number,
+    pp: number,
+
+} | null,
+
+})[],
+
+}` PPv3 maps to play next and scores to improve
+ * @response `400` `({
+    statusCode: 400,
+    error: "Bad Request",
+    code: "VALIDATION_ERROR",
+    message: string,
+    details?: {
+    field?: string,
+
+},
+
+} | {
+    statusCode: 400,
+    error: "Bad Request",
+    code: "REQUEST_VALIDATION_ERROR",
+    message: string,
+    details: {
+    errors: ({
+    path: string,
+    message: string,
+
+})[],
+
+},
+
+} | {
+    statusCode: 400,
+    error: "Bad Request",
+    code: "INVALID_PATH_PARAMETER",
+    message: string,
+    details: {
+    errors: ({
+    path: string,
+    message: string,
+
+})[],
+
+},
+
+})` Bad Request
+ * @response `401` `{
+    statusCode: 401,
+    error: "Unauthorized",
+    code: "UNAUTHORIZED",
+    message: string,
+
+}` Unauthorized
+ * @response `404` `{
+    statusCode: 404,
+    error: "Not Found",
+    code: "NOT_FOUND",
+    message: string,
+    details?: {
+    resource: string,
+    id?: (string | number),
+
+},
+
+}` Not Found
+ * @response `429` `{
+    statusCode: 429,
+    error: "Too Many Requests",
+    code: "TOO_MANY_REQUESTS",
+    message: string,
+
+}` Too Many Requests
+ * @response `500` `({
+    statusCode: 500,
+    error: "Internal Server Error",
+    code: "EXTERNAL_SERVICE_ERROR",
+    message: string,
+    details: {
+    service: string,
+
+},
+
+} | {
+    statusCode: 500,
+    error: "Internal Server Error",
+    code: "DATABASE_WRITE_ERROR",
+    message: string,
+    details: {
+    operation: string,
+
+},
+
+} | {
+    statusCode: 500,
+    error: "Internal Server Error",
+    code: "INTERNAL_SERVER_ERROR",
+    message: string,
+
+})` Internal Server Error
+ */
+      suggestionsControllerGetSuggestions: ({ id }: SuggestionsControllerGetSuggestionsParams, params: RequestParams = {}) =>
+         this.request<
+            {
+               playNext: {
+                  /** Accuracy from 0 to 1 */
+                  accuracy: number;
+                  pp: number;
+                  leaderboard: {
+                     id: number;
+                     map: {
+                        id: number;
+                        hash: string;
+                        bsid: string | null;
+                        songName: string;
+                        songSubName: string;
+                        songAuthorName: string;
+                        levelAuthorName: string;
+                        bpm: number;
+                        coverUrl: string;
+                        verified: boolean;
+                     };
+                     difficulty: {
+                        id: number;
+                        difficulty: number;
+                        rawDifficulty: string;
+                        gameMode: string;
+                     };
+                     maxScore: number;
+                     totalScores: number;
+                     dailyScores: number;
+                     createdAt: string;
+                     realm: {
+                        realmId: number;
+                        realmName: string;
+                        leaderboardStatus: 'UNRANKED' | 'RANKED' | 'QUALIFIED' | 'LOVED';
+                        positiveModifiers: boolean;
+                        stars: number;
+                        rankedAt: string | null;
+                        qualifiedAt: string | null;
+                        lovedAt: string | null;
+                     };
+                  };
+                  /** Total PP the score would add */
+                  gain: number;
+                  /** Score the player already has */
+                  current: {
+                     /** Accuracy from 0 to 1 */
+                     accuracy: number;
+                     pp: number;
+                  } | null;
+               }[];
+               improve: {
+                  /** Accuracy from 0 to 1 */
+                  accuracy: number;
+                  pp: number;
+                  leaderboard: {
+                     id: number;
+                     map: {
+                        id: number;
+                        hash: string;
+                        bsid: string | null;
+                        songName: string;
+                        songSubName: string;
+                        songAuthorName: string;
+                        levelAuthorName: string;
+                        bpm: number;
+                        coverUrl: string;
+                        verified: boolean;
+                     };
+                     difficulty: {
+                        id: number;
+                        difficulty: number;
+                        rawDifficulty: string;
+                        gameMode: string;
+                     };
+                     maxScore: number;
+                     totalScores: number;
+                     dailyScores: number;
+                     createdAt: string;
+                     realm: {
+                        realmId: number;
+                        realmName: string;
+                        leaderboardStatus: 'UNRANKED' | 'RANKED' | 'QUALIFIED' | 'LOVED';
+                        positiveModifiers: boolean;
+                        stars: number;
+                        rankedAt: string | null;
+                        qualifiedAt: string | null;
+                        lovedAt: string | null;
+                     };
+                  };
+                  /** Total PP the score would add */
+                  gain: number;
+                  /** Score the player already has */
+                  current: {
+                     /** Accuracy from 0 to 1 */
+                     accuracy: number;
+                     pp: number;
+                  } | null;
+               }[];
+            },
+            | (
+                 | {
+                      statusCode: 400;
+                      error: 'Bad Request';
+                      code: 'VALIDATION_ERROR';
+                      message: string;
+                      details?: {
+                         field?: string;
+                      };
+                   }
+                 | {
+                      statusCode: 400;
+                      error: 'Bad Request';
+                      code: 'REQUEST_VALIDATION_ERROR';
+                      message: string;
+                      details: {
+                         errors: {
+                            path: string;
+                            message: string;
+                         }[];
+                      };
+                   }
+                 | {
+                      statusCode: 400;
+                      error: 'Bad Request';
+                      code: 'INVALID_PATH_PARAMETER';
+                      message: string;
+                      details: {
+                         errors: {
+                            path: string;
+                            message: string;
+                         }[];
+                      };
+                   }
+              )
+            | {
+                 statusCode: 401;
+                 error: 'Unauthorized';
+                 code: 'UNAUTHORIZED';
+                 message: string;
+              }
+            | {
+                 statusCode: 404;
+                 error: 'Not Found';
+                 code: 'NOT_FOUND';
+                 message: string;
+                 details?: {
+                    resource: string;
+                    id?: string | number;
+                 };
+              }
+            | {
+                 statusCode: 429;
+                 error: 'Too Many Requests';
+                 code: 'TOO_MANY_REQUESTS';
+                 message: string;
+              }
+            | (
+                 | {
+                      statusCode: 500;
+                      error: 'Internal Server Error';
+                      code: 'EXTERNAL_SERVICE_ERROR';
+                      message: string;
+                      details: {
+                         service: string;
+                      };
+                   }
+                 | {
+                      statusCode: 500;
+                      error: 'Internal Server Error';
+                      code: 'DATABASE_WRITE_ERROR';
+                      message: string;
+                      details: {
+                         operation: string;
+                      };
+                   }
+                 | {
+                      statusCode: 500;
+                      error: 'Internal Server Error';
+                      code: 'INTERNAL_SERVER_ERROR';
+                      message: string;
+                   }
+              )
+         >({
+            path: `/api/v2/players/${id}/suggestions`,
+            method: 'GET',
+            format: 'json',
+            ...params
+         }),
+
+      /**
+ * No description
+ *
+ * @tags Player
+ * @name SuggestionsControllerGetPrediction
+ * @request GET:/api/v2/players/{id}/suggestions/{leaderboardId}
+ * @response `200` `{
+    predicted: {
+  /** Accuracy from 0 to 1 *\/
+    accuracy: number,
+    pp: number,
+
+},
+    optimistic: {
+  /** Accuracy from 0 to 1 *\/
+    accuracy: number,
+    pp: number,
+
+},
+
+}` PPv3 score a player is predicted to set on a map
+ * @response `400` `({
+    statusCode: 400,
+    error: "Bad Request",
+    code: "VALIDATION_ERROR",
+    message: string,
+    details?: {
+    field?: string,
+
+},
+
+} | {
+    statusCode: 400,
+    error: "Bad Request",
+    code: "REQUEST_VALIDATION_ERROR",
+    message: string,
+    details: {
+    errors: ({
+    path: string,
+    message: string,
+
+})[],
+
+},
+
+} | {
+    statusCode: 400,
+    error: "Bad Request",
+    code: "INVALID_PATH_PARAMETER",
+    message: string,
+    details: {
+    errors: ({
+    path: string,
+    message: string,
+
+})[],
+
+},
+
+})` Bad Request
+ * @response `401` `{
+    statusCode: 401,
+    error: "Unauthorized",
+    code: "UNAUTHORIZED",
+    message: string,
+
+}` Unauthorized
+ * @response `404` `{
+    statusCode: 404,
+    error: "Not Found",
+    code: "NOT_FOUND",
+    message: string,
+    details?: {
+    resource: string,
+    id?: (string | number),
+
+},
+
+}` Not Found
+ * @response `429` `{
+    statusCode: 429,
+    error: "Too Many Requests",
+    code: "TOO_MANY_REQUESTS",
+    message: string,
+
+}` Too Many Requests
+ * @response `500` `({
+    statusCode: 500,
+    error: "Internal Server Error",
+    code: "EXTERNAL_SERVICE_ERROR",
+    message: string,
+    details: {
+    service: string,
+
+},
+
+} | {
+    statusCode: 500,
+    error: "Internal Server Error",
+    code: "DATABASE_WRITE_ERROR",
+    message: string,
+    details: {
+    operation: string,
+
+},
+
+} | {
+    statusCode: 500,
+    error: "Internal Server Error",
+    code: "INTERNAL_SERVER_ERROR",
+    message: string,
+
+})` Internal Server Error
+ */
+      suggestionsControllerGetPrediction: ({ id, leaderboardId }: SuggestionsControllerGetPredictionParams, params: RequestParams = {}) =>
+         this.request<
+            {
+               predicted: {
+                  /** Accuracy from 0 to 1 */
+                  accuracy: number;
+                  pp: number;
+               };
+               optimistic: {
+                  /** Accuracy from 0 to 1 */
+                  accuracy: number;
+                  pp: number;
+               };
+            },
+            | (
+                 | {
+                      statusCode: 400;
+                      error: 'Bad Request';
+                      code: 'VALIDATION_ERROR';
+                      message: string;
+                      details?: {
+                         field?: string;
+                      };
+                   }
+                 | {
+                      statusCode: 400;
+                      error: 'Bad Request';
+                      code: 'REQUEST_VALIDATION_ERROR';
+                      message: string;
+                      details: {
+                         errors: {
+                            path: string;
+                            message: string;
+                         }[];
+                      };
+                   }
+                 | {
+                      statusCode: 400;
+                      error: 'Bad Request';
+                      code: 'INVALID_PATH_PARAMETER';
+                      message: string;
+                      details: {
+                         errors: {
+                            path: string;
+                            message: string;
+                         }[];
+                      };
+                   }
+              )
+            | {
+                 statusCode: 401;
+                 error: 'Unauthorized';
+                 code: 'UNAUTHORIZED';
+                 message: string;
+              }
+            | {
+                 statusCode: 404;
+                 error: 'Not Found';
+                 code: 'NOT_FOUND';
+                 message: string;
+                 details?: {
+                    resource: string;
+                    id?: string | number;
+                 };
+              }
+            | {
+                 statusCode: 429;
+                 error: 'Too Many Requests';
+                 code: 'TOO_MANY_REQUESTS';
+                 message: string;
+              }
+            | (
+                 | {
+                      statusCode: 500;
+                      error: 'Internal Server Error';
+                      code: 'EXTERNAL_SERVICE_ERROR';
+                      message: string;
+                      details: {
+                         service: string;
+                      };
+                   }
+                 | {
+                      statusCode: 500;
+                      error: 'Internal Server Error';
+                      code: 'DATABASE_WRITE_ERROR';
+                      message: string;
+                      details: {
+                         operation: string;
+                      };
+                   }
+                 | {
+                      statusCode: 500;
+                      error: 'Internal Server Error';
+                      code: 'INTERNAL_SERVER_ERROR';
+                      message: string;
+                   }
+              )
+         >({
+            path: `/api/v2/players/${id}/suggestions/${leaderboardId}`,
+            method: 'GET',
             format: 'json',
             ...params
          })
