@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 
-import { getRouteApi } from '@tanstack/react-router';
+import { Link, linkOptions } from '@tanstack/react-router';
 import { useTranslations } from 'use-intl';
 
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
@@ -13,8 +13,6 @@ import { Time } from '@/shared/components/time';
 import { cn } from '@/shared/format/helpers';
 import { BLURRED_BG_IMAGE_CLASSES, CARD_GRADIENT_CLASSES } from '@/shared/format/styling';
 
-const mapRoute = getRouteApi('/map/$id');
-
 interface SongCardProps {
    coverUrl: string;
    songName: string;
@@ -25,6 +23,7 @@ interface SongCardProps {
    accentClass: string;
    accentTooltip?: string;
    mapId: number;
+   leaderboardId?: number;
    linkSearch: LeaderboardSearchParams;
    pills?: ReactNode;
    mobileMetadata?: ReactNode;
@@ -48,6 +47,7 @@ export function SongCard({
    accentClass,
    accentTooltip,
    mapId,
+   leaderboardId,
    linkSearch,
    pills,
    mobileMetadata,
@@ -63,8 +63,11 @@ export function SongCard({
    const tc = useTranslations('common');
    const accent = <div className={cn('absolute top-0 bottom-0 left-0 z-30 w-0.75', accentTooltip && 'cursor-help', accentClass)} />;
    const transparentBackground = background === 'transparent';
-   const linkParams = { id: mapId };
-   const linkSearchWithPage = { ...linkSearch, page: linkSearch.page ?? 1 };
+   const search = { ...linkSearch, page: linkSearch.page ?? 1 };
+   const location =
+      leaderboardId === undefined
+         ? linkOptions({ to: '/map/$id', params: { id: mapId }, search })
+         : linkOptions({ to: '/map/$id/difficulty/$leaderboardId', params: { id: mapId, leaderboardId }, search });
 
    return (
       <div
@@ -94,7 +97,7 @@ export function SongCard({
             <div className="from-background/75 via-background/50 to-background/75 absolute inset-0 hidden bg-linear-to-r dark:block" />
          )}
 
-         {!compact && <NavCardOverlay location={{ to: '/map/$id', params: linkParams, search: linkSearchWithPage }} />}
+         {!compact && <NavCardOverlay location={location} />}
 
          <div className="flex min-w-0 flex-1 items-center">
             <div
@@ -123,14 +126,10 @@ export function SongCard({
             >
                <div className="flex min-w-0 flex-1 flex-col justify-center">
                   <h3 className={cn('min-w-0 leading-snug', compact ? 'text-sm' : 'text-base md:text-sm')}>
-                     <mapRoute.Link
-                        params={linkParams}
-                        search={linkSearchWithPage}
-                        className={cn('text-foreground block truncate font-bold transition-colors', NAV_CARD_ABOVE_OVERLAY)}
-                     >
+                     <Link {...location} className={cn('text-foreground block truncate font-bold transition-colors', NAV_CARD_ABOVE_OVERLAY)}>
                         {songName}
                         {songSubName ? ` ${songSubName}` : ''}
-                     </mapRoute.Link>
+                     </Link>
                   </h3>
                   <p className={cn('text-muted-foreground truncate leading-snug', compact ? 'text-xs' : 'text-sm')}>
                      {tc('by')}{' '}
