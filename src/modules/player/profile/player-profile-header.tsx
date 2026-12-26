@@ -18,7 +18,7 @@ import {
    FaShieldAlt,
    FaStar,
    FaTrophy,
-   FaVolumeMute
+   FaHourglassHalf
 } from 'react-icons/fa';
 import { useTranslations } from 'use-intl';
 
@@ -127,7 +127,11 @@ export function PlayerProfileHeader({
                      <PlayerAvatar
                         className={cn(
                            'size-24 rounded-full shadow-lg ring-2',
-                           moderated ? 'ring-destructive/40 grayscale' : player.inactive && 'opacity-60 grayscale'
+                           player.banned
+                              ? 'ring-destructive/40 grayscale'
+                              : player.silenced
+                                ? 'ring-status-warning/40 grayscale'
+                                : player.inactive && 'opacity-60 grayscale'
                         )}
                         width={96}
                         height={96}
@@ -212,9 +216,12 @@ export function PlayerProfileHeader({
                      )}
 
                      {player.silenced && (
-                        <StatusBadge tooltip={t('player.silencedTooltip')} className={moderationBadgeClass}>
-                           <FaVolumeMute className="size-2.5" />
-                           {t('player.silenced')}
+                        <StatusBadge
+                           tooltip={t('player.heldForReviewTooltip')}
+                           className="border-status-warning/30 bg-status-warning/15 text-status-warning rounded-md border px-2 py-0.5 text-xs font-semibold"
+                        >
+                           <FaHourglassHalf className="size-2.5" />
+                           {t('player.heldForReview')}
                         </StatusBadge>
                      )}
                   </div>

@@ -206,10 +206,14 @@ function PlayerRoute() {
                                  />
                               }
                            >
-                              {(player.banned || player.silenced) && (
+                              {(player.banned || restricted) && (
                                  <div className="py-6 text-center">
                                     <div aria-hidden className="via-destructive/15 mb-4 h-px w-full bg-linear-to-r from-transparent to-transparent" />
-                                    {restricted && <p className="text-muted-foreground text-sm">{t('player.bannedProfileUnavailable')}</p>}
+                                    {restricted && (
+                                       <p className="text-muted-foreground text-sm">
+                                          {t(player.banned ? 'player.bannedProfileUnavailable' : 'player.heldProfileUnavailable')}
+                                       </p>
+                                    )}
                                     {banMetadata.visible && <BanMetadataCard record={banMetadata.record} />}
                                  </div>
                               )}
@@ -426,16 +430,18 @@ export function buildPlayerProfileHead(loaderData: PlayerProfilePageData | undef
 
    return buildSeoHead({
       title: `${player.name}'s Profile`,
-      description: [
-         `${globalRank} / ${countryRank}`,
-         `Performance Points: ${formatPP(stats.totalPP)}pp`,
-         `Average Ranked Accuracy: ${formatAccuracy(stats.averageAccuracy)}`,
-         `Replay Views: ${formatNumber(stats.totalReplayViews)}`
-      ].join('\n'),
+      description: player.silenced
+         ? 'Held for review'
+         : [
+              `${globalRank} / ${countryRank}`,
+              `Performance Points: ${formatPP(stats.totalPP)}pp`,
+              `Average Ranked Accuracy: ${formatAccuracy(stats.averageAccuracy)}`,
+              `Replay Views: ${formatNumber(stats.totalReplayViews)}`
+           ].join('\n'),
       path: `/u/${player.id}`,
       image: versionedImageUrl(player.avatar, player.avatarVersion),
       imageAlt: `${player.name}'s profile`,
-      noindex: player.banned
+      noindex: player.banned || player.silenced
    });
 }
 

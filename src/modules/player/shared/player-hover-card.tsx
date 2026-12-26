@@ -170,7 +170,7 @@ function HoverCardBody({ player, onClose }: { player: PlayerControllerGetPlayerR
                         />
                      )}
                   </div>
-                  {!player.banned && !player.inactive && (
+                  {!player.banned && !player.silenced && !player.inactive && (
                      <div className="text-muted-foreground flex items-center gap-1 text-xs">
                         <rankingsRoute.Link
                            search={{ page: rankToPage(stats.rank, 50), highlight: player.id, includeInactive: 'false' }}
@@ -195,7 +195,14 @@ function HoverCardBody({ player, onClose }: { player: PlayerControllerGetPlayerR
                      </div>
                   )}
                   <div className="text-muted-foreground mt-0.5 text-xs">
-                     <span className="text-foreground font-semibold tabular-nums">{formatNumber(player.followers)}</span> {t('player.followers')}
+                     {player.silenced ? (
+                        t('player.heldForReview')
+                     ) : (
+                        <>
+                           <span className="text-foreground font-semibold tabular-nums">{formatNumber(player.followers)}</span>{' '}
+                           {t('player.followers')}
+                        </>
+                     )}
                   </div>
                </div>
                <div className="flex shrink-0 flex-col items-center gap-0.5 pt-0.5 [&_button]:size-5">

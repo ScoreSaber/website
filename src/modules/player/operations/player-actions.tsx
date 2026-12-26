@@ -3,7 +3,7 @@
 import { Fragment, useState, type ReactNode } from 'react';
 
 import type { IconType } from 'react-icons';
-import { FaBan, FaCodeBranch, FaFlag, FaGlobe, FaIdBadge, FaLock, FaMedal, FaUndoAlt, FaUsersCog, FaVolumeUp } from 'react-icons/fa';
+import { FaBan, FaCodeBranch, FaFlag, FaGlobe, FaIdBadge, FaLock, FaMedal, FaUndoAlt, FaUsersCog, FaUserCheck } from 'react-icons/fa';
 import { useTranslations } from 'use-intl';
 
 import { Select, SelectContent, SelectGroup, SelectItem, SelectLabel, SelectSeparator, SelectTrigger, SelectValue } from '@/components/ui/select';
@@ -55,7 +55,7 @@ export function PlayerActions({
 
    const operations: { id: PlayerOperation; visible: boolean; icon: IconType; label: string }[] = [
       { id: 'unban', visible: canModerate && playerBanned, icon: FaUndoAlt, label: t('player.unbanPlayer') },
-      { id: 'unsilence', visible: canModerate && playerSilenced, icon: FaVolumeUp, label: t('player.unsilencePlayer') },
+      { id: 'unsilence', visible: canModerate && playerSilenced, icon: FaUserCheck, label: t('player.releaseFromReview') },
       { id: 'report', visible: !!user && !isOwnProfile && !playerBanned, icon: FaFlag, label: t('player.reportProfile') },
       { id: 'ban', visible: canModerate && !playerBanned, icon: FaBan, label: t('player.banPlayer') },
       { id: 'badges', visible: isAdmin, icon: FaMedal, label: t('player.badges.manage') },

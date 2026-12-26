@@ -168,7 +168,7 @@ export function SidebarNav({ onNavigateAction }: { onNavigateAction?: () => void
                            >
                               <span className={cn(playerNameClass, 'block truncate text-sm font-medium')}>{user.name}</span>
                            </playerRoute.Link>
-                           {!user.banned && !user.inactive && (
+                           {!user.banned && !user.inactive && user.stats.rank > 0 && (
                               <div className="text-muted-foreground text-2xs mt-0.5 flex flex-wrap items-center gap-x-1.5 gap-y-0.5 leading-none sm:text-xs">
                                  <rankingsRoute.Link
                                     search={{ page: rankToPage(user.stats.rank, 50), highlight: user.id, includeInactive: 'false' }}

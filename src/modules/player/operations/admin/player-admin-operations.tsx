@@ -98,7 +98,7 @@ export function PlayerAdminOperations({
    }
 
    function handleUnsilence() {
-      action.run(() => unsilencePlayer(playerId), t('player.playerUnsilenced'), t('player.failedToUnsilence'), closeDialog);
+      action.run(() => unsilencePlayer(playerId), t('player.playerReleasedFromReview'), t('player.failedToReleaseFromReview'), closeDialog);
    }
 
    function handleAdminResetCountry() {
@@ -133,9 +133,9 @@ export function PlayerAdminOperations({
          <ConfirmDialog
             open={activeOperation === 'unsilence'}
             onOpenChangeAction={onOpenChangeAction}
-            title={t('player.unsilencePlayer')}
-            description={t('player.unsilenceDialogDesc')}
-            confirmLabel={t('player.unsilencePlayer')}
+            title={t('player.releaseFromReview')}
+            description={t('player.releaseFromReviewDialogDesc')}
+            confirmLabel={t('player.releaseFromReview')}
             pending={pending}
             onConfirmAction={handleUnsilence}
          />
