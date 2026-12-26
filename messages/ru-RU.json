@@ -23,13 +23,19 @@
       }
    },
    "quest": {
+      "title": "",
       "error": {
          "releasesUnavailableTitle": "Не удалось загрузить релизы",
          "releasesUnavailableDescription": "Мы не смогли подключиться к GitHub для загрузки доступных версий ScoreSaber для Quest. Пожалуйста, повторите попытку через несколько минут"
       },
       "download": {
-         "privacyNotice": "Загружая ScoreSaber вы соглашаетесь с тем, что прочитали и согласились с <link>Политикой конфиденциальности</link>"
+         "action": "",
+         "privacyNotice": ""
       },
+      "install": {
+         "title": ""
+      },
+      "signIn": "",
       "pairing": {
          "title": "Связать ScoreSaber с Quest версией игры",
          "signedOutDescription": "Войдите или создайте аккаунт, и после мы вернём вас на эту страницу для получения кода сопряжения",
@@ -127,8 +133,8 @@
             "action": "Установить на Quest версию игры"
          },
          "encore": {
-            "title": "ПК (Encore)",
-            "action": "Скачать Encore"
+            "title": "",
+            "action": ""
          },
          "beatmods": {
             "title": "ПК (BeatMods)",
@@ -263,7 +269,8 @@
          "metaInfo": {
             "title": "Только для Meta на ПК",
             "pcOnly": "Используйте это только если вы <strong>активно</strong> загружаете рекорды в Beat Saber через <strong>ПК</strong> версию игры из Meta Store",
-            "newPc": "Новый игроки, использующие <strong>Meta на ПК</strong>, должны установить ScoreSaber, открыть любую таблицу рекордов в игре, а затем авторизоваться здесь"
+            "newPc": "Новый игроки, использующие <strong>Meta на ПК</strong>, должны установить ScoreSaber, открыть любую таблицу рекордов в игре, а затем авторизоваться здесь",
+            "questStandalone": ""
          }
       },
       "password": {
@@ -301,9 +308,13 @@
       "subtitle": "Войдите или создайте учётную запись с помощью ScoreSaber",
       "metaProviderTooltip": "Meta"
    },
+   "ppv3": {
+      "videoTitle": "",
+      "dismissVideo": ""
+   },
    "sidebar": {
-      "ppv3": "PPv3",
-      "main": "Main",
+      "ppv3": "",
+      "main": "",
       "activeRealm": "Активный реалм",
       "joinRealm": "Присоединиться к реалму",
       "switchRealm": "Поменять реалм",
@@ -311,11 +322,15 @@
       "light": "Светлая",
       "dark": "Темная",
       "system": "Системная",
+      "snow": "",
+      "snowOn": "",
+      "snowOff": "",
       "legal": "Правовая информация",
       "copyrightTakedowns": "Удаление по запросу правообладателя",
       "logIn": "Войти",
       "logOut": "Выйти",
       "settings": "Настройки",
+      "administration": "",
       "more": "Ещё",
       "collapse": "Свернуть",
       "expand": "Развернуть",
@@ -448,6 +463,15 @@
          "save": "Сохранить в PNG",
          "saveFailed": "Не удалось сохранить изображение"
       },
+      "delete": {
+         "action": "",
+         "title": "",
+         "description": "",
+         "unknownPlayer": "",
+         "unknownMap": "",
+         "success": "",
+         "failed": ""
+      },
       "legacyAccuracy": "Рекорд был поставлен до изменений максимальной точности",
       "weighted": "Взвешенный {weightedPercent}",
       "accuracyPreview": "Предпросмотр точности",
@@ -478,6 +502,13 @@
       "replayViewer": "Просмотр повтора",
       "openReplayNewTab": "Открыть повтор в новой вкладке",
       "gridAccuracy": "Сетка точности",
+      "gridHintClick": "",
+      "gridHintTap": "",
+      "hand": "",
+      "leftHand": "",
+      "rightHand": "",
+      "sliceAverage": "",
+      "sliceComponents": "",
       "jumpDistance": "JD",
       "pauses": "Пауз",
       "paused": "В паузе",
@@ -568,6 +599,13 @@
    "player": {
       "followers": "Подписчики",
       "following": "Подписки",
+      "platformFriends": "",
+      "relationshipsTitle": "",
+      "relationshipsLoadFailed": "",
+      "noFollowers": "",
+      "noFollowing": "",
+      "noPlatformFriends": "",
+      "loadingMore": "",
       "viewSteamProfile": "Посмотреть профиль Steam",
       "livePresence": {
          "live": "В игре",
@@ -582,6 +620,8 @@
       "inactive": "Неактивен",
       "bannedTooltip": "Этот игрок был забанен",
       "banned": "Забанен",
+      "silencedTooltip": "",
+      "silenced": "",
       "global": "В мире",
       "countryRank": "В стране",
       "rankedPlays": "Рейтинговые рекорды",
@@ -597,6 +637,16 @@
       "searchScoresPlaceholder": "Поиск рекордов...",
       "topScores": "Лучшие",
       "recentScores": "Недавние",
+      "suggestions": "",
+      "playNext": "",
+      "improve": "",
+      "suggestionsExperimental": "",
+      "suggestedAccuracy": "",
+      "suggestedGain": "",
+      "suggestionsFailed": "",
+      "suggestionsLimited": "",
+      "noSuggestions": "",
+      "noSuggestionsDesc": "",
       "noScoresFound": "Рекорды не найдены",
       "noScoresYet": "Рекордов ещё нет",
       "adjustSearch": "Попробуйте изменить свой запрос",
@@ -607,6 +657,7 @@
       "writeBio": "Напишите о себе...",
       "bioUpdated": "Раздел \"обо мне\" обновлён",
       "follow": "Подписаться",
+      "followBack": "",
       "unfollow": "Отписаться",
       "mutual": "Взаимно",
       "followingStatus": "Отслеживается",
@@ -630,6 +681,7 @@
       },
       "playerActions": "Действия игрока",
       "unbanPlayer": "Разбанить игрока",
+      "unsilencePlayer": "",
       "banPlayer": "Забанить игрока",
       "managePermissions": "Управление разрешениями",
       "setRoleText": "Установить текст роли",
@@ -640,12 +692,15 @@
       "internalNotes": "Внутренние примечания (необязательные)",
       "internalNotesPlaceholder": "Внутренние примечания...",
       "unbanDialogDesc": "Вы уверены, что хотите разбанить этого игрока?",
+      "unsilenceDialogDesc": "",
       "setCountryDialogDesc": "Сменить страну игрока. Используйте двухбуквенный код страны (например: US, GB, DE)",
       "countryCode": "Код страны",
       "playerBanned": "Игрок забанен",
       "failedToBan": "Не удалось забанить игрока",
       "playerUnbanned": "Игрок разбанен",
       "failedToUnban": "Не удалось разбанить игрока",
+      "playerUnsilenced": "",
+      "failedToUnsilence": "",
       "countryUpdated": "Страна обновлена",
       "failedToSetCountry": "Не удалось установить страну",
       "setRoleTextDialogDesc": "Изменить видимый текст роли игрока. Оставьте пустым, чтобы отменить изменение",
@@ -657,6 +712,46 @@
       "failedToLoadPermissions": "Не удалось загрузить права доступа",
       "permissionsUpdated": "Разрешения обновлены",
       "failedToUpdatePermissions": "Не удалось обновить права доступа",
+      "bannedProfileUnavailable": "",
+      "automaticallyUnban": "",
+      "automaticUnbanDate": "",
+      "automaticUnbanDateError": "",
+      "earliestAppealDate": "",
+      "appealDateError": "",
+      "banMetadata": {
+         "created": "",
+         "automaticUnban": "",
+         "disabled": "",
+         "none": "",
+         "legacy": ""
+      },
+      "badges": {
+         "manage": "",
+         "manageDescription": "",
+         "search": "",
+         "empty": "",
+         "loadFailed": "",
+         "badgeId": "",
+         "overridePlaceholder": "",
+         "updated": "",
+         "updateFailed": ""
+      },
+      "merge": {
+         "title": "",
+         "selectSource": "",
+         "selectSourceDescription": "",
+         "samePlayer": "",
+         "description": "",
+         "source": "",
+         "target": "",
+         "changeSource": "",
+         "supportReason": "",
+         "supportReasonPlaceholder": "",
+         "confirm": "",
+         "confirmationText": "",
+         "success": "",
+         "failed": ""
+      },
       "chartUsageTips": "Подсказки по использованию графика",
       "hideEstimatedData": "Скрыть примерные данные",
       "showEstimatedData": "Показать примерные данные",
@@ -1166,6 +1261,7 @@
       "tabs": {
          "account": "Аккаунт",
          "connections": "Подключенные аккаунты",
+         "sabers": "",
          "developer": "Разработчик"
       },
       "account": {
@@ -1193,6 +1289,9 @@
          "countryResetQueued": "Сбросить страну",
          "countryResetFailed": "Не удалось сбросить страну",
          "resetCountryDialogDesc": "Это изменяет страну вашего профиля на основе текущего местоположения. После этого сброс страны будет доступен через {days} дней",
+         "resetCountryPreview": "",
+         "resetCountryNotRight": "",
+         "resetCountryLocationHelp": "",
          "resetCountryAvailableAt": "Вы уже недавно сбросили вашу страну. Вы сможете сбросить её снова <date></date>",
          "resetCountryConfirmText": "СБРОСИТЬ"
       },
@@ -1316,6 +1415,18 @@
          "deviceCodeFailed": "Не удалось получить код",
          "forgotPassword": "Забыли пароль?"
       },
+      "sabers": {
+         "title": "",
+         "description": "",
+         "empty": "",
+         "loadFailed": "",
+         "converting": "",
+         "failed": "",
+         "delete": "",
+         "deleteDesc": "",
+         "deleted": "",
+         "deleteFailed": ""
+      },
       "developer": {
          "title": "OAuth приложения",
          "description": "Создайте приложение, которое будет авторизовывать пользователей с помощью их учётной записи ScoreSaber",
@@ -1421,6 +1532,48 @@
       },
       "lastUpdated": "Последнее обновление: {date}"
    },
+   "admin": {
+      "title": "",
+      "badges": {
+         "title": "",
+         "description": "",
+         "create": "",
+         "createTitle": "",
+         "createDescription": "",
+         "editTitle": "",
+         "editDescription": "",
+         "edit": "",
+         "delete": "",
+         "deleteTitle": "",
+         "deleteDescription": "",
+         "image": "",
+         "replacementImage": "",
+         "imageRequirements": "",
+         "keepCurrentImage": "",
+         "currentImage": "",
+         "id": "",
+         "badgeDescription": "",
+         "assignments": "",
+         "actions": "",
+         "mobileMetadata": "",
+         "save": "",
+         "empty": "",
+         "created": "",
+         "updated": "",
+         "deleted": "",
+         "createFailed": "",
+         "updateFailed": "",
+         "deleteFailed": ""
+      },
+      "versions": {
+         "title": "",
+         "version": "",
+         "versionPlaceholder": "",
+         "whitelist": "",
+         "updated": "",
+         "updateFailed": ""
+      }
+   },
    "oauth": {
       "consent": {
          "invalidTitle": "Неверный запрос авторизации",
@@ -1434,6 +1587,209 @@
          "approveFailed": "Ошибка авторизации",
          "deny": "Отклонить",
          "approve": "Авторизоваться"
+      }
+   },
+   "sliced": {
+      "notEligible": {
+         "title": "",
+         "body": ""
+      },
+      "title": "",
+      "promo": {
+         "signedOut": ""
+      },
+      "profileLink": "",
+      "profileLinkTooltip": "",
+      "scoreSaber": "",
+      "foot": "",
+      "top": "",
+      "hours": "",
+      "hoursFloor": "",
+      "hoursMinutes": "",
+      "minutesSeconds": "",
+      "seconds": "",
+      "degrees": "",
+      "pp": "",
+      "you": "",
+      "them": "",
+      "topArtist": "",
+      "topMapper": "",
+      "topMap": "",
+      "ppGained": "",
+      "netPP": "",
+      "previous": "",
+      "next": "",
+      "story": {
+         "position": "",
+         "years": "",
+         "copy": "",
+         "copied": "",
+         "copyFailed": "",
+         "colour": ""
+      },
+      "opening": {
+         "firstPlay": ""
+      },
+      "notes": {
+         "label": "",
+         "top": "",
+         "timePlayed": "",
+         "saberDistance": "",
+         "fastestSwing": ""
+      },
+      "credit": {
+         "plays": "",
+         "playsOnMaps": "",
+         "ppFrom": "",
+         "share": ""
+      },
+      "wrist": {
+         "label": "",
+         "wrist": "",
+         "arm": "",
+         "rankAverage": "",
+         "handPerSwing": "",
+         "wristPerSwing": ""
+      },
+      "hands": {
+         "label": "",
+         "left": "",
+         "right": "",
+         "byPosition": "",
+         "weakest": "",
+         "position": "",
+         "rows": {
+            "top": "",
+            "middle": "",
+            "bottom": ""
+         },
+         "columns": {
+            "left": "",
+            "centreLeft": "",
+            "centreRight": "",
+            "right": ""
+         },
+         "best": ""
+      },
+      "closeCalls": {
+         "label": "",
+         "within": "",
+         "loopTitle": "",
+         "angle": "",
+         "closestCut": "",
+         "wouldHaveCost": "",
+         "nthCut": ""
+      },
+      "nearMisses": {
+         "label": "",
+         "loopTitle": "",
+         "closestToMiss": "",
+         "msOfCutoff": "",
+         "cutScore": "",
+         "cutScoreOf": "",
+         "wouldHaveCost": "",
+         "nthMiss": ""
+      },
+      "exportGif": {
+         "label": "",
+         "starting": "",
+         "capturing": "",
+         "encoding": "",
+         "failed": ""
+      },
+      "mostPlayed": {
+         "label": "",
+         "runs": "",
+         "clears": "",
+         "fails": "",
+         "restarts": "",
+         "quits": "",
+         "whereEnded": ""
+      },
+      "mostImproved": {
+         "label": "",
+         "pbs": "",
+         "first": "",
+         "latest": ""
+      },
+      "days": {
+         "label": "",
+         "longestSession": "",
+         "peakHour": "",
+         "longestStreak": "",
+         "streak": ""
+      },
+      "rival": {
+         "label": "",
+         "snipedYou": "",
+         "you": "",
+         "them": "",
+         "snipedBack": "",
+         "mostContested": "",
+         "leadChanges": ""
+      },
+      "twin": {
+         "label": "",
+         "match": "",
+         "since": "",
+         "traits": {
+            "speed": "",
+            "stamina": "",
+            "tech": "",
+            "movement": "",
+            "precision": "",
+            "fastStreams": "",
+            "jumpSpeed": "",
+            "wideSwings": "",
+            "awkwardAngles": "",
+            "crossovers": "",
+            "crouchWalls": "",
+            "inlineStreams": "",
+            "length": ""
+         }
+      },
+      "twinPick": {
+         "label": "",
+         "subtitle": "",
+         "theirScore": "",
+         "theirPP": "",
+         "estimate": "",
+         "estimatePP": ""
+      },
+      "topPlay": {
+         "label": "",
+         "beaten": "",
+         "score": "",
+         "globalRank": ""
+      },
+      "rank": {
+         "label": "",
+         "since": "",
+         "passed": "",
+         "dropped": "",
+         "countryRank": "",
+         "bestMonth": ""
+      },
+      "receipt": {
+         "range": "",
+         "player": "",
+         "missRate": "",
+         "badCutRate": "",
+         "bombsHit": "",
+         "wallsHit": "",
+         "pauses": "",
+         "timePaused": "",
+         "longestPause": "",
+         "restarts": "",
+         "quits": "",
+         "fullCombos": "",
+         "max115Streak": "",
+         "footnote": ""
+      },
+      "end": {
+         "daysPlayed": "",
+         "topPlayBeats": "",
+         "atRank": ""
       }
    }
 }
