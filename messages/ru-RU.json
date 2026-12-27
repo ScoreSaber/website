@@ -257,13 +257,13 @@
          "authenticatedDescription": "Возвращаем вас на ScoreSaber",
          "missingChallenge": "Сначала запросите код",
          "pendingTitle": "Email подтвержден",
-         "pendingDescription": "Откройте Meta PC версию Bear Saber с установленным ScoreSaber, просмотрите любую таблицу рекордов, а затем повторите вход по электронной почте",
+         "pendingDescription": "Откройте Meta PC версию Beat Saber с установленным ScoreSaber, просмотрите любую таблицу рекордов, а затем повторите вход по электронной почте",
          "supportTitle": "Требуется рассмотрение службой поддержки",
          "supportDescription": "Этот адрес электронной почты уже связан с несколькими аккаунтами или с защищенным аккаунтом",
          "metaInfo": {
             "title": "Только для Meta на ПК",
             "pcOnly": "Используйте это только если вы <strong>активно</strong> загружаете рекорды в Beat Saber через <strong>ПК</strong> версию игры из Meta Store",
-            "newPc": "Новый игроки, использующие <strong>Meta на ПК</strong>, должны установить ScoreSaber, открыть любую таблицу рекордов в игре, а затем авторизоваться здесь"
+            "newPc": "Новые игроки, использующие <strong>Meta на ПК</strong>, должны установить ScoreSaber, открыть любую таблицу рекордов в игре, а затем авторизоваться здесь"
          }
       },
       "password": {
@@ -818,8 +818,8 @@
       "neutralLower": "нейтрально",
       "downvote": "Против",
       "downvoteLower": "против",
-      "voteRecordedDetail": "Ваш {vote} был удален",
-      "voteRemovedDetail": "Ваш {vote} был удален",
+      "voteRecordedDetail": "Ваш голос был учтён: {vote}",
+      "voteRemovedDetail": "Ваш был удален: {vote}",
       "failedToVote": "Не удалось проголосовать",
       "qualifyMapset": "Квалифицировать мапсет",
       "deny": "Отклонить",
@@ -856,7 +856,7 @@
       "replacementSearchPlaceholder": "Поиск карт или вставьте URL карты",
       "replacementSearchHint": "Введите минимум 3 символа для поиска карт, либо вставьте URL карты ScoreSaber",
       "replacementResolveHint": "Вставьте скопированную ссылку для предварительного просмотра заменённой карты",
-      "replacementLookupFailed": "Не удалось пометить эту карту",
+      "replacementLookupFailed": "Не удалось найти эту карту",
       "difficultyMapping": "Сложность маппится",
       "noDifficultyMatch": "Нет совпадений",
       "searchingMaps": "Поиск карт",
@@ -1048,10 +1048,10 @@
       "roomDeleteFailed": "Не удалось удалить комнату",
       "invalidRoom": "Некорректные данные комнаты",
       "roomSaved": "Комната сохранена",
-      "roomSaveFailed": "Не в сети",
+      "roomSaveFailed": "Не удалось сохранить комнату",
       "noRooms": "Комнаты с матчами отсутствуют",
       "playerCount": "{count, plural, one {# игрок} other {# игроков}}",
-      "membersSaveFailed": "Не удалость сохранить участников",
+      "membersSaveFailed": "Не удалось сохранить участников",
       "selectedSong": "Карта",
       "changeSong": "Выбрать",
       "selectSong": "Выбрать песню",
@@ -1088,7 +1088,7 @@
       "allRoomPlayers": "Все в комнате",
       "promptPlaceholder": "Задать вопрос, требующий ответа да / нет",
       "sendPrompt": "Отправить вопрос",
-      "promptRequired": "Введите да / нет в ответе на вопрос",
+      "promptRequired": "Введите вопрос, требующий ответа да / нет",
       "promptSent": "Вопрос отправлен",
       "promptFailed": "Не удалось отправить вопрос",
       "lastPromptResponse": "Последний ответ",
@@ -1190,7 +1190,7 @@
          "resetCountry": "Сбросить страну",
          "resetCountryUnavailable": "Сброс страны недоступен",
          "actionsTitle": "Действия с аккаунтом",
-         "countryResetQueued": "Сбросить страну",
+         "countryResetQueued": "Сброс страны запрошен",
          "countryResetFailed": "Не удалось сбросить страну",
          "resetCountryDialogDesc": "Это изменяет страну вашего профиля на основе текущего местоположения. После этого сброс страны будет доступен через {days} дней",
          "resetCountryAvailableAt": "Вы уже недавно сбросили вашу страну. Вы сможете сбросить её снова <date></date>",
@@ -1211,7 +1211,7 @@
             "connectedTitle": "{provider} привязан",
             "connectedDescription": "Привязка готова к использованию",
             "failedTitle": "Привязка {provider} не удалась",
-            "failedDescription": "Мы не смогли завершить привязку данного сервиса. Попробуй снова и убедитесь, что данный сервис ещё не подключён к другому аккаунту ScoreSaber"
+            "failedDescription": "Мы не смогли завершить привязку данного сервиса. Попробуйте снова и убедитесь, что данный сервис ещё не подключён к другому аккаунту ScoreSaber"
          },
          "merge": {
             "primaryBadge": "Основной",
