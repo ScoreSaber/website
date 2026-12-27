@@ -10,6 +10,7 @@ import { env } from '@/env';
 import { readAuthCookie } from '@/modules/auth/actions/session.server';
 
 import { createHmac } from 'node:crypto';
+import { isIP } from 'node:net';
 
 const VISITOR_COOKIE_NAME = 'ss_vid';
 const VISITOR_HEADER_NAME = 'x-scoresaber-visitor-id';
@@ -36,11 +37,17 @@ export const api = new Api({
 function buildRequestSecurityParams(includeAuth: boolean): RequestParams {
    const headers: Record<string, string> = {};
    const visitorId = readOrCreateVisitorId();
-   const signature = env.VISITOR_RATE_LIMIT_SECRET ? createHmac('sha256', env.VISITOR_RATE_LIMIT_SECRET).update(visitorId).digest('hex') : null;
+   const secret = env.VISITOR_RATE_LIMIT_SECRET;
 
-   if (signature) {
+   if (secret) {
       headers[VISITOR_HEADER_NAME] = visitorId;
-      headers[VISITOR_SIGNATURE_HEADER_NAME] = signature;
+      headers[VISITOR_SIGNATURE_HEADER_NAME] = createHmac('sha256', secret).update(visitorId).digest('hex');
+
+      const ip = getRequest().headers.get('cf-connecting-ip');
+      if (ip && isIP(ip)) {
+         headers['x-scoresaber-visitor-ip'] = ip;
+         headers['x-scoresaber-visitor-ip-signature'] = createHmac('sha256', secret).update(`${visitorId}:${ip}`).digest('hex');
+      }
    }
 
    if (includeAuth) {

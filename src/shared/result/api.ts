@@ -1,5 +1,5 @@
 import { notFound } from '@tanstack/react-router';
-import { matchError, Result, TaggedError } from 'better-result';
+import { Result, TaggedError } from 'better-result';
 import { z } from 'zod';
 
 const optionalApiErrorString = z.string().optional().catch(undefined);
@@ -42,16 +42,9 @@ export async function pageApiData<T>(promise: Promise<ApiResponse<T>>): Promise<
       return { ok: true, data: result.value.data };
    }
 
-   return matchError(result.error, {
-      ApiNotFoundError: () => {
-         throw notFound();
-      },
-      ApiRequestError: (error): PageDataResult<T> => ({
-         ok: false,
-         status: error.status,
-         message: error.message
-      })
-   });
+   if (ApiNotFoundError.is(result.error)) throw notFound();
+
+   return { ok: false, status: result.error.status, message: result.error.message };
 }
 
 export async function optionalApi<T>(promise: Promise<T>): Promise<T | null> {
