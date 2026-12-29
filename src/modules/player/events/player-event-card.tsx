@@ -9,6 +9,7 @@ import { Card } from '@/components/ui/card';
 
 import { PLAYER_EVENT_DISMISSED_COOKIE } from '@/modules/player/events/player-events';
 import type { PlayerEventDetails } from '@/modules/player/events/player-events.server';
+import { PlayerListLivePresenceIndicator } from '@/modules/player/profile/player-live-presence-indicator';
 import type { CssVariables } from '@/modules/player/shared/css-variables';
 import { PlayerAvatar } from '@/modules/player/shared/player-avatar';
 import { WeeklyRankChange } from '@/modules/player/shared/weekly-rank-change';
@@ -46,7 +47,10 @@ export function PlayerEventCard({ event, onRankings, className }: { event: Playe
                   <h2 className="font-semibold">{event.title}</h2>
                   {onRankings && (
                      <div className="flex min-w-0 items-center gap-2 text-sm">
-                        <PlayerAvatar src={account.avatar} version={account.avatarVersion} alt="" width={24} height={24} />
+                        <span className="relative inline-flex shrink-0">
+                           <PlayerAvatar src={account.avatar} version={account.avatarVersion} alt="" width={24} height={24} />
+                           <PlayerListLivePresenceIndicator playerId={account.id} className="absolute -bottom-0.5 left-[70%] z-10" />
+                        </span>
                         <playerRoute.Link params={{ playerId: account.id }} className="truncate font-medium hover:underline">
                            {account.name}
                         </playerRoute.Link>

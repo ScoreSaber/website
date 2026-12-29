@@ -113,11 +113,11 @@ function RankingsRoute() {
          {bgCandidates.length > 0 && <SetPageBackground src={bgCandidates[0]} candidates={bgCandidates} />}
 
          <div className="app-container relative z-10 flex flex-col gap-4 p-4 md:p-8">
-            {events.map((event) => (
-               <PlayerEventCard key={event.accountId} event={event} onRankings />
-            ))}
-
             <PlayerLivePresenceProvider enabled={players.length > 0}>
+               {events.map((event) => (
+                  <PlayerEventCard key={event.accountId} event={event} onRankings />
+               ))}
+
                <RankingsFilters
                   currentPage={searchParams.page}
                   totalPages={meta.totalPages}
