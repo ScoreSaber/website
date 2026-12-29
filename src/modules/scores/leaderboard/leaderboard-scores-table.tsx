@@ -7,6 +7,7 @@ import { FaGlobeAmericas } from 'react-icons/fa';
 import { Separator } from '@/components/ui/separator';
 
 import { useAuth } from '@/modules/auth';
+import { PLAYER_EVENTS } from '@/modules/player/events/player-events';
 import { PlayerListLivePresenceIndicator, PlayerLivePresenceProvider } from '@/modules/player/profile/player-live-presence-indicator';
 import { PlayerAvatar } from '@/modules/player/shared/player-avatar';
 import { PlayerLink } from '@/modules/player/shared/player-link';
@@ -114,7 +115,7 @@ function LeaderboardScoreCard({
          hmd={hmdName}
          controllerLeft={score.device?.controllerLeft}
          controllerRight={score.device?.controllerRight}
-         className="-ml-0.5"
+         className="-ml-0.5 shrink-0"
       />
    ) : null;
 
@@ -140,17 +141,18 @@ function LeaderboardScoreCard({
                'bg-secondary/40 relative w-full rounded-lg border px-3 py-2.5 text-left transition-colors',
                hasBottomActions ? 'pb-10' : 'pb-2.5',
                'md:pr-14 md:pb-2.5',
+               PLAYER_EVENTS.some(({ accountId }) => accountId === score.player.id) && 'border-primary/35',
                isHighlighted && 'border-primary'
             )}
          >
             {!desktop && (
                <div className="md:hidden">
                   <div className="mb-1 flex w-full items-center justify-between text-sm">
-                     <span className="flex items-center">
+                     <span className="flex shrink-0 items-center">
                         <FaGlobeAmericas className="text-muted-foreground mr-1 size-4" />
                         {rankDisplay}
                      </span>
-                     <div className="flex items-center gap-2">
+                     <div className="mx-2 flex min-w-0 items-center gap-2">
                         <span className="relative inline-flex shrink-0">
                            <PlayerAvatar
                               src={score.player.avatar}

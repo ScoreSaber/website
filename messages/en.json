@@ -434,6 +434,13 @@
       "select": "select",
       "close": "close"
    },
+   "playerEvent": {
+      "badge": "Event",
+      "dismiss": "Dismiss for a day",
+      "goal": "Goal: top {rank}",
+      "players": "Players",
+      "disclaimer": "* This shared account is a special case. Permission was sought beforehand and it will be banned on {date}."
+   },
    "rankings": {
       "searchPlayers": "Search players",
       "totalPlayCount": "Total Play Count",

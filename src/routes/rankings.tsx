@@ -3,6 +3,8 @@ import { createServerFn } from '@tanstack/react-start';
 import { z } from 'zod';
 
 import { readAuthCookie } from '@/modules/auth/actions/session.server';
+import { PlayerEventCard } from '@/modules/player/events/player-event-card';
+import { getPlayerEvents } from '@/modules/player/events/player-events.server';
 import { PlayerLivePresenceProvider } from '@/modules/player/profile/player-live-presence-indicator';
 import { versionedImageUrl } from '@/modules/player/shared/player-avatar';
 import { RankingsFilters } from '@/modules/rankings/rankings-filters';
@@ -72,9 +74,13 @@ const getRankingsPageData = createServerFn({ method: 'GET' })
          includeInactive: searchParams.includeInactive ?? 'false',
          live: searchParams.live
       };
-      const result = await pageApiData(apiClient.player.playerControllerGetPlayers(playerQuery));
+      const showEvents = searchParams.page === 1 && !searchParams.search && !searchParams.pivot;
+      const [result, events] = await Promise.all([
+         pageApiData(apiClient.player.playerControllerGetPlayers(playerQuery)),
+         showEvents ? getPlayerEvents() : []
+      ]);
 
-      return { result, searchParams, persistedStorage };
+      return { result, events, searchParams, persistedStorage };
    });
 
 export const Route = createFileRoute('/rankings')({
@@ -92,7 +98,7 @@ export const Route = createFileRoute('/rankings')({
 
 function RankingsRoute() {
    const data = Route.useLoaderData();
-   const { result, searchParams, persistedStorage } = data;
+   const { result, events, searchParams, persistedStorage } = data;
 
    if (!result.ok) return <PageError status={result.status} />;
 
@@ -107,6 +113,10 @@ function RankingsRoute() {
          {bgCandidates.length > 0 && <SetPageBackground src={bgCandidates[0]} candidates={bgCandidates} />}
 
          <div className="app-container relative z-10 flex flex-col gap-4 p-4 md:p-8">
+            {events.map((event) => (
+               <PlayerEventCard key={event.accountId} event={event} onRankings />
+            ))}
+
             <PlayerLivePresenceProvider enabled={players.length > 0}>
                <RankingsFilters
                   currentPage={searchParams.page}

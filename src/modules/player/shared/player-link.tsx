@@ -8,6 +8,7 @@ import { PlayerHoverCard } from './player-hover-card';
 
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 
+import { PlayerEventBadge } from '@/modules/player/events/player-event-badge';
 import { buildPlayerSummary } from '@/modules/player/player-summary';
 import { PlayerListLivePresenceIndicator } from '@/modules/player/profile/player-live-presence-indicator';
 import { CountryImage } from '@/shared/components/country-image';
@@ -73,6 +74,7 @@ export function PlayerLink({
                </playerRoute.Link>
             )}
          </div>
+         <PlayerEventBadge playerId={player.id} iconOnly={withPFP} />
          {isInactive && (
             <Tooltip>
                <TooltipTrigger

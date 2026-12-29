@@ -17,6 +17,8 @@ import { computeDenyahSections, isDenyah } from '@/modules/player/denyah/denyah'
 import { DenyahCursorTrail } from '@/modules/player/denyah/denyah-cursor-trail';
 import { DenyahModeProvider } from '@/modules/player/denyah/denyah-mode-context';
 import { DenyahPageEffects } from '@/modules/player/denyah/denyah-page-effects';
+import { PlayerEventCard } from '@/modules/player/events/player-event-card';
+import { getPlayerEvents } from '@/modules/player/events/player-events.server';
 import { PlayerActions } from '@/modules/player/operations/player-actions';
 import { PlayerBioSection } from '@/modules/player/profile/player-bio-section';
 import { PlayerPinnedScoresSection } from '@/modules/player/profile/player-pinned-scores-section';
@@ -102,6 +104,7 @@ const getPlayerProfilePageData = createServerFn({ method: 'GET' })
             history: null,
             aliases: [],
             patreonConnected: false,
+            events: [],
             sanitizedBio: '',
             banMetadata
          };
@@ -119,6 +122,7 @@ const getPlayerProfilePageData = createServerFn({ method: 'GET' })
          history,
          aliases,
          patreonConnected: connections?.some((connection) => connection.provider === 'PATREON' && connection.state === 'CONNECTED') ?? false,
+         events: await getPlayerEvents(player.id),
          sanitizedBio: sanitizeRichTextHtml(player.bio ?? ''),
          banMetadata
       };
@@ -141,7 +145,7 @@ export const Route = createFileRoute('/u/$playerId')({
 function PlayerRoute() {
    const { playerId } = Route.useParams();
    const search = Route.useSearch();
-   const { result, scores, history, aliases, patreonConnected, sanitizedBio, banMetadata } = Route.useLoaderData();
+   const { result, scores, history, aliases, patreonConnected, events, sanitizedBio, banMetadata } = Route.useLoaderData();
    const t = useTranslations();
    const { user } = useAuth();
    const denyahContainerRef = useRef<HTMLDivElement | null>(null);
@@ -217,6 +221,7 @@ function PlayerRoute() {
                                     {banMetadata.visible && <BanMetadataCard record={banMetadata.record} />}
                                  </div>
                               )}
+                              {!restricted && events.map((event) => <PlayerEventCard key={event.accountId} event={event} className="mt-5" />)}
                               {!restricted &&
                                  buildProfileSections({
                                     player,
