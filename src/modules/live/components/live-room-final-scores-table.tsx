@@ -1,8 +1,8 @@
 'use client';
 
-import { Fragment } from 'react';
+import { Fragment, type MouseEvent } from 'react';
 
-import { getRouteApi } from '@tanstack/react-router';
+import { linkOptions, useRouter } from '@tanstack/react-router';
 import { Play } from 'lucide-react';
 import { useTranslations } from 'use-intl';
 
@@ -13,18 +13,25 @@ import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip
 import { LivePlayerCell } from '@/modules/live/components/live-room-player-list';
 import { LiveTableShell } from '@/modules/live/components/live-ui';
 import { BeatSaverKeyPill } from '@/modules/maps/shared/beatsaver-key-pill';
+import { ReplayLink } from '@/modules/scores/replay-link';
 import type { LiveMatchRoomControllerGetRoomViewResponse } from '@/shared/api/generated/ApiParams';
 import { Time } from '@/shared/components/time';
 import { formatAccuracy, formatNumber } from '@/shared/format/helpers';
 import { formatEnumLabel } from '@/shared/format/strings';
-
-const scoreRoute = getRouteApi('/score/$scoreId');
+import { getRouteHref, isRouterClick } from '@/shared/url-state/route-location';
 
 type RoomFinalScore = LiveMatchRoomControllerGetRoomViewResponse['finalScores'][number];
 
 export function LiveRoomFinalScoresTable({ scores }: { scores: RoomFinalScore[] }) {
    const t = useTranslations();
+   const router = useRouter();
    const groups = getFinalScoreGroups(scores, t('live.unknownMap'));
+
+   function openScoreInNewTab(event: MouseEvent<HTMLAnchorElement>, scoreId: number) {
+      if (!isRouterClick(event)) return;
+      event.preventDefault();
+      window.open(getRouteHref(router, linkOptions({ to: '/score/$scoreId', params: { scoreId } })), '_blank', 'noopener');
+   }
 
    return (
       <LiveTableShell className="max-h-[64dvh] min-h-[28rem] shrink-0">
@@ -90,9 +97,9 @@ export function LiveRoomFinalScoresTable({ scores }: { scores: RoomFinalScore[] 
                                              size="bare"
                                              nativeButton={false}
                                              render={
-                                                <scoreRoute.Link
-                                                   params={{ scoreId: score.scoreId }}
-                                                   target="_blank"
+                                                <ReplayLink
+                                                   scoreId={score.scoreId}
+                                                   onClick={(event) => openScoreInNewTab(event, score.scoreId)}
                                                    aria-label={t('score.watchReplay')}
                                                 />
                                              }

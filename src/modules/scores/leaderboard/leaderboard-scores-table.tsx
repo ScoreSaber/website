@@ -15,7 +15,6 @@ import { ScoreCardActions } from '@/modules/scores/score-card-actions';
 import { ScoreDetailsInline } from '@/modules/scores/score-details-inline';
 import { ScoreHistory } from '@/modules/scores/score-history';
 import { ScoreStats } from '@/modules/scores/score-stats';
-import { useScoreCardNavigation } from '@/modules/scores/use-score-card-navigation';
 import type {
    LeaderboardControllerGetLeaderboardByIdResponse,
    LeaderboardControllerGetLeaderboardScoresByIdDataItem
@@ -103,7 +102,6 @@ function LeaderboardScoreCard({
    const [detailsExpanded, setDetailsExpanded] = useState(false);
    const [historyExpanded, setHistoryExpanded] = useState(false);
    const desktop = useDesktopLayout('md');
-   const openScore = useScoreCardNavigation(score.id);
    const legacyAccuracy = isLegacyAccuracyScore(score.createdAt);
    const ppContext = isRanked ? { leaderboard, mods: score.mods } : undefined;
 
@@ -139,9 +137,8 @@ function LeaderboardScoreCard({
    return (
       <div>
          <div
-            onClick={openScore}
             className={cn(
-               'bg-secondary/40 hover:bg-secondary/60 relative w-full cursor-pointer rounded-lg border px-3 py-2.5 text-left transition-colors [&_.cursor-default]:cursor-pointer',
+               'bg-secondary/40 relative w-full rounded-lg border px-3 py-2.5 text-left transition-colors',
                hasBottomActions ? 'pb-10' : 'pb-2.5',
                'md:pr-14 md:pb-2.5',
                PLAYER_EVENTS.some(({ accountId }) => accountId === score.player.id) && 'border-primary/35',

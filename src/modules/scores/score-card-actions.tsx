@@ -2,7 +2,6 @@
 
 import { useState, type ComponentType } from 'react';
 
-import { getRouteApi } from '@tanstack/react-router';
 import { Camera, ChartSpline, ChevronDown, History, Play, Trash2 } from 'lucide-react';
 import { useTranslations } from 'use-intl';
 
@@ -14,6 +13,7 @@ import { useAuth } from '@/modules/auth';
 import { useDenyahMode } from '@/modules/player/denyah/denyah-mode-context';
 import { Runaway } from '@/modules/player/denyah/runaway';
 import { deleteScore } from '@/modules/scores/actions/admin';
+import { ReplayLink } from '@/modules/scores/replay-link';
 import type {
    LeaderboardControllerGetLeaderboardScoresByIdDataItem,
    PlayerControllerGetPlayerScoresDataItem
@@ -21,8 +21,6 @@ import type {
 import { ConfirmDialog } from '@/shared/components/confirm-dialog';
 import { cn } from '@/shared/format/helpers';
 import Permissions from '@/shared/permissions';
-
-const scoreRoute = getRouteApi('/score/$scoreId');
 
 type TooltipSide = 'top' | 'right' | 'bottom' | 'left';
 
@@ -86,7 +84,7 @@ export function ScoreCardActions({
                         size="bare"
                         nativeButton={false}
                         className={touchTargetClass}
-                        render={<scoreRoute.Link params={{ scoreId: score.id }} aria-label={t('score.watchReplay')} />}
+                        render={<ReplayLink scoreId={score.id} aria-label={t('score.watchReplay')} />}
                      />
                   }
                >

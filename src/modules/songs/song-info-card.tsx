@@ -7,7 +7,7 @@ import { DifficultyPill } from './difficulty-pill';
 
 import { LinkedNames } from '@/modules/search/search-link';
 import { FadeInImage } from '@/shared/components/fade-in-image';
-import { NAV_CARD_ABOVE_OVERLAY } from '@/shared/components/nav-card';
+import { NAV_CARD_ABOVE_OVERLAY, NAV_CARD_PRESS, NavCardOverlay } from '@/shared/components/nav-card';
 import { Time } from '@/shared/components/time';
 import { cn } from '@/shared/format/helpers';
 import { usePersistedLeaderboardSearch } from '@/shared/url-state/persisted/use-persisted-leaderboard-search';
@@ -37,6 +37,7 @@ interface SongInfoCardProps {
    showCreatedDate?: boolean;
    className?: string;
    useContainerQueries?: boolean;
+   tapTarget?: boolean;
 }
 
 export function SongInfoCard({
@@ -57,7 +58,8 @@ export function SongInfoCard({
    showMapper = true,
    showCreatedDate = true,
    className,
-   useContainerQueries = false
+   useContainerQueries = false,
+   tapTarget = false
 }: SongInfoCardProps) {
    const tc = useTranslations();
    const linkSearch = usePersistedLeaderboardSearch();
@@ -74,9 +76,11 @@ export function SongInfoCard({
                (cq
                   ? '@min-[600px]/scorecard:flex-row @min-[600px]/scorecard:items-center @min-[600px]/scorecard:gap-4'
                   : 'lg:flex-row lg:items-center lg:gap-4'),
+            tapTarget && cn('relative', NAV_CARD_PRESS),
             className
          )}
       >
+         {tapTarget && <NavCardOverlay location={{ to: '/map/$id/difficulty/$leaderboardId', params: linkParams, search: linkSearch }} />}
          {showCover && (
             <div className={cn('relative flex justify-center', !compact && 'translate-y-0.5')}>
                <figure className="relative">
