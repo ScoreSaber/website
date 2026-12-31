@@ -2409,6 +2409,24 @@ export interface ModerationControllerGetEventsParams {
    limit?: number;
 }
 
+export interface ModerationControllerGetRestrictedPlayersParams {
+   /**
+    * Page number
+    * @min 0
+    * @exclusiveMin true
+    * @default 1
+    */
+   page?: number;
+   /**
+    * Items per page (max: 50)
+    * @min 1
+    * @max 50
+    * @default 20
+    */
+   limit?: number;
+   restriction: 'banned' | 'silenced';
+}
+
 export interface AdminBadgeControllerCreateBadgePayload {
    /** @format binary */
    image: File;
@@ -33255,7 +33273,7 @@ export class Api<SecurityDataType extends unknown> extends HttpClient<SecurityDa
     permissions: number,
 
 },
-  /** Null for automated actions *\/
+  /** Null for automated and imported actions *\/
     actor: {
     id: string,
     name: string,
@@ -33269,6 +33287,8 @@ export class Api<SecurityDataType extends unknown> extends HttpClient<SecurityDa
 } | null,
     reason: string,
     details: string,
+  /** Copied from ban records that never stored who acted *\/
+    imported: boolean,
     createdAt: string,
 
 })[],
@@ -33344,7 +33364,7 @@ export class Api<SecurityDataType extends unknown> extends HttpClient<SecurityDa
                      avatarVersion: number;
                      permissions: number;
                   };
-                  /** Null for automated actions */
+                  /** Null for automated and imported actions */
                   actor: {
                      id: string;
                      name: string;
@@ -33357,6 +33377,8 @@ export class Api<SecurityDataType extends unknown> extends HttpClient<SecurityDa
                   } | null;
                   reason: string;
                   details: string;
+                  /** Copied from ban records that never stored who acted */
+                  imported: boolean;
                   createdAt: string;
                }[];
                metadata: {
@@ -33409,6 +33431,219 @@ export class Api<SecurityDataType extends unknown> extends HttpClient<SecurityDa
               }
          >({
             path: `/api/v2/moderation/events`,
+            method: 'GET',
+            query: query,
+            format: 'json',
+            ...params
+         }),
+
+      /**
+ * No description
+ *
+ * @tags Moderation
+ * @name ModerationControllerGetRestrictedPlayers
+ * @request GET:/api/v2/moderation/restricted
+ * @response `200` `{
+    data: ({
+    player: {
+    id: string,
+    name: string,
+    playerNameInGame: string,
+    country: string,
+    role: string | null,
+    avatar: string,
+    avatarVersion: number,
+    permissions: number,
+
+},
+  /** Latest matching action, null when it was never recorded *\/
+    event: {
+    id: number,
+    action: "banned" | "unbanned" | "silenced" | "unsilenced",
+    player: {
+    id: string,
+    name: string,
+    playerNameInGame: string,
+    country: string,
+    role: string | null,
+    avatar: string,
+    avatarVersion: number,
+    permissions: number,
+
+},
+  /** Null for automated and imported actions *\/
+    actor: {
+    id: string,
+    name: string,
+    playerNameInGame: string,
+    country: string,
+    role: string | null,
+    avatar: string,
+    avatarVersion: number,
+    permissions: number,
+
+} | null,
+    reason: string,
+    details: string,
+  /** Copied from ban records that never stored who acted *\/
+    imported: boolean,
+    createdAt: string,
+
+} | null,
+
+})[],
+    metadata: {
+    page: number,
+    itemsPerPage: number,
+    totalItems: number,
+    totalPages: number,
+
+},
+
+}` Players who are currently banned or held for review
+ * @response `400` `({
+    statusCode: 400,
+    error: "Bad Request",
+    code: "VALIDATION_ERROR",
+    message: string,
+    details?: {
+    field?: string,
+
+},
+
+} | {
+    statusCode: 400,
+    error: "Bad Request",
+    code: "REQUEST_VALIDATION_ERROR",
+    message: string,
+    details: {
+    errors: ({
+    path: string,
+    message: string,
+
+})[],
+
+},
+
+} | {
+    statusCode: 400,
+    error: "Bad Request",
+    code: "INVALID_PATH_PARAMETER",
+    message: string,
+    details: {
+    errors: ({
+    path: string,
+    message: string,
+
+})[],
+
+},
+
+})` Bad Request
+ * @response `401` `{
+    statusCode: 401,
+    error: "Unauthorized",
+    code: "UNAUTHORIZED",
+    message: string,
+
+}` Unauthorized
+ */
+      moderationControllerGetRestrictedPlayers: (query: ModerationControllerGetRestrictedPlayersParams, params: RequestParams = {}) =>
+         this.request<
+            {
+               data: {
+                  player: {
+                     id: string;
+                     name: string;
+                     playerNameInGame: string;
+                     country: string;
+                     role: string | null;
+                     avatar: string;
+                     avatarVersion: number;
+                     permissions: number;
+                  };
+                  /** Latest matching action, null when it was never recorded */
+                  event: {
+                     id: number;
+                     action: 'banned' | 'unbanned' | 'silenced' | 'unsilenced';
+                     player: {
+                        id: string;
+                        name: string;
+                        playerNameInGame: string;
+                        country: string;
+                        role: string | null;
+                        avatar: string;
+                        avatarVersion: number;
+                        permissions: number;
+                     };
+                     /** Null for automated and imported actions */
+                     actor: {
+                        id: string;
+                        name: string;
+                        playerNameInGame: string;
+                        country: string;
+                        role: string | null;
+                        avatar: string;
+                        avatarVersion: number;
+                        permissions: number;
+                     } | null;
+                     reason: string;
+                     details: string;
+                     /** Copied from ban records that never stored who acted */
+                     imported: boolean;
+                     createdAt: string;
+                  } | null;
+               }[];
+               metadata: {
+                  page: number;
+                  itemsPerPage: number;
+                  totalItems: number;
+                  totalPages: number;
+               };
+            },
+            | (
+                 | {
+                      statusCode: 400;
+                      error: 'Bad Request';
+                      code: 'VALIDATION_ERROR';
+                      message: string;
+                      details?: {
+                         field?: string;
+                      };
+                   }
+                 | {
+                      statusCode: 400;
+                      error: 'Bad Request';
+                      code: 'REQUEST_VALIDATION_ERROR';
+                      message: string;
+                      details: {
+                         errors: {
+                            path: string;
+                            message: string;
+                         }[];
+                      };
+                   }
+                 | {
+                      statusCode: 400;
+                      error: 'Bad Request';
+                      code: 'INVALID_PATH_PARAMETER';
+                      message: string;
+                      details: {
+                         errors: {
+                            path: string;
+                            message: string;
+                         }[];
+                      };
+                   }
+              )
+            | {
+                 statusCode: 401;
+                 error: 'Unauthorized';
+                 code: 'UNAUTHORIZED';
+                 message: string;
+              }
+         >({
+            path: `/api/v2/moderation/restricted`,
             method: 'GET',
             query: query,
             format: 'json',

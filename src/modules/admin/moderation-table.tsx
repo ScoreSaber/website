@@ -19,14 +19,19 @@ export const moderationSearchSchema = z.object({
    status: z.literal('handled').optional().catch(undefined)
 });
 
+export const moderationLogSearchSchema = moderationSearchSchema.pick({ page: true }).extend({
+   show: z.enum(['banned', 'silenced']).optional().catch(undefined)
+});
+
 type ModerationSearch = z.output<typeof moderationSearchSchema>;
+type ModerationLogSearch = z.output<typeof moderationLogSearchSchema>;
 type Player = ModerationControllerGetPlayerReportsDataItem['player'];
 
 interface ModerationTableProps {
    to: '/admin/comments' | '/admin/reports' | '/admin/log';
    title: string;
    columns: string[];
-   search: ModerationSearch;
+   search: ModerationSearch | ModerationLogSearch;
    totalItems: number;
    emptyLabel: string;
    filter?: React.ReactNode;
@@ -85,6 +90,26 @@ export function ReportStatusFilter({ to, status }: { to: '/admin/comments' | '/a
             </TabsTrigger>
             <TabsTrigger value="handled" nativeButton={false} render={<Link to={to} search={{ status: 'handled' }} resetScroll={false} />}>
                {t('handled')}
+            </TabsTrigger>
+         </TabsList>
+      </Tabs>
+   );
+}
+
+export function LogFilter({ show }: { show: ModerationLogSearch['show'] }) {
+   const t = useTranslations('admin.log.show');
+
+   return (
+      <Tabs value={show ?? 'all'}>
+         <TabsList>
+            <TabsTrigger value="all" nativeButton={false} render={<Link to="/admin/log" resetScroll={false} />}>
+               {t('all')}
+            </TabsTrigger>
+            <TabsTrigger value="banned" nativeButton={false} render={<Link to="/admin/log" search={{ show: 'banned' }} resetScroll={false} />}>
+               {t('banned')}
+            </TabsTrigger>
+            <TabsTrigger value="silenced" nativeButton={false} render={<Link to="/admin/log" search={{ show: 'silenced' }} resetScroll={false} />}>
+               {t('silenced')}
             </TabsTrigger>
          </TabsList>
       </Tabs>

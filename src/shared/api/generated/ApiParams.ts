@@ -176,6 +176,11 @@ export const MODERATION_CONTROLLER_GET_PLAYER_REPORTS_STATUS = ['open', 'handled
 >[];
 export type ModerationControllerGetPlayerReportsStatus = (typeof MODERATION_CONTROLLER_GET_PLAYER_REPORTS_STATUS)[number];
 
+export const MODERATION_CONTROLLER_GET_RESTRICTED_PLAYERS_RESTRICTION = ['banned', 'silenced'] as const satisfies readonly NonNullable<
+   ApiTypes.ModerationControllerGetRestrictedPlayersParams['restriction']
+>[];
+export type ModerationControllerGetRestrictedPlayersRestriction = (typeof MODERATION_CONTROLLER_GET_RESTRICTED_PLAYERS_RESTRICTION)[number];
+
 export const USER_CONTROLLER_REMOVE_CONNECTION_PROVIDER = ['STEAM', 'OCULUS', 'PATREON', 'DISCORD'] as const satisfies readonly NonNullable<
    ApiTypes.UserControllerRemoveConnectionParams['provider']
 >[];
@@ -531,6 +536,9 @@ export type ModerationControllerResolvePlayerReportsResponse = _R<_Moderation['m
 
 export type ModerationControllerGetEventsResponse = _R<_Moderation['moderationControllerGetEvents']>;
 export type ModerationControllerGetEventsDataItem = ModerationControllerGetEventsResponse['data'][number];
+
+export type ModerationControllerGetRestrictedPlayersResponse = _R<_Moderation['moderationControllerGetRestrictedPlayers']>;
+export type ModerationControllerGetRestrictedPlayersDataItem = ModerationControllerGetRestrictedPlayersResponse['data'][number];
 
 export type AdminBadgeControllerGetAllBadgesResponse = _R<_AdminBadge['adminBadgeControllerGetAllBadges']>;
 export type AdminBadgeControllerGetAllBadgesItem = AdminBadgeControllerGetAllBadgesResponse[number];

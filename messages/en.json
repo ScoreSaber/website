@@ -1705,6 +1705,16 @@
          "by": "By",
          "date": "Date",
          "automatic": "Automatic",
+         "unknown": "Unknown",
+         "show": {
+            "all": "All",
+            "banned": "Banned",
+            "silenced": "Held"
+         },
+         "none": {
+            "banned": "Nobody is banned",
+            "silenced": "Nobody is held for review"
+         },
          "actions": {
             "banned": "Banned",
             "unbanned": "Unbanned",
