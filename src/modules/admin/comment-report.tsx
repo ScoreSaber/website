@@ -27,7 +27,7 @@ export function CommentReport({ item, handled }: { item: ModerationControllerGet
    return (
       <TableRow>
          <PlayerCell player={comment.player} />
-         <TableCell className="whitespace-normal">
+         <TableCell className="min-w-44 whitespace-normal">
             <CommentContent comment={comment} className="max-w-md" />
             {deleted ? (
                <p className="text-muted-foreground text-xs">{songName}</p>
@@ -58,7 +58,7 @@ function CommentOutcome({ deleted, handledBy }: Pick<ModerationControllerGetComm
    const t = useTranslations('admin.comments');
    if (!handledBy) return t(deleted ? 'deleted' : 'kept');
 
-   return t.rich(deleted ? 'deletedBy' : 'keptBy', { player: () => <PlayerName player={handledBy} className="font-normal" /> });
+   return t.rich(deleted ? 'deletedBy' : 'keptBy', { player: () => <PlayerName player={handledBy} className="max-w-36 font-normal" /> });
 }
 
 function CommentReportActions({ commentId }: { commentId: number }) {

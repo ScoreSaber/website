@@ -121,7 +121,7 @@ export function PlayerCell({ player }: { player: Player }) {
       <TableCell>
          <span className="flex items-center gap-2">
             <PlayerAvatar src={player.avatar} version={player.avatarVersion} alt={player.name} width={20} height={20} />
-            <PlayerName player={player} className="font-medium" />
+            <PlayerName player={player} className="max-w-36 font-medium" />
          </span>
       </TableCell>
    );
@@ -133,7 +133,8 @@ export function ReportsCell({ reports }: { reports: { id: number; reason: string
          <ul className="flex flex-col gap-1.5">
             {reports.map((report) => (
                <li key={report.id}>
-                  {report.reason} <span className="text-muted-foreground">·</span> <PlayerName player={report.player} className="font-normal" />
+                  {report.reason} <span className="text-muted-foreground">·</span>{' '}
+                  <PlayerName player={report.player} className="max-w-36 font-normal" />
                   {report.details && (
                      <p className="text-muted-foreground max-w-sm text-xs [overflow-wrap:anywhere] whitespace-pre-wrap">{report.details}</p>
                   )}

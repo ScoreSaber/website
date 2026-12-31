@@ -34,7 +34,7 @@ export function PlayerReport({ item, handled }: { item: ModerationControllerGetP
             <Time date={reports[0].createdAt} short />
          </TableCell>
          {handled ? (
-            <TableCell variant="muted">{handledBy && <PlayerName player={handledBy} className="font-normal" />}</TableCell>
+            <TableCell variant="muted">{handledBy && <PlayerName player={handledBy} className="max-w-36 font-normal" />}</TableCell>
          ) : (
             <TableCell className="w-0">
                <Button

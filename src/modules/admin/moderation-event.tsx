@@ -21,12 +21,12 @@ export function ModerationEvent({ player, action, event }: ModerationEventProps)
       <TableRow>
          <PlayerCell player={player} />
          <TableCell>{t(`actions.${action}`)}</TableCell>
-         <TableCell className="whitespace-normal">
+         <TableCell className="min-w-44 whitespace-normal">
             {event?.reason && <p className="max-w-md [overflow-wrap:anywhere]">{event.reason}</p>}
             {event?.details && <p className="text-muted-foreground max-w-md text-xs [overflow-wrap:anywhere] whitespace-pre-wrap">{event.details}</p>}
          </TableCell>
          <TableCell variant="muted">
-            {event?.actor ? <PlayerName player={event.actor} className="font-normal" /> : t(automatic ? 'automatic' : 'unknown')}
+            {event?.actor ? <PlayerName player={event.actor} className="max-w-36 font-normal" /> : t(automatic ? 'automatic' : 'unknown')}
          </TableCell>
          <TableCell variant="muted">{event ? <Time date={event.createdAt} short /> : t('unknown')}</TableCell>
       </TableRow>
