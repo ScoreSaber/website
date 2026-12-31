@@ -24,6 +24,10 @@ export function getReplayArcviewerUrl(params: Record<string, string>) {
    return viewerUrl.toString();
 }
 
+export function getScoreCardImageUrl(scoreId: number) {
+   return new URL(`/api/preview/replay?scoreId=${scoreId}`, env.NEXT_PUBLIC_ARCVIEWER_URL).toString();
+}
+
 const LOOP_SECONDS = 0.5;
 const LOOP_KINDS = {
    closeCall: { zoom: 3, slice: true },

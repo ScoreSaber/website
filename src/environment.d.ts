@@ -30,3 +30,7 @@ interface ImportMeta {
 interface ViteTypeOptions {
    strictImportMetaEnv: unknown;
 }
+
+interface Navigator {
+   readonly audioSession?: { type: 'auto' | 'playback' };
+}

@@ -13,7 +13,7 @@ type MapLeaderboard = MapControllerGetMapByIdResponse['leaderboards'][number];
 
 type LeaderboardScores = LeaderboardControllerGetLeaderboardScoresByIdResponse | null;
 
-type MapLeaderboardTab = 'leaderboard' | 'insights' | 'rank-request';
+type MapLeaderboardTab = 'leaderboard' | 'comments' | 'insights' | 'rank-request';
 type MapLeaderboardRouteName = 'map' | 'mapDifficulty';
 type LeaderboardScopeSearch = CountryRegionFilterValue | 'country' | 'region';
 
@@ -23,6 +23,7 @@ type LeaderboardSearchParams = SearchParamsRecord & {
    scope?: LeaderboardScopeSearch;
    pivot?: LeaderboardControllerGetLeaderboardScoresByIdPivot;
    highlight?: number;
+   comment?: number;
    tab?: MapLeaderboardTab;
 };
 

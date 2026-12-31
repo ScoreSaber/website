@@ -26,7 +26,7 @@ export function SettingsNav({ activeTab }: { activeTab: SettingsTab }) {
 
    return (
       <Tabs value={activeTab}>
-         <TabsList variant="pill">
+         <TabsList variant="segmented">
             {visibleTabs.map((tab) => (
                <TabsTrigger key={tab} value={tab} nativeButton={false} render={<Link {...buildSettingsLocation(tab)} resetScroll={false} />}>
                   {TAB_ICONS[tab]}

@@ -2,6 +2,7 @@
 
 import { useState, type ComponentType } from 'react';
 
+import { getRouteApi } from '@tanstack/react-router';
 import { Camera, ChartSpline, ChevronDown, History, Play, Trash2 } from 'lucide-react';
 import { useTranslations } from 'use-intl';
 
@@ -13,7 +14,6 @@ import { useAuth } from '@/modules/auth';
 import { useDenyahMode } from '@/modules/player/denyah/denyah-mode-context';
 import { Runaway } from '@/modules/player/denyah/runaway';
 import { deleteScore } from '@/modules/scores/actions/admin';
-import { ReplayDialog } from '@/modules/scores/replay-dialog';
 import type {
    LeaderboardControllerGetLeaderboardScoresByIdDataItem,
    PlayerControllerGetPlayerScoresDataItem
@@ -21,6 +21,8 @@ import type {
 import { ConfirmDialog } from '@/shared/components/confirm-dialog';
 import { cn } from '@/shared/format/helpers';
 import Permissions from '@/shared/permissions';
+
+const scoreRoute = getRouteApi('/score/$scoreId');
 
 type TooltipSide = 'top' | 'right' | 'bottom' | 'left';
 
@@ -76,30 +78,24 @@ export function ScoreCardActions({
    const replayButton = (
       <Runaway enabled={denyahMode} maxDodges={1}>
          {score.hasReplay ? (
-            <ReplayDialog
-               scoreId={score.id}
-               tooltip={t('score.watchReplay')}
-               tooltipSide={replayTooltipSide ?? tooltipSide}
-               trigger={({ replayUrl, openReplayAction }) => (
-                  <Button
-                     variant="bare"
-                     size="bare"
-                     nativeButton={false}
-                     className={touchTargetClass}
-                     render={
-                        <a
-                           href={replayUrl}
-                           target="_blank"
-                           rel="noopener noreferrer"
-                           onClick={openReplayAction}
-                           aria-label={t('score.watchReplay')}
-                        />
-                     }
-                  >
-                     <Play className="size-3" />
-                  </Button>
-               )}
-            />
+            <Tooltip>
+               <TooltipTrigger
+                  render={
+                     <Button
+                        variant="bare"
+                        size="bare"
+                        nativeButton={false}
+                        className={touchTargetClass}
+                        render={<scoreRoute.Link params={{ scoreId: score.id }} aria-label={t('score.watchReplay')} />}
+                     />
+                  }
+               >
+                  <Play className="size-3" />
+               </TooltipTrigger>
+               <TooltipContent side={replayTooltipSide ?? tooltipSide}>
+                  <p>{t('score.watchReplay')}</p>
+               </TooltipContent>
+            </Tooltip>
          ) : (
             <Button type="button" variant="bare" size="bare" className={touchTargetClass} disabled aria-label={t('score.noReplayAvailable')}>
                <Play className="size-3" />

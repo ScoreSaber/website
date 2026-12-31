@@ -25,7 +25,7 @@ export function LiveNav({ tournamentId, activeTab }: { tournamentId: string; act
 
    return (
       <Tabs value={activeTab} orientation="vertical">
-         <TabsList variant="sidebar">
+         <TabsList variant="segmented">
             {LIVE_NAV_ITEMS.map((item) => (
                <TabsTrigger
                   key={item.tab}

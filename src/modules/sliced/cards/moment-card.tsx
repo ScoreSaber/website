@@ -4,7 +4,6 @@ import { cx } from 'class-variance-authority';
 import { Loader2 } from 'lucide-react';
 import { useFormatter, useTranslations } from 'use-intl';
 
-import { readViewerMessage } from '@/modules/sliced/close-calls-gif';
 import { ExportGifButton } from '@/modules/sliced/export-gif-button';
 import { CardBottom, CardTop, Foot, Glitch, SlicedCard, SlicedProgress, Spacer } from '@/modules/sliced/sliced-card';
 import { coverUrl, minuteSeconds, useSlicedFormat } from '@/modules/sliced/sliced-format';
@@ -12,6 +11,7 @@ import type { SlicedMap, SlicedPlayer } from '@/modules/sliced/sliced-schema';
 import { Label, Line, Lines, Small } from '@/modules/sliced/sliced-text';
 import type { Tone } from '@/modules/sliced/sliced-tone';
 import { getReplayLoopArcviewerUrl, type ReplayLoopKind } from '@/shared/arcviewer-url';
+import { readViewerMessage } from '@/shared/viewer-messages';
 
 type Moment = { scoreId: number; map: SlicedMap; songTimeSeconds: number; ppLost: number };
 type SectionProps<T> = { story: SlicedPlayer; slug: string; section: T };

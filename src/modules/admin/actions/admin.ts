@@ -1,22 +1,10 @@
 import { createServerFn } from '@tanstack/react-start';
-import { Result } from 'better-result';
 
-import { readAuthCookie } from '@/modules/auth/actions/session.server';
 import type { AdminBadgeControllerUpdateBadgePayload } from '@/shared/api/generated/Api';
 import { api } from '@/shared/api/server-api';
 import { actionApiData, actionFailure, actionSuccess } from '@/shared/result/action';
-import { apiResult } from '@/shared/result/api';
 
 const maxBadgeImageSize = 10 * 1024 * 1024;
-
-type AdminAccess = { status: 'unauthenticated' | 'authorised' | 'forbidden' };
-
-const checkAdminAccessFn = createServerFn({ method: 'GET' }).handler(async (): Promise<AdminAccess> => {
-   if (!readAuthCookie()) return { status: 'unauthenticated' };
-
-   const access = await apiResult(api.adminPermission.adminPermissionControllerListPermissions());
-   return { status: Result.isOk(access) ? 'authorised' : 'forbidden' };
-});
 
 const getAdminBadgesFn = createServerFn({ method: 'GET' }).handler(() =>
    actionApiData(api.adminBadge.adminBadgeControllerGetAllBadges({ cache: 'no-store' }))
@@ -70,10 +58,6 @@ function readBadgeForm(formData: FormData) {
       description,
       image: image instanceof File && image.size > 0 ? image : null
    });
-}
-
-export async function checkAdminAccess() {
-   return checkAdminAccessFn();
 }
 
 export async function getAdminBadges() {

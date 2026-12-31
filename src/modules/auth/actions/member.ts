@@ -14,7 +14,7 @@ type EmailLoginVerificationActionValue =
 export const getCurrentSession = createServerFn({ method: 'GET' }).handler(async () => {
    if (!readAuthCookie()) return null;
 
-   const result = await apiResult(api.user.userControllerGetMe({ signal: AbortSignal.timeout(20000) }));
+   const result = await apiResult(api.user.userControllerGetMe({}, { signal: AbortSignal.timeout(20000) }));
    if (result.isOk()) return result.value.data;
    if (result.error._tag === 'ApiNotFoundError' || result.error.status === 401) return null;
 

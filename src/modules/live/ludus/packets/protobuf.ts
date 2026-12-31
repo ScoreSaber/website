@@ -42,7 +42,9 @@ export type LudusRoomState = {
    roomId: string;
    playing: boolean;
    loadedSong: boolean;
+   loadedSongHash: string;
    loadedSongName: string;
+   viewerCount: number;
    playerIds: string[];
    playerStates: LudusRoomPlayerState[];
 };
@@ -281,7 +283,9 @@ function decodeRoomState(room: LiveMatchRoomState): LudusRoomState {
       roomId: room.roomId,
       playing: playerStates.some((player) => player.playState === 'PLAYING'),
       loadedSong: room.loadedSong,
+      loadedSongHash: room.loadedSongHash,
       loadedSongName: room.loadedSongName,
+      viewerCount: room.viewerCount,
       playerIds: room.playerIds,
       playerStates
    };

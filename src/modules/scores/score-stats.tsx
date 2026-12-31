@@ -2,7 +2,8 @@
 
 import { useState, type ChangeEvent } from 'react';
 
-import { Check, Clock, Info, Loader2, RotateCcw, Star, Target, X } from 'lucide-react';
+import { getRouteApi } from '@tanstack/react-router';
+import { Check, Clock, Info, Loader2, MessageSquare, RotateCcw, Star, Target, X } from 'lucide-react';
 import { useTranslations } from 'use-intl';
 
 import { Button } from '@/components/ui/button';
@@ -21,6 +22,8 @@ import { Stat } from '@/shared/components/stat';
 import { Time } from '@/shared/components/time';
 import { cn, formatAccuracy, formatNumber, formatPP } from '@/shared/format/helpers';
 
+const scoreRoute = getRouteApi('/score/$scoreId');
+
 type ScoreStatsScore = PlayerControllerGetPlayerScoresDataItem['score'] | LeaderboardControllerGetLeaderboardScoresByIdDataItem;
 
 interface ScoreStatsProps {
@@ -36,6 +39,7 @@ interface ScoreStatsProps {
    size?: 'default' | 'compact';
    scoreStatMode?: 'scoreAndMods' | 'modsOnly';
    useContainerQueries?: boolean;
+   showComments?: boolean;
 }
 
 export function ScoreStats({
@@ -50,7 +54,8 @@ export function ScoreStats({
    timeSet,
    size = 'default',
    scoreStatMode = 'scoreAndMods',
-   useContainerQueries = false
+   useContainerQueries = false,
+   showComments = false
 }: ScoreStatsProps) {
    const t = useTranslations();
    const cq = useContainerQueries;
@@ -141,6 +146,17 @@ export function ScoreStats({
          ) : null}
 
          <div className={cn('flex items-center', isCompact ? 'gap-1' : 'gap-2')}>
+            {showComments && score.commentCount ? (
+               <scoreRoute.Link
+                  params={{ scoreId: score.id }}
+                  hash="comments"
+                  aria-label={t('comments.title', { count: score.commentCount, formatted: score.commentCount })}
+               >
+                  <Stat icon={MessageSquare} className={cn(statClassName, 'hover:border-primary/50 transition-colors')} iconClassName={iconClassName}>
+                     {score.commentCount}
+                  </Stat>
+               </scoreRoute.Link>
+            ) : null}
             {showScoreStat && (
                <Tooltip>
                   <TooltipTrigger render={scoreTrigger}>

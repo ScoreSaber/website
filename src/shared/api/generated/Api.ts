@@ -11,18 +11,30 @@
  */
 
 export interface RealmControllerGetRealmByIdParams {
-   /** @exclusiveMin true */
+   /**
+    * @min 0
+    * @exclusiveMin true
+    */
    id: number;
 }
 
 export interface RealmControllerGetRealmPPCurveParams {
-   /** @exclusiveMin true */
+   /**
+    * @min 0
+    * @exclusiveMin true
+    */
+   leaderboardId?: number;
+   /**
+    * @min 0
+    * @exclusiveMin true
+    */
    id: number;
 }
 
 export interface PlayerControllerGetPlayersParams {
    /**
     * Page number
+    * @min 0
     * @exclusiveMin true
     * @default 1
     */
@@ -49,15 +61,9 @@ export interface PlayerControllerGetPlayersParams {
     * @min 0
     */
    realmId?: number;
-   /**
-    * Include inactive players
-    * @default false
-    */
+   /** Include inactive players */
    includeInactive?: string;
-   /**
-    * Only include players currently visible in public live presence
-    * @default false
-    */
+   /** Only include players currently visible in public live presence */
    live?: string;
    /**
     * Sort field
@@ -88,15 +94,9 @@ export interface PlayerControllerGetPlayerCountParams {
     * @min 0
     */
    realmId?: number;
-   /**
-    * Include inactive players
-    * @default false
-    */
+   /** Include inactive players */
    includeInactive?: string;
-   /**
-    * Only count players currently visible in public live presence
-    * @default false
-    */
+   /** Only count players currently visible in public live presence */
    live?: string;
 }
 
@@ -119,6 +119,7 @@ export interface PlayerControllerGetPlayerParams {
     * @min 0
     */
    realmId?: number;
+   /** @format int64 */
    id: string;
 }
 
@@ -128,6 +129,7 @@ export interface PlayerControllerGetPlayerProfileParams {
     * @min 0
     */
    realmId?: number;
+   /** @format int64 */
    id: string;
 }
 
@@ -137,6 +139,7 @@ export interface PlayerControllerGetPlayerBasicParams {
     * @min 0
     */
    realmId?: number;
+   /** @format int64 */
    id: string;
 }
 
@@ -146,10 +149,12 @@ export interface PlayerControllerGetPlayerHistoryParams {
     * @min 0
     */
    realmId?: number;
+   /** @format int64 */
    id: string;
 }
 
 export interface PlayerControllerGetGlobalPlayerHistoryParams {
+   /** @format int64 */
    id: string;
 }
 
@@ -159,24 +164,26 @@ export interface PlayerControllerGetPlayerScoreByHashParams {
     * @min 0
     */
    realmId?: number;
+   /** @format int64 */
    id: string;
-   /**
-    * @minLength 1
-    * @maxLength 40
-    */
+   /** @minLength 1 */
    hash: string;
    /**
     * @minLength 1
     * @maxLength 64
     */
    mode: string;
-   /** @exclusiveMin true */
+   /**
+    * @min 0
+    * @exclusiveMin true
+    */
    difficulty: number;
 }
 
 export interface PlayerControllerGetPlayerScoresParams {
    /**
     * Page number
+    * @min 0
     * @exclusiveMin true
     * @default 1
     */
@@ -203,11 +210,13 @@ export interface PlayerControllerGetPlayerScoresParams {
    personalBest?: string | 'all';
    /**
     * Leaderboard id
+    * @min 0
     * @exclusiveMin true
     */
    leaderboardId?: number;
    /**
     * Map id
+    * @min 0
     * @exclusiveMin true
     */
    mapId?: number;
@@ -222,20 +231,27 @@ export interface PlayerControllerGetPlayerScoresParams {
     * @min 0
     */
    realmId?: number;
+   /** @format int64 */
    id: string;
 }
 
 export interface PlayerAliasControllerGetAliasesParams {
+   /** @format int64 */
    id: string;
 }
 
 export interface PlayerAliasControllerDisableAliasParams {
+   /** @format int64 */
    id: string;
-   /** @exclusiveMin true */
+   /**
+    * @min 0
+    * @exclusiveMin true
+    */
    aliasId: number;
 }
 
 export interface PlayerAliasControllerDisableAllAliasesParams {
+   /** @format int64 */
    id: string;
 }
 
@@ -243,6 +259,7 @@ export interface PlayerRelationshipControllerGetRelationshipsParams {
    type: 'followers' | 'following' | 'platform-friends';
    /**
     * Page number
+    * @min 0
     * @exclusiveMin true
     * @default 1
     */
@@ -254,14 +271,17 @@ export interface PlayerRelationshipControllerGetRelationshipsParams {
     * @default 20
     */
    limit?: number;
+   /** @format int64 */
    id: string;
 }
 
 export interface PlayerRelationshipControllerFollowPlayerParams {
+   /** @format int64 */
    id: string;
 }
 
 export interface PlayerRelationshipControllerUnfollowPlayerParams {
+   /** @format int64 */
    id: string;
 }
 
@@ -277,6 +297,7 @@ export interface PlayerReportControllerSubmitProfileReportPayload {
 }
 
 export interface PlayerReportControllerSubmitProfileReportParams {
+   /** @format int64 */
    id: string;
 }
 
@@ -298,6 +319,7 @@ export interface SuggestionsControllerGetPredictionParams {
 export interface LeaderboardControllerGetLeaderboardListingsParams {
    /**
     * Page number
+    * @min 0
     * @exclusiveMin true
     * @default 1
     */
@@ -352,7 +374,10 @@ export interface LeaderboardControllerGetLeaderboardByIdParams {
     * @min 0
     */
    realmId?: number;
-   /** @exclusiveMin true */
+   /**
+    * @min 0
+    * @exclusiveMin true
+    */
    id: number;
 }
 
@@ -362,13 +387,17 @@ export interface LeaderboardControllerGetLeaderboardPlayStatsByIdParams {
     * @min 0
     */
    realmId?: number;
-   /** @exclusiveMin true */
+   /**
+    * @min 0
+    * @exclusiveMin true
+    */
    id: number;
 }
 
 export interface LeaderboardControllerGetLeaderboardScoresByIdParams {
    /**
     * Page number
+    * @min 0
     * @exclusiveMin true
     * @default 1
     */
@@ -410,7 +439,10 @@ export interface LeaderboardControllerGetLeaderboardScoresByIdParams {
     * @min 0
     */
    realmId?: number;
-   /** @exclusiveMin true */
+   /**
+    * @min 0
+    * @exclusiveMin true
+    */
    id: number;
 }
 
@@ -420,10 +452,7 @@ export interface LeaderboardControllerGetDifficultiesForHashParams {
     * @min 0
     */
    realmId?: number;
-   /**
-    * @minLength 1
-    * @maxLength 40
-    */
+   /** @minLength 1 */
    hash: string;
 }
 
@@ -433,23 +462,24 @@ export interface LeaderboardControllerGetLeaderboardByHashParams {
     * @min 0
     */
    realmId?: number;
-   /**
-    * @minLength 1
-    * @maxLength 40
-    */
+   /** @minLength 1 */
    hash: string;
    /**
     * @minLength 1
     * @maxLength 64
     */
    mode: string;
-   /** @exclusiveMin true */
+   /**
+    * @min 0
+    * @exclusiveMin true
+    */
    difficulty: number;
 }
 
 export interface LeaderboardControllerGetLeaderboardScoresByHashParams {
    /**
     * Page number
+    * @min 0
     * @exclusiveMin true
     * @default 1
     */
@@ -491,22 +521,19 @@ export interface LeaderboardControllerGetLeaderboardScoresByHashParams {
     * @min 0
     */
    realmId?: number;
-   /**
-    * Include the authenticated player's score in playerScore
-    * @default false
-    */
+   /** Include the authenticated player's score in playerScore */
    includePlayerScore?: string;
-   /**
-    * @minLength 1
-    * @maxLength 40
-    */
+   /** @minLength 1 */
    hash: string;
    /**
     * @minLength 1
     * @maxLength 64
     */
    mode: string;
-   /** @exclusiveMin true */
+   /**
+    * @min 0
+    * @exclusiveMin true
+    */
    difficulty: number;
 }
 
@@ -591,7 +618,10 @@ export interface LiveTournamentRosterControllerListRolesParams {
 }
 
 export interface LiveTournamentRosterControllerUpsertRolePayload {
-   /** @exclusiveMin true */
+   /**
+    * @min 0
+    * @exclusiveMin true
+    */
    id?: number;
    /**
     * @minLength 1
@@ -630,7 +660,10 @@ export interface LiveTournamentRosterControllerDeleteRoleParams {
     * @maxLength 64
     */
    tournamentId: string;
-   /** @exclusiveMin true */
+   /**
+    * @min 0
+    * @exclusiveMin true
+    */
    roleId: number;
 }
 
@@ -645,7 +678,10 @@ export interface LiveTournamentRosterControllerAssignRoleParams {
     * @maxLength 64
     */
    tournamentId: string;
-   /** @exclusiveMin true */
+   /**
+    * @min 0
+    * @exclusiveMin true
+    */
    roleId: number;
 }
 
@@ -655,7 +691,10 @@ export interface LiveTournamentRosterControllerUnassignRoleParams {
     * @maxLength 64
     */
    tournamentId: string;
-   /** @exclusiveMin true */
+   /**
+    * @min 0
+    * @exclusiveMin true
+    */
    roleId: number;
    /** @pattern ^\d+$ */
    playerId: string;
@@ -670,7 +709,10 @@ export interface LiveTournamentRosterControllerListTeamsParams {
 }
 
 export interface LiveTournamentRosterControllerUpsertTeamPayload {
-   /** @exclusiveMin true */
+   /**
+    * @min 0
+    * @exclusiveMin true
+    */
    id?: number;
    /**
     * @minLength 1
@@ -693,7 +735,10 @@ export interface LiveTournamentRosterControllerDeleteTeamParams {
     * @maxLength 64
     */
    tournamentId: string;
-   /** @exclusiveMin true */
+   /**
+    * @min 0
+    * @exclusiveMin true
+    */
    teamId: number;
 }
 
@@ -709,7 +754,10 @@ export interface LiveTournamentRosterControllerSyncAuthorizedPlayersPayload {
    players: {
       /** @pattern ^\d+$ */
       playerId: string;
-      /** @exclusiveMin true */
+      /**
+       * @min 0
+       * @exclusiveMin true
+       */
       teamId?: number | null;
    }[];
 }
@@ -804,9 +852,15 @@ export interface LiveMatchRoomControllerSetRoomMembersParams {
 }
 
 export interface LiveMatchRoomControllerSetRoomSongPayload {
-   /** @exclusiveMin true */
+   /**
+    * @min 0
+    * @exclusiveMin true
+    */
    mapId?: number | null;
-   /** @exclusiveMin true */
+   /**
+    * @min 0
+    * @exclusiveMin true
+    */
    leaderboardId?: number | null;
    difficulty?: 'Easy' | 'Normal' | 'Hard' | 'Expert' | 'ExpertPlus';
    characteristic?: 'Standard' | 'Lawless' | 'OneSaber' | 'NoArrows' | 'NinetyDegree' | 'ThreeSixtyDegree' | 'Lightshow';
@@ -912,7 +966,10 @@ export interface LiveMatchCommandControllerPromptPayload {
     * @maxLength 32
     */
    secondaryText?: string;
-   /** @exclusiveMin true */
+   /**
+    * @min 0
+    * @exclusiveMin true
+    */
    timeoutMs?: number;
 }
 
@@ -985,6 +1042,7 @@ export interface LiveMatchCommandControllerFollowRoomParams {
 export interface MapControllerGetMapListingsParams {
    /**
     * Page number
+    * @min 0
     * @exclusiveMin true
     * @default 1
     */
@@ -1039,10 +1097,7 @@ export interface MapControllerGetMapByHashParams {
     * @min 0
     */
    realmId?: number;
-   /**
-    * @minLength 1
-    * @maxLength 40
-    */
+   /** @minLength 1 */
    hash: string;
 }
 
@@ -1052,7 +1107,10 @@ export interface MapControllerGetMapByIdParams {
     * @min 0
     */
    realmId?: number;
-   /** @exclusiveMin true */
+   /**
+    * @min 0
+    * @exclusiveMin true
+    */
    id: number;
 }
 
@@ -1118,7 +1176,7 @@ export interface AuthControllerStartEmailLoginPayload {
    /**
     * Email address to send the one-time code to
     * @format email
-    * @pattern ^(?!\.)(?!.*\.\.)([A-Za-z0-9_'+\-\.]*)[A-Za-z0-9_+-]@([A-Za-z0-9][A-Za-z0-9\-]*\.)+[A-Za-z]{2,}$
+    * @pattern ^(?:[A-Za-z0-9_'+\-]+\.)*[A-Za-z0-9_'+\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\-]*\.)+[A-Za-z]{2,}$
     */
    email: string;
 }
@@ -1137,7 +1195,7 @@ export interface PasswordAuthControllerStartSignupPayload {
    /**
     * Email address to send the one-time code to
     * @format email
-    * @pattern ^(?!\.)(?!.*\.\.)([A-Za-z0-9_'+\-\.]*)[A-Za-z0-9_+-]@([A-Za-z0-9][A-Za-z0-9\-]*\.)+[A-Za-z]{2,}$
+    * @pattern ^(?:[A-Za-z0-9_'+\-]+\.)*[A-Za-z0-9_'+\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\-]*\.)+[A-Za-z]{2,}$
     */
    email: string;
 }
@@ -1145,7 +1203,7 @@ export interface PasswordAuthControllerStartSignupPayload {
 export interface PasswordAuthControllerCompleteSignupPayload {
    /**
     * @format email
-    * @pattern ^(?!\.)(?!.*\.\.)([A-Za-z0-9_'+\-\.]*)[A-Za-z0-9_+-]@([A-Za-z0-9][A-Za-z0-9\-]*\.)+[A-Za-z]{2,}$
+    * @pattern ^(?:[A-Za-z0-9_'+\-]+\.)*[A-Za-z0-9_'+\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\-]*\.)+[A-Za-z]{2,}$
     */
    email: string;
    /** @minLength 1 */
@@ -1172,7 +1230,7 @@ export interface PasswordAuthControllerCompleteSignupPayload {
 export interface PasswordAuthControllerLoginWithPasswordPayload {
    /**
     * @format email
-    * @pattern ^(?!\.)(?!.*\.\.)([A-Za-z0-9_'+\-\.]*)[A-Za-z0-9_+-]@([A-Za-z0-9][A-Za-z0-9\-]*\.)+[A-Za-z]{2,}$
+    * @pattern ^(?:[A-Za-z0-9_'+\-]+\.)*[A-Za-z0-9_'+\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\-]*\.)+[A-Za-z]{2,}$
     */
    email: string;
    /**
@@ -1186,7 +1244,7 @@ export interface PasswordAuthControllerStartPasswordResetPayload {
    /**
     * Email address to send the one-time code to
     * @format email
-    * @pattern ^(?!\.)(?!.*\.\.)([A-Za-z0-9_'+\-\.]*)[A-Za-z0-9_+-]@([A-Za-z0-9][A-Za-z0-9\-]*\.)+[A-Za-z]{2,}$
+    * @pattern ^(?:[A-Za-z0-9_'+\-]+\.)*[A-Za-z0-9_'+\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\-]*\.)+[A-Za-z]{2,}$
     */
    email: string;
 }
@@ -1194,7 +1252,7 @@ export interface PasswordAuthControllerStartPasswordResetPayload {
 export interface PasswordAuthControllerCompletePasswordResetPayload {
    /**
     * @format email
-    * @pattern ^(?!\.)(?!.*\.\.)([A-Za-z0-9_'+\-\.]*)[A-Za-z0-9_+-]@([A-Za-z0-9][A-Za-z0-9\-]*\.)+[A-Za-z]{2,}$
+    * @pattern ^(?:[A-Za-z0-9_'+\-]+\.)*[A-Za-z0-9_'+\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\-]*\.)+[A-Za-z]{2,}$
     */
    email: string;
    /** @minLength 1 */
@@ -1216,7 +1274,7 @@ export interface PasswordAuthControllerStartPasswordSetupPayload {
    /**
     * Email address to send the one-time code to
     * @format email
-    * @pattern ^(?!\.)(?!.*\.\.)([A-Za-z0-9_'+\-\.]*)[A-Za-z0-9_+-]@([A-Za-z0-9][A-Za-z0-9\-]*\.)+[A-Za-z]{2,}$
+    * @pattern ^(?:[A-Za-z0-9_'+\-]+\.)*[A-Za-z0-9_'+\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\-]*\.)+[A-Za-z]{2,}$
     */
    email: string;
 }
@@ -1224,7 +1282,7 @@ export interface PasswordAuthControllerStartPasswordSetupPayload {
 export interface PasswordAuthControllerCompletePasswordSetupPayload {
    /**
     * @format email
-    * @pattern ^(?!\.)(?!.*\.\.)([A-Za-z0-9_'+\-\.]*)[A-Za-z0-9_+-]@([A-Za-z0-9][A-Za-z0-9\-]*\.)+[A-Za-z]{2,}$
+    * @pattern ^(?:[A-Za-z0-9_'+\-]+\.)*[A-Za-z0-9_'+\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\-]*\.)+[A-Za-z]{2,}$
     */
    email: string;
    /** @minLength 1 */
@@ -1283,12 +1341,18 @@ export interface PasskeyControllerRenamePasskeyPayload {
 }
 
 export interface PasskeyControllerRenamePasskeyParams {
-   /** @exclusiveMin true */
+   /**
+    * @min 0
+    * @exclusiveMin true
+    */
    id: number;
 }
 
 export interface PasskeyControllerDeletePasskeyParams {
-   /** @exclusiveMin true */
+   /**
+    * @min 0
+    * @exclusiveMin true
+    */
    id: number;
 }
 
@@ -1396,17 +1460,26 @@ export interface OAuthClientControllerUpdateClientPayload {
 }
 
 export interface OAuthClientControllerUpdateClientParams {
-   /** @exclusiveMin true */
+   /**
+    * @min 0
+    * @exclusiveMin true
+    */
    id: number;
 }
 
 export interface OAuthClientControllerRevokeClientParams {
-   /** @exclusiveMin true */
+   /**
+    * @min 0
+    * @exclusiveMin true
+    */
    id: number;
 }
 
 export interface OAuthClientControllerRotateSecretParams {
-   /** @exclusiveMin true */
+   /**
+    * @min 0
+    * @exclusiveMin true
+    */
    id: number;
 }
 
@@ -1441,6 +1514,7 @@ export interface GameControllerAuthenticatePayload {
    clientBuildId?: string;
    /**
     * Upload protocol version
+    * @min 0
     * @exclusiveMin true
     */
    uploadProtocolVersion?: number;
@@ -1487,6 +1561,8 @@ export interface GameControllerUploadScorePayload {
     * @format binary
     */
    zr: File;
+   /** JSON description of the custom saber used for the play: its SHA-256, size and trail. */
+   saber?: string;
 }
 
 export interface GameControllerSetActiveRealmsPayload {
@@ -1563,9 +1639,71 @@ export interface GameBuildControllerRegisterOfficialBuildPayload {
    artifactUrl?: string | null;
 }
 
+export interface SaberControllerUploadSaberPayload {
+   name: string;
+   /** @format binary */
+   saber: File;
+}
+
+export interface SaberControllerAddStoredSaberPayload {
+   /**
+    * @minLength 1
+    * @maxLength 128
+    */
+   name: string;
+}
+
+export interface SaberControllerAddStoredSaberParams {
+   /** @pattern ^[a-f0-9]{64}$ */
+   sha256: string;
+}
+
+export interface SaberControllerAddModelSaberParams {
+   /**
+    * @min 0
+    * @exclusiveMin true
+    * @max 2147483647
+    */
+   assetId: number;
+}
+
+export interface SaberControllerDeleteSaberParams {
+   /**
+    * @format uuid
+    * @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$
+    */
+   saberId: string;
+}
+
+export interface SaberControllerGetSaberParams {
+   /**
+    * @format uuid
+    * @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$
+    */
+   saberId: string;
+}
+
+export interface SaberControllerGetPlayedSaberParams {
+   /**
+    * @pattern ^\d+$
+    * @example "76561199471863419"
+    */
+   playerId: string;
+   /**
+    * Saber description from the live replay
+    * @maxLength 1024
+    */
+   saber: string;
+}
+
+export interface SaberControllerDownloadModelParams {
+   saberId: string;
+}
+
 export interface RankingControllerGetRequestsParams {
    /**
     * Page number
+    * @min 0
     * @exclusiveMin true
     * @default 1
     */
@@ -1587,6 +1725,7 @@ export interface RankingControllerGetRequestsParams {
 export interface RankingControllerCreateRequestPayload {
    /**
     * Map ID to request ranking for
+    * @min 0
     * @exclusiveMin true
     */
    mapId: number;
@@ -1614,13 +1753,17 @@ export interface RankingControllerGetRequestByIdParams {
     * @min 0
     */
    realmId?: number;
-   /** @exclusiveMin true */
+   /**
+    * @min 0
+    * @exclusiveMin true
+    */
    id: number;
 }
 
 export interface RankingControllerReplaceRequestPayload {
    /**
     * Map ID
+    * @min 0
     * @exclusiveMin true
     */
    mapId: number;
@@ -1643,13 +1786,17 @@ export interface RankingControllerReplaceRequestPayload {
 }
 
 export interface RankingControllerReplaceRequestParams {
-   /** @exclusiveMin true */
+   /**
+    * @min 0
+    * @exclusiveMin true
+    */
    id: number;
 }
 
 export interface RankingControllerCreateUnrankRequestPayload {
    /**
     * Map ID to request unranking for
+    * @min 0
     * @exclusiveMin true
     */
    mapId: number;
@@ -1682,7 +1829,10 @@ export interface RankingControllerRtVotePayload {
 }
 
 export interface RankingControllerRtVoteParams {
-   /** @exclusiveMin true */
+   /**
+    * @min 0
+    * @exclusiveMin true
+    */
    id: number;
 }
 
@@ -1701,7 +1851,10 @@ export interface RankingControllerRtCommentPayload {
 }
 
 export interface RankingControllerRtCommentParams {
-   /** @exclusiveMin true */
+   /**
+    * @min 0
+    * @exclusiveMin true
+    */
    id: number;
 }
 
@@ -1716,7 +1869,10 @@ export interface RankingControllerQatVotePayload {
 }
 
 export interface RankingControllerQatVoteParams {
-   /** @exclusiveMin true */
+   /**
+    * @min 0
+    * @exclusiveMin true
+    */
    id: number;
 }
 
@@ -1735,7 +1891,10 @@ export interface RankingControllerQatCommentPayload {
 }
 
 export interface RankingControllerQatCommentParams {
-   /** @exclusiveMin true */
+   /**
+    * @min 0
+    * @exclusiveMin true
+    */
    id: number;
 }
 
@@ -1745,9 +1904,15 @@ export interface RankingControllerRtDeleteCommentParams {
     * @min 0
     */
    realmId?: number;
-   /** @exclusiveMin true */
+   /**
+    * @min 0
+    * @exclusiveMin true
+    */
    id: number;
-   /** @exclusiveMin true */
+   /**
+    * @min 0
+    * @exclusiveMin true
+    */
    commentId: number;
 }
 
@@ -1766,9 +1931,15 @@ export interface RankingControllerRtEditCommentPayload {
 }
 
 export interface RankingControllerRtEditCommentParams {
-   /** @exclusiveMin true */
+   /**
+    * @min 0
+    * @exclusiveMin true
+    */
    id: number;
-   /** @exclusiveMin true */
+   /**
+    * @min 0
+    * @exclusiveMin true
+    */
    commentId: number;
 }
 
@@ -1778,9 +1949,15 @@ export interface RankingControllerQatDeleteCommentParams {
     * @min 0
     */
    realmId?: number;
-   /** @exclusiveMin true */
+   /**
+    * @min 0
+    * @exclusiveMin true
+    */
    id: number;
-   /** @exclusiveMin true */
+   /**
+    * @min 0
+    * @exclusiveMin true
+    */
    commentId: number;
 }
 
@@ -1799,9 +1976,15 @@ export interface RankingControllerQatEditCommentPayload {
 }
 
 export interface RankingControllerQatEditCommentParams {
-   /** @exclusiveMin true */
+   /**
+    * @min 0
+    * @exclusiveMin true
+    */
    id: number;
-   /** @exclusiveMin true */
+   /**
+    * @min 0
+    * @exclusiveMin true
+    */
    commentId: number;
 }
 
@@ -1813,13 +1996,17 @@ export interface RankingControllerQualifyPayload {
    realmId?: number;
    /**
     * Limit the action to one leaderboard
+    * @min 0
     * @exclusiveMin true
     */
    leaderboardId?: number;
 }
 
 export interface RankingControllerQualifyParams {
-   /** @exclusiveMin true */
+   /**
+    * @min 0
+    * @exclusiveMin true
+    */
    id: number;
 }
 
@@ -1831,13 +2018,17 @@ export interface RankingControllerDenyPayload {
    realmId?: number;
    /**
     * Limit the action to one leaderboard
+    * @min 0
     * @exclusiveMin true
     */
    leaderboardId?: number;
 }
 
 export interface RankingControllerDenyParams {
-   /** @exclusiveMin true */
+   /**
+    * @min 0
+    * @exclusiveMin true
+    */
    id: number;
 }
 
@@ -1849,13 +2040,17 @@ export interface RankingControllerApprovePayload {
    realmId?: number;
    /**
     * Limit the action to one leaderboard
+    * @min 0
     * @exclusiveMin true
     */
    leaderboardId?: number;
 }
 
 export interface RankingControllerApproveParams {
-   /** @exclusiveMin true */
+   /**
+    * @min 0
+    * @exclusiveMin true
+    */
    id: number;
 }
 
@@ -1865,12 +2060,65 @@ export interface ScoreControllerGetScoreParams {
     * @min 0
     */
    realmId?: number;
-   /**
-    * Include detailed replay statistics
-    * @default true
-    */
+   /** Include detailed replay statistics */
    includeScoreStats?: string;
-   /** @exclusiveMin true */
+   /**
+    * @min 0
+    * @exclusiveMin true
+    */
+   id: number;
+}
+
+export interface ScoreControllerGetRelatedScoresParams {
+   /**
+    * Realm ID (defaults to the active realm)
+    * @min 0
+    */
+   realmId?: number;
+   /**
+    * @min 0
+    * @exclusiveMin true
+    */
+   id: number;
+}
+
+export interface ScoreControllerLikeScoreParams {
+   /**
+    * @min 0
+    * @exclusiveMin true
+    */
+   id: number;
+}
+
+export interface ScoreControllerUnlikeScoreParams {
+   /**
+    * @min 0
+    * @exclusiveMin true
+    */
+   id: number;
+}
+
+export interface ScoreControllerSetScoreVideoPayload {
+   /**
+    * YouTube video link
+    * @maxLength 2048
+    */
+   url: string;
+}
+
+export interface ScoreControllerSetScoreVideoParams {
+   /**
+    * @min 0
+    * @exclusiveMin true
+    */
+   id: number;
+}
+
+export interface ScoreControllerRemoveScoreVideoParams {
+   /**
+    * @min 0
+    * @exclusiveMin true
+    */
    id: number;
 }
 
@@ -1882,6 +2130,7 @@ export interface ScoreControllerGetScoreHistoryParams {
    realmId?: number;
    /**
     * Page number
+    * @min 0
     * @exclusiveMin true
     * @default 1
     */
@@ -1900,18 +2149,264 @@ export interface ScoreControllerGetScoreHistoryParams {
    outcomes?: ('CLEAR' | 'FAIL' | 'QUIT' | 'RESTART')[];
    /** Exclude personal best attempts */
    excludePersonalBest?: string;
-   /** @exclusiveMin true */
+   /**
+    * @min 0
+    * @exclusiveMin true
+    */
    id: number;
 }
 
 export interface ScoreControllerDownloadReplayParams {
-   /** @exclusiveMin true */
+   /**
+    * @min 0
+    * @exclusiveMin true
+    */
+   id: number;
+}
+
+export interface ScoreControllerRecordReplayViewParams {
+   /**
+    * @min 0
+    * @exclusiveMin true
+    */
    id: number;
 }
 
 export interface ScoreControllerGetScoreStatsParams {
-   /** @exclusiveMin true */
+   /**
+    * @min 0
+    * @exclusiveMin true
+    */
    id: number;
+}
+
+export interface CommentControllerGetCommentsParams {
+   /**
+    * Leaderboard discussion
+    * @min 0
+    * @exclusiveMin true
+    */
+   leaderboardId?: number;
+   /**
+    * Comments on a score
+    * @min 0
+    * @exclusiveMin true
+    */
+   scoreId?: number;
+   /**
+    * Replies to a comment
+    * @min 0
+    * @exclusiveMin true
+    */
+   parentId?: number;
+   /**
+    * Sort order for top level comments
+    * @default "top"
+    */
+   sort?: 'top' | 'newest';
+   /**
+    * Page number
+    * @min 0
+    * @exclusiveMin true
+    * @default 1
+    */
+   page?: number;
+   /**
+    * Items per page (max: 50)
+    * @min 1
+    * @max 50
+    * @default 20
+    */
+   limit?: number;
+}
+
+export interface CommentControllerCreateCommentPayload {
+   /**
+    * Leaderboard discussion
+    * @min 0
+    * @exclusiveMin true
+    */
+   leaderboardId?: number;
+   /**
+    * Comments on a score
+    * @min 0
+    * @exclusiveMin true
+    */
+   scoreId?: number;
+   /**
+    * Replies to a comment
+    * @min 0
+    * @exclusiveMin true
+    */
+   parentId?: number;
+   /**
+    * Plain text with optional <@playerId> mentions
+    * @minLength 1
+    * @maxLength 1000
+    */
+   content: string;
+}
+
+export interface CommentControllerGetCommentParams {
+   /**
+    * @min 0
+    * @exclusiveMin true
+    */
+   id: number;
+}
+
+export interface CommentControllerEditCommentPayload {
+   /**
+    * @minLength 1
+    * @maxLength 1000
+    */
+   content: string;
+}
+
+export interface CommentControllerEditCommentParams {
+   /**
+    * @min 0
+    * @exclusiveMin true
+    */
+   id: number;
+}
+
+export interface CommentControllerDeleteCommentParams {
+   /**
+    * @min 0
+    * @exclusiveMin true
+    */
+   id: number;
+}
+
+export interface CommentControllerLikeCommentParams {
+   /**
+    * @min 0
+    * @exclusiveMin true
+    */
+   id: number;
+}
+
+export interface CommentControllerUnlikeCommentParams {
+   /**
+    * @min 0
+    * @exclusiveMin true
+    */
+   id: number;
+}
+
+export interface CommentControllerReportCommentPayload {
+   /** Reason for the report */
+   reason: 'SPAM' | 'HARASSMENT' | 'INAPPROPRIATE' | 'OTHER';
+   /**
+    * Optional report details
+    * @maxLength 1000
+    * @default ""
+    */
+   details?: string;
+}
+
+export interface CommentControllerReportCommentParams {
+   /**
+    * @min 0
+    * @exclusiveMin true
+    */
+   id: number;
+}
+
+export interface FeedControllerGetFeedParams {
+   /**
+    * Realm ID (defaults to the active realm)
+    * @min 0
+    */
+   realmId?: number;
+   /**
+    * following and you need a signed in viewer. everyone includes players around their rank
+    * @default "everyone"
+    */
+   scope?: 'following' | 'you' | 'everyone';
+   /** Cursor from nextCursor */
+   before?: string;
+   /**
+    * Items per page (max: 50)
+    * @min 1
+    * @max 50
+    * @default 20
+    */
+   limit?: number;
+}
+
+export interface FeedControllerUpdateSettingsPayload {
+   /** Leave reports out of activity and the unread count */
+   hideReports: boolean;
+}
+
+export interface ModerationControllerGetCommentReportsParams {
+   /**
+    * Page number
+    * @min 0
+    * @exclusiveMin true
+    * @default 1
+    */
+   page?: number;
+   /**
+    * Items per page (max: 50)
+    * @min 1
+    * @max 50
+    * @default 20
+    */
+   limit?: number;
+   /** @default "open" */
+   status?: 'open' | 'handled';
+}
+
+export interface ModerationControllerResolveCommentReportsParams {
+   /**
+    * @min 0
+    * @exclusiveMin true
+    */
+   id: number;
+}
+
+export interface ModerationControllerGetPlayerReportsParams {
+   /**
+    * Page number
+    * @min 0
+    * @exclusiveMin true
+    * @default 1
+    */
+   page?: number;
+   /**
+    * Items per page (max: 50)
+    * @min 1
+    * @max 50
+    * @default 20
+    */
+   limit?: number;
+   /** @default "open" */
+   status?: 'open' | 'handled';
+}
+
+export interface ModerationControllerResolvePlayerReportsParams {
+   /** @format int64 */
+   id: string;
+}
+
+export interface ModerationControllerGetEventsParams {
+   /**
+    * Page number
+    * @min 0
+    * @exclusiveMin true
+    * @default 1
+    */
+   page?: number;
+   /**
+    * Items per page (max: 50)
+    * @min 1
+    * @max 50
+    * @default 20
+    */
+   limit?: number;
 }
 
 export interface AdminBadgeControllerCreateBadgePayload {
@@ -1935,23 +2430,33 @@ export interface AdminBadgeControllerUpdateBadgePayload {
 }
 
 export interface AdminBadgeControllerUpdateBadgeParams {
-   /** @exclusiveMin true */
+   /**
+    * @min 0
+    * @exclusiveMin true
+    */
    id: number;
 }
 
 export interface AdminBadgeControllerDeleteBadgeParams {
-   /** @exclusiveMin true */
+   /**
+    * @min 0
+    * @exclusiveMin true
+    */
    id: number;
 }
 
 export interface AdminBadgeControllerGetPlayerBadgesParams {
+   /** @format int64 */
    playerId: string;
 }
 
 export interface AdminBadgeControllerReplacePlayerBadgesPayload {
    /** @maxItems 1000 */
    badges: {
-      /** @exclusiveMin true */
+      /**
+       * @min 0
+       * @exclusiveMin true
+       */
       badgeId: number;
       /** @maxLength 256 */
       descriptionOverride: string | null;
@@ -1959,6 +2464,7 @@ export interface AdminBadgeControllerReplacePlayerBadgesPayload {
 }
 
 export interface AdminBadgeControllerReplacePlayerBadgesParams {
+   /** @format int64 */
    playerId: string;
 }
 
@@ -1969,14 +2475,22 @@ export interface AdminBadgeControllerAssignBadgeParams {
     * @maxLength 256
     */
    description?: string;
-   /** @exclusiveMin true */
+   /**
+    * @min 0
+    * @exclusiveMin true
+    */
    id: number;
+   /** @format int64 */
    playerId: string;
 }
 
 export interface AdminBadgeControllerUnassignBadgeParams {
-   /** @exclusiveMin true */
+   /**
+    * @min 0
+    * @exclusiveMin true
+    */
    id: number;
+   /** @format int64 */
    playerId: string;
 }
 
@@ -1995,7 +2509,10 @@ export interface AdminLeaderboardControllerRankLeaderboardParams {
     * @min 0
     */
    realmId?: number;
-   /** @exclusiveMin true */
+   /**
+    * @min 0
+    * @exclusiveMin true
+    */
    id: number;
 }
 
@@ -2005,7 +2522,10 @@ export interface AdminLeaderboardControllerUnrankLeaderboardParams {
     * @min 0
     */
    realmId?: number;
-   /** @exclusiveMin true */
+   /**
+    * @min 0
+    * @exclusiveMin true
+    */
    id: number;
 }
 
@@ -2015,7 +2535,10 @@ export interface AdminLeaderboardControllerRecalculatePPParams {
     * @min 0
     */
    realmId?: number;
-   /** @exclusiveMin true */
+   /**
+    * @min 0
+    * @exclusiveMin true
+    */
    id: number;
 }
 
@@ -2033,7 +2556,10 @@ export interface AdminLeaderboardControllerSetManualPPParams {
     * @min 0
     */
    realmId?: number;
-   /** @exclusiveMin true */
+   /**
+    * @min 0
+    * @exclusiveMin true
+    */
    id: number;
 }
 
@@ -2043,7 +2569,10 @@ export interface AdminLeaderboardControllerQualifyLeaderboardParams {
     * @min 0
     */
    realmId?: number;
-   /** @exclusiveMin true */
+   /**
+    * @min 0
+    * @exclusiveMin true
+    */
    id: number;
 }
 
@@ -2053,12 +2582,26 @@ export interface AdminLeaderboardControllerLoveLeaderboardParams {
     * @min 0
     */
    realmId?: number;
-   /** @exclusiveMin true */
+   /**
+    * @min 0
+    * @exclusiveMin true
+    */
    id: number;
 }
 
+export interface AdminSaberControllerDeleteSaberParams {
+   /**
+    * @format uuid
+    * @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$
+    */
+   saberId: string;
+}
+
 export interface AdminScoreControllerDeleteScoreParams {
-   /** @exclusiveMin true */
+   /**
+    * @min 0
+    * @exclusiveMin true
+    */
    id: number;
 }
 
@@ -2078,13 +2621,16 @@ export interface AdminUploadTrustControllerCreateDevelopmentCredentialPayload {
    /**
     * Optional expiry timestamp
     * @format date-time
-    * @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$
+    * @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
     */
    expiresAt?: Date | null;
 }
 
 export interface AdminUploadTrustControllerRevokeDevelopmentCredentialParams {
-   /** @exclusiveMin true */
+   /**
+    * @min 0
+    * @exclusiveMin true
+    */
    id: number;
 }
 
@@ -2128,26 +2674,29 @@ export interface AdminUserControllerBanPlayerPayload {
    /**
     * Auto-unban date (ISO 8601)
     * @format date-time
-    * @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$
+    * @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
     */
    autoUnbansAt?: Date;
    /**
     * Earliest appeal date (ISO 8601)
     * @format date-time
-    * @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$
+    * @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
     */
    earliestAppealDate?: Date;
 }
 
 export interface AdminUserControllerBanPlayerParams {
+   /** @format int64 */
    id: string;
 }
 
 export interface AdminUserControllerGetActiveBanParams {
+   /** @format int64 */
    id: string;
 }
 
 export interface AdminUserControllerUnbanPlayerParams {
+   /** @format int64 */
    id: string;
 }
 
@@ -2165,10 +2714,12 @@ export interface AdminUserControllerSilencePlayerPayload {
 }
 
 export interface AdminUserControllerSilencePlayerParams {
+   /** @format int64 */
    id: string;
 }
 
 export interface AdminUserControllerUnsilencePlayerParams {
+   /** @format int64 */
    id: string;
 }
 
@@ -2181,6 +2732,7 @@ export interface AdminUserControllerUpdateRoleTextPayload {
 }
 
 export interface AdminUserControllerUpdateRoleTextParams {
+   /** @format int64 */
    id: string;
 }
 
@@ -2194,6 +2746,7 @@ export interface AdminUserControllerAdminResetCountryPayload {
 }
 
 export interface AdminUserControllerAdminResetCountryParams {
+   /** @format int64 */
    id: string;
 }
 
@@ -2205,6 +2758,7 @@ export interface AdminUserControllerUpdatePermissionsPayload {
 }
 
 export interface AdminUserControllerUpdatePermissionsParams {
+   /** @format int64 */
    id: string;
 }
 
@@ -2224,10 +2778,12 @@ export interface AdminUserControllerMergePlayerPayload {
 }
 
 export interface AdminUserControllerMergePlayerParams {
+   /** @format int64 */
    id: string;
 }
 
 export interface AdminUserControllerDeleteUserDataParams {
+   /** @format int64 */
    id: string;
 }
 
@@ -2256,6 +2812,7 @@ export interface AdminVersionControllerCreateVersionPayload {
    whitelisted: boolean;
    /**
     * Minimum upload protocol version
+    * @min 0
     * @exclusiveMin true
     */
    requiredUploadProtocolVersion?: number | null;
@@ -2267,13 +2824,27 @@ export interface AdminVersionControllerUpdateWhitelistPayload {
 }
 
 export interface AdminVersionControllerUpdateWhitelistParams {
-   /** @exclusiveMin true */
+   /**
+    * @min 0
+    * @exclusiveMin true
+    */
    id: number;
 }
 
 export interface AdminVersionControllerDeleteVersionParams {
-   /** @exclusiveMin true */
+   /**
+    * @min 0
+    * @exclusiveMin true
+    */
    id: number;
+}
+
+export interface UserControllerGetMeParams {
+   /**
+    * Realm ID (defaults to the active realm)
+    * @min 0
+    */
+   realmId?: number;
 }
 
 export interface UserControllerClaimVanityPayload {
@@ -2288,7 +2859,10 @@ export interface UserControllerClaimVanityPayload {
 export interface UserControllerUpdatePinnedScoresPayload {
    /** @maxItems 6 */
    pinnedScores: {
-      /** @exclusiveMin true */
+      /**
+       * @min 0
+       * @exclusiveMin true
+       */
       scoreId: number;
       /**
        * @maxLength 512
@@ -2372,7 +2946,7 @@ export interface UserControllerStartOculusEmailMergePayload {
    /**
     * Email address to send the one-time code to
     * @format email
-    * @pattern ^(?!\.)(?!.*\.\.)([A-Za-z0-9_'+\-\.]*)[A-Za-z0-9_+-]@([A-Za-z0-9][A-Za-z0-9\-]*\.)+[A-Za-z]{2,}$
+    * @pattern ^(?:[A-Za-z0-9_'+\-]+\.)*[A-Za-z0-9_'+\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\-]*\.)+[A-Za-z]{2,}$
     */
    email: string;
 }
@@ -2399,54 +2973,6 @@ export interface UserControllerConfirmAccountMergeParams {
 
 export interface UserControllerRemoveConnectionParams {
    provider: 'STEAM' | 'OCULUS' | 'PATREON' | 'DISCORD';
-}
-
-export interface SaberControllerUploadSaberPayload {
-   name: string;
-   /** @format binary */
-   saber: File;
-}
-
-export interface SaberControllerAddStoredSaberPayload {
-   /**
-    * @minLength 1
-    * @maxLength 128
-    */
-   name: string;
-}
-
-export interface SaberControllerAddStoredSaberParams {
-   /** @pattern ^[a-f0-9]{64}$ */
-   sha256: string;
-}
-
-export interface SaberControllerAddModelSaberParams {
-   /**
-    * @min 0
-    * @exclusiveMin true
-    * @max 2147483647
-    */
-   assetId: number;
-}
-
-export interface SaberControllerDeleteSaberParams {
-   /**
-    * @format uuid
-    * @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$
-    */
-   saberId: string;
-}
-
-export interface SaberControllerGetSaberParams {
-   /**
-    * @format uuid
-    * @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$
-    */
-   saberId: string;
-}
-
-export interface SaberControllerDownloadModelParams {
-   saberId: string;
 }
 
 export type QueryParamsType = Record<string | number, any>;
@@ -2896,6 +3422,8 @@ export class Api<SecurityDataType extends unknown> extends HttpClient<SecurityDa
  * @name RealmControllerGetRealmPPCurve
  * @request GET:/api/v2/realms/{id}/pp-curve
  * @response `200` `{
+    maxPP?: number,
+    maxScore?: number,
     curve: (((number))[])[],
     positiveModifierCurve: (((number))[])[],
 
@@ -2938,7 +3466,7 @@ export class Api<SecurityDataType extends unknown> extends HttpClient<SecurityDa
 
 },
 
-})` Bad Request
+})` Bad Request Bad Request
  * @response `401` `{
     statusCode: 401,
     error: "Unauthorized",
@@ -2959,9 +3487,11 @@ export class Api<SecurityDataType extends unknown> extends HttpClient<SecurityDa
 
 }` Not Found
  */
-      realmControllerGetRealmPPCurve: ({ id }: RealmControllerGetRealmPPCurveParams, params: RequestParams = {}) =>
+      realmControllerGetRealmPPCurve: ({ id, ...query }: RealmControllerGetRealmPPCurveParams, params: RequestParams = {}) =>
          this.request<
             {
+               maxPP?: number;
+               maxScore?: number;
                curve: number[][];
                positiveModifierCurve: number[][];
             },
@@ -3019,6 +3549,7 @@ export class Api<SecurityDataType extends unknown> extends HttpClient<SecurityDa
          >({
             path: `/api/v2/realms/${id}/pp-curve`,
             method: 'GET',
+            query: query,
             format: 'json',
             ...params
          })
@@ -3664,6 +4195,7 @@ export class Api<SecurityDataType extends unknown> extends HttpClient<SecurityDa
     fullCombo: boolean,
     hasReplay: boolean,
     replayViewCount?: number,
+    commentCount?: number,
     personalBest: boolean,
     legacyHmdId: number | null,
     version: string | null,
@@ -3901,6 +4433,7 @@ export class Api<SecurityDataType extends unknown> extends HttpClient<SecurityDa
                         fullCombo: boolean;
                         hasReplay: boolean;
                         replayViewCount?: number;
+                        commentCount?: number;
                         personalBest: boolean;
                         legacyHmdId: number | null;
                         version: string | null;
@@ -4130,6 +4663,7 @@ export class Api<SecurityDataType extends unknown> extends HttpClient<SecurityDa
     fullCombo: boolean,
     hasReplay: boolean,
     replayViewCount?: number,
+    commentCount?: number,
     personalBest: boolean,
     legacyHmdId: number | null,
     version: string | null,
@@ -4367,6 +4901,7 @@ export class Api<SecurityDataType extends unknown> extends HttpClient<SecurityDa
                         fullCombo: boolean;
                         hasReplay: boolean;
                         replayViewCount?: number;
+                        commentCount?: number;
                         personalBest: boolean;
                         legacyHmdId: number | null;
                         version: string | null;
@@ -4597,6 +5132,7 @@ export class Api<SecurityDataType extends unknown> extends HttpClient<SecurityDa
     fullCombo: boolean,
     hasReplay: boolean,
     replayViewCount?: number,
+    commentCount?: number,
     personalBest: boolean,
     legacyHmdId: number | null,
     version: string | null,
@@ -4880,6 +5416,7 @@ export class Api<SecurityDataType extends unknown> extends HttpClient<SecurityDa
                            fullCombo: boolean;
                            hasReplay: boolean;
                            replayViewCount?: number;
+                           commentCount?: number;
                            personalBest: boolean;
                            legacyHmdId: number | null;
                            version: string | null;
@@ -5557,6 +6094,7 @@ export class Api<SecurityDataType extends unknown> extends HttpClient<SecurityDa
     fullCombo: boolean,
     hasReplay: boolean,
     replayViewCount?: number,
+    commentCount?: number,
     personalBest: boolean,
     legacyHmdId: number | null,
     version: string | null,
@@ -5662,6 +6200,7 @@ export class Api<SecurityDataType extends unknown> extends HttpClient<SecurityDa
                fullCombo: boolean;
                hasReplay: boolean;
                replayViewCount?: number;
+               commentCount?: number;
                personalBest: boolean;
                legacyHmdId: number | null;
                version: string | null;
@@ -5767,6 +6306,7 @@ export class Api<SecurityDataType extends unknown> extends HttpClient<SecurityDa
     fullCombo: boolean,
     hasReplay: boolean,
     replayViewCount?: number,
+    commentCount?: number,
     personalBest: boolean,
     legacyHmdId: number | null,
     version: string | null,
@@ -5921,6 +6461,7 @@ export class Api<SecurityDataType extends unknown> extends HttpClient<SecurityDa
                      fullCombo: boolean;
                      hasReplay: boolean;
                      replayViewCount?: number;
+                     commentCount?: number;
                      personalBest: boolean;
                      legacyHmdId: number | null;
                      version: string | null;
@@ -8317,6 +8858,7 @@ export class Api<SecurityDataType extends unknown> extends HttpClient<SecurityDa
     fullCombo: boolean,
     hasReplay: boolean,
     replayViewCount?: number,
+    commentCount?: number,
     personalBest: boolean,
     legacyHmdId: number | null,
     version: string | null,
@@ -8432,6 +8974,7 @@ export class Api<SecurityDataType extends unknown> extends HttpClient<SecurityDa
                   fullCombo: boolean;
                   hasReplay: boolean;
                   replayViewCount?: number;
+                  commentCount?: number;
                   personalBest: boolean;
                   legacyHmdId: number | null;
                   version: string | null;
@@ -8888,6 +9431,7 @@ export class Api<SecurityDataType extends unknown> extends HttpClient<SecurityDa
     fullCombo: boolean,
     hasReplay: boolean,
     replayViewCount?: number,
+    commentCount?: number,
     personalBest: boolean,
     legacyHmdId: number | null,
     version: string | null,
@@ -8936,6 +9480,7 @@ export class Api<SecurityDataType extends unknown> extends HttpClient<SecurityDa
     fullCombo: boolean,
     hasReplay: boolean,
     replayViewCount?: number,
+    commentCount?: number,
     personalBest: boolean,
     legacyHmdId: number | null,
     version: string | null,
@@ -9044,6 +9589,7 @@ export class Api<SecurityDataType extends unknown> extends HttpClient<SecurityDa
                   fullCombo: boolean;
                   hasReplay: boolean;
                   replayViewCount?: number;
+                  commentCount?: number;
                   personalBest: boolean;
                   legacyHmdId: number | null;
                   version: string | null;
@@ -9088,6 +9634,7 @@ export class Api<SecurityDataType extends unknown> extends HttpClient<SecurityDa
                   fullCombo: boolean;
                   hasReplay: boolean;
                   replayViewCount?: number;
+                  commentCount?: number;
                   personalBest: boolean;
                   legacyHmdId: number | null;
                   version: string | null;
@@ -9942,6 +10489,11 @@ export class Api<SecurityDataType extends unknown> extends HttpClient<SecurityDa
     rosterMode: "TEAM" | "FLAT",
     playerCount: number,
     selectedSong: {
+    songName: string,
+    songSubName: string,
+    songAuthorName: string,
+    levelAuthorName: string,
+    bpm: number,
     id: number,
     tournamentId: string,
     mapId: number,
@@ -9950,11 +10502,6 @@ export class Api<SecurityDataType extends unknown> extends HttpClient<SecurityDa
     difficulty: "Easy" | "Normal" | "Hard" | "Expert" | "ExpertPlus",
     characteristic: "Standard" | "Lawless" | "OneSaber" | "NoArrows" | "NinetyDegree" | "ThreeSixtyDegree" | "Lightshow",
     leaderboardId: number | null,
-    songName: string,
-    songSubName: string,
-    songAuthorName: string,
-    levelAuthorName: string,
-    bpm: number,
     nps: number,
     durationSeconds: number,
     maxScore: number,
@@ -10038,6 +10585,11 @@ export class Api<SecurityDataType extends unknown> extends HttpClient<SecurityDa
                rosterMode: 'TEAM' | 'FLAT';
                playerCount: number;
                selectedSong: {
+                  songName: string;
+                  songSubName: string;
+                  songAuthorName: string;
+                  levelAuthorName: string;
+                  bpm: number;
                   id: number;
                   tournamentId: string;
                   mapId: number;
@@ -10046,11 +10598,6 @@ export class Api<SecurityDataType extends unknown> extends HttpClient<SecurityDa
                   difficulty: 'Easy' | 'Normal' | 'Hard' | 'Expert' | 'ExpertPlus';
                   characteristic: 'Standard' | 'Lawless' | 'OneSaber' | 'NoArrows' | 'NinetyDegree' | 'ThreeSixtyDegree' | 'Lightshow';
                   leaderboardId: number | null;
-                  songName: string;
-                  songSubName: string;
-                  songAuthorName: string;
-                  levelAuthorName: string;
-                  bpm: number;
                   nps: number;
                   durationSeconds: number;
                   maxScore: number;
@@ -10135,6 +10682,11 @@ export class Api<SecurityDataType extends unknown> extends HttpClient<SecurityDa
     rosterMode: "TEAM" | "FLAT",
     playerCount: number,
     selectedSong: {
+    songName: string,
+    songSubName: string,
+    songAuthorName: string,
+    levelAuthorName: string,
+    bpm: number,
     id: number,
     tournamentId: string,
     mapId: number,
@@ -10143,11 +10695,6 @@ export class Api<SecurityDataType extends unknown> extends HttpClient<SecurityDa
     difficulty: "Easy" | "Normal" | "Hard" | "Expert" | "ExpertPlus",
     characteristic: "Standard" | "Lawless" | "OneSaber" | "NoArrows" | "NinetyDegree" | "ThreeSixtyDegree" | "Lightshow",
     leaderboardId: number | null,
-    songName: string,
-    songSubName: string,
-    songAuthorName: string,
-    levelAuthorName: string,
-    bpm: number,
     nps: number,
     durationSeconds: number,
     maxScore: number,
@@ -10157,8 +10704,18 @@ export class Api<SecurityDataType extends unknown> extends HttpClient<SecurityDa
     updatedAt: string,
 
 } | null,
+    createdAt: string,
+    updatedAt: string,
     members: ({
     playerId: string,
+    connected: boolean,
+    isBot: boolean,
+    role: "PLAYER" | "VIEWER",
+    active: boolean,
+    playState: "IN_MENU" | "PAUSED" | "IN_GAME",
+    downloadState: "NONE" | "DOWNLOADING" | "DOWNLOADED" | "ERROR",
+    joinedAt: string,
+    lastSeenAt: string,
     player: {
     id: string,
     name: string,
@@ -10172,18 +10729,8 @@ export class Api<SecurityDataType extends unknown> extends HttpClient<SecurityDa
 } | null,
     teamId: number | null,
     teamName: string | null,
-    connected: boolean,
-    isBot: boolean,
-    role: "PLAYER" | "VIEWER",
-    active: boolean,
-    playState: "IN_MENU" | "PAUSED" | "IN_GAME",
-    downloadState: "NONE" | "DOWNLOADING" | "DOWNLOADED" | "ERROR",
-    joinedAt: string,
-    lastSeenAt: string,
 
 })[],
-    createdAt: string,
-    updatedAt: string,
 
 }` Live match room details available to the current player as a participant
  * @response `400` `({
@@ -10256,6 +10803,11 @@ export class Api<SecurityDataType extends unknown> extends HttpClient<SecurityDa
                rosterMode: 'TEAM' | 'FLAT';
                playerCount: number;
                selectedSong: {
+                  songName: string;
+                  songSubName: string;
+                  songAuthorName: string;
+                  levelAuthorName: string;
+                  bpm: number;
                   id: number;
                   tournamentId: string;
                   mapId: number;
@@ -10264,11 +10816,6 @@ export class Api<SecurityDataType extends unknown> extends HttpClient<SecurityDa
                   difficulty: 'Easy' | 'Normal' | 'Hard' | 'Expert' | 'ExpertPlus';
                   characteristic: 'Standard' | 'Lawless' | 'OneSaber' | 'NoArrows' | 'NinetyDegree' | 'ThreeSixtyDegree' | 'Lightshow';
                   leaderboardId: number | null;
-                  songName: string;
-                  songSubName: string;
-                  songAuthorName: string;
-                  levelAuthorName: string;
-                  bpm: number;
                   nps: number;
                   durationSeconds: number;
                   maxScore: number;
@@ -10277,8 +10824,18 @@ export class Api<SecurityDataType extends unknown> extends HttpClient<SecurityDa
                   createdAt: string;
                   updatedAt: string;
                } | null;
+               createdAt: string;
+               updatedAt: string;
                members: {
                   playerId: string;
+                  connected: boolean;
+                  isBot: boolean;
+                  role: 'PLAYER' | 'VIEWER';
+                  active: boolean;
+                  playState: 'IN_MENU' | 'PAUSED' | 'IN_GAME';
+                  downloadState: 'NONE' | 'DOWNLOADING' | 'DOWNLOADED' | 'ERROR';
+                  joinedAt: string;
+                  lastSeenAt: string;
                   player: {
                      id: string;
                      name: string;
@@ -10291,17 +10848,7 @@ export class Api<SecurityDataType extends unknown> extends HttpClient<SecurityDa
                   } | null;
                   teamId: number | null;
                   teamName: string | null;
-                  connected: boolean;
-                  isBot: boolean;
-                  role: 'PLAYER' | 'VIEWER';
-                  active: boolean;
-                  playState: 'IN_MENU' | 'PAUSED' | 'IN_GAME';
-                  downloadState: 'NONE' | 'DOWNLOADING' | 'DOWNLOADED' | 'ERROR';
-                  joinedAt: string;
-                  lastSeenAt: string;
                }[];
-               createdAt: string;
-               updatedAt: string;
             },
             | (
                  | {
@@ -10376,6 +10923,11 @@ export class Api<SecurityDataType extends unknown> extends HttpClient<SecurityDa
     rosterMode: "TEAM" | "FLAT",
     playerCount: number,
     selectedSong: {
+    songName: string,
+    songSubName: string,
+    songAuthorName: string,
+    levelAuthorName: string,
+    bpm: number,
     id: number,
     tournamentId: string,
     mapId: number,
@@ -10384,11 +10936,6 @@ export class Api<SecurityDataType extends unknown> extends HttpClient<SecurityDa
     difficulty: "Easy" | "Normal" | "Hard" | "Expert" | "ExpertPlus",
     characteristic: "Standard" | "Lawless" | "OneSaber" | "NoArrows" | "NinetyDegree" | "ThreeSixtyDegree" | "Lightshow",
     leaderboardId: number | null,
-    songName: string,
-    songSubName: string,
-    songAuthorName: string,
-    levelAuthorName: string,
-    bpm: number,
     nps: number,
     durationSeconds: number,
     maxScore: number,
@@ -10398,8 +10945,18 @@ export class Api<SecurityDataType extends unknown> extends HttpClient<SecurityDa
     updatedAt: string,
 
 } | null,
+    createdAt: string,
+    updatedAt: string,
     members: ({
     playerId: string,
+    connected: boolean,
+    isBot: boolean,
+    role: "PLAYER" | "VIEWER",
+    active: boolean,
+    playState: "IN_MENU" | "PAUSED" | "IN_GAME",
+    downloadState: "NONE" | "DOWNLOADING" | "DOWNLOADED" | "ERROR",
+    joinedAt: string,
+    lastSeenAt: string,
     player: {
     id: string,
     name: string,
@@ -10413,18 +10970,8 @@ export class Api<SecurityDataType extends unknown> extends HttpClient<SecurityDa
 } | null,
     teamId: number | null,
     teamName: string | null,
-    connected: boolean,
-    isBot: boolean,
-    role: "PLAYER" | "VIEWER",
-    active: boolean,
-    playState: "IN_MENU" | "PAUSED" | "IN_GAME",
-    downloadState: "NONE" | "DOWNLOADING" | "DOWNLOADED" | "ERROR",
-    joinedAt: string,
-    lastSeenAt: string,
 
 })[],
-    createdAt: string,
-    updatedAt: string,
 
 }` Live match room details for a participant invite code
  * @response `400` `({
@@ -10500,6 +11047,11 @@ export class Api<SecurityDataType extends unknown> extends HttpClient<SecurityDa
                rosterMode: 'TEAM' | 'FLAT';
                playerCount: number;
                selectedSong: {
+                  songName: string;
+                  songSubName: string;
+                  songAuthorName: string;
+                  levelAuthorName: string;
+                  bpm: number;
                   id: number;
                   tournamentId: string;
                   mapId: number;
@@ -10508,11 +11060,6 @@ export class Api<SecurityDataType extends unknown> extends HttpClient<SecurityDa
                   difficulty: 'Easy' | 'Normal' | 'Hard' | 'Expert' | 'ExpertPlus';
                   characteristic: 'Standard' | 'Lawless' | 'OneSaber' | 'NoArrows' | 'NinetyDegree' | 'ThreeSixtyDegree' | 'Lightshow';
                   leaderboardId: number | null;
-                  songName: string;
-                  songSubName: string;
-                  songAuthorName: string;
-                  levelAuthorName: string;
-                  bpm: number;
                   nps: number;
                   durationSeconds: number;
                   maxScore: number;
@@ -10521,8 +11068,18 @@ export class Api<SecurityDataType extends unknown> extends HttpClient<SecurityDa
                   createdAt: string;
                   updatedAt: string;
                } | null;
+               createdAt: string;
+               updatedAt: string;
                members: {
                   playerId: string;
+                  connected: boolean;
+                  isBot: boolean;
+                  role: 'PLAYER' | 'VIEWER';
+                  active: boolean;
+                  playState: 'IN_MENU' | 'PAUSED' | 'IN_GAME';
+                  downloadState: 'NONE' | 'DOWNLOADING' | 'DOWNLOADED' | 'ERROR';
+                  joinedAt: string;
+                  lastSeenAt: string;
                   player: {
                      id: string;
                      name: string;
@@ -10535,17 +11092,7 @@ export class Api<SecurityDataType extends unknown> extends HttpClient<SecurityDa
                   } | null;
                   teamId: number | null;
                   teamName: string | null;
-                  connected: boolean;
-                  isBot: boolean;
-                  role: 'PLAYER' | 'VIEWER';
-                  active: boolean;
-                  playState: 'IN_MENU' | 'PAUSED' | 'IN_GAME';
-                  downloadState: 'NONE' | 'DOWNLOADING' | 'DOWNLOADED' | 'ERROR';
-                  joinedAt: string;
-                  lastSeenAt: string;
                }[];
-               createdAt: string;
-               updatedAt: string;
             },
             | (
                  | {
@@ -12510,6 +13057,11 @@ export class Api<SecurityDataType extends unknown> extends HttpClient<SecurityDa
     state: "OPEN" | "CLOSED" | "ARCHIVED",
     rosterMode: "TEAM" | "FLAT",
     selectedSong: {
+    songName: string,
+    songSubName: string,
+    songAuthorName: string,
+    levelAuthorName: string,
+    bpm: number,
     id: number,
     tournamentId: string,
     mapId: number,
@@ -12518,11 +13070,6 @@ export class Api<SecurityDataType extends unknown> extends HttpClient<SecurityDa
     difficulty: "Easy" | "Normal" | "Hard" | "Expert" | "ExpertPlus",
     characteristic: "Standard" | "Lawless" | "OneSaber" | "NoArrows" | "NinetyDegree" | "ThreeSixtyDegree" | "Lightshow",
     leaderboardId: number | null,
-    songName: string,
-    songSubName: string,
-    songAuthorName: string,
-    levelAuthorName: string,
-    bpm: number,
     nps: number,
     durationSeconds: number,
     maxScore: number,
@@ -12609,6 +13156,11 @@ export class Api<SecurityDataType extends unknown> extends HttpClient<SecurityDa
                state: 'OPEN' | 'CLOSED' | 'ARCHIVED';
                rosterMode: 'TEAM' | 'FLAT';
                selectedSong: {
+                  songName: string;
+                  songSubName: string;
+                  songAuthorName: string;
+                  levelAuthorName: string;
+                  bpm: number;
                   id: number;
                   tournamentId: string;
                   mapId: number;
@@ -12617,11 +13169,6 @@ export class Api<SecurityDataType extends unknown> extends HttpClient<SecurityDa
                   difficulty: 'Easy' | 'Normal' | 'Hard' | 'Expert' | 'ExpertPlus';
                   characteristic: 'Standard' | 'Lawless' | 'OneSaber' | 'NoArrows' | 'NinetyDegree' | 'ThreeSixtyDegree' | 'Lightshow';
                   leaderboardId: number | null;
-                  songName: string;
-                  songSubName: string;
-                  songAuthorName: string;
-                  levelAuthorName: string;
-                  bpm: number;
                   nps: number;
                   durationSeconds: number;
                   maxScore: number;
@@ -12710,6 +13257,11 @@ export class Api<SecurityDataType extends unknown> extends HttpClient<SecurityDa
     state: "OPEN" | "CLOSED" | "ARCHIVED",
     rosterMode: "TEAM" | "FLAT",
     selectedSong: {
+    songName: string,
+    songSubName: string,
+    songAuthorName: string,
+    levelAuthorName: string,
+    bpm: number,
     id: number,
     tournamentId: string,
     mapId: number,
@@ -12718,11 +13270,6 @@ export class Api<SecurityDataType extends unknown> extends HttpClient<SecurityDa
     difficulty: "Easy" | "Normal" | "Hard" | "Expert" | "ExpertPlus",
     characteristic: "Standard" | "Lawless" | "OneSaber" | "NoArrows" | "NinetyDegree" | "ThreeSixtyDegree" | "Lightshow",
     leaderboardId: number | null,
-    songName: string,
-    songSubName: string,
-    songAuthorName: string,
-    levelAuthorName: string,
-    bpm: number,
     nps: number,
     durationSeconds: number,
     maxScore: number,
@@ -12863,6 +13410,11 @@ export class Api<SecurityDataType extends unknown> extends HttpClient<SecurityDa
                state: 'OPEN' | 'CLOSED' | 'ARCHIVED';
                rosterMode: 'TEAM' | 'FLAT';
                selectedSong: {
+                  songName: string;
+                  songSubName: string;
+                  songAuthorName: string;
+                  levelAuthorName: string;
+                  bpm: number;
                   id: number;
                   tournamentId: string;
                   mapId: number;
@@ -12871,11 +13423,6 @@ export class Api<SecurityDataType extends unknown> extends HttpClient<SecurityDa
                   difficulty: 'Easy' | 'Normal' | 'Hard' | 'Expert' | 'ExpertPlus';
                   characteristic: 'Standard' | 'Lawless' | 'OneSaber' | 'NoArrows' | 'NinetyDegree' | 'ThreeSixtyDegree' | 'Lightshow';
                   leaderboardId: number | null;
-                  songName: string;
-                  songSubName: string;
-                  songAuthorName: string;
-                  levelAuthorName: string;
-                  bpm: number;
                   nps: number;
                   durationSeconds: number;
                   maxScore: number;
@@ -13019,56 +13566,6 @@ export class Api<SecurityDataType extends unknown> extends HttpClient<SecurityDa
     permissions: ("VIEW_TOURNAMENT" | "EDIT_TOURNAMENT_SETTINGS" | "EDIT_TOURNAMENT_ROLES" | "ASSIGN_TOURNAMENT_ROLES" | "SYNC_TOURNAMENT_PLAYERS" | "MANAGE_MATCH_ROOMS" | "COORDINATE_MATCHES" | "CAST_MATCHES")[],
 
 },
-    rooms: ({
-    id: number,
-    tournamentId: string,
-    matchId: string,
-  /** @pattern ^\d{4}$ *\/
-    inviteCode: string,
-    state: "OPEN" | "CLOSED" | "ARCHIVED",
-    rosterMode: "TEAM" | "FLAT",
-    selectedSong: {
-    id: number,
-    tournamentId: string,
-    mapId: number,
-    beatSaverKey: string | null,
-    mapHash: string,
-    difficulty: "Easy" | "Normal" | "Hard" | "Expert" | "ExpertPlus",
-    characteristic: "Standard" | "Lawless" | "OneSaber" | "NoArrows" | "NinetyDegree" | "ThreeSixtyDegree" | "Lightshow",
-    leaderboardId: number | null,
-    songName: string,
-    songSubName: string,
-    songAuthorName: string,
-    levelAuthorName: string,
-    bpm: number,
-    nps: number,
-    durationSeconds: number,
-    maxScore: number,
-    downloadUrl: string | null,
-    coverUrl: string | null,
-    createdAt: string,
-    updatedAt: string,
-
-} | null,
-    loadedSong: boolean,
-    members: ({
-    playerId: string,
-    connected: boolean,
-    isBot: boolean,
-    role: "PLAYER" | "VIEWER",
-    active: boolean,
-    playState: "IN_MENU" | "PAUSED" | "IN_GAME",
-    downloadState: "NONE" | "DOWNLOADING" | "DOWNLOADED" | "ERROR",
-    joinedAt: string,
-    lastSeenAt: string,
-
-})[],
-    activePlayerIds?: (string)[],
-    createdAt: string,
-    updatedAt: string,
-    closedAt: string | null,
-
-})[],
     authorizedPlayers: ({
     id: number,
     tournamentId: string,
@@ -13110,6 +13607,56 @@ export class Api<SecurityDataType extends unknown> extends HttpClient<SecurityDa
     tournamentPermissions: ("VIEW_TOURNAMENT" | "EDIT_TOURNAMENT_SETTINGS" | "EDIT_TOURNAMENT_ROLES" | "ASSIGN_TOURNAMENT_ROLES" | "SYNC_TOURNAMENT_PLAYERS" | "MANAGE_MATCH_ROOMS" | "COORDINATE_MATCHES" | "CAST_MATCHES")[],
 
 },
+    rooms: ({
+    id: number,
+    tournamentId: string,
+    matchId: string,
+  /** @pattern ^\d{4}$ *\/
+    inviteCode: string,
+    state: "OPEN" | "CLOSED" | "ARCHIVED",
+    rosterMode: "TEAM" | "FLAT",
+    selectedSong: {
+    songName: string,
+    songSubName: string,
+    songAuthorName: string,
+    levelAuthorName: string,
+    bpm: number,
+    id: number,
+    tournamentId: string,
+    mapId: number,
+    beatSaverKey: string | null,
+    mapHash: string,
+    difficulty: "Easy" | "Normal" | "Hard" | "Expert" | "ExpertPlus",
+    characteristic: "Standard" | "Lawless" | "OneSaber" | "NoArrows" | "NinetyDegree" | "ThreeSixtyDegree" | "Lightshow",
+    leaderboardId: number | null,
+    nps: number,
+    durationSeconds: number,
+    maxScore: number,
+    downloadUrl: string | null,
+    coverUrl: string | null,
+    createdAt: string,
+    updatedAt: string,
+
+} | null,
+    loadedSong: boolean,
+    members: ({
+    playerId: string,
+    connected: boolean,
+    isBot: boolean,
+    role: "PLAYER" | "VIEWER",
+    active: boolean,
+    playState: "IN_MENU" | "PAUSED" | "IN_GAME",
+    downloadState: "NONE" | "DOWNLOADING" | "DOWNLOADED" | "ERROR",
+    joinedAt: string,
+    lastSeenAt: string,
+
+})[],
+    activePlayerIds?: (string)[],
+    createdAt: string,
+    updatedAt: string,
+    closedAt: string | null,
+
+})[],
 
 }` Live rooms workflow view
  * @response `400` `({
@@ -13212,53 +13759,6 @@ export class Api<SecurityDataType extends unknown> extends HttpClient<SecurityDa
                      | 'CAST_MATCHES'
                   )[];
                };
-               rooms: {
-                  id: number;
-                  tournamentId: string;
-                  matchId: string;
-                  /** @pattern ^\d{4}$ */
-                  inviteCode: string;
-                  state: 'OPEN' | 'CLOSED' | 'ARCHIVED';
-                  rosterMode: 'TEAM' | 'FLAT';
-                  selectedSong: {
-                     id: number;
-                     tournamentId: string;
-                     mapId: number;
-                     beatSaverKey: string | null;
-                     mapHash: string;
-                     difficulty: 'Easy' | 'Normal' | 'Hard' | 'Expert' | 'ExpertPlus';
-                     characteristic: 'Standard' | 'Lawless' | 'OneSaber' | 'NoArrows' | 'NinetyDegree' | 'ThreeSixtyDegree' | 'Lightshow';
-                     leaderboardId: number | null;
-                     songName: string;
-                     songSubName: string;
-                     songAuthorName: string;
-                     levelAuthorName: string;
-                     bpm: number;
-                     nps: number;
-                     durationSeconds: number;
-                     maxScore: number;
-                     downloadUrl: string | null;
-                     coverUrl: string | null;
-                     createdAt: string;
-                     updatedAt: string;
-                  } | null;
-                  loadedSong: boolean;
-                  members: {
-                     playerId: string;
-                     connected: boolean;
-                     isBot: boolean;
-                     role: 'PLAYER' | 'VIEWER';
-                     active: boolean;
-                     playState: 'IN_MENU' | 'PAUSED' | 'IN_GAME';
-                     downloadState: 'NONE' | 'DOWNLOADING' | 'DOWNLOADED' | 'ERROR';
-                     joinedAt: string;
-                     lastSeenAt: string;
-                  }[];
-                  activePlayerIds?: string[];
-                  createdAt: string;
-                  updatedAt: string;
-                  closedAt: string | null;
-               }[];
                authorizedPlayers: {
                   id: number;
                   tournamentId: string;
@@ -13305,6 +13805,53 @@ export class Api<SecurityDataType extends unknown> extends HttpClient<SecurityDa
                      | 'CAST_MATCHES'
                   )[];
                };
+               rooms: {
+                  id: number;
+                  tournamentId: string;
+                  matchId: string;
+                  /** @pattern ^\d{4}$ */
+                  inviteCode: string;
+                  state: 'OPEN' | 'CLOSED' | 'ARCHIVED';
+                  rosterMode: 'TEAM' | 'FLAT';
+                  selectedSong: {
+                     songName: string;
+                     songSubName: string;
+                     songAuthorName: string;
+                     levelAuthorName: string;
+                     bpm: number;
+                     id: number;
+                     tournamentId: string;
+                     mapId: number;
+                     beatSaverKey: string | null;
+                     mapHash: string;
+                     difficulty: 'Easy' | 'Normal' | 'Hard' | 'Expert' | 'ExpertPlus';
+                     characteristic: 'Standard' | 'Lawless' | 'OneSaber' | 'NoArrows' | 'NinetyDegree' | 'ThreeSixtyDegree' | 'Lightshow';
+                     leaderboardId: number | null;
+                     nps: number;
+                     durationSeconds: number;
+                     maxScore: number;
+                     downloadUrl: string | null;
+                     coverUrl: string | null;
+                     createdAt: string;
+                     updatedAt: string;
+                  } | null;
+                  loadedSong: boolean;
+                  members: {
+                     playerId: string;
+                     connected: boolean;
+                     isBot: boolean;
+                     role: 'PLAYER' | 'VIEWER';
+                     active: boolean;
+                     playState: 'IN_MENU' | 'PAUSED' | 'IN_GAME';
+                     downloadState: 'NONE' | 'DOWNLOADING' | 'DOWNLOADED' | 'ERROR';
+                     joinedAt: string;
+                     lastSeenAt: string;
+                  }[];
+                  activePlayerIds?: string[];
+                  createdAt: string;
+                  updatedAt: string;
+                  closedAt: string | null;
+               }[];
             },
             | (
                  | {
@@ -13403,110 +13950,6 @@ export class Api<SecurityDataType extends unknown> extends HttpClient<SecurityDa
     permissions: ("VIEW_TOURNAMENT" | "EDIT_TOURNAMENT_SETTINGS" | "EDIT_TOURNAMENT_ROLES" | "ASSIGN_TOURNAMENT_ROLES" | "SYNC_TOURNAMENT_PLAYERS" | "MANAGE_MATCH_ROOMS" | "COORDINATE_MATCHES" | "CAST_MATCHES")[],
 
 },
-    room: {
-    id: number,
-    tournamentId: string,
-    matchId: string,
-  /** @pattern ^\d{4}$ *\/
-    inviteCode: string,
-    state: "OPEN" | "CLOSED" | "ARCHIVED",
-    rosterMode: "TEAM" | "FLAT",
-    selectedSong: {
-    id: number,
-    tournamentId: string,
-    mapId: number,
-    beatSaverKey: string | null,
-    mapHash: string,
-    difficulty: "Easy" | "Normal" | "Hard" | "Expert" | "ExpertPlus",
-    characteristic: "Standard" | "Lawless" | "OneSaber" | "NoArrows" | "NinetyDegree" | "ThreeSixtyDegree" | "Lightshow",
-    leaderboardId: number | null,
-    songName: string,
-    songSubName: string,
-    songAuthorName: string,
-    levelAuthorName: string,
-    bpm: number,
-    nps: number,
-    durationSeconds: number,
-    maxScore: number,
-    downloadUrl: string | null,
-    coverUrl: string | null,
-    createdAt: string,
-    updatedAt: string,
-
-} | null,
-    loadedSong: boolean,
-    members: ({
-    playerId: string,
-    connected: boolean,
-    isBot: boolean,
-    role: "PLAYER" | "VIEWER",
-    active: boolean,
-    playState: "IN_MENU" | "PAUSED" | "IN_GAME",
-    downloadState: "NONE" | "DOWNLOADING" | "DOWNLOADED" | "ERROR",
-    joinedAt: string,
-    lastSeenAt: string,
-
-})[],
-    activePlayerIds?: (string)[],
-    createdAt: string,
-    updatedAt: string,
-    closedAt: string | null,
-
-},
-    finalScores: ({
-    id: number,
-    tournamentId: string,
-    roomId: number,
-    matchId: string,
-    song: {
-    id: number,
-    tournamentId: string,
-    mapId: number,
-    beatSaverKey: string | null,
-    mapHash: string,
-    difficulty: "Easy" | "Normal" | "Hard" | "Expert" | "ExpertPlus",
-    characteristic: "Standard" | "Lawless" | "OneSaber" | "NoArrows" | "NinetyDegree" | "ThreeSixtyDegree" | "Lightshow",
-    leaderboardId: number | null,
-    songName: string,
-    songSubName: string,
-    songAuthorName: string,
-    levelAuthorName: string,
-    bpm: number,
-    nps: number,
-    durationSeconds: number,
-    maxScore: number,
-    downloadUrl: string | null,
-    coverUrl: string | null,
-    createdAt: string,
-    updatedAt: string,
-
-},
-    scoreId: number,
-    playerId: string,
-    player: {
-    id: string,
-    name: string,
-    playerNameInGame: string,
-    country: string,
-    role: string | null,
-    avatar: string,
-    avatarVersion: number,
-    permissions: number,
-
-} | null,
-    rank: number | null,
-    score: number,
-    modifiedScore: number | null,
-    maxScore: number | null,
-    accuracy: number | null,
-    badCuts: number,
-    misses: number,
-    completion: "PASSED" | "FAILED" | "QUIT",
-    fullCombo: boolean,
-    reportedAt: string,
-    createdAt: string,
-
-})[],
     authorizedPlayers: ({
     id: number,
     tournamentId: string,
@@ -13548,6 +13991,110 @@ export class Api<SecurityDataType extends unknown> extends HttpClient<SecurityDa
     tournamentPermissions: ("VIEW_TOURNAMENT" | "EDIT_TOURNAMENT_SETTINGS" | "EDIT_TOURNAMENT_ROLES" | "ASSIGN_TOURNAMENT_ROLES" | "SYNC_TOURNAMENT_PLAYERS" | "MANAGE_MATCH_ROOMS" | "COORDINATE_MATCHES" | "CAST_MATCHES")[],
 
 },
+    room: {
+    id: number,
+    tournamentId: string,
+    matchId: string,
+  /** @pattern ^\d{4}$ *\/
+    inviteCode: string,
+    state: "OPEN" | "CLOSED" | "ARCHIVED",
+    rosterMode: "TEAM" | "FLAT",
+    selectedSong: {
+    songName: string,
+    songSubName: string,
+    songAuthorName: string,
+    levelAuthorName: string,
+    bpm: number,
+    id: number,
+    tournamentId: string,
+    mapId: number,
+    beatSaverKey: string | null,
+    mapHash: string,
+    difficulty: "Easy" | "Normal" | "Hard" | "Expert" | "ExpertPlus",
+    characteristic: "Standard" | "Lawless" | "OneSaber" | "NoArrows" | "NinetyDegree" | "ThreeSixtyDegree" | "Lightshow",
+    leaderboardId: number | null,
+    nps: number,
+    durationSeconds: number,
+    maxScore: number,
+    downloadUrl: string | null,
+    coverUrl: string | null,
+    createdAt: string,
+    updatedAt: string,
+
+} | null,
+    loadedSong: boolean,
+    members: ({
+    playerId: string,
+    connected: boolean,
+    isBot: boolean,
+    role: "PLAYER" | "VIEWER",
+    active: boolean,
+    playState: "IN_MENU" | "PAUSED" | "IN_GAME",
+    downloadState: "NONE" | "DOWNLOADING" | "DOWNLOADED" | "ERROR",
+    joinedAt: string,
+    lastSeenAt: string,
+
+})[],
+    activePlayerIds?: (string)[],
+    createdAt: string,
+    updatedAt: string,
+    closedAt: string | null,
+
+},
+    finalScores: ({
+    id: number,
+    tournamentId: string,
+    roomId: number,
+    matchId: string,
+    song: {
+    songName: string,
+    songSubName: string,
+    songAuthorName: string,
+    levelAuthorName: string,
+    bpm: number,
+    id: number,
+    tournamentId: string,
+    mapId: number,
+    beatSaverKey: string | null,
+    mapHash: string,
+    difficulty: "Easy" | "Normal" | "Hard" | "Expert" | "ExpertPlus",
+    characteristic: "Standard" | "Lawless" | "OneSaber" | "NoArrows" | "NinetyDegree" | "ThreeSixtyDegree" | "Lightshow",
+    leaderboardId: number | null,
+    nps: number,
+    durationSeconds: number,
+    maxScore: number,
+    downloadUrl: string | null,
+    coverUrl: string | null,
+    createdAt: string,
+    updatedAt: string,
+
+},
+    scoreId: number,
+    playerId: string,
+    player: {
+    id: string,
+    name: string,
+    playerNameInGame: string,
+    country: string,
+    role: string | null,
+    avatar: string,
+    avatarVersion: number,
+    permissions: number,
+
+} | null,
+    rank: number | null,
+    score: number,
+    modifiedScore: number | null,
+    maxScore: number | null,
+    accuracy: number | null,
+    badCuts: number,
+    misses: number,
+    completion: "PASSED" | "FAILED" | "QUIT",
+    fullCombo: boolean,
+    reportedAt: string,
+    createdAt: string,
+
+})[],
 
 }` Live room workflow view
  * @response `400` `({
@@ -13673,104 +14220,6 @@ export class Api<SecurityDataType extends unknown> extends HttpClient<SecurityDa
                      | 'CAST_MATCHES'
                   )[];
                };
-               room: {
-                  id: number;
-                  tournamentId: string;
-                  matchId: string;
-                  /** @pattern ^\d{4}$ */
-                  inviteCode: string;
-                  state: 'OPEN' | 'CLOSED' | 'ARCHIVED';
-                  rosterMode: 'TEAM' | 'FLAT';
-                  selectedSong: {
-                     id: number;
-                     tournamentId: string;
-                     mapId: number;
-                     beatSaverKey: string | null;
-                     mapHash: string;
-                     difficulty: 'Easy' | 'Normal' | 'Hard' | 'Expert' | 'ExpertPlus';
-                     characteristic: 'Standard' | 'Lawless' | 'OneSaber' | 'NoArrows' | 'NinetyDegree' | 'ThreeSixtyDegree' | 'Lightshow';
-                     leaderboardId: number | null;
-                     songName: string;
-                     songSubName: string;
-                     songAuthorName: string;
-                     levelAuthorName: string;
-                     bpm: number;
-                     nps: number;
-                     durationSeconds: number;
-                     maxScore: number;
-                     downloadUrl: string | null;
-                     coverUrl: string | null;
-                     createdAt: string;
-                     updatedAt: string;
-                  } | null;
-                  loadedSong: boolean;
-                  members: {
-                     playerId: string;
-                     connected: boolean;
-                     isBot: boolean;
-                     role: 'PLAYER' | 'VIEWER';
-                     active: boolean;
-                     playState: 'IN_MENU' | 'PAUSED' | 'IN_GAME';
-                     downloadState: 'NONE' | 'DOWNLOADING' | 'DOWNLOADED' | 'ERROR';
-                     joinedAt: string;
-                     lastSeenAt: string;
-                  }[];
-                  activePlayerIds?: string[];
-                  createdAt: string;
-                  updatedAt: string;
-                  closedAt: string | null;
-               };
-               finalScores: {
-                  id: number;
-                  tournamentId: string;
-                  roomId: number;
-                  matchId: string;
-                  song: {
-                     id: number;
-                     tournamentId: string;
-                     mapId: number;
-                     beatSaverKey: string | null;
-                     mapHash: string;
-                     difficulty: 'Easy' | 'Normal' | 'Hard' | 'Expert' | 'ExpertPlus';
-                     characteristic: 'Standard' | 'Lawless' | 'OneSaber' | 'NoArrows' | 'NinetyDegree' | 'ThreeSixtyDegree' | 'Lightshow';
-                     leaderboardId: number | null;
-                     songName: string;
-                     songSubName: string;
-                     songAuthorName: string;
-                     levelAuthorName: string;
-                     bpm: number;
-                     nps: number;
-                     durationSeconds: number;
-                     maxScore: number;
-                     downloadUrl: string | null;
-                     coverUrl: string | null;
-                     createdAt: string;
-                     updatedAt: string;
-                  };
-                  scoreId: number;
-                  playerId: string;
-                  player: {
-                     id: string;
-                     name: string;
-                     playerNameInGame: string;
-                     country: string;
-                     role: string | null;
-                     avatar: string;
-                     avatarVersion: number;
-                     permissions: number;
-                  } | null;
-                  rank: number | null;
-                  score: number;
-                  modifiedScore: number | null;
-                  maxScore: number | null;
-                  accuracy: number | null;
-                  badCuts: number;
-                  misses: number;
-                  completion: 'PASSED' | 'FAILED' | 'QUIT';
-                  fullCombo: boolean;
-                  reportedAt: string;
-                  createdAt: string;
-               }[];
                authorizedPlayers: {
                   id: number;
                   tournamentId: string;
@@ -13817,6 +14266,104 @@ export class Api<SecurityDataType extends unknown> extends HttpClient<SecurityDa
                      | 'CAST_MATCHES'
                   )[];
                };
+               room: {
+                  id: number;
+                  tournamentId: string;
+                  matchId: string;
+                  /** @pattern ^\d{4}$ */
+                  inviteCode: string;
+                  state: 'OPEN' | 'CLOSED' | 'ARCHIVED';
+                  rosterMode: 'TEAM' | 'FLAT';
+                  selectedSong: {
+                     songName: string;
+                     songSubName: string;
+                     songAuthorName: string;
+                     levelAuthorName: string;
+                     bpm: number;
+                     id: number;
+                     tournamentId: string;
+                     mapId: number;
+                     beatSaverKey: string | null;
+                     mapHash: string;
+                     difficulty: 'Easy' | 'Normal' | 'Hard' | 'Expert' | 'ExpertPlus';
+                     characteristic: 'Standard' | 'Lawless' | 'OneSaber' | 'NoArrows' | 'NinetyDegree' | 'ThreeSixtyDegree' | 'Lightshow';
+                     leaderboardId: number | null;
+                     nps: number;
+                     durationSeconds: number;
+                     maxScore: number;
+                     downloadUrl: string | null;
+                     coverUrl: string | null;
+                     createdAt: string;
+                     updatedAt: string;
+                  } | null;
+                  loadedSong: boolean;
+                  members: {
+                     playerId: string;
+                     connected: boolean;
+                     isBot: boolean;
+                     role: 'PLAYER' | 'VIEWER';
+                     active: boolean;
+                     playState: 'IN_MENU' | 'PAUSED' | 'IN_GAME';
+                     downloadState: 'NONE' | 'DOWNLOADING' | 'DOWNLOADED' | 'ERROR';
+                     joinedAt: string;
+                     lastSeenAt: string;
+                  }[];
+                  activePlayerIds?: string[];
+                  createdAt: string;
+                  updatedAt: string;
+                  closedAt: string | null;
+               };
+               finalScores: {
+                  id: number;
+                  tournamentId: string;
+                  roomId: number;
+                  matchId: string;
+                  song: {
+                     songName: string;
+                     songSubName: string;
+                     songAuthorName: string;
+                     levelAuthorName: string;
+                     bpm: number;
+                     id: number;
+                     tournamentId: string;
+                     mapId: number;
+                     beatSaverKey: string | null;
+                     mapHash: string;
+                     difficulty: 'Easy' | 'Normal' | 'Hard' | 'Expert' | 'ExpertPlus';
+                     characteristic: 'Standard' | 'Lawless' | 'OneSaber' | 'NoArrows' | 'NinetyDegree' | 'ThreeSixtyDegree' | 'Lightshow';
+                     leaderboardId: number | null;
+                     nps: number;
+                     durationSeconds: number;
+                     maxScore: number;
+                     downloadUrl: string | null;
+                     coverUrl: string | null;
+                     createdAt: string;
+                     updatedAt: string;
+                  };
+                  scoreId: number;
+                  playerId: string;
+                  player: {
+                     id: string;
+                     name: string;
+                     playerNameInGame: string;
+                     country: string;
+                     role: string | null;
+                     avatar: string;
+                     avatarVersion: number;
+                     permissions: number;
+                  } | null;
+                  rank: number | null;
+                  score: number;
+                  modifiedScore: number | null;
+                  maxScore: number | null;
+                  accuracy: number | null;
+                  badCuts: number;
+                  misses: number;
+                  completion: 'PASSED' | 'FAILED' | 'QUIT';
+                  fullCombo: boolean;
+                  reportedAt: string;
+                  createdAt: string;
+               }[];
             },
             | (
                  | {
@@ -13926,6 +14473,11 @@ export class Api<SecurityDataType extends unknown> extends HttpClient<SecurityDa
     state: "OPEN" | "CLOSED" | "ARCHIVED",
     rosterMode: "TEAM" | "FLAT",
     selectedSong: {
+    songName: string,
+    songSubName: string,
+    songAuthorName: string,
+    levelAuthorName: string,
+    bpm: number,
     id: number,
     tournamentId: string,
     mapId: number,
@@ -13934,11 +14486,6 @@ export class Api<SecurityDataType extends unknown> extends HttpClient<SecurityDa
     difficulty: "Easy" | "Normal" | "Hard" | "Expert" | "ExpertPlus",
     characteristic: "Standard" | "Lawless" | "OneSaber" | "NoArrows" | "NinetyDegree" | "ThreeSixtyDegree" | "Lightshow",
     leaderboardId: number | null,
-    songName: string,
-    songSubName: string,
-    songAuthorName: string,
-    levelAuthorName: string,
-    bpm: number,
     nps: number,
     durationSeconds: number,
     maxScore: number,
@@ -14079,6 +14626,11 @@ export class Api<SecurityDataType extends unknown> extends HttpClient<SecurityDa
                state: 'OPEN' | 'CLOSED' | 'ARCHIVED';
                rosterMode: 'TEAM' | 'FLAT';
                selectedSong: {
+                  songName: string;
+                  songSubName: string;
+                  songAuthorName: string;
+                  levelAuthorName: string;
+                  bpm: number;
                   id: number;
                   tournamentId: string;
                   mapId: number;
@@ -14087,11 +14639,6 @@ export class Api<SecurityDataType extends unknown> extends HttpClient<SecurityDa
                   difficulty: 'Easy' | 'Normal' | 'Hard' | 'Expert' | 'ExpertPlus';
                   characteristic: 'Standard' | 'Lawless' | 'OneSaber' | 'NoArrows' | 'NinetyDegree' | 'ThreeSixtyDegree' | 'Lightshow';
                   leaderboardId: number | null;
-                  songName: string;
-                  songSubName: string;
-                  songAuthorName: string;
-                  levelAuthorName: string;
-                  bpm: number;
                   nps: number;
                   durationSeconds: number;
                   maxScore: number;
@@ -14228,6 +14775,11 @@ export class Api<SecurityDataType extends unknown> extends HttpClient<SecurityDa
     state: "OPEN" | "CLOSED" | "ARCHIVED",
     rosterMode: "TEAM" | "FLAT",
     selectedSong: {
+    songName: string,
+    songSubName: string,
+    songAuthorName: string,
+    levelAuthorName: string,
+    bpm: number,
     id: number,
     tournamentId: string,
     mapId: number,
@@ -14236,11 +14788,6 @@ export class Api<SecurityDataType extends unknown> extends HttpClient<SecurityDa
     difficulty: "Easy" | "Normal" | "Hard" | "Expert" | "ExpertPlus",
     characteristic: "Standard" | "Lawless" | "OneSaber" | "NoArrows" | "NinetyDegree" | "ThreeSixtyDegree" | "Lightshow",
     leaderboardId: number | null,
-    songName: string,
-    songSubName: string,
-    songAuthorName: string,
-    levelAuthorName: string,
-    bpm: number,
     nps: number,
     durationSeconds: number,
     maxScore: number,
@@ -14270,6 +14817,11 @@ export class Api<SecurityDataType extends unknown> extends HttpClient<SecurityDa
 
 },
     song: {
+    songName: string,
+    songSubName: string,
+    songAuthorName: string,
+    levelAuthorName: string,
+    bpm: number,
     id: number,
     tournamentId: string,
     mapId: number,
@@ -14278,11 +14830,6 @@ export class Api<SecurityDataType extends unknown> extends HttpClient<SecurityDa
     difficulty: "Easy" | "Normal" | "Hard" | "Expert" | "ExpertPlus",
     characteristic: "Standard" | "Lawless" | "OneSaber" | "NoArrows" | "NinetyDegree" | "ThreeSixtyDegree" | "Lightshow",
     leaderboardId: number | null,
-    songName: string,
-    songSubName: string,
-    songAuthorName: string,
-    levelAuthorName: string,
-    bpm: number,
     nps: number,
     durationSeconds: number,
     maxScore: number,
@@ -14407,6 +14954,11 @@ export class Api<SecurityDataType extends unknown> extends HttpClient<SecurityDa
                   state: 'OPEN' | 'CLOSED' | 'ARCHIVED';
                   rosterMode: 'TEAM' | 'FLAT';
                   selectedSong: {
+                     songName: string;
+                     songSubName: string;
+                     songAuthorName: string;
+                     levelAuthorName: string;
+                     bpm: number;
                      id: number;
                      tournamentId: string;
                      mapId: number;
@@ -14415,11 +14967,6 @@ export class Api<SecurityDataType extends unknown> extends HttpClient<SecurityDa
                      difficulty: 'Easy' | 'Normal' | 'Hard' | 'Expert' | 'ExpertPlus';
                      characteristic: 'Standard' | 'Lawless' | 'OneSaber' | 'NoArrows' | 'NinetyDegree' | 'ThreeSixtyDegree' | 'Lightshow';
                      leaderboardId: number | null;
-                     songName: string;
-                     songSubName: string;
-                     songAuthorName: string;
-                     levelAuthorName: string;
-                     bpm: number;
                      nps: number;
                      durationSeconds: number;
                      maxScore: number;
@@ -14446,6 +14993,11 @@ export class Api<SecurityDataType extends unknown> extends HttpClient<SecurityDa
                   closedAt: string | null;
                };
                song: {
+                  songName: string;
+                  songSubName: string;
+                  songAuthorName: string;
+                  levelAuthorName: string;
+                  bpm: number;
                   id: number;
                   tournamentId: string;
                   mapId: number;
@@ -14454,11 +15006,6 @@ export class Api<SecurityDataType extends unknown> extends HttpClient<SecurityDa
                   difficulty: 'Easy' | 'Normal' | 'Hard' | 'Expert' | 'ExpertPlus';
                   characteristic: 'Standard' | 'Lawless' | 'OneSaber' | 'NoArrows' | 'NinetyDegree' | 'ThreeSixtyDegree' | 'Lightshow';
                   leaderboardId: number | null;
-                  songName: string;
-                  songSubName: string;
-                  songAuthorName: string;
-                  levelAuthorName: string;
-                  bpm: number;
                   nps: number;
                   durationSeconds: number;
                   maxScore: number;
@@ -22534,6 +23081,1169 @@ export class Api<SecurityDataType extends unknown> extends HttpClient<SecurityDa
             ...params
          })
    };
+   sabers = {
+      /**
+ * No description
+ *
+ * @tags Sabers
+ * @name SaberControllerListSabers
+ * @request GET:/api/v2/sabers
+ * @response `200` `{
+    sabers: ({
+  /**
+   * @format uuid
+   * @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$
+   *\/
+    saberId: string,
+  /** SHA-256 hex digest of the .saber file *\/
+    "sha256": string,
+    state: "QUEUED" | "CONVERTING" | "READY" | "FAILED",
+    name: string,
+
+})[],
+
+}` Saber library of the signed-in player
+ * @response `401` `{
+    statusCode: 401,
+    error: "Unauthorized",
+    code: "UNAUTHORIZED",
+    message: string,
+
+}` Unauthorized
+ */
+      saberControllerListSabers: (params: RequestParams = {}) =>
+         this.request<
+            {
+               sabers: {
+                  /**
+                   * @format uuid
+                   * @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$
+                   */
+                  saberId: string;
+                  /** SHA-256 hex digest of the .saber file */
+                  sha256: string;
+                  state: 'QUEUED' | 'CONVERTING' | 'READY' | 'FAILED';
+                  name: string;
+               }[];
+            },
+            {
+               statusCode: 401;
+               error: 'Unauthorized';
+               code: 'UNAUTHORIZED';
+               message: string;
+            }
+         >({
+            path: `/api/v2/sabers`,
+            method: 'GET',
+            format: 'json',
+            ...params
+         }),
+
+      /**
+ * @description Stores a .saber file and queues it for conversion. Signed-in players also get it in their library.
+ *
+ * @tags Sabers
+ * @name SaberControllerUploadSaber
+ * @summary Upload a custom saber
+ * @request POST:/api/v2/sabers
+ * @response `200` `{
+  /**
+   * @format uuid
+   * @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$
+   *\/
+    saberId: string,
+  /** SHA-256 hex digest of the .saber file *\/
+    "sha256": string,
+    state: "QUEUED" | "CONVERTING" | "READY" | "FAILED",
+    name: string,
+
+}` Uploaded saber
+ * @response `400` `({
+    statusCode: 400,
+    error: "Bad Request",
+    code: "VALIDATION_ERROR",
+    message: string,
+    details?: {
+    field?: string,
+
+},
+
+} | {
+    statusCode: 400,
+    error: "Bad Request",
+    code: "REQUEST_VALIDATION_ERROR",
+    message: string,
+    details: {
+    errors: ({
+    path: string,
+    message: string,
+
+})[],
+
+},
+
+} | {
+    statusCode: 400,
+    error: "Bad Request",
+    code: "INVALID_PATH_PARAMETER",
+    message: string,
+    details: {
+    errors: ({
+    path: string,
+    message: string,
+
+})[],
+
+},
+
+})` Bad Request
+ * @response `401` `{
+    statusCode: 401,
+    error: "Unauthorized",
+    code: "UNAUTHORIZED",
+    message: string,
+
+}` Unauthorized
+ * @response `500` `({
+    statusCode: 500,
+    error: "Internal Server Error",
+    code: "EXTERNAL_SERVICE_ERROR",
+    message: string,
+    details: {
+    service: string,
+
+},
+
+} | {
+    statusCode: 500,
+    error: "Internal Server Error",
+    code: "DATABASE_WRITE_ERROR",
+    message: string,
+    details: {
+    operation: string,
+
+},
+
+} | {
+    statusCode: 500,
+    error: "Internal Server Error",
+    code: "INTERNAL_SERVER_ERROR",
+    message: string,
+
+})` Internal Server Error
+ */
+      saberControllerUploadSaber: (data: SaberControllerUploadSaberPayload, params: RequestParams = {}) =>
+         this.request<
+            {
+               /**
+                * @format uuid
+                * @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$
+                */
+               saberId: string;
+               /** SHA-256 hex digest of the .saber file */
+               sha256: string;
+               state: 'QUEUED' | 'CONVERTING' | 'READY' | 'FAILED';
+               name: string;
+            },
+            | (
+                 | {
+                      statusCode: 400;
+                      error: 'Bad Request';
+                      code: 'VALIDATION_ERROR';
+                      message: string;
+                      details?: {
+                         field?: string;
+                      };
+                   }
+                 | {
+                      statusCode: 400;
+                      error: 'Bad Request';
+                      code: 'REQUEST_VALIDATION_ERROR';
+                      message: string;
+                      details: {
+                         errors: {
+                            path: string;
+                            message: string;
+                         }[];
+                      };
+                   }
+                 | {
+                      statusCode: 400;
+                      error: 'Bad Request';
+                      code: 'INVALID_PATH_PARAMETER';
+                      message: string;
+                      details: {
+                         errors: {
+                            path: string;
+                            message: string;
+                         }[];
+                      };
+                   }
+              )
+            | {
+                 statusCode: 401;
+                 error: 'Unauthorized';
+                 code: 'UNAUTHORIZED';
+                 message: string;
+              }
+            | (
+                 | {
+                      statusCode: 500;
+                      error: 'Internal Server Error';
+                      code: 'EXTERNAL_SERVICE_ERROR';
+                      message: string;
+                      details: {
+                         service: string;
+                      };
+                   }
+                 | {
+                      statusCode: 500;
+                      error: 'Internal Server Error';
+                      code: 'DATABASE_WRITE_ERROR';
+                      message: string;
+                      details: {
+                         operation: string;
+                      };
+                   }
+                 | {
+                      statusCode: 500;
+                      error: 'Internal Server Error';
+                      code: 'INTERNAL_SERVER_ERROR';
+                      message: string;
+                   }
+              )
+         >({
+            path: `/api/v2/sabers`,
+            method: 'POST',
+            body: data,
+            type: ContentType.FormData,
+            format: 'json',
+            ...params
+         }),
+
+      /**
+ * @description Lets clients skip the upload when someone has already uploaded the same file.
+ *
+ * @tags Sabers
+ * @name SaberControllerAddStoredSaber
+ * @summary Add an already stored saber to the library
+ * @request PUT:/api/v2/sabers/stored/{sha256}
+ * @response `200` `{
+  /**
+   * @format uuid
+   * @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$
+   *\/
+    saberId: string,
+  /** SHA-256 hex digest of the .saber file *\/
+    "sha256": string,
+    state: "QUEUED" | "CONVERTING" | "READY" | "FAILED",
+    name: string,
+
+}` Stored saber
+ * @response `400` `({
+    statusCode: 400,
+    error: "Bad Request",
+    code: "VALIDATION_ERROR",
+    message: string,
+    details?: {
+    field?: string,
+
+},
+
+} | {
+    statusCode: 400,
+    error: "Bad Request",
+    code: "REQUEST_VALIDATION_ERROR",
+    message: string,
+    details: {
+    errors: ({
+    path: string,
+    message: string,
+
+})[],
+
+},
+
+} | {
+    statusCode: 400,
+    error: "Bad Request",
+    code: "INVALID_PATH_PARAMETER",
+    message: string,
+    details: {
+    errors: ({
+    path: string,
+    message: string,
+
+})[],
+
+},
+
+})` Bad Request Bad Request
+ * @response `401` `{
+    statusCode: 401,
+    error: "Unauthorized",
+    code: "UNAUTHORIZED",
+    message: string,
+
+}` Unauthorized
+ * @response `404` `{
+    statusCode: 404,
+    error: "Not Found",
+    code: "NOT_FOUND",
+    message: string,
+    details?: {
+    resource: string,
+    id?: (string | number),
+
+},
+
+}` Not Found
+ * @response `500` `({
+    statusCode: 500,
+    error: "Internal Server Error",
+    code: "EXTERNAL_SERVICE_ERROR",
+    message: string,
+    details: {
+    service: string,
+
+},
+
+} | {
+    statusCode: 500,
+    error: "Internal Server Error",
+    code: "DATABASE_WRITE_ERROR",
+    message: string,
+    details: {
+    operation: string,
+
+},
+
+} | {
+    statusCode: 500,
+    error: "Internal Server Error",
+    code: "INTERNAL_SERVER_ERROR",
+    message: string,
+
+})` Internal Server Error
+ */
+      saberControllerAddStoredSaber: (
+         { sha256 }: SaberControllerAddStoredSaberParams,
+         data: SaberControllerAddStoredSaberPayload,
+         params: RequestParams = {}
+      ) =>
+         this.request<
+            {
+               /**
+                * @format uuid
+                * @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$
+                */
+               saberId: string;
+               /** SHA-256 hex digest of the .saber file */
+               sha256: string;
+               state: 'QUEUED' | 'CONVERTING' | 'READY' | 'FAILED';
+               name: string;
+            },
+            | (
+                 | {
+                      statusCode: 400;
+                      error: 'Bad Request';
+                      code: 'VALIDATION_ERROR';
+                      message: string;
+                      details?: {
+                         field?: string;
+                      };
+                   }
+                 | {
+                      statusCode: 400;
+                      error: 'Bad Request';
+                      code: 'REQUEST_VALIDATION_ERROR';
+                      message: string;
+                      details: {
+                         errors: {
+                            path: string;
+                            message: string;
+                         }[];
+                      };
+                   }
+                 | {
+                      statusCode: 400;
+                      error: 'Bad Request';
+                      code: 'INVALID_PATH_PARAMETER';
+                      message: string;
+                      details: {
+                         errors: {
+                            path: string;
+                            message: string;
+                         }[];
+                      };
+                   }
+              )
+            | {
+                 statusCode: 401;
+                 error: 'Unauthorized';
+                 code: 'UNAUTHORIZED';
+                 message: string;
+              }
+            | {
+                 statusCode: 404;
+                 error: 'Not Found';
+                 code: 'NOT_FOUND';
+                 message: string;
+                 details?: {
+                    resource: string;
+                    id?: string | number;
+                 };
+              }
+            | (
+                 | {
+                      statusCode: 500;
+                      error: 'Internal Server Error';
+                      code: 'EXTERNAL_SERVICE_ERROR';
+                      message: string;
+                      details: {
+                         service: string;
+                      };
+                   }
+                 | {
+                      statusCode: 500;
+                      error: 'Internal Server Error';
+                      code: 'DATABASE_WRITE_ERROR';
+                      message: string;
+                      details: {
+                         operation: string;
+                      };
+                   }
+                 | {
+                      statusCode: 500;
+                      error: 'Internal Server Error';
+                      code: 'INTERNAL_SERVER_ERROR';
+                      message: string;
+                   }
+              )
+         >({
+            path: `/api/v2/sabers/stored/${sha256}`,
+            method: 'PUT',
+            body: data,
+            type: ContentType.Json,
+            format: 'json',
+            ...params
+         }),
+
+      /**
+ * @description Returns the shared copy of a ModelSaber saber, fetching and converting it the first time it is used.
+ *
+ * @tags Sabers
+ * @name SaberControllerAddModelSaber
+ * @summary Use a ModelSaber saber
+ * @request POST:/api/v2/sabers/modelsaber/{assetId}
+ * @response `200` `{
+  /**
+   * @format uuid
+   * @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$
+   *\/
+    saberId: string,
+  /** SHA-256 hex digest of the .saber file *\/
+    "sha256": string,
+    state: "QUEUED" | "CONVERTING" | "READY" | "FAILED",
+    name: string,
+
+}` ModelSaber saber
+ * @response `400` `({
+    statusCode: 400,
+    error: "Bad Request",
+    code: "VALIDATION_ERROR",
+    message: string,
+    details?: {
+    field?: string,
+
+},
+
+} | {
+    statusCode: 400,
+    error: "Bad Request",
+    code: "REQUEST_VALIDATION_ERROR",
+    message: string,
+    details: {
+    errors: ({
+    path: string,
+    message: string,
+
+})[],
+
+},
+
+} | {
+    statusCode: 400,
+    error: "Bad Request",
+    code: "INVALID_PATH_PARAMETER",
+    message: string,
+    details: {
+    errors: ({
+    path: string,
+    message: string,
+
+})[],
+
+},
+
+})` Bad Request
+ * @response `401` `{
+    statusCode: 401,
+    error: "Unauthorized",
+    code: "UNAUTHORIZED",
+    message: string,
+
+}` Unauthorized
+ * @response `404` `{
+    statusCode: 404,
+    error: "Not Found",
+    code: "NOT_FOUND",
+    message: string,
+    details?: {
+    resource: string,
+    id?: (string | number),
+
+},
+
+}` Not Found
+ * @response `500` `({
+    statusCode: 500,
+    error: "Internal Server Error",
+    code: "EXTERNAL_SERVICE_ERROR",
+    message: string,
+    details: {
+    service: string,
+
+},
+
+} | {
+    statusCode: 500,
+    error: "Internal Server Error",
+    code: "DATABASE_WRITE_ERROR",
+    message: string,
+    details: {
+    operation: string,
+
+},
+
+} | {
+    statusCode: 500,
+    error: "Internal Server Error",
+    code: "INTERNAL_SERVER_ERROR",
+    message: string,
+
+})` Internal Server Error
+ */
+      saberControllerAddModelSaber: ({ assetId }: SaberControllerAddModelSaberParams, params: RequestParams = {}) =>
+         this.request<
+            {
+               /**
+                * @format uuid
+                * @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$
+                */
+               saberId: string;
+               /** SHA-256 hex digest of the .saber file */
+               sha256: string;
+               state: 'QUEUED' | 'CONVERTING' | 'READY' | 'FAILED';
+               name: string;
+            },
+            | (
+                 | {
+                      statusCode: 400;
+                      error: 'Bad Request';
+                      code: 'VALIDATION_ERROR';
+                      message: string;
+                      details?: {
+                         field?: string;
+                      };
+                   }
+                 | {
+                      statusCode: 400;
+                      error: 'Bad Request';
+                      code: 'REQUEST_VALIDATION_ERROR';
+                      message: string;
+                      details: {
+                         errors: {
+                            path: string;
+                            message: string;
+                         }[];
+                      };
+                   }
+                 | {
+                      statusCode: 400;
+                      error: 'Bad Request';
+                      code: 'INVALID_PATH_PARAMETER';
+                      message: string;
+                      details: {
+                         errors: {
+                            path: string;
+                            message: string;
+                         }[];
+                      };
+                   }
+              )
+            | {
+                 statusCode: 401;
+                 error: 'Unauthorized';
+                 code: 'UNAUTHORIZED';
+                 message: string;
+              }
+            | {
+                 statusCode: 404;
+                 error: 'Not Found';
+                 code: 'NOT_FOUND';
+                 message: string;
+                 details?: {
+                    resource: string;
+                    id?: string | number;
+                 };
+              }
+            | (
+                 | {
+                      statusCode: 500;
+                      error: 'Internal Server Error';
+                      code: 'EXTERNAL_SERVICE_ERROR';
+                      message: string;
+                      details: {
+                         service: string;
+                      };
+                   }
+                 | {
+                      statusCode: 500;
+                      error: 'Internal Server Error';
+                      code: 'DATABASE_WRITE_ERROR';
+                      message: string;
+                      details: {
+                         operation: string;
+                      };
+                   }
+                 | {
+                      statusCode: 500;
+                      error: 'Internal Server Error';
+                      code: 'INTERNAL_SERVER_ERROR';
+                      message: string;
+                   }
+              )
+         >({
+            path: `/api/v2/sabers/modelsaber/${assetId}`,
+            method: 'POST',
+            format: 'json',
+            ...params
+         }),
+
+      /**
+ * No description
+ *
+ * @tags Sabers
+ * @name SaberControllerDeleteSaber
+ * @request DELETE:/api/v2/sabers/{saberId}
+ * @response `200` `{
+    success: boolean,
+
+}` Saber removed from the library
+ * @response `400` `({
+    statusCode: 400,
+    error: "Bad Request",
+    code: "VALIDATION_ERROR",
+    message: string,
+    details?: {
+    field?: string,
+
+},
+
+} | {
+    statusCode: 400,
+    error: "Bad Request",
+    code: "REQUEST_VALIDATION_ERROR",
+    message: string,
+    details: {
+    errors: ({
+    path: string,
+    message: string,
+
+})[],
+
+},
+
+} | {
+    statusCode: 400,
+    error: "Bad Request",
+    code: "INVALID_PATH_PARAMETER",
+    message: string,
+    details: {
+    errors: ({
+    path: string,
+    message: string,
+
+})[],
+
+},
+
+})` Bad Request
+ * @response `401` `{
+    statusCode: 401,
+    error: "Unauthorized",
+    code: "UNAUTHORIZED",
+    message: string,
+
+}` Unauthorized
+ * @response `404` `{
+    statusCode: 404,
+    error: "Not Found",
+    code: "NOT_FOUND",
+    message: string,
+    details?: {
+    resource: string,
+    id?: (string | number),
+
+},
+
+}` Not Found
+ * @response `500` `({
+    statusCode: 500,
+    error: "Internal Server Error",
+    code: "EXTERNAL_SERVICE_ERROR",
+    message: string,
+    details: {
+    service: string,
+
+},
+
+} | {
+    statusCode: 500,
+    error: "Internal Server Error",
+    code: "DATABASE_WRITE_ERROR",
+    message: string,
+    details: {
+    operation: string,
+
+},
+
+} | {
+    statusCode: 500,
+    error: "Internal Server Error",
+    code: "INTERNAL_SERVER_ERROR",
+    message: string,
+
+})` Internal Server Error
+ */
+      saberControllerDeleteSaber: ({ saberId }: SaberControllerDeleteSaberParams, params: RequestParams = {}) =>
+         this.request<
+            {
+               success: boolean;
+            },
+            | (
+                 | {
+                      statusCode: 400;
+                      error: 'Bad Request';
+                      code: 'VALIDATION_ERROR';
+                      message: string;
+                      details?: {
+                         field?: string;
+                      };
+                   }
+                 | {
+                      statusCode: 400;
+                      error: 'Bad Request';
+                      code: 'REQUEST_VALIDATION_ERROR';
+                      message: string;
+                      details: {
+                         errors: {
+                            path: string;
+                            message: string;
+                         }[];
+                      };
+                   }
+                 | {
+                      statusCode: 400;
+                      error: 'Bad Request';
+                      code: 'INVALID_PATH_PARAMETER';
+                      message: string;
+                      details: {
+                         errors: {
+                            path: string;
+                            message: string;
+                         }[];
+                      };
+                   }
+              )
+            | {
+                 statusCode: 401;
+                 error: 'Unauthorized';
+                 code: 'UNAUTHORIZED';
+                 message: string;
+              }
+            | {
+                 statusCode: 404;
+                 error: 'Not Found';
+                 code: 'NOT_FOUND';
+                 message: string;
+                 details?: {
+                    resource: string;
+                    id?: string | number;
+                 };
+              }
+            | (
+                 | {
+                      statusCode: 500;
+                      error: 'Internal Server Error';
+                      code: 'EXTERNAL_SERVICE_ERROR';
+                      message: string;
+                      details: {
+                         service: string;
+                      };
+                   }
+                 | {
+                      statusCode: 500;
+                      error: 'Internal Server Error';
+                      code: 'DATABASE_WRITE_ERROR';
+                      message: string;
+                      details: {
+                         operation: string;
+                      };
+                   }
+                 | {
+                      statusCode: 500;
+                      error: 'Internal Server Error';
+                      code: 'INTERNAL_SERVER_ERROR';
+                      message: string;
+                   }
+              )
+         >({
+            path: `/api/v2/sabers/${saberId}`,
+            method: 'DELETE',
+            format: 'json',
+            ...params
+         }),
+
+      /**
+ * No description
+ *
+ * @tags Sabers
+ * @name SaberControllerGetSaber
+ * @request GET:/api/v2/sabers/{saberId}
+ * @response `200` `{
+  /**
+   * @format uuid
+   * @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$
+   *\/
+    saberId: string,
+  /** SHA-256 hex digest of the .saber file *\/
+    "sha256": string,
+    state: "QUEUED" | "CONVERTING" | "READY" | "FAILED",
+
+}` Saber conversion state
+ * @response `400` `({
+    statusCode: 400,
+    error: "Bad Request",
+    code: "VALIDATION_ERROR",
+    message: string,
+    details?: {
+    field?: string,
+
+},
+
+} | {
+    statusCode: 400,
+    error: "Bad Request",
+    code: "REQUEST_VALIDATION_ERROR",
+    message: string,
+    details: {
+    errors: ({
+    path: string,
+    message: string,
+
+})[],
+
+},
+
+} | {
+    statusCode: 400,
+    error: "Bad Request",
+    code: "INVALID_PATH_PARAMETER",
+    message: string,
+    details: {
+    errors: ({
+    path: string,
+    message: string,
+
+})[],
+
+},
+
+})` Bad Request
+ * @response `401` `{
+    statusCode: 401,
+    error: "Unauthorized",
+    code: "UNAUTHORIZED",
+    message: string,
+
+}` Unauthorized
+ * @response `404` `{
+    statusCode: 404,
+    error: "Not Found",
+    code: "NOT_FOUND",
+    message: string,
+    details?: {
+    resource: string,
+    id?: (string | number),
+
+},
+
+}` Not Found
+ */
+      saberControllerGetSaber: ({ saberId }: SaberControllerGetSaberParams, params: RequestParams = {}) =>
+         this.request<
+            {
+               /**
+                * @format uuid
+                * @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$
+                */
+               saberId: string;
+               /** SHA-256 hex digest of the .saber file */
+               sha256: string;
+               state: 'QUEUED' | 'CONVERTING' | 'READY' | 'FAILED';
+            },
+            | (
+                 | {
+                      statusCode: 400;
+                      error: 'Bad Request';
+                      code: 'VALIDATION_ERROR';
+                      message: string;
+                      details?: {
+                         field?: string;
+                      };
+                   }
+                 | {
+                      statusCode: 400;
+                      error: 'Bad Request';
+                      code: 'REQUEST_VALIDATION_ERROR';
+                      message: string;
+                      details: {
+                         errors: {
+                            path: string;
+                            message: string;
+                         }[];
+                      };
+                   }
+                 | {
+                      statusCode: 400;
+                      error: 'Bad Request';
+                      code: 'INVALID_PATH_PARAMETER';
+                      message: string;
+                      details: {
+                         errors: {
+                            path: string;
+                            message: string;
+                         }[];
+                      };
+                   }
+              )
+            | {
+                 statusCode: 401;
+                 error: 'Unauthorized';
+                 code: 'UNAUTHORIZED';
+                 message: string;
+              }
+            | {
+                 statusCode: 404;
+                 error: 'Not Found';
+                 code: 'NOT_FOUND';
+                 message: string;
+                 details?: {
+                    resource: string;
+                    id?: string | number;
+                 };
+              }
+         >({
+            path: `/api/v2/sabers/${saberId}`,
+            method: 'GET',
+            format: 'json',
+            ...params
+         }),
+
+      /**
+ * @description Resolves the saber description sent with a live replay to a saber in the player library.
+ *
+ * @tags Sabers
+ * @name SaberControllerGetPlayedSaber
+ * @summary Look up the saber a player is using
+ * @request GET:/api/v2/sabers/played
+ * @response `200` `{
+  /** Custom saber used in the replay, when its model is ready *\/
+    saber: {
+  /**
+   * @format uuid
+   * @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$
+   *\/
+    saberId: string,
+  /** Length scale *\/
+    length: number,
+  /** Width scale *\/
+    width: number,
+  /** Null when the trail was turned off *\/
+    trail: {
+  /**
+   * Saber the trail comes from, or null for the default trail
+   * @format uuid
+   * @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$
+   *\/
+    saberId: string | null,
+  /** Seconds, or null for the trail's own *\/
+    duration: number | null,
+  /** Metres, or null for the trail's own *\/
+    width: number | null,
+  /** Seconds the start of the trail stays white *\/
+    white: number,
+
+} | null,
+
+} | null,
+
+}` Saber to show, when its model is ready
+ * @response `400` `({
+    statusCode: 400,
+    error: "Bad Request",
+    code: "VALIDATION_ERROR",
+    message: string,
+    details?: {
+    field?: string,
+
+},
+
+} | {
+    statusCode: 400,
+    error: "Bad Request",
+    code: "REQUEST_VALIDATION_ERROR",
+    message: string,
+    details: {
+    errors: ({
+    path: string,
+    message: string,
+
+})[],
+
+},
+
+} | {
+    statusCode: 400,
+    error: "Bad Request",
+    code: "INVALID_PATH_PARAMETER",
+    message: string,
+    details: {
+    errors: ({
+    path: string,
+    message: string,
+
+})[],
+
+},
+
+})` Bad Request
+ * @response `401` `{
+    statusCode: 401,
+    error: "Unauthorized",
+    code: "UNAUTHORIZED",
+    message: string,
+
+}` Unauthorized
+ */
+      saberControllerGetPlayedSaber: (query: SaberControllerGetPlayedSaberParams, params: RequestParams = {}) =>
+         this.request<
+            {
+               /** Custom saber used in the replay, when its model is ready */
+               saber: {
+                  /**
+                   * @format uuid
+                   * @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$
+                   */
+                  saberId: string;
+                  /** Length scale */
+                  length: number;
+                  /** Width scale */
+                  width: number;
+                  /** Null when the trail was turned off */
+                  trail: {
+                     /**
+                      * Saber the trail comes from, or null for the default trail
+                      * @format uuid
+                      * @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$
+                      */
+                     saberId: string | null;
+                     /** Seconds, or null for the trail's own */
+                     duration: number | null;
+                     /** Metres, or null for the trail's own */
+                     width: number | null;
+                     /** Seconds the start of the trail stays white */
+                     white: number;
+                  } | null;
+               } | null;
+            },
+            | (
+                 | {
+                      statusCode: 400;
+                      error: 'Bad Request';
+                      code: 'VALIDATION_ERROR';
+                      message: string;
+                      details?: {
+                         field?: string;
+                      };
+                   }
+                 | {
+                      statusCode: 400;
+                      error: 'Bad Request';
+                      code: 'REQUEST_VALIDATION_ERROR';
+                      message: string;
+                      details: {
+                         errors: {
+                            path: string;
+                            message: string;
+                         }[];
+                      };
+                   }
+                 | {
+                      statusCode: 400;
+                      error: 'Bad Request';
+                      code: 'INVALID_PATH_PARAMETER';
+                      message: string;
+                      details: {
+                         errors: {
+                            path: string;
+                            message: string;
+                         }[];
+                      };
+                   }
+              )
+            | {
+                 statusCode: 401;
+                 error: 'Unauthorized';
+                 code: 'UNAUTHORIZED';
+                 message: string;
+              }
+         >({
+            path: `/api/v2/sabers/played`,
+            method: 'GET',
+            query: query,
+            format: 'json',
+            ...params
+         }),
+
+      /**
+       * No description
+       *
+       * @tags Sabers
+       * @name SaberControllerDownloadModel
+       * @request GET:/api/v2/sabers/{saberId}/model
+       * @response `200` `object` Converted saber model
+       */
+      saberControllerDownloadModel: ({ saberId }: SaberControllerDownloadModelParams, params: RequestParams = {}) =>
+         this.request<object, any>({
+            path: `/api/v2/sabers/${saberId}/model`,
+            method: 'GET',
+            format: 'json',
+            ...params
+         })
+   };
    ranking = {
       /**
  * No description
@@ -26155,6 +27865,7 @@ export class Api<SecurityDataType extends unknown> extends HttpClient<SecurityDa
     fullCombo: boolean,
     hasReplay: boolean,
     replayViewCount?: number,
+    commentCount?: number,
     personalBest: boolean,
     legacyHmdId: number | null,
     version: string | null,
@@ -26364,6 +28075,43 @@ export class Api<SecurityDataType extends unknown> extends HttpClient<SecurityDa
 },
 
 } | null,
+  /** Custom saber used in the replay, when its model is ready *\/
+    saber: {
+  /**
+   * @format uuid
+   * @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$
+   *\/
+    saberId: string,
+  /** Length scale *\/
+    length: number,
+  /** Width scale *\/
+    width: number,
+  /** Null when the trail was turned off *\/
+    trail: {
+  /**
+   * Saber the trail comes from, or null for the default trail
+   * @format uuid
+   * @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$
+   *\/
+    saberId: string | null,
+  /** Seconds, or null for the trail's own *\/
+    duration: number | null,
+  /** Metres, or null for the trail's own *\/
+    width: number | null,
+  /** Seconds the start of the trail stays white *\/
+    white: number,
+
+} | null,
+
+} | null,
+    social: {
+    likeCount: number,
+    liked: boolean,
+    commentCount: number,
+
+},
+  /** YouTube video attached by the player *\/
+    youtubeId: string | null,
 
 }` Score details
  * @response `400` `({
@@ -26443,6 +28191,7 @@ export class Api<SecurityDataType extends unknown> extends HttpClient<SecurityDa
                   fullCombo: boolean;
                   hasReplay: boolean;
                   replayViewCount?: number;
+                  commentCount?: number;
                   personalBest: boolean;
                   legacyHmdId: number | null;
                   version: string | null;
@@ -26629,6 +28378,40 @@ export class Api<SecurityDataType extends unknown> extends HttpClient<SecurityDa
                      fullSwingFcAcc: number;
                   };
                } | null;
+               /** Custom saber used in the replay, when its model is ready */
+               saber: {
+                  /**
+                   * @format uuid
+                   * @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$
+                   */
+                  saberId: string;
+                  /** Length scale */
+                  length: number;
+                  /** Width scale */
+                  width: number;
+                  /** Null when the trail was turned off */
+                  trail: {
+                     /**
+                      * Saber the trail comes from, or null for the default trail
+                      * @format uuid
+                      * @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$
+                      */
+                     saberId: string | null;
+                     /** Seconds, or null for the trail's own */
+                     duration: number | null;
+                     /** Metres, or null for the trail's own */
+                     width: number | null;
+                     /** Seconds the start of the trail stays white */
+                     white: number;
+                  } | null;
+               } | null;
+               social: {
+                  likeCount: number;
+                  liked: boolean;
+                  commentCount: number;
+               };
+               /** YouTube video attached by the player */
+               youtubeId: string | null;
             },
             | (
                  | {
@@ -26693,6 +28476,956 @@ export class Api<SecurityDataType extends unknown> extends HttpClient<SecurityDa
  * No description
  *
  * @tags Score
+ * @name ScoreControllerGetRelatedScores
+ * @request GET:/api/v2/scores/{id}/related
+ * @response `200` `{
+  /** Leaderboard scores around the player's best *\/
+    around: ({
+    id: number,
+    rank: number,
+    unmodifiedScore: number,
+    modifiedScore: number,
+    accuracy: number,
+    pp: number,
+    weight: number,
+    mods: (string)[],
+    badCuts: number,
+    missedNotes: number,
+    maxCombo: number,
+    fullCombo: boolean,
+    hasReplay: boolean,
+    replayViewCount?: number,
+    commentCount?: number,
+    personalBest: boolean,
+    legacyHmdId: number | null,
+    version: string | null,
+    playOutcome: "CLEAR" | "FAIL" | "QUIT" | "RESTART",
+    playOutcomeTime: number | null,
+    createdAt: string,
+    hasHistory?: boolean,
+    player: {
+    id: string,
+    name: string,
+    playerNameInGame: string,
+    country: string,
+    role: string | null,
+    avatar: string,
+    avatarVersion: number,
+    permissions: number,
+
+},
+    device: {
+    hmd: string | null,
+    controllerLeft: string | null,
+    controllerRight: string | null,
+
+} | null,
+
+})[],
+  /** Other plays by the player, closest first *\/
+    similar: ({
+    score: {
+    id: number,
+    rank: number,
+    unmodifiedScore: number,
+    modifiedScore: number,
+    accuracy: number,
+    pp: number,
+    weight: number,
+    mods: (string)[],
+    badCuts: number,
+    missedNotes: number,
+    maxCombo: number,
+    fullCombo: boolean,
+    hasReplay: boolean,
+    replayViewCount?: number,
+    commentCount?: number,
+    personalBest: boolean,
+    legacyHmdId: number | null,
+    version: string | null,
+    playOutcome: "CLEAR" | "FAIL" | "QUIT" | "RESTART",
+    playOutcomeTime: number | null,
+    createdAt: string,
+    hasHistory?: boolean,
+    player: {
+    id: string,
+    name: string,
+    playerNameInGame: string,
+    country: string,
+    role: string | null,
+    avatar: string,
+    avatarVersion: number,
+    permissions: number,
+
+},
+    device: {
+    hmd: string | null,
+    controllerLeft: string | null,
+    controllerRight: string | null,
+
+} | null,
+
+},
+    leaderboard: {
+    id: number,
+    map: {
+    id: number,
+    hash: string,
+    bsid: string | null,
+    songName: string,
+    songSubName: string,
+    songAuthorName: string,
+    levelAuthorName: string,
+    bpm: number,
+    coverUrl: string,
+    verified: boolean,
+
+},
+    difficulty: {
+    id: number,
+    difficulty: number,
+    rawDifficulty: string,
+    gameMode: string,
+
+},
+    maxScore: number,
+    totalScores: number,
+    dailyScores: number,
+    createdAt: string,
+    realm: {
+    realmId: number,
+    realmName: string,
+    leaderboardStatus: "UNRANKED" | "RANKED" | "QUALIFIED" | "LOVED",
+    positiveModifiers: boolean,
+    stars: number,
+    rankedAt: string | null,
+    qualifiedAt: string | null,
+    lovedAt: string | null,
+
+},
+
+},
+
+})[],
+
+}` Leaderboard scores around a score and similar plays by the same player
+ * @response `400` `({
+    statusCode: 400,
+    error: "Bad Request",
+    code: "VALIDATION_ERROR",
+    message: string,
+    details?: {
+    field?: string,
+
+},
+
+} | {
+    statusCode: 400,
+    error: "Bad Request",
+    code: "REQUEST_VALIDATION_ERROR",
+    message: string,
+    details: {
+    errors: ({
+    path: string,
+    message: string,
+
+})[],
+
+},
+
+} | {
+    statusCode: 400,
+    error: "Bad Request",
+    code: "INVALID_PATH_PARAMETER",
+    message: string,
+    details: {
+    errors: ({
+    path: string,
+    message: string,
+
+})[],
+
+},
+
+})` Bad Request Bad Request
+ * @response `401` `{
+    statusCode: 401,
+    error: "Unauthorized",
+    code: "UNAUTHORIZED",
+    message: string,
+
+}` Unauthorized
+ * @response `404` `{
+    statusCode: 404,
+    error: "Not Found",
+    code: "NOT_FOUND",
+    message: string,
+    details?: {
+    resource: string,
+    id?: (string | number),
+
+},
+
+}` Not Found
+ */
+      scoreControllerGetRelatedScores: ({ id, ...query }: ScoreControllerGetRelatedScoresParams, params: RequestParams = {}) =>
+         this.request<
+            {
+               /** Leaderboard scores around the player's best */
+               around: {
+                  id: number;
+                  rank: number;
+                  unmodifiedScore: number;
+                  modifiedScore: number;
+                  accuracy: number;
+                  pp: number;
+                  weight: number;
+                  mods: string[];
+                  badCuts: number;
+                  missedNotes: number;
+                  maxCombo: number;
+                  fullCombo: boolean;
+                  hasReplay: boolean;
+                  replayViewCount?: number;
+                  commentCount?: number;
+                  personalBest: boolean;
+                  legacyHmdId: number | null;
+                  version: string | null;
+                  playOutcome: 'CLEAR' | 'FAIL' | 'QUIT' | 'RESTART';
+                  playOutcomeTime: number | null;
+                  createdAt: string;
+                  hasHistory?: boolean;
+                  player: {
+                     id: string;
+                     name: string;
+                     playerNameInGame: string;
+                     country: string;
+                     role: string | null;
+                     avatar: string;
+                     avatarVersion: number;
+                     permissions: number;
+                  };
+                  device: {
+                     hmd: string | null;
+                     controllerLeft: string | null;
+                     controllerRight: string | null;
+                  } | null;
+               }[];
+               /** Other plays by the player, closest first */
+               similar: {
+                  score: {
+                     id: number;
+                     rank: number;
+                     unmodifiedScore: number;
+                     modifiedScore: number;
+                     accuracy: number;
+                     pp: number;
+                     weight: number;
+                     mods: string[];
+                     badCuts: number;
+                     missedNotes: number;
+                     maxCombo: number;
+                     fullCombo: boolean;
+                     hasReplay: boolean;
+                     replayViewCount?: number;
+                     commentCount?: number;
+                     personalBest: boolean;
+                     legacyHmdId: number | null;
+                     version: string | null;
+                     playOutcome: 'CLEAR' | 'FAIL' | 'QUIT' | 'RESTART';
+                     playOutcomeTime: number | null;
+                     createdAt: string;
+                     hasHistory?: boolean;
+                     player: {
+                        id: string;
+                        name: string;
+                        playerNameInGame: string;
+                        country: string;
+                        role: string | null;
+                        avatar: string;
+                        avatarVersion: number;
+                        permissions: number;
+                     };
+                     device: {
+                        hmd: string | null;
+                        controllerLeft: string | null;
+                        controllerRight: string | null;
+                     } | null;
+                  };
+                  leaderboard: {
+                     id: number;
+                     map: {
+                        id: number;
+                        hash: string;
+                        bsid: string | null;
+                        songName: string;
+                        songSubName: string;
+                        songAuthorName: string;
+                        levelAuthorName: string;
+                        bpm: number;
+                        coverUrl: string;
+                        verified: boolean;
+                     };
+                     difficulty: {
+                        id: number;
+                        difficulty: number;
+                        rawDifficulty: string;
+                        gameMode: string;
+                     };
+                     maxScore: number;
+                     totalScores: number;
+                     dailyScores: number;
+                     createdAt: string;
+                     realm: {
+                        realmId: number;
+                        realmName: string;
+                        leaderboardStatus: 'UNRANKED' | 'RANKED' | 'QUALIFIED' | 'LOVED';
+                        positiveModifiers: boolean;
+                        stars: number;
+                        rankedAt: string | null;
+                        qualifiedAt: string | null;
+                        lovedAt: string | null;
+                     };
+                  };
+               }[];
+            },
+            | (
+                 | {
+                      statusCode: 400;
+                      error: 'Bad Request';
+                      code: 'VALIDATION_ERROR';
+                      message: string;
+                      details?: {
+                         field?: string;
+                      };
+                   }
+                 | {
+                      statusCode: 400;
+                      error: 'Bad Request';
+                      code: 'REQUEST_VALIDATION_ERROR';
+                      message: string;
+                      details: {
+                         errors: {
+                            path: string;
+                            message: string;
+                         }[];
+                      };
+                   }
+                 | {
+                      statusCode: 400;
+                      error: 'Bad Request';
+                      code: 'INVALID_PATH_PARAMETER';
+                      message: string;
+                      details: {
+                         errors: {
+                            path: string;
+                            message: string;
+                         }[];
+                      };
+                   }
+              )
+            | {
+                 statusCode: 401;
+                 error: 'Unauthorized';
+                 code: 'UNAUTHORIZED';
+                 message: string;
+              }
+            | {
+                 statusCode: 404;
+                 error: 'Not Found';
+                 code: 'NOT_FOUND';
+                 message: string;
+                 details?: {
+                    resource: string;
+                    id?: string | number;
+                 };
+              }
+         >({
+            path: `/api/v2/scores/${id}/related`,
+            method: 'GET',
+            query: query,
+            format: 'json',
+            ...params
+         }),
+
+      /**
+ * No description
+ *
+ * @tags Score
+ * @name ScoreControllerLikeScore
+ * @request PUT:/api/v2/scores/{id}/like
+ * @response `200` `{
+    success: boolean,
+
+}` Score like result
+ * @response `400` `({
+    statusCode: 400,
+    error: "Bad Request",
+    code: "VALIDATION_ERROR",
+    message: string,
+    details?: {
+    field?: string,
+
+},
+
+} | {
+    statusCode: 400,
+    error: "Bad Request",
+    code: "REQUEST_VALIDATION_ERROR",
+    message: string,
+    details: {
+    errors: ({
+    path: string,
+    message: string,
+
+})[],
+
+},
+
+} | {
+    statusCode: 400,
+    error: "Bad Request",
+    code: "INVALID_PATH_PARAMETER",
+    message: string,
+    details: {
+    errors: ({
+    path: string,
+    message: string,
+
+})[],
+
+},
+
+})` Bad Request
+ * @response `401` `{
+    statusCode: 401,
+    error: "Unauthorized",
+    code: "UNAUTHORIZED",
+    message: string,
+
+}` Unauthorized
+ * @response `404` `{
+    statusCode: 404,
+    error: "Not Found",
+    code: "NOT_FOUND",
+    message: string,
+    details?: {
+    resource: string,
+    id?: (string | number),
+
+},
+
+}` Not Found
+ */
+      scoreControllerLikeScore: ({ id }: ScoreControllerLikeScoreParams, params: RequestParams = {}) =>
+         this.request<
+            {
+               success: boolean;
+            },
+            | (
+                 | {
+                      statusCode: 400;
+                      error: 'Bad Request';
+                      code: 'VALIDATION_ERROR';
+                      message: string;
+                      details?: {
+                         field?: string;
+                      };
+                   }
+                 | {
+                      statusCode: 400;
+                      error: 'Bad Request';
+                      code: 'REQUEST_VALIDATION_ERROR';
+                      message: string;
+                      details: {
+                         errors: {
+                            path: string;
+                            message: string;
+                         }[];
+                      };
+                   }
+                 | {
+                      statusCode: 400;
+                      error: 'Bad Request';
+                      code: 'INVALID_PATH_PARAMETER';
+                      message: string;
+                      details: {
+                         errors: {
+                            path: string;
+                            message: string;
+                         }[];
+                      };
+                   }
+              )
+            | {
+                 statusCode: 401;
+                 error: 'Unauthorized';
+                 code: 'UNAUTHORIZED';
+                 message: string;
+              }
+            | {
+                 statusCode: 404;
+                 error: 'Not Found';
+                 code: 'NOT_FOUND';
+                 message: string;
+                 details?: {
+                    resource: string;
+                    id?: string | number;
+                 };
+              }
+         >({
+            path: `/api/v2/scores/${id}/like`,
+            method: 'PUT',
+            format: 'json',
+            ...params
+         }),
+
+      /**
+ * No description
+ *
+ * @tags Score
+ * @name ScoreControllerUnlikeScore
+ * @request DELETE:/api/v2/scores/{id}/like
+ * @response `200` `{
+    success: boolean,
+
+}` Score unlike result
+ * @response `400` `({
+    statusCode: 400,
+    error: "Bad Request",
+    code: "VALIDATION_ERROR",
+    message: string,
+    details?: {
+    field?: string,
+
+},
+
+} | {
+    statusCode: 400,
+    error: "Bad Request",
+    code: "REQUEST_VALIDATION_ERROR",
+    message: string,
+    details: {
+    errors: ({
+    path: string,
+    message: string,
+
+})[],
+
+},
+
+} | {
+    statusCode: 400,
+    error: "Bad Request",
+    code: "INVALID_PATH_PARAMETER",
+    message: string,
+    details: {
+    errors: ({
+    path: string,
+    message: string,
+
+})[],
+
+},
+
+})` Bad Request
+ * @response `401` `{
+    statusCode: 401,
+    error: "Unauthorized",
+    code: "UNAUTHORIZED",
+    message: string,
+
+}` Unauthorized
+ * @response `404` `{
+    statusCode: 404,
+    error: "Not Found",
+    code: "NOT_FOUND",
+    message: string,
+    details?: {
+    resource: string,
+    id?: (string | number),
+
+},
+
+}` Not Found
+ */
+      scoreControllerUnlikeScore: ({ id }: ScoreControllerUnlikeScoreParams, params: RequestParams = {}) =>
+         this.request<
+            {
+               success: boolean;
+            },
+            | (
+                 | {
+                      statusCode: 400;
+                      error: 'Bad Request';
+                      code: 'VALIDATION_ERROR';
+                      message: string;
+                      details?: {
+                         field?: string;
+                      };
+                   }
+                 | {
+                      statusCode: 400;
+                      error: 'Bad Request';
+                      code: 'REQUEST_VALIDATION_ERROR';
+                      message: string;
+                      details: {
+                         errors: {
+                            path: string;
+                            message: string;
+                         }[];
+                      };
+                   }
+                 | {
+                      statusCode: 400;
+                      error: 'Bad Request';
+                      code: 'INVALID_PATH_PARAMETER';
+                      message: string;
+                      details: {
+                         errors: {
+                            path: string;
+                            message: string;
+                         }[];
+                      };
+                   }
+              )
+            | {
+                 statusCode: 401;
+                 error: 'Unauthorized';
+                 code: 'UNAUTHORIZED';
+                 message: string;
+              }
+            | {
+                 statusCode: 404;
+                 error: 'Not Found';
+                 code: 'NOT_FOUND';
+                 message: string;
+                 details?: {
+                    resource: string;
+                    id?: string | number;
+                 };
+              }
+         >({
+            path: `/api/v2/scores/${id}/like`,
+            method: 'DELETE',
+            format: 'json',
+            ...params
+         }),
+
+      /**
+ * No description
+ *
+ * @tags Score
+ * @name ScoreControllerSetScoreVideo
+ * @request PUT:/api/v2/scores/{id}/video
+ * @response `200` `{
+    success: boolean,
+
+}` Attach a YouTube video to your own score
+ * @response `400` `({
+    statusCode: 400,
+    error: "Bad Request",
+    code: "VALIDATION_ERROR",
+    message: string,
+    details?: {
+    field?: string,
+
+},
+
+} | {
+    statusCode: 400,
+    error: "Bad Request",
+    code: "REQUEST_VALIDATION_ERROR",
+    message: string,
+    details: {
+    errors: ({
+    path: string,
+    message: string,
+
+})[],
+
+},
+
+} | {
+    statusCode: 400,
+    error: "Bad Request",
+    code: "INVALID_PATH_PARAMETER",
+    message: string,
+    details: {
+    errors: ({
+    path: string,
+    message: string,
+
+})[],
+
+},
+
+})` Bad Request Bad Request
+ * @response `401` `{
+    statusCode: 401,
+    error: "Unauthorized",
+    code: "UNAUTHORIZED",
+    message: string,
+
+}` Unauthorized
+ * @response `403` `{
+    statusCode: 403,
+    error: "Forbidden",
+    code: "FORBIDDEN",
+    message: string,
+    details?: {
+    reason: string,
+
+},
+
+}` Forbidden
+ * @response `404` `{
+    statusCode: 404,
+    error: "Not Found",
+    code: "NOT_FOUND",
+    message: string,
+    details?: {
+    resource: string,
+    id?: (string | number),
+
+},
+
+}` Not Found
+ */
+      scoreControllerSetScoreVideo: (
+         { id }: ScoreControllerSetScoreVideoParams,
+         data: ScoreControllerSetScoreVideoPayload,
+         params: RequestParams = {}
+      ) =>
+         this.request<
+            {
+               success: boolean;
+            },
+            | (
+                 | {
+                      statusCode: 400;
+                      error: 'Bad Request';
+                      code: 'VALIDATION_ERROR';
+                      message: string;
+                      details?: {
+                         field?: string;
+                      };
+                   }
+                 | {
+                      statusCode: 400;
+                      error: 'Bad Request';
+                      code: 'REQUEST_VALIDATION_ERROR';
+                      message: string;
+                      details: {
+                         errors: {
+                            path: string;
+                            message: string;
+                         }[];
+                      };
+                   }
+                 | {
+                      statusCode: 400;
+                      error: 'Bad Request';
+                      code: 'INVALID_PATH_PARAMETER';
+                      message: string;
+                      details: {
+                         errors: {
+                            path: string;
+                            message: string;
+                         }[];
+                      };
+                   }
+              )
+            | {
+                 statusCode: 401;
+                 error: 'Unauthorized';
+                 code: 'UNAUTHORIZED';
+                 message: string;
+              }
+            | {
+                 statusCode: 403;
+                 error: 'Forbidden';
+                 code: 'FORBIDDEN';
+                 message: string;
+                 details?: {
+                    reason: string;
+                 };
+              }
+            | {
+                 statusCode: 404;
+                 error: 'Not Found';
+                 code: 'NOT_FOUND';
+                 message: string;
+                 details?: {
+                    resource: string;
+                    id?: string | number;
+                 };
+              }
+         >({
+            path: `/api/v2/scores/${id}/video`,
+            method: 'PUT',
+            body: data,
+            type: ContentType.Json,
+            format: 'json',
+            ...params
+         }),
+
+      /**
+ * No description
+ *
+ * @tags Score
+ * @name ScoreControllerRemoveScoreVideo
+ * @request DELETE:/api/v2/scores/{id}/video
+ * @response `200` `{
+    success: boolean,
+
+}` Remove the video from a score. Owners and ranking staff can remove
+ * @response `400` `({
+    statusCode: 400,
+    error: "Bad Request",
+    code: "VALIDATION_ERROR",
+    message: string,
+    details?: {
+    field?: string,
+
+},
+
+} | {
+    statusCode: 400,
+    error: "Bad Request",
+    code: "REQUEST_VALIDATION_ERROR",
+    message: string,
+    details: {
+    errors: ({
+    path: string,
+    message: string,
+
+})[],
+
+},
+
+} | {
+    statusCode: 400,
+    error: "Bad Request",
+    code: "INVALID_PATH_PARAMETER",
+    message: string,
+    details: {
+    errors: ({
+    path: string,
+    message: string,
+
+})[],
+
+},
+
+})` Bad Request
+ * @response `401` `{
+    statusCode: 401,
+    error: "Unauthorized",
+    code: "UNAUTHORIZED",
+    message: string,
+
+}` Unauthorized
+ * @response `403` `{
+    statusCode: 403,
+    error: "Forbidden",
+    code: "FORBIDDEN",
+    message: string,
+    details?: {
+    reason: string,
+
+},
+
+}` Forbidden
+ * @response `404` `{
+    statusCode: 404,
+    error: "Not Found",
+    code: "NOT_FOUND",
+    message: string,
+    details?: {
+    resource: string,
+    id?: (string | number),
+
+},
+
+}` Not Found
+ */
+      scoreControllerRemoveScoreVideo: ({ id }: ScoreControllerRemoveScoreVideoParams, params: RequestParams = {}) =>
+         this.request<
+            {
+               success: boolean;
+            },
+            | (
+                 | {
+                      statusCode: 400;
+                      error: 'Bad Request';
+                      code: 'VALIDATION_ERROR';
+                      message: string;
+                      details?: {
+                         field?: string;
+                      };
+                   }
+                 | {
+                      statusCode: 400;
+                      error: 'Bad Request';
+                      code: 'REQUEST_VALIDATION_ERROR';
+                      message: string;
+                      details: {
+                         errors: {
+                            path: string;
+                            message: string;
+                         }[];
+                      };
+                   }
+                 | {
+                      statusCode: 400;
+                      error: 'Bad Request';
+                      code: 'INVALID_PATH_PARAMETER';
+                      message: string;
+                      details: {
+                         errors: {
+                            path: string;
+                            message: string;
+                         }[];
+                      };
+                   }
+              )
+            | {
+                 statusCode: 401;
+                 error: 'Unauthorized';
+                 code: 'UNAUTHORIZED';
+                 message: string;
+              }
+            | {
+                 statusCode: 403;
+                 error: 'Forbidden';
+                 code: 'FORBIDDEN';
+                 message: string;
+                 details?: {
+                    reason: string;
+                 };
+              }
+            | {
+                 statusCode: 404;
+                 error: 'Not Found';
+                 code: 'NOT_FOUND';
+                 message: string;
+                 details?: {
+                    resource: string;
+                    id?: string | number;
+                 };
+              }
+         >({
+            path: `/api/v2/scores/${id}/video`,
+            method: 'DELETE',
+            format: 'json',
+            ...params
+         }),
+
+      /**
+ * No description
+ *
+ * @tags Score
  * @name ScoreControllerGetScoreHistory
  * @request GET:/api/v2/scores/{id}/history
  * @response `200` `{
@@ -26712,6 +29445,7 @@ export class Api<SecurityDataType extends unknown> extends HttpClient<SecurityDa
     fullCombo: boolean,
     hasReplay: boolean,
     replayViewCount?: number,
+    commentCount?: number,
     personalBest: boolean,
     legacyHmdId: number | null,
     version: string | null,
@@ -26866,6 +29600,7 @@ export class Api<SecurityDataType extends unknown> extends HttpClient<SecurityDa
                      fullCombo: boolean;
                      hasReplay: boolean;
                      replayViewCount?: number;
+                     commentCount?: number;
                      personalBest: boolean;
                      legacyHmdId: number | null;
                      version: string | null;
@@ -27180,6 +29915,138 @@ export class Api<SecurityDataType extends unknown> extends HttpClient<SecurityDa
          >({
             path: `/api/v2/scores/${id}/replay`,
             method: 'GET',
+            ...params
+         }),
+
+      /**
+ * No description
+ *
+ * @tags Score
+ * @name ScoreControllerRecordReplayView
+ * @request POST:/api/v2/scores/{id}/view
+ * @response `200` `{
+    success: boolean,
+
+}` Record a website replay view for the signed in player or signed visitor
+ * @response `400` `({
+    statusCode: 400,
+    error: "Bad Request",
+    code: "VALIDATION_ERROR",
+    message: string,
+    details?: {
+    field?: string,
+
+},
+
+} | {
+    statusCode: 400,
+    error: "Bad Request",
+    code: "REQUEST_VALIDATION_ERROR",
+    message: string,
+    details: {
+    errors: ({
+    path: string,
+    message: string,
+
+})[],
+
+},
+
+} | {
+    statusCode: 400,
+    error: "Bad Request",
+    code: "INVALID_PATH_PARAMETER",
+    message: string,
+    details: {
+    errors: ({
+    path: string,
+    message: string,
+
+})[],
+
+},
+
+})` Bad Request
+ * @response `401` `{
+    statusCode: 401,
+    error: "Unauthorized",
+    code: "UNAUTHORIZED",
+    message: string,
+
+}` Unauthorized
+ * @response `404` `{
+    statusCode: 404,
+    error: "Not Found",
+    code: "NOT_FOUND",
+    message: string,
+    details?: {
+    resource: string,
+    id?: (string | number),
+
+},
+
+}` Not Found
+ */
+      scoreControllerRecordReplayView: ({ id }: ScoreControllerRecordReplayViewParams, params: RequestParams = {}) =>
+         this.request<
+            {
+               success: boolean;
+            },
+            | (
+                 | {
+                      statusCode: 400;
+                      error: 'Bad Request';
+                      code: 'VALIDATION_ERROR';
+                      message: string;
+                      details?: {
+                         field?: string;
+                      };
+                   }
+                 | {
+                      statusCode: 400;
+                      error: 'Bad Request';
+                      code: 'REQUEST_VALIDATION_ERROR';
+                      message: string;
+                      details: {
+                         errors: {
+                            path: string;
+                            message: string;
+                         }[];
+                      };
+                   }
+                 | {
+                      statusCode: 400;
+                      error: 'Bad Request';
+                      code: 'INVALID_PATH_PARAMETER';
+                      message: string;
+                      details: {
+                         errors: {
+                            path: string;
+                            message: string;
+                         }[];
+                      };
+                   }
+              )
+            | {
+                 statusCode: 401;
+                 error: 'Unauthorized';
+                 code: 'UNAUTHORIZED';
+                 message: string;
+              }
+            | {
+                 statusCode: 404;
+                 error: 'Not Found';
+                 code: 'NOT_FOUND';
+                 message: string;
+                 details?: {
+                    resource: string;
+                    id?: string | number;
+                 };
+              }
+         >({
+            path: `/api/v2/scores/${id}/view`,
+            method: 'POST',
+            format: 'json',
             ...params
          }),
 
@@ -27629,6 +30496,2921 @@ export class Api<SecurityDataType extends unknown> extends HttpClient<SecurityDa
          >({
             path: `/api/v2/scores/${id}/stats`,
             method: 'GET',
+            format: 'json',
+            ...params
+         })
+   };
+   comments = {
+      /**
+ * No description
+ *
+ * @tags Comments
+ * @name CommentControllerGetComments
+ * @request GET:/api/v2/comments
+ * @response `200` `{
+    data: ({
+    id: number,
+    leaderboardId: number,
+    scoreId: number | null,
+    parentId: number | null,
+  /** Plain text. Mentions are <@playerId> tokens resolved by mentions *\/
+    content: string,
+    createdAt: string,
+    edited: boolean,
+    likeCount: number,
+    replyCount: number,
+    liked: boolean,
+    canEdit: boolean,
+    canDelete: boolean,
+    player: {
+    id: string,
+    name: string,
+    playerNameInGame: string,
+    country: string,
+    role: string | null,
+    avatar: string,
+    avatarVersion: number,
+    permissions: number,
+
+},
+    mentions: ({
+    id: string,
+    name: string,
+    playerNameInGame: string,
+    country: string,
+    role: string | null,
+    avatar: string,
+    avatarVersion: number,
+    permissions: number,
+
+})[],
+
+})[],
+    metadata: {
+    page: number,
+    itemsPerPage: number,
+    totalItems: number,
+    totalPages: number,
+
+},
+  /** Comments including replies *\/
+    totalComments: number,
+
+}` Comments on a leaderboard or score, or replies
+ * @response `400` `({
+    statusCode: 400,
+    error: "Bad Request",
+    code: "VALIDATION_ERROR",
+    message: string,
+    details?: {
+    field?: string,
+
+},
+
+} | {
+    statusCode: 400,
+    error: "Bad Request",
+    code: "REQUEST_VALIDATION_ERROR",
+    message: string,
+    details: {
+    errors: ({
+    path: string,
+    message: string,
+
+})[],
+
+},
+
+} | {
+    statusCode: 400,
+    error: "Bad Request",
+    code: "INVALID_PATH_PARAMETER",
+    message: string,
+    details: {
+    errors: ({
+    path: string,
+    message: string,
+
+})[],
+
+},
+
+})` Bad Request
+ * @response `401` `{
+    statusCode: 401,
+    error: "Unauthorized",
+    code: "UNAUTHORIZED",
+    message: string,
+
+}` Unauthorized
+ */
+      commentControllerGetComments: (query: CommentControllerGetCommentsParams = {}, params: RequestParams = {}) =>
+         this.request<
+            {
+               data: {
+                  id: number;
+                  leaderboardId: number;
+                  scoreId: number | null;
+                  parentId: number | null;
+                  /** Plain text. Mentions are <@playerId> tokens resolved by mentions */
+                  content: string;
+                  createdAt: string;
+                  edited: boolean;
+                  likeCount: number;
+                  replyCount: number;
+                  liked: boolean;
+                  canEdit: boolean;
+                  canDelete: boolean;
+                  player: {
+                     id: string;
+                     name: string;
+                     playerNameInGame: string;
+                     country: string;
+                     role: string | null;
+                     avatar: string;
+                     avatarVersion: number;
+                     permissions: number;
+                  };
+                  mentions: {
+                     id: string;
+                     name: string;
+                     playerNameInGame: string;
+                     country: string;
+                     role: string | null;
+                     avatar: string;
+                     avatarVersion: number;
+                     permissions: number;
+                  }[];
+               }[];
+               metadata: {
+                  page: number;
+                  itemsPerPage: number;
+                  totalItems: number;
+                  totalPages: number;
+               };
+               /** Comments including replies */
+               totalComments: number;
+            },
+            | (
+                 | {
+                      statusCode: 400;
+                      error: 'Bad Request';
+                      code: 'VALIDATION_ERROR';
+                      message: string;
+                      details?: {
+                         field?: string;
+                      };
+                   }
+                 | {
+                      statusCode: 400;
+                      error: 'Bad Request';
+                      code: 'REQUEST_VALIDATION_ERROR';
+                      message: string;
+                      details: {
+                         errors: {
+                            path: string;
+                            message: string;
+                         }[];
+                      };
+                   }
+                 | {
+                      statusCode: 400;
+                      error: 'Bad Request';
+                      code: 'INVALID_PATH_PARAMETER';
+                      message: string;
+                      details: {
+                         errors: {
+                            path: string;
+                            message: string;
+                         }[];
+                      };
+                   }
+              )
+            | {
+                 statusCode: 401;
+                 error: 'Unauthorized';
+                 code: 'UNAUTHORIZED';
+                 message: string;
+              }
+         >({
+            path: `/api/v2/comments`,
+            method: 'GET',
+            query: query,
+            format: 'json',
+            ...params
+         }),
+
+      /**
+ * No description
+ *
+ * @tags Comments
+ * @name CommentControllerCreateComment
+ * @request POST:/api/v2/comments
+ * @response `200` `{
+    id: number,
+    leaderboardId: number,
+    scoreId: number | null,
+    parentId: number | null,
+  /** Plain text. Mentions are <@playerId> tokens resolved by mentions *\/
+    content: string,
+    createdAt: string,
+    edited: boolean,
+    likeCount: number,
+    replyCount: number,
+    liked: boolean,
+    canEdit: boolean,
+    canDelete: boolean,
+    player: {
+    id: string,
+    name: string,
+    playerNameInGame: string,
+    country: string,
+    role: string | null,
+    avatar: string,
+    avatarVersion: number,
+    permissions: number,
+
+},
+    mentions: ({
+    id: string,
+    name: string,
+    playerNameInGame: string,
+    country: string,
+    role: string | null,
+    avatar: string,
+    avatarVersion: number,
+    permissions: number,
+
+})[],
+
+}` Created comment
+ * @response `400` `({
+    statusCode: 400,
+    error: "Bad Request",
+    code: "VALIDATION_ERROR",
+    message: string,
+    details?: {
+    field?: string,
+
+},
+
+} | {
+    statusCode: 400,
+    error: "Bad Request",
+    code: "REQUEST_VALIDATION_ERROR",
+    message: string,
+    details: {
+    errors: ({
+    path: string,
+    message: string,
+
+})[],
+
+},
+
+} | {
+    statusCode: 400,
+    error: "Bad Request",
+    code: "INVALID_PATH_PARAMETER",
+    message: string,
+    details: {
+    errors: ({
+    path: string,
+    message: string,
+
+})[],
+
+},
+
+})` Bad Request
+ * @response `401` `{
+    statusCode: 401,
+    error: "Unauthorized",
+    code: "UNAUTHORIZED",
+    message: string,
+
+}` Unauthorized
+ * @response `404` `{
+    statusCode: 404,
+    error: "Not Found",
+    code: "NOT_FOUND",
+    message: string,
+    details?: {
+    resource: string,
+    id?: (string | number),
+
+},
+
+}` Not Found
+ * @response `500` `({
+    statusCode: 500,
+    error: "Internal Server Error",
+    code: "EXTERNAL_SERVICE_ERROR",
+    message: string,
+    details: {
+    service: string,
+
+},
+
+} | {
+    statusCode: 500,
+    error: "Internal Server Error",
+    code: "DATABASE_WRITE_ERROR",
+    message: string,
+    details: {
+    operation: string,
+
+},
+
+} | {
+    statusCode: 500,
+    error: "Internal Server Error",
+    code: "INTERNAL_SERVER_ERROR",
+    message: string,
+
+})` Internal Server Error
+ */
+      commentControllerCreateComment: (data: CommentControllerCreateCommentPayload, params: RequestParams = {}) =>
+         this.request<
+            {
+               id: number;
+               leaderboardId: number;
+               scoreId: number | null;
+               parentId: number | null;
+               /** Plain text. Mentions are <@playerId> tokens resolved by mentions */
+               content: string;
+               createdAt: string;
+               edited: boolean;
+               likeCount: number;
+               replyCount: number;
+               liked: boolean;
+               canEdit: boolean;
+               canDelete: boolean;
+               player: {
+                  id: string;
+                  name: string;
+                  playerNameInGame: string;
+                  country: string;
+                  role: string | null;
+                  avatar: string;
+                  avatarVersion: number;
+                  permissions: number;
+               };
+               mentions: {
+                  id: string;
+                  name: string;
+                  playerNameInGame: string;
+                  country: string;
+                  role: string | null;
+                  avatar: string;
+                  avatarVersion: number;
+                  permissions: number;
+               }[];
+            },
+            | (
+                 | {
+                      statusCode: 400;
+                      error: 'Bad Request';
+                      code: 'VALIDATION_ERROR';
+                      message: string;
+                      details?: {
+                         field?: string;
+                      };
+                   }
+                 | {
+                      statusCode: 400;
+                      error: 'Bad Request';
+                      code: 'REQUEST_VALIDATION_ERROR';
+                      message: string;
+                      details: {
+                         errors: {
+                            path: string;
+                            message: string;
+                         }[];
+                      };
+                   }
+                 | {
+                      statusCode: 400;
+                      error: 'Bad Request';
+                      code: 'INVALID_PATH_PARAMETER';
+                      message: string;
+                      details: {
+                         errors: {
+                            path: string;
+                            message: string;
+                         }[];
+                      };
+                   }
+              )
+            | {
+                 statusCode: 401;
+                 error: 'Unauthorized';
+                 code: 'UNAUTHORIZED';
+                 message: string;
+              }
+            | {
+                 statusCode: 404;
+                 error: 'Not Found';
+                 code: 'NOT_FOUND';
+                 message: string;
+                 details?: {
+                    resource: string;
+                    id?: string | number;
+                 };
+              }
+            | (
+                 | {
+                      statusCode: 500;
+                      error: 'Internal Server Error';
+                      code: 'EXTERNAL_SERVICE_ERROR';
+                      message: string;
+                      details: {
+                         service: string;
+                      };
+                   }
+                 | {
+                      statusCode: 500;
+                      error: 'Internal Server Error';
+                      code: 'DATABASE_WRITE_ERROR';
+                      message: string;
+                      details: {
+                         operation: string;
+                      };
+                   }
+                 | {
+                      statusCode: 500;
+                      error: 'Internal Server Error';
+                      code: 'INTERNAL_SERVER_ERROR';
+                      message: string;
+                   }
+              )
+         >({
+            path: `/api/v2/comments`,
+            method: 'POST',
+            body: data,
+            type: ContentType.Json,
+            format: 'json',
+            ...params
+         }),
+
+      /**
+ * No description
+ *
+ * @tags Comments
+ * @name CommentControllerGetComment
+ * @request GET:/api/v2/comments/{id}
+ * @response `200` `{
+    comment: {
+    id: number,
+    leaderboardId: number,
+    scoreId: number | null,
+    parentId: number | null,
+  /** Plain text. Mentions are <@playerId> tokens resolved by mentions *\/
+    content: string,
+    createdAt: string,
+    edited: boolean,
+    likeCount: number,
+    replyCount: number,
+    liked: boolean,
+    canEdit: boolean,
+    canDelete: boolean,
+    player: {
+    id: string,
+    name: string,
+    playerNameInGame: string,
+    country: string,
+    role: string | null,
+    avatar: string,
+    avatarVersion: number,
+    permissions: number,
+
+},
+    mentions: ({
+    id: string,
+    name: string,
+    playerNameInGame: string,
+    country: string,
+    role: string | null,
+    avatar: string,
+    avatarVersion: number,
+    permissions: number,
+
+})[],
+
+},
+    reply: {
+    id: number,
+    leaderboardId: number,
+    scoreId: number | null,
+    parentId: number | null,
+  /** Plain text. Mentions are <@playerId> tokens resolved by mentions *\/
+    content: string,
+    createdAt: string,
+    edited: boolean,
+    likeCount: number,
+    replyCount: number,
+    liked: boolean,
+    canEdit: boolean,
+    canDelete: boolean,
+    player: {
+    id: string,
+    name: string,
+    playerNameInGame: string,
+    country: string,
+    role: string | null,
+    avatar: string,
+    avatarVersion: number,
+    permissions: number,
+
+},
+    mentions: ({
+    id: string,
+    name: string,
+    playerNameInGame: string,
+    country: string,
+    role: string | null,
+    avatar: string,
+    avatarVersion: number,
+    permissions: number,
+
+})[],
+
+} | null,
+
+}` Comment with its parent when it is a reply
+ * @response `400` `({
+    statusCode: 400,
+    error: "Bad Request",
+    code: "VALIDATION_ERROR",
+    message: string,
+    details?: {
+    field?: string,
+
+},
+
+} | {
+    statusCode: 400,
+    error: "Bad Request",
+    code: "REQUEST_VALIDATION_ERROR",
+    message: string,
+    details: {
+    errors: ({
+    path: string,
+    message: string,
+
+})[],
+
+},
+
+} | {
+    statusCode: 400,
+    error: "Bad Request",
+    code: "INVALID_PATH_PARAMETER",
+    message: string,
+    details: {
+    errors: ({
+    path: string,
+    message: string,
+
+})[],
+
+},
+
+})` Bad Request
+ * @response `401` `{
+    statusCode: 401,
+    error: "Unauthorized",
+    code: "UNAUTHORIZED",
+    message: string,
+
+}` Unauthorized
+ * @response `404` `{
+    statusCode: 404,
+    error: "Not Found",
+    code: "NOT_FOUND",
+    message: string,
+    details?: {
+    resource: string,
+    id?: (string | number),
+
+},
+
+}` Not Found
+ */
+      commentControllerGetComment: ({ id }: CommentControllerGetCommentParams, params: RequestParams = {}) =>
+         this.request<
+            {
+               comment: {
+                  id: number;
+                  leaderboardId: number;
+                  scoreId: number | null;
+                  parentId: number | null;
+                  /** Plain text. Mentions are <@playerId> tokens resolved by mentions */
+                  content: string;
+                  createdAt: string;
+                  edited: boolean;
+                  likeCount: number;
+                  replyCount: number;
+                  liked: boolean;
+                  canEdit: boolean;
+                  canDelete: boolean;
+                  player: {
+                     id: string;
+                     name: string;
+                     playerNameInGame: string;
+                     country: string;
+                     role: string | null;
+                     avatar: string;
+                     avatarVersion: number;
+                     permissions: number;
+                  };
+                  mentions: {
+                     id: string;
+                     name: string;
+                     playerNameInGame: string;
+                     country: string;
+                     role: string | null;
+                     avatar: string;
+                     avatarVersion: number;
+                     permissions: number;
+                  }[];
+               };
+               reply: {
+                  id: number;
+                  leaderboardId: number;
+                  scoreId: number | null;
+                  parentId: number | null;
+                  /** Plain text. Mentions are <@playerId> tokens resolved by mentions */
+                  content: string;
+                  createdAt: string;
+                  edited: boolean;
+                  likeCount: number;
+                  replyCount: number;
+                  liked: boolean;
+                  canEdit: boolean;
+                  canDelete: boolean;
+                  player: {
+                     id: string;
+                     name: string;
+                     playerNameInGame: string;
+                     country: string;
+                     role: string | null;
+                     avatar: string;
+                     avatarVersion: number;
+                     permissions: number;
+                  };
+                  mentions: {
+                     id: string;
+                     name: string;
+                     playerNameInGame: string;
+                     country: string;
+                     role: string | null;
+                     avatar: string;
+                     avatarVersion: number;
+                     permissions: number;
+                  }[];
+               } | null;
+            },
+            | (
+                 | {
+                      statusCode: 400;
+                      error: 'Bad Request';
+                      code: 'VALIDATION_ERROR';
+                      message: string;
+                      details?: {
+                         field?: string;
+                      };
+                   }
+                 | {
+                      statusCode: 400;
+                      error: 'Bad Request';
+                      code: 'REQUEST_VALIDATION_ERROR';
+                      message: string;
+                      details: {
+                         errors: {
+                            path: string;
+                            message: string;
+                         }[];
+                      };
+                   }
+                 | {
+                      statusCode: 400;
+                      error: 'Bad Request';
+                      code: 'INVALID_PATH_PARAMETER';
+                      message: string;
+                      details: {
+                         errors: {
+                            path: string;
+                            message: string;
+                         }[];
+                      };
+                   }
+              )
+            | {
+                 statusCode: 401;
+                 error: 'Unauthorized';
+                 code: 'UNAUTHORIZED';
+                 message: string;
+              }
+            | {
+                 statusCode: 404;
+                 error: 'Not Found';
+                 code: 'NOT_FOUND';
+                 message: string;
+                 details?: {
+                    resource: string;
+                    id?: string | number;
+                 };
+              }
+         >({
+            path: `/api/v2/comments/${id}`,
+            method: 'GET',
+            format: 'json',
+            ...params
+         }),
+
+      /**
+ * No description
+ *
+ * @tags Comments
+ * @name CommentControllerEditComment
+ * @request PATCH:/api/v2/comments/{id}
+ * @response `200` `{
+    success: boolean,
+
+}` Comment edit result
+ * @response `400` `({
+    statusCode: 400,
+    error: "Bad Request",
+    code: "VALIDATION_ERROR",
+    message: string,
+    details?: {
+    field?: string,
+
+},
+
+} | {
+    statusCode: 400,
+    error: "Bad Request",
+    code: "REQUEST_VALIDATION_ERROR",
+    message: string,
+    details: {
+    errors: ({
+    path: string,
+    message: string,
+
+})[],
+
+},
+
+} | {
+    statusCode: 400,
+    error: "Bad Request",
+    code: "INVALID_PATH_PARAMETER",
+    message: string,
+    details: {
+    errors: ({
+    path: string,
+    message: string,
+
+})[],
+
+},
+
+})` Bad Request Bad Request
+ * @response `401` `{
+    statusCode: 401,
+    error: "Unauthorized",
+    code: "UNAUTHORIZED",
+    message: string,
+
+}` Unauthorized
+ * @response `404` `{
+    statusCode: 404,
+    error: "Not Found",
+    code: "NOT_FOUND",
+    message: string,
+    details?: {
+    resource: string,
+    id?: (string | number),
+
+},
+
+}` Not Found
+ */
+      commentControllerEditComment: (
+         { id }: CommentControllerEditCommentParams,
+         data: CommentControllerEditCommentPayload,
+         params: RequestParams = {}
+      ) =>
+         this.request<
+            {
+               success: boolean;
+            },
+            | (
+                 | {
+                      statusCode: 400;
+                      error: 'Bad Request';
+                      code: 'VALIDATION_ERROR';
+                      message: string;
+                      details?: {
+                         field?: string;
+                      };
+                   }
+                 | {
+                      statusCode: 400;
+                      error: 'Bad Request';
+                      code: 'REQUEST_VALIDATION_ERROR';
+                      message: string;
+                      details: {
+                         errors: {
+                            path: string;
+                            message: string;
+                         }[];
+                      };
+                   }
+                 | {
+                      statusCode: 400;
+                      error: 'Bad Request';
+                      code: 'INVALID_PATH_PARAMETER';
+                      message: string;
+                      details: {
+                         errors: {
+                            path: string;
+                            message: string;
+                         }[];
+                      };
+                   }
+              )
+            | {
+                 statusCode: 401;
+                 error: 'Unauthorized';
+                 code: 'UNAUTHORIZED';
+                 message: string;
+              }
+            | {
+                 statusCode: 404;
+                 error: 'Not Found';
+                 code: 'NOT_FOUND';
+                 message: string;
+                 details?: {
+                    resource: string;
+                    id?: string | number;
+                 };
+              }
+         >({
+            path: `/api/v2/comments/${id}`,
+            method: 'PATCH',
+            body: data,
+            type: ContentType.Json,
+            format: 'json',
+            ...params
+         }),
+
+      /**
+ * No description
+ *
+ * @tags Comments
+ * @name CommentControllerDeleteComment
+ * @request DELETE:/api/v2/comments/{id}
+ * @response `200` `{
+    success: boolean,
+
+}` Comment delete result. Authors and ranking staff can delete
+ * @response `400` `({
+    statusCode: 400,
+    error: "Bad Request",
+    code: "VALIDATION_ERROR",
+    message: string,
+    details?: {
+    field?: string,
+
+},
+
+} | {
+    statusCode: 400,
+    error: "Bad Request",
+    code: "REQUEST_VALIDATION_ERROR",
+    message: string,
+    details: {
+    errors: ({
+    path: string,
+    message: string,
+
+})[],
+
+},
+
+} | {
+    statusCode: 400,
+    error: "Bad Request",
+    code: "INVALID_PATH_PARAMETER",
+    message: string,
+    details: {
+    errors: ({
+    path: string,
+    message: string,
+
+})[],
+
+},
+
+})` Bad Request
+ * @response `401` `{
+    statusCode: 401,
+    error: "Unauthorized",
+    code: "UNAUTHORIZED",
+    message: string,
+
+}` Unauthorized
+ * @response `403` `{
+    statusCode: 403,
+    error: "Forbidden",
+    code: "FORBIDDEN",
+    message: string,
+    details?: {
+    reason: string,
+
+},
+
+}` Forbidden
+ * @response `404` `{
+    statusCode: 404,
+    error: "Not Found",
+    code: "NOT_FOUND",
+    message: string,
+    details?: {
+    resource: string,
+    id?: (string | number),
+
+},
+
+}` Not Found
+ */
+      commentControllerDeleteComment: ({ id }: CommentControllerDeleteCommentParams, params: RequestParams = {}) =>
+         this.request<
+            {
+               success: boolean;
+            },
+            | (
+                 | {
+                      statusCode: 400;
+                      error: 'Bad Request';
+                      code: 'VALIDATION_ERROR';
+                      message: string;
+                      details?: {
+                         field?: string;
+                      };
+                   }
+                 | {
+                      statusCode: 400;
+                      error: 'Bad Request';
+                      code: 'REQUEST_VALIDATION_ERROR';
+                      message: string;
+                      details: {
+                         errors: {
+                            path: string;
+                            message: string;
+                         }[];
+                      };
+                   }
+                 | {
+                      statusCode: 400;
+                      error: 'Bad Request';
+                      code: 'INVALID_PATH_PARAMETER';
+                      message: string;
+                      details: {
+                         errors: {
+                            path: string;
+                            message: string;
+                         }[];
+                      };
+                   }
+              )
+            | {
+                 statusCode: 401;
+                 error: 'Unauthorized';
+                 code: 'UNAUTHORIZED';
+                 message: string;
+              }
+            | {
+                 statusCode: 403;
+                 error: 'Forbidden';
+                 code: 'FORBIDDEN';
+                 message: string;
+                 details?: {
+                    reason: string;
+                 };
+              }
+            | {
+                 statusCode: 404;
+                 error: 'Not Found';
+                 code: 'NOT_FOUND';
+                 message: string;
+                 details?: {
+                    resource: string;
+                    id?: string | number;
+                 };
+              }
+         >({
+            path: `/api/v2/comments/${id}`,
+            method: 'DELETE',
+            format: 'json',
+            ...params
+         }),
+
+      /**
+ * No description
+ *
+ * @tags Comments
+ * @name CommentControllerLikeComment
+ * @request PUT:/api/v2/comments/{id}/like
+ * @response `200` `{
+    success: boolean,
+
+}` Comment like result
+ * @response `400` `({
+    statusCode: 400,
+    error: "Bad Request",
+    code: "VALIDATION_ERROR",
+    message: string,
+    details?: {
+    field?: string,
+
+},
+
+} | {
+    statusCode: 400,
+    error: "Bad Request",
+    code: "REQUEST_VALIDATION_ERROR",
+    message: string,
+    details: {
+    errors: ({
+    path: string,
+    message: string,
+
+})[],
+
+},
+
+} | {
+    statusCode: 400,
+    error: "Bad Request",
+    code: "INVALID_PATH_PARAMETER",
+    message: string,
+    details: {
+    errors: ({
+    path: string,
+    message: string,
+
+})[],
+
+},
+
+})` Bad Request
+ * @response `401` `{
+    statusCode: 401,
+    error: "Unauthorized",
+    code: "UNAUTHORIZED",
+    message: string,
+
+}` Unauthorized
+ * @response `404` `{
+    statusCode: 404,
+    error: "Not Found",
+    code: "NOT_FOUND",
+    message: string,
+    details?: {
+    resource: string,
+    id?: (string | number),
+
+},
+
+}` Not Found
+ */
+      commentControllerLikeComment: ({ id }: CommentControllerLikeCommentParams, params: RequestParams = {}) =>
+         this.request<
+            {
+               success: boolean;
+            },
+            | (
+                 | {
+                      statusCode: 400;
+                      error: 'Bad Request';
+                      code: 'VALIDATION_ERROR';
+                      message: string;
+                      details?: {
+                         field?: string;
+                      };
+                   }
+                 | {
+                      statusCode: 400;
+                      error: 'Bad Request';
+                      code: 'REQUEST_VALIDATION_ERROR';
+                      message: string;
+                      details: {
+                         errors: {
+                            path: string;
+                            message: string;
+                         }[];
+                      };
+                   }
+                 | {
+                      statusCode: 400;
+                      error: 'Bad Request';
+                      code: 'INVALID_PATH_PARAMETER';
+                      message: string;
+                      details: {
+                         errors: {
+                            path: string;
+                            message: string;
+                         }[];
+                      };
+                   }
+              )
+            | {
+                 statusCode: 401;
+                 error: 'Unauthorized';
+                 code: 'UNAUTHORIZED';
+                 message: string;
+              }
+            | {
+                 statusCode: 404;
+                 error: 'Not Found';
+                 code: 'NOT_FOUND';
+                 message: string;
+                 details?: {
+                    resource: string;
+                    id?: string | number;
+                 };
+              }
+         >({
+            path: `/api/v2/comments/${id}/like`,
+            method: 'PUT',
+            format: 'json',
+            ...params
+         }),
+
+      /**
+ * No description
+ *
+ * @tags Comments
+ * @name CommentControllerUnlikeComment
+ * @request DELETE:/api/v2/comments/{id}/like
+ * @response `200` `{
+    success: boolean,
+
+}` Comment unlike result
+ * @response `400` `({
+    statusCode: 400,
+    error: "Bad Request",
+    code: "VALIDATION_ERROR",
+    message: string,
+    details?: {
+    field?: string,
+
+},
+
+} | {
+    statusCode: 400,
+    error: "Bad Request",
+    code: "REQUEST_VALIDATION_ERROR",
+    message: string,
+    details: {
+    errors: ({
+    path: string,
+    message: string,
+
+})[],
+
+},
+
+} | {
+    statusCode: 400,
+    error: "Bad Request",
+    code: "INVALID_PATH_PARAMETER",
+    message: string,
+    details: {
+    errors: ({
+    path: string,
+    message: string,
+
+})[],
+
+},
+
+})` Bad Request
+ * @response `401` `{
+    statusCode: 401,
+    error: "Unauthorized",
+    code: "UNAUTHORIZED",
+    message: string,
+
+}` Unauthorized
+ * @response `404` `{
+    statusCode: 404,
+    error: "Not Found",
+    code: "NOT_FOUND",
+    message: string,
+    details?: {
+    resource: string,
+    id?: (string | number),
+
+},
+
+}` Not Found
+ */
+      commentControllerUnlikeComment: ({ id }: CommentControllerUnlikeCommentParams, params: RequestParams = {}) =>
+         this.request<
+            {
+               success: boolean;
+            },
+            | (
+                 | {
+                      statusCode: 400;
+                      error: 'Bad Request';
+                      code: 'VALIDATION_ERROR';
+                      message: string;
+                      details?: {
+                         field?: string;
+                      };
+                   }
+                 | {
+                      statusCode: 400;
+                      error: 'Bad Request';
+                      code: 'REQUEST_VALIDATION_ERROR';
+                      message: string;
+                      details: {
+                         errors: {
+                            path: string;
+                            message: string;
+                         }[];
+                      };
+                   }
+                 | {
+                      statusCode: 400;
+                      error: 'Bad Request';
+                      code: 'INVALID_PATH_PARAMETER';
+                      message: string;
+                      details: {
+                         errors: {
+                            path: string;
+                            message: string;
+                         }[];
+                      };
+                   }
+              )
+            | {
+                 statusCode: 401;
+                 error: 'Unauthorized';
+                 code: 'UNAUTHORIZED';
+                 message: string;
+              }
+            | {
+                 statusCode: 404;
+                 error: 'Not Found';
+                 code: 'NOT_FOUND';
+                 message: string;
+                 details?: {
+                    resource: string;
+                    id?: string | number;
+                 };
+              }
+         >({
+            path: `/api/v2/comments/${id}/like`,
+            method: 'DELETE',
+            format: 'json',
+            ...params
+         }),
+
+      /**
+ * No description
+ *
+ * @tags Comments
+ * @name CommentControllerReportComment
+ * @request POST:/api/v2/comments/{id}/report
+ * @response `200` `{
+    success: boolean,
+
+}` Comment report result
+ * @response `400` `({
+    statusCode: 400,
+    error: "Bad Request",
+    code: "VALIDATION_ERROR",
+    message: string,
+    details?: {
+    field?: string,
+
+},
+
+} | {
+    statusCode: 400,
+    error: "Bad Request",
+    code: "REQUEST_VALIDATION_ERROR",
+    message: string,
+    details: {
+    errors: ({
+    path: string,
+    message: string,
+
+})[],
+
+},
+
+} | {
+    statusCode: 400,
+    error: "Bad Request",
+    code: "INVALID_PATH_PARAMETER",
+    message: string,
+    details: {
+    errors: ({
+    path: string,
+    message: string,
+
+})[],
+
+},
+
+})` Bad Request Bad Request
+ * @response `401` `{
+    statusCode: 401,
+    error: "Unauthorized",
+    code: "UNAUTHORIZED",
+    message: string,
+
+}` Unauthorized
+ * @response `404` `{
+    statusCode: 404,
+    error: "Not Found",
+    code: "NOT_FOUND",
+    message: string,
+    details?: {
+    resource: string,
+    id?: (string | number),
+
+},
+
+}` Not Found
+ */
+      commentControllerReportComment: (
+         { id }: CommentControllerReportCommentParams,
+         data: CommentControllerReportCommentPayload,
+         params: RequestParams = {}
+      ) =>
+         this.request<
+            {
+               success: boolean;
+            },
+            | (
+                 | {
+                      statusCode: 400;
+                      error: 'Bad Request';
+                      code: 'VALIDATION_ERROR';
+                      message: string;
+                      details?: {
+                         field?: string;
+                      };
+                   }
+                 | {
+                      statusCode: 400;
+                      error: 'Bad Request';
+                      code: 'REQUEST_VALIDATION_ERROR';
+                      message: string;
+                      details: {
+                         errors: {
+                            path: string;
+                            message: string;
+                         }[];
+                      };
+                   }
+                 | {
+                      statusCode: 400;
+                      error: 'Bad Request';
+                      code: 'INVALID_PATH_PARAMETER';
+                      message: string;
+                      details: {
+                         errors: {
+                            path: string;
+                            message: string;
+                         }[];
+                      };
+                   }
+              )
+            | {
+                 statusCode: 401;
+                 error: 'Unauthorized';
+                 code: 'UNAUTHORIZED';
+                 message: string;
+              }
+            | {
+                 statusCode: 404;
+                 error: 'Not Found';
+                 code: 'NOT_FOUND';
+                 message: string;
+                 details?: {
+                    resource: string;
+                    id?: string | number;
+                 };
+              }
+         >({
+            path: `/api/v2/comments/${id}/report`,
+            method: 'POST',
+            body: data,
+            type: ContentType.Json,
+            format: 'json',
+            ...params
+         })
+   };
+   feed = {
+      /**
+ * No description
+ *
+ * @tags Feed
+ * @name FeedControllerGetFeed
+ * @request GET:/api/v2/feed
+ * @response `200` `{
+    data: ({
+    id: string,
+    type: "comment" | "mention" | "commentLike" | "score" | "numberOne" | "scoreLike" | "follow" | "viewMilestone" | "commentReport" | "playerReport" | "banned" | "unbanned" | "silenced" | "unsilenced",
+    createdAt: string,
+    player: {
+    id: string,
+    name: string,
+    playerNameInGame: string,
+    country: string,
+    role: string | null,
+    avatar: string,
+    avatarVersion: number,
+    permissions: number,
+
+},
+    comment: {
+    id: number,
+    leaderboardId: number,
+    scoreId: number | null,
+    parentId: number | null,
+  /** Plain text. Mentions are <@playerId> tokens resolved by mentions *\/
+    content: string,
+    createdAt: string,
+    edited: boolean,
+    likeCount: number,
+    replyCount: number,
+    liked: boolean,
+    canEdit: boolean,
+    canDelete: boolean,
+    player: {
+    id: string,
+    name: string,
+    playerNameInGame: string,
+    country: string,
+    role: string | null,
+    avatar: string,
+    avatarVersion: number,
+    permissions: number,
+
+},
+    mentions: ({
+    id: string,
+    name: string,
+    playerNameInGame: string,
+    country: string,
+    role: string | null,
+    avatar: string,
+    avatarVersion: number,
+    permissions: number,
+
+})[],
+
+} | null,
+    score: {
+    id: number,
+    rank: number,
+    unmodifiedScore: number,
+    modifiedScore: number,
+    accuracy: number,
+    pp: number,
+    weight: number,
+    mods: (string)[],
+    badCuts: number,
+    missedNotes: number,
+    maxCombo: number,
+    fullCombo: boolean,
+    hasReplay: boolean,
+    replayViewCount?: number,
+    commentCount?: number,
+    personalBest: boolean,
+    legacyHmdId: number | null,
+    version: string | null,
+    playOutcome: "CLEAR" | "FAIL" | "QUIT" | "RESTART",
+    playOutcomeTime: number | null,
+    createdAt: string,
+    hasHistory?: boolean,
+    player: {
+    id: string,
+    name: string,
+    playerNameInGame: string,
+    country: string,
+    role: string | null,
+    avatar: string,
+    avatarVersion: number,
+    permissions: number,
+
+},
+    device: {
+    hmd: string | null,
+    controllerLeft: string | null,
+    controllerRight: string | null,
+
+} | null,
+
+} | null,
+    social: {
+    likeCount: number,
+    liked: boolean,
+    commentCount: number,
+
+} | null,
+    leaderboard: {
+    id: number,
+    map: {
+    id: number,
+    hash: string,
+    bsid: string | null,
+    songName: string,
+    songSubName: string,
+    songAuthorName: string,
+    levelAuthorName: string,
+    bpm: number,
+    coverUrl: string,
+    verified: boolean,
+
+},
+    difficulty: {
+    id: number,
+    difficulty: number,
+    rawDifficulty: string,
+    gameMode: string,
+
+},
+    maxScore: number,
+    totalScores: number,
+    dailyScores: number,
+    createdAt: string,
+    realm: {
+    realmId: number,
+    realmName: string,
+    leaderboardStatus: "UNRANKED" | "RANKED" | "QUALIFIED" | "LOVED",
+    positiveModifiers: boolean,
+    stars: number,
+    rankedAt: string | null,
+    qualifiedAt: string | null,
+    lovedAt: string | null,
+
+},
+
+} | null,
+  /** Other players in the same discussion *\/
+    others: number,
+  /** Milestone reached by the replay *\/
+    views: number | null,
+  /** Player a report or moderation action is about *\/
+    subject: {
+    id: string,
+    name: string,
+    playerNameInGame: string,
+    country: string,
+    role: string | null,
+    avatar: string,
+    avatarVersion: number,
+    permissions: number,
+
+} | null,
+  /** Moderation reason or report details *\/
+    detail: string | null,
+
+})[],
+    nextCursor: string | null,
+
+}` Activity from followed players, about the viewer or site wide
+ * @response `400` `({
+    statusCode: 400,
+    error: "Bad Request",
+    code: "VALIDATION_ERROR",
+    message: string,
+    details?: {
+    field?: string,
+
+},
+
+} | {
+    statusCode: 400,
+    error: "Bad Request",
+    code: "REQUEST_VALIDATION_ERROR",
+    message: string,
+    details: {
+    errors: ({
+    path: string,
+    message: string,
+
+})[],
+
+},
+
+} | {
+    statusCode: 400,
+    error: "Bad Request",
+    code: "INVALID_PATH_PARAMETER",
+    message: string,
+    details: {
+    errors: ({
+    path: string,
+    message: string,
+
+})[],
+
+},
+
+})` Bad Request
+ * @response `401` `{
+    statusCode: 401,
+    error: "Unauthorized",
+    code: "UNAUTHORIZED",
+    message: string,
+
+}` Unauthorized
+ */
+      feedControllerGetFeed: (query: FeedControllerGetFeedParams = {}, params: RequestParams = {}) =>
+         this.request<
+            {
+               data: {
+                  id: string;
+                  type:
+                     | 'comment'
+                     | 'mention'
+                     | 'commentLike'
+                     | 'score'
+                     | 'numberOne'
+                     | 'scoreLike'
+                     | 'follow'
+                     | 'viewMilestone'
+                     | 'commentReport'
+                     | 'playerReport'
+                     | 'banned'
+                     | 'unbanned'
+                     | 'silenced'
+                     | 'unsilenced';
+                  createdAt: string;
+                  player: {
+                     id: string;
+                     name: string;
+                     playerNameInGame: string;
+                     country: string;
+                     role: string | null;
+                     avatar: string;
+                     avatarVersion: number;
+                     permissions: number;
+                  };
+                  comment: {
+                     id: number;
+                     leaderboardId: number;
+                     scoreId: number | null;
+                     parentId: number | null;
+                     /** Plain text. Mentions are <@playerId> tokens resolved by mentions */
+                     content: string;
+                     createdAt: string;
+                     edited: boolean;
+                     likeCount: number;
+                     replyCount: number;
+                     liked: boolean;
+                     canEdit: boolean;
+                     canDelete: boolean;
+                     player: {
+                        id: string;
+                        name: string;
+                        playerNameInGame: string;
+                        country: string;
+                        role: string | null;
+                        avatar: string;
+                        avatarVersion: number;
+                        permissions: number;
+                     };
+                     mentions: {
+                        id: string;
+                        name: string;
+                        playerNameInGame: string;
+                        country: string;
+                        role: string | null;
+                        avatar: string;
+                        avatarVersion: number;
+                        permissions: number;
+                     }[];
+                  } | null;
+                  score: {
+                     id: number;
+                     rank: number;
+                     unmodifiedScore: number;
+                     modifiedScore: number;
+                     accuracy: number;
+                     pp: number;
+                     weight: number;
+                     mods: string[];
+                     badCuts: number;
+                     missedNotes: number;
+                     maxCombo: number;
+                     fullCombo: boolean;
+                     hasReplay: boolean;
+                     replayViewCount?: number;
+                     commentCount?: number;
+                     personalBest: boolean;
+                     legacyHmdId: number | null;
+                     version: string | null;
+                     playOutcome: 'CLEAR' | 'FAIL' | 'QUIT' | 'RESTART';
+                     playOutcomeTime: number | null;
+                     createdAt: string;
+                     hasHistory?: boolean;
+                     player: {
+                        id: string;
+                        name: string;
+                        playerNameInGame: string;
+                        country: string;
+                        role: string | null;
+                        avatar: string;
+                        avatarVersion: number;
+                        permissions: number;
+                     };
+                     device: {
+                        hmd: string | null;
+                        controllerLeft: string | null;
+                        controllerRight: string | null;
+                     } | null;
+                  } | null;
+                  social: {
+                     likeCount: number;
+                     liked: boolean;
+                     commentCount: number;
+                  } | null;
+                  leaderboard: {
+                     id: number;
+                     map: {
+                        id: number;
+                        hash: string;
+                        bsid: string | null;
+                        songName: string;
+                        songSubName: string;
+                        songAuthorName: string;
+                        levelAuthorName: string;
+                        bpm: number;
+                        coverUrl: string;
+                        verified: boolean;
+                     };
+                     difficulty: {
+                        id: number;
+                        difficulty: number;
+                        rawDifficulty: string;
+                        gameMode: string;
+                     };
+                     maxScore: number;
+                     totalScores: number;
+                     dailyScores: number;
+                     createdAt: string;
+                     realm: {
+                        realmId: number;
+                        realmName: string;
+                        leaderboardStatus: 'UNRANKED' | 'RANKED' | 'QUALIFIED' | 'LOVED';
+                        positiveModifiers: boolean;
+                        stars: number;
+                        rankedAt: string | null;
+                        qualifiedAt: string | null;
+                        lovedAt: string | null;
+                     };
+                  } | null;
+                  /** Other players in the same discussion */
+                  others: number;
+                  /** Milestone reached by the replay */
+                  views: number | null;
+                  /** Player a report or moderation action is about */
+                  subject: {
+                     id: string;
+                     name: string;
+                     playerNameInGame: string;
+                     country: string;
+                     role: string | null;
+                     avatar: string;
+                     avatarVersion: number;
+                     permissions: number;
+                  } | null;
+                  /** Moderation reason or report details */
+                  detail: string | null;
+               }[];
+               nextCursor: string | null;
+            },
+            | (
+                 | {
+                      statusCode: 400;
+                      error: 'Bad Request';
+                      code: 'VALIDATION_ERROR';
+                      message: string;
+                      details?: {
+                         field?: string;
+                      };
+                   }
+                 | {
+                      statusCode: 400;
+                      error: 'Bad Request';
+                      code: 'REQUEST_VALIDATION_ERROR';
+                      message: string;
+                      details: {
+                         errors: {
+                            path: string;
+                            message: string;
+                         }[];
+                      };
+                   }
+                 | {
+                      statusCode: 400;
+                      error: 'Bad Request';
+                      code: 'INVALID_PATH_PARAMETER';
+                      message: string;
+                      details: {
+                         errors: {
+                            path: string;
+                            message: string;
+                         }[];
+                      };
+                   }
+              )
+            | {
+                 statusCode: 401;
+                 error: 'Unauthorized';
+                 code: 'UNAUTHORIZED';
+                 message: string;
+              }
+         >({
+            path: `/api/v2/feed`,
+            method: 'GET',
+            query: query,
+            format: 'json',
+            ...params
+         }),
+
+      /**
+ * No description
+ *
+ * @tags Feed
+ * @name FeedControllerGetStatus
+ * @request GET:/api/v2/feed/status
+ * @response `200` `{
+  /** Leave reports out of activity and the unread count *\/
+    hideReports: boolean,
+  /** Capped at 100 *\/
+    unreadCount: number,
+    seenAt: string,
+
+}` Unseen activity about the viewer and their feed settings
+ * @response `401` `{
+    statusCode: 401,
+    error: "Unauthorized",
+    code: "UNAUTHORIZED",
+    message: string,
+
+}` Unauthorized
+ */
+      feedControllerGetStatus: (params: RequestParams = {}) =>
+         this.request<
+            {
+               /** Leave reports out of activity and the unread count */
+               hideReports: boolean;
+               /** Capped at 100 */
+               unreadCount: number;
+               seenAt: string;
+            },
+            {
+               statusCode: 401;
+               error: 'Unauthorized';
+               code: 'UNAUTHORIZED';
+               message: string;
+            }
+         >({
+            path: `/api/v2/feed/status`,
+            method: 'GET',
+            format: 'json',
+            ...params
+         }),
+
+      /**
+ * No description
+ *
+ * @tags Feed
+ * @name FeedControllerUpdateSettings
+ * @request PATCH:/api/v2/feed/settings
+ * @response `200` `{
+    success: boolean,
+
+}` Feed settings update result
+ * @response `400` `({
+    statusCode: 400,
+    error: "Bad Request",
+    code: "VALIDATION_ERROR",
+    message: string,
+    details?: {
+    field?: string,
+
+},
+
+} | {
+    statusCode: 400,
+    error: "Bad Request",
+    code: "REQUEST_VALIDATION_ERROR",
+    message: string,
+    details: {
+    errors: ({
+    path: string,
+    message: string,
+
+})[],
+
+},
+
+} | {
+    statusCode: 400,
+    error: "Bad Request",
+    code: "INVALID_PATH_PARAMETER",
+    message: string,
+    details: {
+    errors: ({
+    path: string,
+    message: string,
+
+})[],
+
+},
+
+})` Bad Request
+ * @response `401` `{
+    statusCode: 401,
+    error: "Unauthorized",
+    code: "UNAUTHORIZED",
+    message: string,
+
+}` Unauthorized
+ */
+      feedControllerUpdateSettings: (data: FeedControllerUpdateSettingsPayload, params: RequestParams = {}) =>
+         this.request<
+            {
+               success: boolean;
+            },
+            | (
+                 | {
+                      statusCode: 400;
+                      error: 'Bad Request';
+                      code: 'VALIDATION_ERROR';
+                      message: string;
+                      details?: {
+                         field?: string;
+                      };
+                   }
+                 | {
+                      statusCode: 400;
+                      error: 'Bad Request';
+                      code: 'REQUEST_VALIDATION_ERROR';
+                      message: string;
+                      details: {
+                         errors: {
+                            path: string;
+                            message: string;
+                         }[];
+                      };
+                   }
+                 | {
+                      statusCode: 400;
+                      error: 'Bad Request';
+                      code: 'INVALID_PATH_PARAMETER';
+                      message: string;
+                      details: {
+                         errors: {
+                            path: string;
+                            message: string;
+                         }[];
+                      };
+                   }
+              )
+            | {
+                 statusCode: 401;
+                 error: 'Unauthorized';
+                 code: 'UNAUTHORIZED';
+                 message: string;
+              }
+         >({
+            path: `/api/v2/feed/settings`,
+            method: 'PATCH',
+            body: data,
+            type: ContentType.Json,
+            format: 'json',
+            ...params
+         }),
+
+      /**
+ * No description
+ *
+ * @tags Feed
+ * @name FeedControllerMarkSeen
+ * @request POST:/api/v2/feed/seen
+ * @response `200` `{
+    success: boolean,
+
+}` Mark activity about the viewer as seen
+ * @response `401` `{
+    statusCode: 401,
+    error: "Unauthorized",
+    code: "UNAUTHORIZED",
+    message: string,
+
+}` Unauthorized
+ */
+      feedControllerMarkSeen: (params: RequestParams = {}) =>
+         this.request<
+            {
+               success: boolean;
+            },
+            {
+               statusCode: 401;
+               error: 'Unauthorized';
+               code: 'UNAUTHORIZED';
+               message: string;
+            }
+         >({
+            path: `/api/v2/feed/seen`,
+            method: 'POST',
+            format: 'json',
+            ...params
+         })
+   };
+   moderation = {
+      /**
+ * No description
+ *
+ * @tags Moderation
+ * @name ModerationControllerGetCommentReports
+ * @request GET:/api/v2/moderation/comments
+ * @response `200` `{
+    data: ({
+    comment: {
+    id: number,
+    leaderboardId: number,
+    scoreId: number | null,
+    parentId: number | null,
+  /** Plain text. Mentions are <@playerId> tokens resolved by mentions *\/
+    content: string,
+    createdAt: string,
+    edited: boolean,
+    likeCount: number,
+    replyCount: number,
+    liked: boolean,
+    canEdit: boolean,
+    canDelete: boolean,
+    player: {
+    id: string,
+    name: string,
+    playerNameInGame: string,
+    country: string,
+    role: string | null,
+    avatar: string,
+    avatarVersion: number,
+    permissions: number,
+
+},
+    mentions: ({
+    id: string,
+    name: string,
+    playerNameInGame: string,
+    country: string,
+    role: string | null,
+    avatar: string,
+    avatarVersion: number,
+    permissions: number,
+
+})[],
+
+},
+    mapId: number,
+    songName: string,
+    deleted: boolean,
+    handledBy: {
+    id: string,
+    name: string,
+    playerNameInGame: string,
+    country: string,
+    role: string | null,
+    avatar: string,
+    avatarVersion: number,
+    permissions: number,
+
+} | null,
+    reports: ({
+    id: number,
+    details: string,
+    createdAt: string,
+  /** Reporter *\/
+    player: {
+    id: string,
+    name: string,
+    playerNameInGame: string,
+    country: string,
+    role: string | null,
+    avatar: string,
+    avatarVersion: number,
+    permissions: number,
+
+},
+    reason: "SPAM" | "HARASSMENT" | "INAPPROPRIATE" | "OTHER",
+
+})[],
+
+})[],
+    metadata: {
+    page: number,
+    itemsPerPage: number,
+    totalItems: number,
+    totalPages: number,
+
+},
+
+}` Reported comments
+ * @response `400` `({
+    statusCode: 400,
+    error: "Bad Request",
+    code: "VALIDATION_ERROR",
+    message: string,
+    details?: {
+    field?: string,
+
+},
+
+} | {
+    statusCode: 400,
+    error: "Bad Request",
+    code: "REQUEST_VALIDATION_ERROR",
+    message: string,
+    details: {
+    errors: ({
+    path: string,
+    message: string,
+
+})[],
+
+},
+
+} | {
+    statusCode: 400,
+    error: "Bad Request",
+    code: "INVALID_PATH_PARAMETER",
+    message: string,
+    details: {
+    errors: ({
+    path: string,
+    message: string,
+
+})[],
+
+},
+
+})` Bad Request
+ * @response `401` `{
+    statusCode: 401,
+    error: "Unauthorized",
+    code: "UNAUTHORIZED",
+    message: string,
+
+}` Unauthorized
+ */
+      moderationControllerGetCommentReports: (query: ModerationControllerGetCommentReportsParams = {}, params: RequestParams = {}) =>
+         this.request<
+            {
+               data: {
+                  comment: {
+                     id: number;
+                     leaderboardId: number;
+                     scoreId: number | null;
+                     parentId: number | null;
+                     /** Plain text. Mentions are <@playerId> tokens resolved by mentions */
+                     content: string;
+                     createdAt: string;
+                     edited: boolean;
+                     likeCount: number;
+                     replyCount: number;
+                     liked: boolean;
+                     canEdit: boolean;
+                     canDelete: boolean;
+                     player: {
+                        id: string;
+                        name: string;
+                        playerNameInGame: string;
+                        country: string;
+                        role: string | null;
+                        avatar: string;
+                        avatarVersion: number;
+                        permissions: number;
+                     };
+                     mentions: {
+                        id: string;
+                        name: string;
+                        playerNameInGame: string;
+                        country: string;
+                        role: string | null;
+                        avatar: string;
+                        avatarVersion: number;
+                        permissions: number;
+                     }[];
+                  };
+                  mapId: number;
+                  songName: string;
+                  deleted: boolean;
+                  handledBy: {
+                     id: string;
+                     name: string;
+                     playerNameInGame: string;
+                     country: string;
+                     role: string | null;
+                     avatar: string;
+                     avatarVersion: number;
+                     permissions: number;
+                  } | null;
+                  reports: {
+                     id: number;
+                     details: string;
+                     createdAt: string;
+                     /** Reporter */
+                     player: {
+                        id: string;
+                        name: string;
+                        playerNameInGame: string;
+                        country: string;
+                        role: string | null;
+                        avatar: string;
+                        avatarVersion: number;
+                        permissions: number;
+                     };
+                     reason: 'SPAM' | 'HARASSMENT' | 'INAPPROPRIATE' | 'OTHER';
+                  }[];
+               }[];
+               metadata: {
+                  page: number;
+                  itemsPerPage: number;
+                  totalItems: number;
+                  totalPages: number;
+               };
+            },
+            | (
+                 | {
+                      statusCode: 400;
+                      error: 'Bad Request';
+                      code: 'VALIDATION_ERROR';
+                      message: string;
+                      details?: {
+                         field?: string;
+                      };
+                   }
+                 | {
+                      statusCode: 400;
+                      error: 'Bad Request';
+                      code: 'REQUEST_VALIDATION_ERROR';
+                      message: string;
+                      details: {
+                         errors: {
+                            path: string;
+                            message: string;
+                         }[];
+                      };
+                   }
+                 | {
+                      statusCode: 400;
+                      error: 'Bad Request';
+                      code: 'INVALID_PATH_PARAMETER';
+                      message: string;
+                      details: {
+                         errors: {
+                            path: string;
+                            message: string;
+                         }[];
+                      };
+                   }
+              )
+            | {
+                 statusCode: 401;
+                 error: 'Unauthorized';
+                 code: 'UNAUTHORIZED';
+                 message: string;
+              }
+         >({
+            path: `/api/v2/moderation/comments`,
+            method: 'GET',
+            query: query,
+            format: 'json',
+            ...params
+         }),
+
+      /**
+ * No description
+ *
+ * @tags Moderation
+ * @name ModerationControllerResolveCommentReports
+ * @request POST:/api/v2/moderation/comments/{id}/resolve
+ * @response `200` `{
+    success: boolean,
+
+}` Keep the comment and close its reports
+ * @response `400` `({
+    statusCode: 400,
+    error: "Bad Request",
+    code: "VALIDATION_ERROR",
+    message: string,
+    details?: {
+    field?: string,
+
+},
+
+} | {
+    statusCode: 400,
+    error: "Bad Request",
+    code: "REQUEST_VALIDATION_ERROR",
+    message: string,
+    details: {
+    errors: ({
+    path: string,
+    message: string,
+
+})[],
+
+},
+
+} | {
+    statusCode: 400,
+    error: "Bad Request",
+    code: "INVALID_PATH_PARAMETER",
+    message: string,
+    details: {
+    errors: ({
+    path: string,
+    message: string,
+
+})[],
+
+},
+
+})` Bad Request
+ * @response `401` `{
+    statusCode: 401,
+    error: "Unauthorized",
+    code: "UNAUTHORIZED",
+    message: string,
+
+}` Unauthorized
+ */
+      moderationControllerResolveCommentReports: ({ id }: ModerationControllerResolveCommentReportsParams, params: RequestParams = {}) =>
+         this.request<
+            {
+               success: boolean;
+            },
+            | (
+                 | {
+                      statusCode: 400;
+                      error: 'Bad Request';
+                      code: 'VALIDATION_ERROR';
+                      message: string;
+                      details?: {
+                         field?: string;
+                      };
+                   }
+                 | {
+                      statusCode: 400;
+                      error: 'Bad Request';
+                      code: 'REQUEST_VALIDATION_ERROR';
+                      message: string;
+                      details: {
+                         errors: {
+                            path: string;
+                            message: string;
+                         }[];
+                      };
+                   }
+                 | {
+                      statusCode: 400;
+                      error: 'Bad Request';
+                      code: 'INVALID_PATH_PARAMETER';
+                      message: string;
+                      details: {
+                         errors: {
+                            path: string;
+                            message: string;
+                         }[];
+                      };
+                   }
+              )
+            | {
+                 statusCode: 401;
+                 error: 'Unauthorized';
+                 code: 'UNAUTHORIZED';
+                 message: string;
+              }
+         >({
+            path: `/api/v2/moderation/comments/${id}/resolve`,
+            method: 'POST',
+            format: 'json',
+            ...params
+         }),
+
+      /**
+ * No description
+ *
+ * @tags Moderation
+ * @name ModerationControllerGetPlayerReports
+ * @request GET:/api/v2/moderation/players
+ * @response `200` `{
+    data: ({
+    player: {
+    id: string,
+    name: string,
+    playerNameInGame: string,
+    country: string,
+    role: string | null,
+    avatar: string,
+    avatarVersion: number,
+    permissions: number,
+
+},
+    handledBy: {
+    id: string,
+    name: string,
+    playerNameInGame: string,
+    country: string,
+    role: string | null,
+    avatar: string,
+    avatarVersion: number,
+    permissions: number,
+
+} | null,
+    reports: ({
+    id: number,
+    details: string,
+    createdAt: string,
+  /** Reporter *\/
+    player: {
+    id: string,
+    name: string,
+    playerNameInGame: string,
+    country: string,
+    role: string | null,
+    avatar: string,
+    avatarVersion: number,
+    permissions: number,
+
+},
+    reason: "INAPPROPRIATE_PROFILE" | "IMPERSONATION" | "HARASSMENT" | "CHEATING" | "OTHER",
+
+})[],
+
+})[],
+    metadata: {
+    page: number,
+    itemsPerPage: number,
+    totalItems: number,
+    totalPages: number,
+
+},
+
+}` Reported players
+ * @response `400` `({
+    statusCode: 400,
+    error: "Bad Request",
+    code: "VALIDATION_ERROR",
+    message: string,
+    details?: {
+    field?: string,
+
+},
+
+} | {
+    statusCode: 400,
+    error: "Bad Request",
+    code: "REQUEST_VALIDATION_ERROR",
+    message: string,
+    details: {
+    errors: ({
+    path: string,
+    message: string,
+
+})[],
+
+},
+
+} | {
+    statusCode: 400,
+    error: "Bad Request",
+    code: "INVALID_PATH_PARAMETER",
+    message: string,
+    details: {
+    errors: ({
+    path: string,
+    message: string,
+
+})[],
+
+},
+
+})` Bad Request
+ * @response `401` `{
+    statusCode: 401,
+    error: "Unauthorized",
+    code: "UNAUTHORIZED",
+    message: string,
+
+}` Unauthorized
+ */
+      moderationControllerGetPlayerReports: (query: ModerationControllerGetPlayerReportsParams = {}, params: RequestParams = {}) =>
+         this.request<
+            {
+               data: {
+                  player: {
+                     id: string;
+                     name: string;
+                     playerNameInGame: string;
+                     country: string;
+                     role: string | null;
+                     avatar: string;
+                     avatarVersion: number;
+                     permissions: number;
+                  };
+                  handledBy: {
+                     id: string;
+                     name: string;
+                     playerNameInGame: string;
+                     country: string;
+                     role: string | null;
+                     avatar: string;
+                     avatarVersion: number;
+                     permissions: number;
+                  } | null;
+                  reports: {
+                     id: number;
+                     details: string;
+                     createdAt: string;
+                     /** Reporter */
+                     player: {
+                        id: string;
+                        name: string;
+                        playerNameInGame: string;
+                        country: string;
+                        role: string | null;
+                        avatar: string;
+                        avatarVersion: number;
+                        permissions: number;
+                     };
+                     reason: 'INAPPROPRIATE_PROFILE' | 'IMPERSONATION' | 'HARASSMENT' | 'CHEATING' | 'OTHER';
+                  }[];
+               }[];
+               metadata: {
+                  page: number;
+                  itemsPerPage: number;
+                  totalItems: number;
+                  totalPages: number;
+               };
+            },
+            | (
+                 | {
+                      statusCode: 400;
+                      error: 'Bad Request';
+                      code: 'VALIDATION_ERROR';
+                      message: string;
+                      details?: {
+                         field?: string;
+                      };
+                   }
+                 | {
+                      statusCode: 400;
+                      error: 'Bad Request';
+                      code: 'REQUEST_VALIDATION_ERROR';
+                      message: string;
+                      details: {
+                         errors: {
+                            path: string;
+                            message: string;
+                         }[];
+                      };
+                   }
+                 | {
+                      statusCode: 400;
+                      error: 'Bad Request';
+                      code: 'INVALID_PATH_PARAMETER';
+                      message: string;
+                      details: {
+                         errors: {
+                            path: string;
+                            message: string;
+                         }[];
+                      };
+                   }
+              )
+            | {
+                 statusCode: 401;
+                 error: 'Unauthorized';
+                 code: 'UNAUTHORIZED';
+                 message: string;
+              }
+         >({
+            path: `/api/v2/moderation/players`,
+            method: 'GET',
+            query: query,
+            format: 'json',
+            ...params
+         }),
+
+      /**
+ * No description
+ *
+ * @tags Moderation
+ * @name ModerationControllerResolvePlayerReports
+ * @request POST:/api/v2/moderation/players/{id}/resolve
+ * @response `200` `{
+    success: boolean,
+
+}` Close the reports about a player
+ * @response `400` `({
+    statusCode: 400,
+    error: "Bad Request",
+    code: "VALIDATION_ERROR",
+    message: string,
+    details?: {
+    field?: string,
+
+},
+
+} | {
+    statusCode: 400,
+    error: "Bad Request",
+    code: "REQUEST_VALIDATION_ERROR",
+    message: string,
+    details: {
+    errors: ({
+    path: string,
+    message: string,
+
+})[],
+
+},
+
+} | {
+    statusCode: 400,
+    error: "Bad Request",
+    code: "INVALID_PATH_PARAMETER",
+    message: string,
+    details: {
+    errors: ({
+    path: string,
+    message: string,
+
+})[],
+
+},
+
+})` Bad Request
+ * @response `401` `{
+    statusCode: 401,
+    error: "Unauthorized",
+    code: "UNAUTHORIZED",
+    message: string,
+
+}` Unauthorized
+ */
+      moderationControllerResolvePlayerReports: ({ id }: ModerationControllerResolvePlayerReportsParams, params: RequestParams = {}) =>
+         this.request<
+            {
+               success: boolean;
+            },
+            | (
+                 | {
+                      statusCode: 400;
+                      error: 'Bad Request';
+                      code: 'VALIDATION_ERROR';
+                      message: string;
+                      details?: {
+                         field?: string;
+                      };
+                   }
+                 | {
+                      statusCode: 400;
+                      error: 'Bad Request';
+                      code: 'REQUEST_VALIDATION_ERROR';
+                      message: string;
+                      details: {
+                         errors: {
+                            path: string;
+                            message: string;
+                         }[];
+                      };
+                   }
+                 | {
+                      statusCode: 400;
+                      error: 'Bad Request';
+                      code: 'INVALID_PATH_PARAMETER';
+                      message: string;
+                      details: {
+                         errors: {
+                            path: string;
+                            message: string;
+                         }[];
+                      };
+                   }
+              )
+            | {
+                 statusCode: 401;
+                 error: 'Unauthorized';
+                 code: 'UNAUTHORIZED';
+                 message: string;
+              }
+         >({
+            path: `/api/v2/moderation/players/${id}/resolve`,
+            method: 'POST',
+            format: 'json',
+            ...params
+         }),
+
+      /**
+ * No description
+ *
+ * @tags Moderation
+ * @name ModerationControllerGetEvents
+ * @request GET:/api/v2/moderation/events
+ * @response `200` `{
+    data: ({
+    id: number,
+    action: "banned" | "unbanned" | "silenced" | "unsilenced",
+    player: {
+    id: string,
+    name: string,
+    playerNameInGame: string,
+    country: string,
+    role: string | null,
+    avatar: string,
+    avatarVersion: number,
+    permissions: number,
+
+},
+  /** Null for automated actions *\/
+    actor: {
+    id: string,
+    name: string,
+    playerNameInGame: string,
+    country: string,
+    role: string | null,
+    avatar: string,
+    avatarVersion: number,
+    permissions: number,
+
+} | null,
+    reason: string,
+    details: string,
+    createdAt: string,
+
+})[],
+    metadata: {
+    page: number,
+    itemsPerPage: number,
+    totalItems: number,
+    totalPages: number,
+
+},
+
+}` Bans and review holds, newest first
+ * @response `400` `({
+    statusCode: 400,
+    error: "Bad Request",
+    code: "VALIDATION_ERROR",
+    message: string,
+    details?: {
+    field?: string,
+
+},
+
+} | {
+    statusCode: 400,
+    error: "Bad Request",
+    code: "REQUEST_VALIDATION_ERROR",
+    message: string,
+    details: {
+    errors: ({
+    path: string,
+    message: string,
+
+})[],
+
+},
+
+} | {
+    statusCode: 400,
+    error: "Bad Request",
+    code: "INVALID_PATH_PARAMETER",
+    message: string,
+    details: {
+    errors: ({
+    path: string,
+    message: string,
+
+})[],
+
+},
+
+})` Bad Request
+ * @response `401` `{
+    statusCode: 401,
+    error: "Unauthorized",
+    code: "UNAUTHORIZED",
+    message: string,
+
+}` Unauthorized
+ */
+      moderationControllerGetEvents: (query: ModerationControllerGetEventsParams = {}, params: RequestParams = {}) =>
+         this.request<
+            {
+               data: {
+                  id: number;
+                  action: 'banned' | 'unbanned' | 'silenced' | 'unsilenced';
+                  player: {
+                     id: string;
+                     name: string;
+                     playerNameInGame: string;
+                     country: string;
+                     role: string | null;
+                     avatar: string;
+                     avatarVersion: number;
+                     permissions: number;
+                  };
+                  /** Null for automated actions */
+                  actor: {
+                     id: string;
+                     name: string;
+                     playerNameInGame: string;
+                     country: string;
+                     role: string | null;
+                     avatar: string;
+                     avatarVersion: number;
+                     permissions: number;
+                  } | null;
+                  reason: string;
+                  details: string;
+                  createdAt: string;
+               }[];
+               metadata: {
+                  page: number;
+                  itemsPerPage: number;
+                  totalItems: number;
+                  totalPages: number;
+               };
+            },
+            | (
+                 | {
+                      statusCode: 400;
+                      error: 'Bad Request';
+                      code: 'VALIDATION_ERROR';
+                      message: string;
+                      details?: {
+                         field?: string;
+                      };
+                   }
+                 | {
+                      statusCode: 400;
+                      error: 'Bad Request';
+                      code: 'REQUEST_VALIDATION_ERROR';
+                      message: string;
+                      details: {
+                         errors: {
+                            path: string;
+                            message: string;
+                         }[];
+                      };
+                   }
+                 | {
+                      statusCode: 400;
+                      error: 'Bad Request';
+                      code: 'INVALID_PATH_PARAMETER';
+                      message: string;
+                      details: {
+                         errors: {
+                            path: string;
+                            message: string;
+                         }[];
+                      };
+                   }
+              )
+            | {
+                 statusCode: 401;
+                 error: 'Unauthorized';
+                 code: 'UNAUTHORIZED';
+                 message: string;
+              }
+         >({
+            path: `/api/v2/moderation/events`,
+            method: 'GET',
+            query: query,
             format: 'json',
             ...params
          })
@@ -30023,6 +35805,192 @@ export class Api<SecurityDataType extends unknown> extends HttpClient<SecurityDa
          >({
             path: `/api/v2/admin/permissions`,
             method: 'GET',
+            format: 'json',
+            ...params
+         })
+   };
+   adminSabers = {
+      /**
+ * No description
+ *
+ * @tags Admin: Sabers
+ * @name AdminSaberControllerDeleteSaber
+ * @request DELETE:/api/v2/admin/sabers/{saberId}
+ * @response `200` `{
+    success: boolean,
+
+}` Saber deletion result
+ * @response `400` `({
+    statusCode: 400,
+    error: "Bad Request",
+    code: "VALIDATION_ERROR",
+    message: string,
+    details?: {
+    field?: string,
+
+},
+
+} | {
+    statusCode: 400,
+    error: "Bad Request",
+    code: "REQUEST_VALIDATION_ERROR",
+    message: string,
+    details: {
+    errors: ({
+    path: string,
+    message: string,
+
+})[],
+
+},
+
+} | {
+    statusCode: 400,
+    error: "Bad Request",
+    code: "INVALID_PATH_PARAMETER",
+    message: string,
+    details: {
+    errors: ({
+    path: string,
+    message: string,
+
+})[],
+
+},
+
+})` Bad Request
+ * @response `401` `{
+    statusCode: 401,
+    error: "Unauthorized",
+    code: "UNAUTHORIZED",
+    message: string,
+
+}` Unauthorized
+ * @response `404` `{
+    statusCode: 404,
+    error: "Not Found",
+    code: "NOT_FOUND",
+    message: string,
+    details?: {
+    resource: string,
+    id?: (string | number),
+
+},
+
+}` Not Found
+ * @response `500` `({
+    statusCode: 500,
+    error: "Internal Server Error",
+    code: "EXTERNAL_SERVICE_ERROR",
+    message: string,
+    details: {
+    service: string,
+
+},
+
+} | {
+    statusCode: 500,
+    error: "Internal Server Error",
+    code: "DATABASE_WRITE_ERROR",
+    message: string,
+    details: {
+    operation: string,
+
+},
+
+} | {
+    statusCode: 500,
+    error: "Internal Server Error",
+    code: "INTERNAL_SERVER_ERROR",
+    message: string,
+
+})` Internal Server Error
+ */
+      adminSaberControllerDeleteSaber: ({ saberId }: AdminSaberControllerDeleteSaberParams, params: RequestParams = {}) =>
+         this.request<
+            {
+               success: boolean;
+            },
+            | (
+                 | {
+                      statusCode: 400;
+                      error: 'Bad Request';
+                      code: 'VALIDATION_ERROR';
+                      message: string;
+                      details?: {
+                         field?: string;
+                      };
+                   }
+                 | {
+                      statusCode: 400;
+                      error: 'Bad Request';
+                      code: 'REQUEST_VALIDATION_ERROR';
+                      message: string;
+                      details: {
+                         errors: {
+                            path: string;
+                            message: string;
+                         }[];
+                      };
+                   }
+                 | {
+                      statusCode: 400;
+                      error: 'Bad Request';
+                      code: 'INVALID_PATH_PARAMETER';
+                      message: string;
+                      details: {
+                         errors: {
+                            path: string;
+                            message: string;
+                         }[];
+                      };
+                   }
+              )
+            | {
+                 statusCode: 401;
+                 error: 'Unauthorized';
+                 code: 'UNAUTHORIZED';
+                 message: string;
+              }
+            | {
+                 statusCode: 404;
+                 error: 'Not Found';
+                 code: 'NOT_FOUND';
+                 message: string;
+                 details?: {
+                    resource: string;
+                    id?: string | number;
+                 };
+              }
+            | (
+                 | {
+                      statusCode: 500;
+                      error: 'Internal Server Error';
+                      code: 'EXTERNAL_SERVICE_ERROR';
+                      message: string;
+                      details: {
+                         service: string;
+                      };
+                   }
+                 | {
+                      statusCode: 500;
+                      error: 'Internal Server Error';
+                      code: 'DATABASE_WRITE_ERROR';
+                      message: string;
+                      details: {
+                         operation: string;
+                      };
+                   }
+                 | {
+                      statusCode: 500;
+                      error: 'Internal Server Error';
+                      code: 'INTERNAL_SERVER_ERROR';
+                      message: string;
+                   }
+              )
+         >({
+            path: `/api/v2/admin/sabers/${saberId}`,
+            method: 'DELETE',
             format: 'json',
             ...params
          })
@@ -33065,6 +39033,45 @@ export class Api<SecurityDataType extends unknown> extends HttpClient<SecurityDa
 },
 
 }` Current authenticated player profile
+ * @response `400` `({
+    statusCode: 400,
+    error: "Bad Request",
+    code: "VALIDATION_ERROR",
+    message: string,
+    details?: {
+    field?: string,
+
+},
+
+} | {
+    statusCode: 400,
+    error: "Bad Request",
+    code: "REQUEST_VALIDATION_ERROR",
+    message: string,
+    details: {
+    errors: ({
+    path: string,
+    message: string,
+
+})[],
+
+},
+
+} | {
+    statusCode: 400,
+    error: "Bad Request",
+    code: "INVALID_PATH_PARAMETER",
+    message: string,
+    details: {
+    errors: ({
+    path: string,
+    message: string,
+
+})[],
+
+},
+
+})` Bad Request
  * @response `401` `{
     statusCode: 401,
     error: "Unauthorized",
@@ -33085,7 +39092,7 @@ export class Api<SecurityDataType extends unknown> extends HttpClient<SecurityDa
 
 }` Not Found
  */
-      userControllerGetMe: (params: RequestParams = {}) =>
+      userControllerGetMe: (query: UserControllerGetMeParams = {}, params: RequestParams = {}) =>
          this.request<
             {
                id: string;
@@ -33116,6 +39123,41 @@ export class Api<SecurityDataType extends unknown> extends HttpClient<SecurityDa
                   }[];
                };
             },
+            | (
+                 | {
+                      statusCode: 400;
+                      error: 'Bad Request';
+                      code: 'VALIDATION_ERROR';
+                      message: string;
+                      details?: {
+                         field?: string;
+                      };
+                   }
+                 | {
+                      statusCode: 400;
+                      error: 'Bad Request';
+                      code: 'REQUEST_VALIDATION_ERROR';
+                      message: string;
+                      details: {
+                         errors: {
+                            path: string;
+                            message: string;
+                         }[];
+                      };
+                   }
+                 | {
+                      statusCode: 400;
+                      error: 'Bad Request';
+                      code: 'INVALID_PATH_PARAMETER';
+                      message: string;
+                      details: {
+                         errors: {
+                            path: string;
+                            message: string;
+                         }[];
+                      };
+                   }
+              )
             | {
                  statusCode: 401;
                  error: 'Unauthorized';
@@ -33135,6 +39177,7 @@ export class Api<SecurityDataType extends unknown> extends HttpClient<SecurityDa
          >({
             path: `/api/v2/user/@me`,
             method: 'GET',
+            query: query,
             format: 'json',
             ...params
          }),
@@ -35437,7 +41480,7 @@ export class Api<SecurityDataType extends unknown> extends HttpClient<SecurityDa
     isPrimary: boolean,
   /**
    * @format date-time
-   * @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$
+   * @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
    *\/
     connectedAt: Date | null,
     tokenBacked: boolean,
@@ -35470,7 +41513,7 @@ export class Api<SecurityDataType extends unknown> extends HttpClient<SecurityDa
                isPrimary: boolean;
                /**
                 * @format date-time
-                * @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$
+                * @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
                 */
                connectedAt: Date | null;
                tokenBacked: boolean;
@@ -35858,7 +41901,7 @@ export class Api<SecurityDataType extends unknown> extends HttpClient<SecurityDa
     challengeId: string,
   /**
    * @format date-time
-   * @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$
+   * @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
    *\/
     expiresAt: Date,
     targetPlayer: {
@@ -35984,7 +42027,7 @@ export class Api<SecurityDataType extends unknown> extends HttpClient<SecurityDa
                challengeId: string;
                /**
                 * @format date-time
-                * @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$
+                * @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
                 */
                expiresAt: Date;
                targetPlayer: {
@@ -36109,7 +42152,7 @@ export class Api<SecurityDataType extends unknown> extends HttpClient<SecurityDa
     challengeId: string,
   /**
    * @format date-time
-   * @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$
+   * @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
    *\/
     expiresAt: Date,
     targetPlayer: {
@@ -36235,7 +42278,7 @@ export class Api<SecurityDataType extends unknown> extends HttpClient<SecurityDa
                challengeId: string;
                /**
                 * @format date-time
-                * @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$
+                * @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
                 */
                expiresAt: Date;
                targetPlayer: {
@@ -36687,1003 +42730,6 @@ export class Api<SecurityDataType extends unknown> extends HttpClient<SecurityDa
          >({
             path: `/api/v2/user/connections/${provider}`,
             method: 'DELETE',
-            format: 'json',
-            ...params
-         })
-   };
-   sabers = {
-      /**
- * No description
- *
- * @tags Sabers
- * @name SaberControllerListSabers
- * @request GET:/api/v2/sabers
- * @response `200` `{
-    sabers: ({
-  /**
-   * @format uuid
-   * @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$
-   *\/
-    saberId: string,
-  /** SHA-256 hex digest of the .saber file *\/
-    "sha256": string,
-    state: "QUEUED" | "CONVERTING" | "READY" | "FAILED",
-    name: string,
-
-})[],
-
-}` Saber library of the signed-in player
- * @response `401` `{
-    statusCode: 401,
-    error: "Unauthorized",
-    code: "UNAUTHORIZED",
-    message: string,
-
-}` Unauthorized
- */
-      saberControllerListSabers: (params: RequestParams = {}) =>
-         this.request<
-            {
-               sabers: {
-                  /**
-                   * @format uuid
-                   * @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$
-                   */
-                  saberId: string;
-                  /** SHA-256 hex digest of the .saber file */
-                  sha256: string;
-                  state: 'QUEUED' | 'CONVERTING' | 'READY' | 'FAILED';
-                  name: string;
-               }[];
-            },
-            {
-               statusCode: 401;
-               error: 'Unauthorized';
-               code: 'UNAUTHORIZED';
-               message: string;
-            }
-         >({
-            path: `/api/v2/sabers`,
-            method: 'GET',
-            format: 'json',
-            ...params
-         }),
-
-      /**
- * @description Stores a .saber file and queues it for conversion. Signed-in players also get it in their library.
- *
- * @tags Sabers
- * @name SaberControllerUploadSaber
- * @summary Upload a custom saber
- * @request POST:/api/v2/sabers
- * @response `200` `{
-  /**
-   * @format uuid
-   * @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$
-   *\/
-    saberId: string,
-  /** SHA-256 hex digest of the .saber file *\/
-    "sha256": string,
-    state: "QUEUED" | "CONVERTING" | "READY" | "FAILED",
-    name: string,
-
-}` Uploaded saber
- * @response `400` `({
-    statusCode: 400,
-    error: "Bad Request",
-    code: "VALIDATION_ERROR",
-    message: string,
-    details?: {
-    field?: string,
-
-},
-
-} | {
-    statusCode: 400,
-    error: "Bad Request",
-    code: "REQUEST_VALIDATION_ERROR",
-    message: string,
-    details: {
-    errors: ({
-    path: string,
-    message: string,
-
-})[],
-
-},
-
-} | {
-    statusCode: 400,
-    error: "Bad Request",
-    code: "INVALID_PATH_PARAMETER",
-    message: string,
-    details: {
-    errors: ({
-    path: string,
-    message: string,
-
-})[],
-
-},
-
-})` Bad Request
- * @response `401` `{
-    statusCode: 401,
-    error: "Unauthorized",
-    code: "UNAUTHORIZED",
-    message: string,
-
-}` Unauthorized
- * @response `500` `({
-    statusCode: 500,
-    error: "Internal Server Error",
-    code: "EXTERNAL_SERVICE_ERROR",
-    message: string,
-    details: {
-    service: string,
-
-},
-
-} | {
-    statusCode: 500,
-    error: "Internal Server Error",
-    code: "DATABASE_WRITE_ERROR",
-    message: string,
-    details: {
-    operation: string,
-
-},
-
-} | {
-    statusCode: 500,
-    error: "Internal Server Error",
-    code: "INTERNAL_SERVER_ERROR",
-    message: string,
-
-})` Internal Server Error
- */
-      saberControllerUploadSaber: (data: SaberControllerUploadSaberPayload, params: RequestParams = {}) =>
-         this.request<
-            {
-               /**
-                * @format uuid
-                * @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$
-                */
-               saberId: string;
-               /** SHA-256 hex digest of the .saber file */
-               sha256: string;
-               state: 'QUEUED' | 'CONVERTING' | 'READY' | 'FAILED';
-               name: string;
-            },
-            | (
-                 | {
-                      statusCode: 400;
-                      error: 'Bad Request';
-                      code: 'VALIDATION_ERROR';
-                      message: string;
-                      details?: {
-                         field?: string;
-                      };
-                   }
-                 | {
-                      statusCode: 400;
-                      error: 'Bad Request';
-                      code: 'REQUEST_VALIDATION_ERROR';
-                      message: string;
-                      details: {
-                         errors: {
-                            path: string;
-                            message: string;
-                         }[];
-                      };
-                   }
-                 | {
-                      statusCode: 400;
-                      error: 'Bad Request';
-                      code: 'INVALID_PATH_PARAMETER';
-                      message: string;
-                      details: {
-                         errors: {
-                            path: string;
-                            message: string;
-                         }[];
-                      };
-                   }
-              )
-            | {
-                 statusCode: 401;
-                 error: 'Unauthorized';
-                 code: 'UNAUTHORIZED';
-                 message: string;
-              }
-            | (
-                 | {
-                      statusCode: 500;
-                      error: 'Internal Server Error';
-                      code: 'EXTERNAL_SERVICE_ERROR';
-                      message: string;
-                      details: {
-                         service: string;
-                      };
-                   }
-                 | {
-                      statusCode: 500;
-                      error: 'Internal Server Error';
-                      code: 'DATABASE_WRITE_ERROR';
-                      message: string;
-                      details: {
-                         operation: string;
-                      };
-                   }
-                 | {
-                      statusCode: 500;
-                      error: 'Internal Server Error';
-                      code: 'INTERNAL_SERVER_ERROR';
-                      message: string;
-                   }
-              )
-         >({
-            path: `/api/v2/sabers`,
-            method: 'POST',
-            body: data,
-            type: ContentType.FormData,
-            format: 'json',
-            ...params
-         }),
-
-      /**
- * @description Lets clients skip the upload when someone has already uploaded the same file.
- *
- * @tags Sabers
- * @name SaberControllerAddStoredSaber
- * @summary Add an already stored saber to the library
- * @request PUT:/api/v2/sabers/stored/{sha256}
- * @response `200` `{
-  /**
-   * @format uuid
-   * @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$
-   *\/
-    saberId: string,
-  /** SHA-256 hex digest of the .saber file *\/
-    "sha256": string,
-    state: "QUEUED" | "CONVERTING" | "READY" | "FAILED",
-    name: string,
-
-}` Stored saber
- * @response `400` `({
-    statusCode: 400,
-    error: "Bad Request",
-    code: "VALIDATION_ERROR",
-    message: string,
-    details?: {
-    field?: string,
-
-},
-
-} | {
-    statusCode: 400,
-    error: "Bad Request",
-    code: "REQUEST_VALIDATION_ERROR",
-    message: string,
-    details: {
-    errors: ({
-    path: string,
-    message: string,
-
-})[],
-
-},
-
-} | {
-    statusCode: 400,
-    error: "Bad Request",
-    code: "INVALID_PATH_PARAMETER",
-    message: string,
-    details: {
-    errors: ({
-    path: string,
-    message: string,
-
-})[],
-
-},
-
-})` Bad Request Bad Request
- * @response `401` `{
-    statusCode: 401,
-    error: "Unauthorized",
-    code: "UNAUTHORIZED",
-    message: string,
-
-}` Unauthorized
- * @response `404` `{
-    statusCode: 404,
-    error: "Not Found",
-    code: "NOT_FOUND",
-    message: string,
-    details?: {
-    resource: string,
-    id?: (string | number),
-
-},
-
-}` Not Found
- * @response `500` `({
-    statusCode: 500,
-    error: "Internal Server Error",
-    code: "EXTERNAL_SERVICE_ERROR",
-    message: string,
-    details: {
-    service: string,
-
-},
-
-} | {
-    statusCode: 500,
-    error: "Internal Server Error",
-    code: "DATABASE_WRITE_ERROR",
-    message: string,
-    details: {
-    operation: string,
-
-},
-
-} | {
-    statusCode: 500,
-    error: "Internal Server Error",
-    code: "INTERNAL_SERVER_ERROR",
-    message: string,
-
-})` Internal Server Error
- */
-      saberControllerAddStoredSaber: (
-         { sha256 }: SaberControllerAddStoredSaberParams,
-         data: SaberControllerAddStoredSaberPayload,
-         params: RequestParams = {}
-      ) =>
-         this.request<
-            {
-               /**
-                * @format uuid
-                * @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$
-                */
-               saberId: string;
-               /** SHA-256 hex digest of the .saber file */
-               sha256: string;
-               state: 'QUEUED' | 'CONVERTING' | 'READY' | 'FAILED';
-               name: string;
-            },
-            | (
-                 | {
-                      statusCode: 400;
-                      error: 'Bad Request';
-                      code: 'VALIDATION_ERROR';
-                      message: string;
-                      details?: {
-                         field?: string;
-                      };
-                   }
-                 | {
-                      statusCode: 400;
-                      error: 'Bad Request';
-                      code: 'REQUEST_VALIDATION_ERROR';
-                      message: string;
-                      details: {
-                         errors: {
-                            path: string;
-                            message: string;
-                         }[];
-                      };
-                   }
-                 | {
-                      statusCode: 400;
-                      error: 'Bad Request';
-                      code: 'INVALID_PATH_PARAMETER';
-                      message: string;
-                      details: {
-                         errors: {
-                            path: string;
-                            message: string;
-                         }[];
-                      };
-                   }
-              )
-            | {
-                 statusCode: 401;
-                 error: 'Unauthorized';
-                 code: 'UNAUTHORIZED';
-                 message: string;
-              }
-            | {
-                 statusCode: 404;
-                 error: 'Not Found';
-                 code: 'NOT_FOUND';
-                 message: string;
-                 details?: {
-                    resource: string;
-                    id?: string | number;
-                 };
-              }
-            | (
-                 | {
-                      statusCode: 500;
-                      error: 'Internal Server Error';
-                      code: 'EXTERNAL_SERVICE_ERROR';
-                      message: string;
-                      details: {
-                         service: string;
-                      };
-                   }
-                 | {
-                      statusCode: 500;
-                      error: 'Internal Server Error';
-                      code: 'DATABASE_WRITE_ERROR';
-                      message: string;
-                      details: {
-                         operation: string;
-                      };
-                   }
-                 | {
-                      statusCode: 500;
-                      error: 'Internal Server Error';
-                      code: 'INTERNAL_SERVER_ERROR';
-                      message: string;
-                   }
-              )
-         >({
-            path: `/api/v2/sabers/stored/${sha256}`,
-            method: 'PUT',
-            body: data,
-            type: ContentType.Json,
-            format: 'json',
-            ...params
-         }),
-
-      /**
- * @description Returns the shared copy of a ModelSaber saber, fetching and converting it the first time it is used.
- *
- * @tags Sabers
- * @name SaberControllerAddModelSaber
- * @summary Use a ModelSaber saber
- * @request POST:/api/v2/sabers/modelsaber/{assetId}
- * @response `200` `{
-  /**
-   * @format uuid
-   * @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$
-   *\/
-    saberId: string,
-  /** SHA-256 hex digest of the .saber file *\/
-    "sha256": string,
-    state: "QUEUED" | "CONVERTING" | "READY" | "FAILED",
-    name: string,
-
-}` ModelSaber saber
- * @response `400` `({
-    statusCode: 400,
-    error: "Bad Request",
-    code: "VALIDATION_ERROR",
-    message: string,
-    details?: {
-    field?: string,
-
-},
-
-} | {
-    statusCode: 400,
-    error: "Bad Request",
-    code: "REQUEST_VALIDATION_ERROR",
-    message: string,
-    details: {
-    errors: ({
-    path: string,
-    message: string,
-
-})[],
-
-},
-
-} | {
-    statusCode: 400,
-    error: "Bad Request",
-    code: "INVALID_PATH_PARAMETER",
-    message: string,
-    details: {
-    errors: ({
-    path: string,
-    message: string,
-
-})[],
-
-},
-
-})` Bad Request
- * @response `401` `{
-    statusCode: 401,
-    error: "Unauthorized",
-    code: "UNAUTHORIZED",
-    message: string,
-
-}` Unauthorized
- * @response `404` `{
-    statusCode: 404,
-    error: "Not Found",
-    code: "NOT_FOUND",
-    message: string,
-    details?: {
-    resource: string,
-    id?: (string | number),
-
-},
-
-}` Not Found
- * @response `500` `({
-    statusCode: 500,
-    error: "Internal Server Error",
-    code: "EXTERNAL_SERVICE_ERROR",
-    message: string,
-    details: {
-    service: string,
-
-},
-
-} | {
-    statusCode: 500,
-    error: "Internal Server Error",
-    code: "DATABASE_WRITE_ERROR",
-    message: string,
-    details: {
-    operation: string,
-
-},
-
-} | {
-    statusCode: 500,
-    error: "Internal Server Error",
-    code: "INTERNAL_SERVER_ERROR",
-    message: string,
-
-})` Internal Server Error
- */
-      saberControllerAddModelSaber: ({ assetId }: SaberControllerAddModelSaberParams, params: RequestParams = {}) =>
-         this.request<
-            {
-               /**
-                * @format uuid
-                * @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$
-                */
-               saberId: string;
-               /** SHA-256 hex digest of the .saber file */
-               sha256: string;
-               state: 'QUEUED' | 'CONVERTING' | 'READY' | 'FAILED';
-               name: string;
-            },
-            | (
-                 | {
-                      statusCode: 400;
-                      error: 'Bad Request';
-                      code: 'VALIDATION_ERROR';
-                      message: string;
-                      details?: {
-                         field?: string;
-                      };
-                   }
-                 | {
-                      statusCode: 400;
-                      error: 'Bad Request';
-                      code: 'REQUEST_VALIDATION_ERROR';
-                      message: string;
-                      details: {
-                         errors: {
-                            path: string;
-                            message: string;
-                         }[];
-                      };
-                   }
-                 | {
-                      statusCode: 400;
-                      error: 'Bad Request';
-                      code: 'INVALID_PATH_PARAMETER';
-                      message: string;
-                      details: {
-                         errors: {
-                            path: string;
-                            message: string;
-                         }[];
-                      };
-                   }
-              )
-            | {
-                 statusCode: 401;
-                 error: 'Unauthorized';
-                 code: 'UNAUTHORIZED';
-                 message: string;
-              }
-            | {
-                 statusCode: 404;
-                 error: 'Not Found';
-                 code: 'NOT_FOUND';
-                 message: string;
-                 details?: {
-                    resource: string;
-                    id?: string | number;
-                 };
-              }
-            | (
-                 | {
-                      statusCode: 500;
-                      error: 'Internal Server Error';
-                      code: 'EXTERNAL_SERVICE_ERROR';
-                      message: string;
-                      details: {
-                         service: string;
-                      };
-                   }
-                 | {
-                      statusCode: 500;
-                      error: 'Internal Server Error';
-                      code: 'DATABASE_WRITE_ERROR';
-                      message: string;
-                      details: {
-                         operation: string;
-                      };
-                   }
-                 | {
-                      statusCode: 500;
-                      error: 'Internal Server Error';
-                      code: 'INTERNAL_SERVER_ERROR';
-                      message: string;
-                   }
-              )
-         >({
-            path: `/api/v2/sabers/modelsaber/${assetId}`,
-            method: 'POST',
-            format: 'json',
-            ...params
-         }),
-
-      /**
- * No description
- *
- * @tags Sabers
- * @name SaberControllerDeleteSaber
- * @request DELETE:/api/v2/sabers/{saberId}
- * @response `200` `{
-    success: boolean,
-
-}` Saber removed from the library
- * @response `400` `({
-    statusCode: 400,
-    error: "Bad Request",
-    code: "VALIDATION_ERROR",
-    message: string,
-    details?: {
-    field?: string,
-
-},
-
-} | {
-    statusCode: 400,
-    error: "Bad Request",
-    code: "REQUEST_VALIDATION_ERROR",
-    message: string,
-    details: {
-    errors: ({
-    path: string,
-    message: string,
-
-})[],
-
-},
-
-} | {
-    statusCode: 400,
-    error: "Bad Request",
-    code: "INVALID_PATH_PARAMETER",
-    message: string,
-    details: {
-    errors: ({
-    path: string,
-    message: string,
-
-})[],
-
-},
-
-})` Bad Request
- * @response `401` `{
-    statusCode: 401,
-    error: "Unauthorized",
-    code: "UNAUTHORIZED",
-    message: string,
-
-}` Unauthorized
- * @response `404` `{
-    statusCode: 404,
-    error: "Not Found",
-    code: "NOT_FOUND",
-    message: string,
-    details?: {
-    resource: string,
-    id?: (string | number),
-
-},
-
-}` Not Found
- * @response `500` `({
-    statusCode: 500,
-    error: "Internal Server Error",
-    code: "EXTERNAL_SERVICE_ERROR",
-    message: string,
-    details: {
-    service: string,
-
-},
-
-} | {
-    statusCode: 500,
-    error: "Internal Server Error",
-    code: "DATABASE_WRITE_ERROR",
-    message: string,
-    details: {
-    operation: string,
-
-},
-
-} | {
-    statusCode: 500,
-    error: "Internal Server Error",
-    code: "INTERNAL_SERVER_ERROR",
-    message: string,
-
-})` Internal Server Error
- */
-      saberControllerDeleteSaber: ({ saberId }: SaberControllerDeleteSaberParams, params: RequestParams = {}) =>
-         this.request<
-            {
-               success: boolean;
-            },
-            | (
-                 | {
-                      statusCode: 400;
-                      error: 'Bad Request';
-                      code: 'VALIDATION_ERROR';
-                      message: string;
-                      details?: {
-                         field?: string;
-                      };
-                   }
-                 | {
-                      statusCode: 400;
-                      error: 'Bad Request';
-                      code: 'REQUEST_VALIDATION_ERROR';
-                      message: string;
-                      details: {
-                         errors: {
-                            path: string;
-                            message: string;
-                         }[];
-                      };
-                   }
-                 | {
-                      statusCode: 400;
-                      error: 'Bad Request';
-                      code: 'INVALID_PATH_PARAMETER';
-                      message: string;
-                      details: {
-                         errors: {
-                            path: string;
-                            message: string;
-                         }[];
-                      };
-                   }
-              )
-            | {
-                 statusCode: 401;
-                 error: 'Unauthorized';
-                 code: 'UNAUTHORIZED';
-                 message: string;
-              }
-            | {
-                 statusCode: 404;
-                 error: 'Not Found';
-                 code: 'NOT_FOUND';
-                 message: string;
-                 details?: {
-                    resource: string;
-                    id?: string | number;
-                 };
-              }
-            | (
-                 | {
-                      statusCode: 500;
-                      error: 'Internal Server Error';
-                      code: 'EXTERNAL_SERVICE_ERROR';
-                      message: string;
-                      details: {
-                         service: string;
-                      };
-                   }
-                 | {
-                      statusCode: 500;
-                      error: 'Internal Server Error';
-                      code: 'DATABASE_WRITE_ERROR';
-                      message: string;
-                      details: {
-                         operation: string;
-                      };
-                   }
-                 | {
-                      statusCode: 500;
-                      error: 'Internal Server Error';
-                      code: 'INTERNAL_SERVER_ERROR';
-                      message: string;
-                   }
-              )
-         >({
-            path: `/api/v2/sabers/${saberId}`,
-            method: 'DELETE',
-            format: 'json',
-            ...params
-         }),
-
-      /**
- * No description
- *
- * @tags Sabers
- * @name SaberControllerGetSaber
- * @request GET:/api/v2/sabers/{saberId}
- * @response `200` `{
-  /**
-   * @format uuid
-   * @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$
-   *\/
-    saberId: string,
-  /** SHA-256 hex digest of the .saber file *\/
-    "sha256": string,
-    state: "QUEUED" | "CONVERTING" | "READY" | "FAILED",
-
-}` Saber conversion state
- * @response `400` `({
-    statusCode: 400,
-    error: "Bad Request",
-    code: "VALIDATION_ERROR",
-    message: string,
-    details?: {
-    field?: string,
-
-},
-
-} | {
-    statusCode: 400,
-    error: "Bad Request",
-    code: "REQUEST_VALIDATION_ERROR",
-    message: string,
-    details: {
-    errors: ({
-    path: string,
-    message: string,
-
-})[],
-
-},
-
-} | {
-    statusCode: 400,
-    error: "Bad Request",
-    code: "INVALID_PATH_PARAMETER",
-    message: string,
-    details: {
-    errors: ({
-    path: string,
-    message: string,
-
-})[],
-
-},
-
-})` Bad Request
- * @response `401` `{
-    statusCode: 401,
-    error: "Unauthorized",
-    code: "UNAUTHORIZED",
-    message: string,
-
-}` Unauthorized
- * @response `404` `{
-    statusCode: 404,
-    error: "Not Found",
-    code: "NOT_FOUND",
-    message: string,
-    details?: {
-    resource: string,
-    id?: (string | number),
-
-},
-
-}` Not Found
- */
-      saberControllerGetSaber: ({ saberId }: SaberControllerGetSaberParams, params: RequestParams = {}) =>
-         this.request<
-            {
-               /**
-                * @format uuid
-                * @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$
-                */
-               saberId: string;
-               /** SHA-256 hex digest of the .saber file */
-               sha256: string;
-               state: 'QUEUED' | 'CONVERTING' | 'READY' | 'FAILED';
-            },
-            | (
-                 | {
-                      statusCode: 400;
-                      error: 'Bad Request';
-                      code: 'VALIDATION_ERROR';
-                      message: string;
-                      details?: {
-                         field?: string;
-                      };
-                   }
-                 | {
-                      statusCode: 400;
-                      error: 'Bad Request';
-                      code: 'REQUEST_VALIDATION_ERROR';
-                      message: string;
-                      details: {
-                         errors: {
-                            path: string;
-                            message: string;
-                         }[];
-                      };
-                   }
-                 | {
-                      statusCode: 400;
-                      error: 'Bad Request';
-                      code: 'INVALID_PATH_PARAMETER';
-                      message: string;
-                      details: {
-                         errors: {
-                            path: string;
-                            message: string;
-                         }[];
-                      };
-                   }
-              )
-            | {
-                 statusCode: 401;
-                 error: 'Unauthorized';
-                 code: 'UNAUTHORIZED';
-                 message: string;
-              }
-            | {
-                 statusCode: 404;
-                 error: 'Not Found';
-                 code: 'NOT_FOUND';
-                 message: string;
-                 details?: {
-                    resource: string;
-                    id?: string | number;
-                 };
-              }
-         >({
-            path: `/api/v2/sabers/${saberId}`,
-            method: 'GET',
-            format: 'json',
-            ...params
-         }),
-
-      /**
-       * No description
-       *
-       * @tags Sabers
-       * @name SaberControllerDownloadModel
-       * @request GET:/api/v2/sabers/{saberId}/model
-       * @response `200` `object` Converted saber model
-       */
-      saberControllerDownloadModel: ({ saberId }: SaberControllerDownloadModelParams, params: RequestParams = {}) =>
-         this.request<object, any>({
-            path: `/api/v2/sabers/${saberId}/model`,
-            method: 'GET',
             format: 'json',
             ...params
          })

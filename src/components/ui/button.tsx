@@ -24,6 +24,7 @@ const buttonVariants = cva(
             'menu-filled': 'border bg-background/35 text-foreground/80 hover:border-primary/35 hover:bg-background/35 hover:text-primary',
             nav: 'text-muted-foreground hover:bg-accent/50 hover:text-primary data-[state=active]:bg-primary data-[state=active]:text-primary-foreground dark:data-[state=active]:bg-accent dark:data-[state=active]:text-primary',
             overlay: 'border border-border/40 bg-background/80 text-foreground/80 shadow-xs backdrop-blur hover:bg-background hover:text-foreground',
+            reel: 'text-white drop-shadow-md hover:text-white/80',
             twitch:
                'cursor-pointer border border-[#9146ff]/35 bg-[#9146ff]/10 text-[#bf94ff] hover:border-[#9146ff]/55 hover:bg-[#9146ff]/15 hover:text-[#d8c2ff]',
             'ghost-icon': 'text-muted-foreground/50 hover:text-primary active:!scale-100',
@@ -41,6 +42,7 @@ const buttonVariants = cva(
             nav: 'h-auto gap-3 px-3 py-2',
             filter: 'h-auto rounded-md px-2.5 py-1.5 text-xs gap-2',
             bare: 'size-auto gap-1 p-0',
+            reel: "size-12 flex-col gap-0.5 text-xs [&_svg:not([class*='size-'])]:size-7",
             icon: 'size-9',
             'icon-xs': "size-6 rounded-md [&_svg:not([class*='size-'])]:size-3",
             'icon-sm': 'size-8',

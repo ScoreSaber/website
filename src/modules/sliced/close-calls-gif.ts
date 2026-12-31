@@ -1,7 +1,7 @@
 import { Result, TaggedError } from 'better-result';
-import { z } from 'zod';
 
 import { captureCardPng } from '@/modules/sliced/sliced-capture';
+import { readViewerMessage } from '@/shared/viewer-messages';
 
 const GIF_WIDTH = 540;
 const GIF_HEIGHT = 960;
@@ -21,18 +21,6 @@ class GifExportError extends TaggedError('GifExportError')<{
    message: string;
    cause?: unknown;
 }> {}
-
-const viewerMessageSchema = z.discriminatedUnion('type', [
-   z.object({ type: z.literal('chroviewer:ready') }),
-   z.object({ type: z.literal('chroviewer:capture-progress'), id: z.string(), done: z.number().int(), total: z.number().int() }),
-   z.object({
-      type: z.literal('chroviewer:capture-result'),
-      id: z.string(),
-      delayMs: z.number().positive(),
-      frames: z.array(z.custom<ImageBitmap>((value) => value instanceof ImageBitmap)).min(1)
-   }),
-   z.object({ type: z.literal('chroviewer:capture-error'), id: z.string(), message: z.string() })
-]);
 
 export function exportCloseCallsGif(iframe: HTMLIFrameElement, signal: AbortSignal, onProgress: (progress: GifProgress) => void) {
    return Result.gen(async function* () {
@@ -66,11 +54,6 @@ export function exportCloseCallsGif(iframe: HTMLIFrameElement, signal: AbortSign
    });
 }
 
-export function readViewerMessage(event: MessageEvent, iframe: HTMLIFrameElement) {
-   if (event.origin !== new URL(iframe.src).origin || event.source !== iframe.contentWindow) return null;
-   return viewerMessageSchema.safeParse(event.data).data ?? null;
-}
-
 function captureLoop(
    iframe: HTMLIFrameElement,
    size: { width: number; height: number },
@@ -97,7 +80,7 @@ function captureLoop(
    const onAbort = () => fail('export cancelled');
    const onMessage = (event: MessageEvent) => {
       const message = readViewerMessage(event, iframe);
-      if (!message || message.type === 'chroviewer:ready' || message.id !== id) return;
+      if (!message || !('id' in message) || message.id !== id) return;
       if (message.type === 'chroviewer:capture-progress') {
          wait();
          onProgress({ phase: 'capturing', done: message.done, total: message.total });

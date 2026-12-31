@@ -1,18 +1,11 @@
 import { createContext, useCallback, useContext, useSyncExternalStore, type ReactNode } from 'react';
 
-const MOBILE_VIEWPORT_MEDIA_QUERY = '(max-width: 767px)';
-
 const DESKTOP_MEDIA_QUERIES = {
    md: '(width >= 48rem)',
    lg: '(width >= 64rem)'
 };
 
 const MobileRequestContext = createContext(false);
-
-export function isMobileViewport() {
-   if (globalThis.window === undefined) return false;
-   return window.matchMedia(MOBILE_VIEWPORT_MEDIA_QUERY).matches;
-}
 
 export function MobileRequestProvider({ mobile, children }: { mobile: boolean; children: ReactNode }) {
    return <MobileRequestContext value={mobile}>{children}</MobileRequestContext>;

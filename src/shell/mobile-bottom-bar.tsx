@@ -4,11 +4,12 @@ import { useLocation } from '@tanstack/react-router';
 import { useTranslations } from 'use-intl';
 
 import { useOmniSearch } from '@/modules/search/search-provider';
+import { useFeedTab } from '@/modules/social/feed-tabs';
 import { cn } from '@/shared/format/helpers';
+import { useHideOnScroll } from '@/shared/ui-adjacent/use-hide-on-scroll';
 import { useDesktopLayout } from '@/shared/ui-adjacent/viewport';
 import { bottomBarItems, isNavActive } from '@/shell/nav-data';
 import { NavLink } from '@/shell/nav-link';
-import { useHideOnScroll } from '@/shell/use-hide-on-scroll';
 
 const itemClass = 'flex touch-manipulation flex-col items-center gap-0.5 px-2 py-1 text-3xs font-medium transition-colors';
 
@@ -18,7 +19,8 @@ export function MobileBottomBar() {
    const { setOpen: setSearchOpen } = useOmniSearch();
    const tNav = useTranslations('nav');
    const desktop = useDesktopLayout('lg');
-   if (desktop) return null;
+   const onFeed = useFeedTab() !== null;
+   if (desktop || onFeed) return null;
 
    return (
       <nav

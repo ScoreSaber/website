@@ -11,7 +11,7 @@ export type LudusPlayerPresence = {
    playing: boolean;
 };
 
-export function getPublicPlayerMatchId(playerId: string) {
+function getPublicPlayerMatchId(playerId: string) {
    return `player:${playerId}`;
 }
 

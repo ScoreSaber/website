@@ -49,6 +49,7 @@
    },
    "nav": {
       "home": "Home",
+      "feed": "Feed",
       "comingSoon": "Coming Soon...",
       "search": "Search",
       "maps": "Maps",
@@ -69,7 +70,8 @@
          "description": "The home of competitive Beat Saber. Established in May 2018, ScoreSaber is the largest leaderboard / competitive system for Beat Saber custom songs",
          "primaryAction": "Get ScoreSaber",
          "secondaryAction": "Create an account",
-         "secondaryActionSignedIn": "View your profile"
+         "secondaryActionSignedIn": "View your profile",
+         "feedAction": "See the feed"
       },
       "stats": {
          "playersValue": "1.3M",
@@ -387,6 +389,9 @@
       "underConstruction": "under construction",
       "edit": "Edit",
       "copy": "Copy",
+      "copyLink": "Copy link",
+      "linkCopied": "Link copied",
+      "share": "Share",
       "copyFailed": "Copy failed",
       "providers": {
          "STEAM": "Steam",
@@ -546,7 +551,31 @@
       "distributionPercentTooltip": "{label}: {count} ({percent}%)",
       "distributionTimingTooltip": "{label}: {value} ms",
       "distributionTdTooltip": "{label}: {value}",
-      "chartAccuracyTooltip": "Accuracy: {accuracy}%"
+      "chartAccuracyTooltip": "Accuracy: {accuracy}%",
+      "video": {
+         "watch": "Watch on YouTube",
+         "add": "Add YouTube video",
+         "edit": "Edit YouTube video",
+         "remove": "Remove video",
+         "save": "Save",
+         "link": "YouTube link",
+         "description": "Link a video of you playing this map",
+         "removeDescription": "This removes the player's video from their score",
+         "saved": "Video saved",
+         "removed": "Video removed",
+         "failedToSave": "Failed to save, is that a YouTube video link?",
+         "failedToRemove": "Failed to remove the video"
+      },
+      "watch": {
+         "around": "Around this score",
+         "fullLeaderboard": "Full leaderboard",
+         "autoplay": "Autoplay",
+         "otherPlays": "Other plays by {player}",
+         "fullscreenPortrait": "Portrait full screen",
+         "fullscreenLandscape": "Landscape full screen",
+         "exitFullscreen": "Exit full screen",
+         "theatre": "Theatre mode"
+      }
    },
    "map": {
       "searchMaps": "Search maps",
@@ -567,6 +596,7 @@
       "leaderboard": "Leaderboard",
       "rankRequest": "Rank Request",
       "insights": "Insights",
+      "comments": "Comments",
       "insightsTimeline": "History timeline",
       "insightsComingSoon": "coming soon...",
       "insightsSuccessRate": "Success rate",
@@ -618,10 +648,7 @@
          "live": "In game",
          "online": "In menus",
          "spectateCta": "Spectate",
-         "openViewer": "Open spectator view",
-         "viewerTitle": "Live Viewer",
-         "openViewerNewTab": "Open live viewer in a new tab",
-         "loading": "Loading live viewer"
+         "openViewer": "Open spectator view"
       },
       "inactiveTooltip": "This player has not set any scores recently",
       "inactive": "Inactive",
@@ -908,7 +935,100 @@
       "commentPosted": "Comment posted",
       "charCount": "{count}/{max}",
       "postReply": "Post your reply...",
-      "reply": "Reply"
+      "reply": "Reply",
+      "title": "{count, plural, =0 {Comments} one {# comment} other {{formatted} comments}}",
+      "sort": {
+         "top": "Top",
+         "newest": "Newest"
+      },
+      "addComment": "Add a comment...",
+      "addTimecode": "Add current time",
+      "addReply": "Add a reply...",
+      "post": "Comment",
+      "signIn": "Log in to comment",
+      "empty": "No comments yet",
+      "failedToLoad": "Failed to load comments",
+      "showMore": "Show more comments",
+      "showComments": "Show comments",
+      "showReplies": "Show replies",
+      "showMoreReplies": "Show more replies",
+      "replyCount": "{count, plural, one {# reply} other {# replies}}",
+      "like": "Like",
+      "unlike": "Remove like",
+      "likeFailed": "Failed to update like",
+      "report": "Report",
+      "reportTitle": "Report comment",
+      "reportDescription": "This goes to the ScoreSaber team for review",
+      "reportReasons": {
+         "SPAM": "Spam",
+         "HARASSMENT": "Harassment",
+         "INAPPROPRIATE": "Inappropriate",
+         "OTHER": "Other"
+      }
+   },
+   "feed": {
+      "title": "Feed",
+      "open": "Open activity",
+      "failedToLoad": "Failed to load the feed",
+      "hideReports": "Hide reports",
+      "failedToSave": "Failed to save",
+      "scope": {
+         "live": "Live",
+         "following": "Following",
+         "you": "You",
+         "everyone": "Everyone"
+      },
+      "empty": {
+         "live": "Nobody is live right now",
+         "following": "Follow some players to see their comments and plays here",
+         "you": "Nobody has liked, replied or mentioned you yet",
+         "everyone": "Nothing here yet"
+      },
+      "more": "More from everyone",
+      "items": {
+         "commentScore": "<player></player> commented on <owner></owner>'s score",
+         "commentOwn": "<player></player> commented on their own score",
+         "commentLeaderboard": "<player></player> commented on a leaderboard",
+         "discussScore": "{others, plural, =0 {<player></player>} one {<player></player> and # other} other {<player></player> and # others}} are discussing <owner></owner>'s score",
+         "discussLeaderboard": "{others, plural, =0 {<player></player>} one {<player></player> and # other} other {<player></player> and # others}} are discussing a leaderboard",
+         "commentYou": "{others, plural, =0 {<player></player>} one {<player></player> and # other} other {<player></player> and # others}} commented on your score",
+         "reply": "<player></player> replied to a comment",
+         "replyYou": "{others, plural, =0 {<player></player>} one {<player></player> and # other} other {<player></player> and # others}} replied to you",
+         "mention": "<player></player> mentioned you",
+         "commentLike": "{others, plural, =0 {<player></player>} one {<player></player> and # other} other {<player></player> and # others}} liked your comment",
+         "score": "<player></player> set a score",
+         "numberOne": "<player></player> took <rank>#1</rank>",
+         "topPlay": "<player></player> set a top play",
+         "scoreLike": "{others, plural, =0 {<player></player>} one {<player></player> and # other} other {<player></player> and # others}} liked your score",
+         "follow": "<player></player> followed you",
+         "viewMilestone": "Your replay hit {views, number} views",
+         "commentReport": "<player></player> reported <subject></subject>'s comment",
+         "playerReport": "<player></player> reported <subject></subject>",
+         "banned": "{by, select, system {<subject></subject> was banned} other {<player></player> banned <subject></subject>}}",
+         "unbanned": "{by, select, system {<subject></subject> was unbanned} other {<player></player> unbanned <subject></subject>}}",
+         "silenced": "{by, select, system {<subject></subject> was held for review} other {<player></player> held <subject></subject> for review}}",
+         "unsilenced": "{by, select, system {<subject></subject> was released from review} other {<player></player> released <subject></subject> from review}}"
+      },
+      "notifications": {
+         "title": "Notifications",
+         "label": "{count, plural, =0 {Notifications} one {# new notification} other {# new notifications}}",
+         "seeAll": "See all",
+         "unread": "Unread",
+         "empty": "Nothing yet",
+         "failedToLoad": "Failed to load notifications"
+      },
+      "openChat": "Open chat",
+      "showControls": "Show controls",
+      "openBeatSaver": "Open on BeatSaver",
+      "viewScore": "View full score details",
+      "playPause": "Play or pause",
+      "previous": "Previous",
+      "next": "Next",
+      "showReel": "Full screen feed",
+      "showList": "List view",
+      "skipBack": "-{seconds}s",
+      "skipForward": "+{seconds}s",
+      "speed": "2x"
    },
    "rankRequest": {
       "rt": "RT",
@@ -1262,7 +1382,14 @@
       "unknownMap": "Unknown map",
       "liveServiceUnavailableDescription": "The live service connection is not available from ScoreSaber right now",
       "liveSocketErrorDescription": "The browser could not open a live websocket connection",
-      "backToRooms": "Back to rooms"
+      "backToRooms": "Back to rooms",
+      "spectate": {
+         "stream": "Live stream",
+         "offline": "{player} isn't live right now",
+         "watching": "{count, plural, one {# watching} other {# watching}}",
+         "openNewTab": "Open live viewer in a new tab",
+         "alsoLive": "Also live"
+      }
    },
    "settings": {
       "pageTitle": "Settings",
@@ -1542,6 +1669,50 @@
    },
    "admin": {
       "title": "Administration",
+      "moderation": {
+         "open": "Open",
+         "handled": "Handled",
+         "player": "Player",
+         "reports": "Reports",
+         "reported": "Reported",
+         "actions": "Actions",
+         "outcome": "Outcome",
+         "handledBy": "Handled by",
+         "reportsClosed": "Report closed",
+         "failedToClose": "Failed to close the report"
+      },
+      "comments": {
+         "title": "Reported comments",
+         "comment": "Comment",
+         "keep": "Keep",
+         "keptBy": "Kept by <player></player>",
+         "kept": "Kept",
+         "deletedBy": "Deleted by <player></player>",
+         "deleted": "Deleted",
+         "noneOpen": "No reported comments",
+         "noneHandled": "No handled reports yet"
+      },
+      "reports": {
+         "title": "Reported players",
+         "markHandled": "Mark as handled",
+         "noneOpen": "No reported players",
+         "noneHandled": "No handled reports yet"
+      },
+      "log": {
+         "title": "Bans & reviews",
+         "action": "Action",
+         "reason": "Reason",
+         "by": "By",
+         "date": "Date",
+         "automatic": "Automatic",
+         "actions": {
+            "banned": "Banned",
+            "unbanned": "Unbanned",
+            "silenced": "Held for review",
+            "unsilenced": "Released from review"
+         },
+         "empty": "No bans or reviews yet"
+      },
       "badges": {
          "title": "Badges",
          "description": "Manage the badge catalogue and images",

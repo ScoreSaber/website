@@ -15,6 +15,7 @@ import { ScoreCardActions } from '@/modules/scores/score-card-actions';
 import { ScoreDetailsInline } from '@/modules/scores/score-details-inline';
 import { ScoreHistory } from '@/modules/scores/score-history';
 import { ScoreStats } from '@/modules/scores/score-stats';
+import { useScoreCardNavigation } from '@/modules/scores/use-score-card-navigation';
 import type {
    LeaderboardControllerGetLeaderboardByIdResponse,
    LeaderboardControllerGetLeaderboardScoresByIdDataItem
@@ -102,6 +103,7 @@ function LeaderboardScoreCard({
    const [detailsExpanded, setDetailsExpanded] = useState(false);
    const [historyExpanded, setHistoryExpanded] = useState(false);
    const desktop = useDesktopLayout('md');
+   const openScore = useScoreCardNavigation(score.id);
    const legacyAccuracy = isLegacyAccuracyScore(score.createdAt);
    const ppContext = isRanked ? { leaderboard, mods: score.mods } : undefined;
 
@@ -137,8 +139,9 @@ function LeaderboardScoreCard({
    return (
       <div>
          <div
+            onClick={openScore}
             className={cn(
-               'bg-secondary/40 relative w-full rounded-lg border px-3 py-2.5 text-left transition-colors',
+               'bg-secondary/40 hover:bg-secondary/60 relative w-full cursor-pointer rounded-lg border px-3 py-2.5 text-left transition-colors [&_.cursor-default]:cursor-pointer',
                hasBottomActions ? 'pb-10' : 'pb-2.5',
                'md:pr-14 md:pb-2.5',
                PLAYER_EVENTS.some(({ accountId }) => accountId === score.player.id) && 'border-primary/35',
@@ -175,6 +178,7 @@ function LeaderboardScoreCard({
                      showPP={isRanked}
                      legacyAccuracy={legacyAccuracy}
                      accuracyPPContext={ppContext}
+                     showComments
                      className="mx-auto mt-0 max-w-80 flex-row flex-wrap gap-1.5"
                      timeSet={score.createdAt}
                   />
@@ -182,8 +186,8 @@ function LeaderboardScoreCard({
             )}
 
             {desktop && (
-               <div className="hidden md:flex md:items-center md:justify-between">
-                  <div className="flex items-center gap-3">
+               <div className="hidden md:flex md:items-center md:justify-between md:gap-3">
+                  <div className="flex min-w-0 flex-1 items-center gap-3">
                      <div className={cn('flex shrink-0 flex-col items-center gap-0.5', relativeRank != null ? 'w-24' : 'w-16')}>
                         <span className="flex items-center gap-1 text-sm">
                            <FaGlobeAmericas className="text-muted-foreground size-3" />
@@ -222,7 +226,8 @@ function LeaderboardScoreCard({
                      showPP={isRanked}
                      legacyAccuracy={legacyAccuracy}
                      accuracyPPContext={ppContext}
-                     className="mt-0 items-end"
+                     showComments
+                     className="mt-0 shrink-0 items-end"
                   />
                </div>
             )}

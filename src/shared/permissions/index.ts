@@ -18,6 +18,8 @@ const permissions = {
 };
 
 const group_permissions = {
+   COMMENT_MODERATION: permissions.RT | permissions.QAT | permissions.QATHead | permissions.NAT | permissions.ADMIN | permissions.PANDA,
+   PLAYER_MODERATION: permissions.NAT | permissions.ADMIN | permissions.PANDA,
    ALL_STAFF:
       permissions.RT |
       permissions.QAT |

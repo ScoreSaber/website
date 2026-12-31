@@ -1,9 +1,10 @@
 import { useQuery } from '@tanstack/react-query';
-import { useLoaderData, type RegisteredRouter } from '@tanstack/react-router';
+import { useHydrated, useLoaderData, type RegisteredRouter } from '@tanstack/react-router';
 
 import { getCurrentSession } from './actions/member';
 
 export function useAuth() {
+   const hydrated = useHydrated();
    const hasSession = useLoaderData({ from: '__root__', select: (data) => data.hasSession });
    const session = useQuery({
       queryKey: ['current-session'],
@@ -13,9 +14,11 @@ export function useAuth() {
       retry: 1
    });
 
+   const data = hydrated ? session.data : undefined;
+
    return {
-      user: hasSession ? (session.data ?? null) : null,
-      isSignedOut: !hasSession || session.data === null
+      user: hasSession ? (data ?? null) : null,
+      isSignedOut: !hasSession || data === null
    };
 }
 

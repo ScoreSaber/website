@@ -2,8 +2,9 @@
 
 import type { ReactNode } from 'react';
 
+import { useQuery } from '@tanstack/react-query';
 import { getRouteApi } from '@tanstack/react-router';
-import { FaChartBar, FaCheck, FaExchangeAlt, FaHourglassHalf, FaTimes, FaTrophy } from 'react-icons/fa';
+import { FaChartBar, FaCheck, FaComment, FaExchangeAlt, FaHourglassHalf, FaTimes, FaTrophy } from 'react-icons/fa';
 import { useTranslations } from 'use-intl';
 
 import { MapLeaderboardFilters } from './map-leaderboard-filters';
@@ -17,19 +18,23 @@ import type {
 } from './map-leaderboard-view-types';
 import { MapRankRequestDetails } from './map-rank-request-details';
 
-import { Button } from '@/components/ui/button';
 import { Separator } from '@/components/ui/separator';
+import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 
 import { MapDifficultySelection } from '@/modules/maps/detail/map-difficulty-selection';
 import { MapGameModeSelection } from '@/modules/maps/detail/map-game-mode-selection';
 import { MapInsights } from '@/modules/maps/detail/map-insights/map-insights';
+import { PlayerLivePresenceProvider } from '@/modules/player/profile/player-live-presence-indicator';
 import { getRankRequestDisplayStatus } from '@/modules/rank-requests/lib/model';
 import { LeaderboardScoresTable, type ScoredLeaderboard } from '@/modules/scores/leaderboard/leaderboard-scores-table';
+import { CommentSection } from '@/modules/social/comment-section';
+import { api } from '@/shared/api/ApiInstance';
 import type { MapControllerGetMapByIdResponse } from '@/shared/api/generated/ApiParams';
 import { Pagination } from '@/shared/components/pagination';
 import { useHorizontalScrollFade } from '@/shared/components/use-horizontal-scroll-fade';
-import { cn } from '@/shared/format/helpers';
+import { cn, formatNumber } from '@/shared/format/helpers';
+import { optionalApiData } from '@/shared/result/api';
 import type { RouteLocationBuilder } from '@/shared/url-state/route-location';
 import type { SearchParamsRecord } from '@/shared/url-state/search-params';
 import { updateSearchParams } from '@/shared/url-state/update-search-params';
@@ -78,9 +83,27 @@ export function MapLeaderboardContent<TLocation>({
    const { scrollRef, fadeClassName } = useHorizontalScrollFade();
    const rankRequest = mapInfo.rankRequest;
    const isUnrank = rankRequest?.requestType === 'UNRANK';
+   const rankRequestLabel = isUnrank ? t('rankRequest.unrankRequest') : t('map.rankRequest');
+   const { data: comments } = useQuery({
+      queryKey: ['comments', { leaderboardId: leaderboard.id }, 'count'],
+      queryFn: () => optionalApiData(api.comments.commentControllerGetComments({ leaderboardId: leaderboard.id, limit: 1 })),
+      staleTime: 60_000
+   });
+   const commentCount = comments?.totalComments ?? 0;
 
-   function getTabSearch(tab: MapLeaderboardTab) {
-      return parseSearch(updateSearchParams(search, { tab: tab === 'leaderboard' ? undefined : tab }));
+   function tabLinkProps(tab: MapLeaderboardTab, label: string) {
+      const nextSearch = parseSearch(updateSearchParams(search, { tab: tab === 'leaderboard' ? undefined : tab, comment: undefined }));
+      const linkProps = { search: nextSearch ?? { page: 1 }, resetScroll: false, 'aria-label': label };
+
+      return {
+         nativeButton: false,
+         render:
+            routeName === 'map' ? (
+               <mapRoute.Link {...linkProps} params={{ id: mapInfo.id }} />
+            ) : (
+               <mapDifficultyRoute.Link {...linkProps} params={{ id: mapInfo.id, leaderboardId: leaderboard.id }} />
+            )
+      };
    }
 
    return (
@@ -98,45 +121,35 @@ export function MapLeaderboardContent<TLocation>({
                />
             </div>
             <Separator orientation="vertical" variant="gradient" size="toolbar" className="hidden md:order-2 md:block" />
-            <div className="text-muted-foreground flex w-fit shrink-0 flex-wrap items-center gap-1 bg-transparent md:order-3 md:w-auto md:justify-start md:gap-1.5">
-               <MapTabLink
-                  routeName={routeName}
-                  mapId={mapInfo.id}
-                  leaderboardId={leaderboard.id}
-                  search={getTabSearch('leaderboard')}
-                  active={activeTab === 'leaderboard'}
-                  ariaLabel={t('map.leaderboard')}
-               >
-                  <FaTrophy className="size-2.5" />
-                  <span className="hidden md:inline">{t('map.leaderboard')}</span>
-               </MapTabLink>
-               <MapTabLink
-                  routeName={routeName}
-                  mapId={mapInfo.id}
-                  leaderboardId={leaderboard.id}
-                  search={getTabSearch('insights')}
-                  active={activeTab === 'insights'}
-                  ariaLabel={t('map.insights')}
-               >
-                  <FaChartBar className="size-2.5" />
-                  <span className="hidden md:inline">{t('map.insights')}</span>
-               </MapTabLink>
-               {rankRequest && (
-                  <MapTabLink
-                     routeName={routeName}
-                     mapId={mapInfo.id}
-                     leaderboardId={leaderboard.id}
-                     search={getTabSearch('rank-request')}
-                     active={activeTab === 'rank-request'}
-                     ariaLabel={isUnrank ? t('rankRequest.unrankRequest') : t('map.rankRequest')}
-                  >
-                     <RankRequestStatusIcon status={getRankRequestDisplayStatus(rankRequest, leaderboard.id)} />
-                     <span className={cn('hidden md:inline', isUnrank && activeTab === 'rank-request' && 'text-destructive')}>
-                        {isUnrank ? t('rankRequest.unrankRequest') : t('map.rankRequest')}
-                     </span>
-                  </MapTabLink>
-               )}
-            </div>
+            <Tabs value={activeTab} className="shrink-0 md:order-3">
+               <TabsList variant="segmented">
+                  <TabsTrigger value="leaderboard" {...tabLinkProps('leaderboard', t('map.leaderboard'))}>
+                     <FaTrophy className="size-2.5" />
+                     <span className="hidden md:inline">{t('map.leaderboard')}</span>
+                  </TabsTrigger>
+                  <Tooltip>
+                     <TooltipTrigger render={<TabsTrigger value="insights" {...tabLinkProps('insights', t('map.insights'))} />}>
+                        <FaChartBar className="size-3" />
+                     </TooltipTrigger>
+                     <TooltipContent>{t('map.insights')}</TooltipContent>
+                  </Tooltip>
+                  <Tooltip>
+                     <TooltipTrigger render={<TabsTrigger value="comments" {...tabLinkProps('comments', t('map.comments'))} />}>
+                        <FaComment className="size-3" />
+                        {commentCount > 0 && <span className="tabular-nums opacity-70">{formatNumber(commentCount)}</span>}
+                     </TooltipTrigger>
+                     <TooltipContent>{t('map.comments')}</TooltipContent>
+                  </Tooltip>
+                  {rankRequest && (
+                     <TabsTrigger value="rank-request" {...tabLinkProps('rank-request', rankRequestLabel)}>
+                        <RankRequestStatusIcon status={getRankRequestDisplayStatus(rankRequest, leaderboard.id)} />
+                        <span className={cn('hidden md:inline', isUnrank && activeTab === 'rank-request' && 'text-destructive')}>
+                           {rankRequestLabel}
+                        </span>
+                     </TabsTrigger>
+                  )}
+               </TabsList>
+            </Tabs>
             {activeTab === 'leaderboard' && (
                <>
                   <Separator orientation="vertical" variant="gradient" size="toolbar" className="md:order-4" />
@@ -157,6 +170,12 @@ export function MapLeaderboardContent<TLocation>({
                search={search}
                buildLocation={buildLocation}
             />
+         )}
+
+         {activeTab === 'comments' && (
+            <PlayerLivePresenceProvider>
+               <CommentSection key={leaderboard.id} target={{ leaderboardId: leaderboard.id }} highlightId={search.comment} />
+            </PlayerLivePresenceProvider>
          )}
 
          {activeTab === 'insights' && <MapInsights leaderboardId={leaderboard.id} />}
@@ -202,55 +221,6 @@ function DifficultyToolbar({
          />
          {hasMultipleGameModes && <MapGameModeSelection mapInfo={mapInfo} activeGameMode={activeGameMode} linkSearchParams={linkSearchParams} />}
       </div>
-   );
-}
-
-function MapTabLink({
-   routeName,
-   mapId,
-   leaderboardId,
-   search,
-   active,
-   ariaLabel,
-   children
-}: {
-   routeName: MapLeaderboardRouteName;
-   mapId: number;
-   leaderboardId: number;
-   search: LeaderboardSearchParams | null;
-   active: boolean;
-   ariaLabel: string;
-   children: ReactNode;
-}) {
-   return (
-      <Button
-         variant="filter"
-         size="filter"
-         nativeButton={false}
-         data-state={active ? 'active' : 'inactive'}
-         className="cursor-pointer data-[state=active]:pointer-events-none"
-         render={
-            routeName === 'map' ? (
-               <mapRoute.Link
-                  params={{ id: mapId }}
-                  search={search ?? { page: 1 }}
-                  resetScroll={false}
-                  aria-label={ariaLabel}
-                  aria-current={active ? 'page' : undefined}
-               />
-            ) : (
-               <mapDifficultyRoute.Link
-                  params={{ id: mapId, leaderboardId }}
-                  search={search ?? { page: 1 }}
-                  resetScroll={false}
-                  aria-label={ariaLabel}
-                  aria-current={active ? 'page' : undefined}
-               />
-            )
-         }
-      >
-         {children}
-      </Button>
    );
 }
 

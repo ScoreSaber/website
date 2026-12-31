@@ -1,5 +1,5 @@
 import type { RegisteredRouter, RouteIds } from '@tanstack/react-router';
-import { BookOpen, Heart, Home, MessageSquareText, RadioTower, Search, Users } from 'lucide-react';
+import { BookOpen, Heart, Home, MessageSquareText, RadioTower, Rss, Search, Users } from 'lucide-react';
 import { FaList, FaMap, FaMedal } from 'react-icons/fa';
 import type { Messages } from 'use-intl';
 
@@ -8,13 +8,14 @@ import { Icons } from '@/shared/components/icons';
 import Permissions from '@/shared/permissions';
 
 type NavKey = keyof Messages['nav'];
-export type AppNavRoute = 'home' | 'maps' | 'rankings' | 'rankRequests' | 'live' | 'team' | 'support';
+export type AppNavRoute = 'home' | 'feed' | 'maps' | 'rankings' | 'rankRequests' | 'live' | 'team' | 'support';
 type NavItem = { key: NavKey; shortKey: NavKey; icon: React.ReactNode; route: AppNavRoute };
 type SearchNavItem = { key: NavKey; shortKey: NavKey; icon: React.ReactNode; action: 'search' };
 type InternalSecondaryItem = { key: NavKey; icon: React.ReactNode; route: AppNavRoute; external: false };
 type ExternalSecondaryItem = { key: NavKey; icon: React.ReactNode; href: string; external: true };
 
 const homeItem: NavItem = { key: 'home', shortKey: 'home', icon: <Home data-icon className="size-4" aria-hidden="true" />, route: 'home' };
+const feedItem: NavItem = { key: 'feed', shortKey: 'feed', icon: <Rss data-icon className="size-4" aria-hidden="true" />, route: 'feed' };
 const mapsItem: NavItem = {
    key: 'maps',
    shortKey: 'maps',
@@ -40,14 +41,14 @@ const liveItem: NavItem = {
    route: 'live'
 };
 
-const navItems = [homeItem, mapsItem, rankingsItem, rankRequestsItem, liveItem];
+const navItems = [homeItem, feedItem, mapsItem, rankingsItem, rankRequestsItem, liveItem];
 
 export const bottomBarItems: (NavItem | SearchNavItem)[] = [
    homeItem,
    { key: 'search', shortKey: 'search', icon: <Search data-icon className="size-4" aria-hidden="true" />, action: 'search' },
+   feedItem,
    mapsItem,
-   rankingsItem,
-   rankRequestsItem
+   rankingsItem
 ];
 
 const secondaryItems: (InternalSecondaryItem | ExternalSecondaryItem)[] = [
@@ -83,6 +84,8 @@ function navRouteId(route: AppNavRoute): RouteIds<RegisteredRouter['routeTree']>
    switch (route) {
       case 'home':
          return '/';
+      case 'feed':
+         return '/feed';
       case 'maps':
          return '/maps';
       case 'rankings':

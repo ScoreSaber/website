@@ -30,7 +30,8 @@ export const leaderboardSearchSchema = z.object({
    scope: z.enum(['country', 'region']).or(countryRegionSearchSchema),
    pivot: z.enum(LEADERBOARD_CONTROLLER_GET_LEADERBOARD_SCORES_BY_ID_PIVOT).optional(),
    highlight: isNumber.optional(),
-   tab: z.enum(['leaderboard', 'insights', 'rank-request']).optional()
+   comment: isNumber.optional(),
+   tab: z.enum(['leaderboard', 'comments', 'insights', 'rank-request']).optional()
 });
 
 type MapLeaderboardSearch = z.output<typeof leaderboardSearchSchema>;
@@ -136,10 +137,8 @@ async function loadMapLeaderboardPageData({
    const mapApi = hasSession ? api : publicApi;
    const scoreApi = searchParams.pivot || searchParams.scope === 'country' || searchParams.scope === 'region' ? api : publicApi;
 
-   const scoresPromise =
-      leaderboardId != null && searchParams.tab !== 'insights' && searchParams.tab !== 'rank-request'
-         ? getLeaderboardScores(scoreApi, leaderboardId, page, searchParams)
-         : null;
+   const tab = searchParams.tab ?? 'leaderboard';
+   const scoresPromise = leaderboardId != null && tab === 'leaderboard' ? getLeaderboardScores(scoreApi, leaderboardId, page, searchParams) : null;
    const mapResult = await pageApiData(mapApi.map.mapControllerGetMapById({ id: mapId }));
    if (!mapResult.ok) return mapResult;
 
@@ -149,7 +148,7 @@ async function loadMapLeaderboardPageData({
    const leaderboard = mapInfo.leaderboards.find((entry) => entry.id === activeLeaderboardId);
    if (!leaderboard) throw notFound();
 
-   const shouldLoadScores = searchParams.tab !== 'insights' && (searchParams.tab !== 'rank-request' || mapInfo.rankRequest == null);
+   const shouldLoadScores = tab === 'leaderboard' || (tab === 'rank-request' && mapInfo.rankRequest == null);
    const leaderboardScores = shouldLoadScores
       ? await (scoresPromise ?? getLeaderboardScores(scoreApi, activeLeaderboardId, page, searchParams))
       : null;

@@ -23,7 +23,8 @@ export function MapLeaderboardView<TLocation>({
    const activeGameMode = getGameModeFromRawDifficulty(leaderboard.rawDifficulty);
    const hasMultipleGameModes = new Set(mapInfo.leaderboards.map((lb) => getGameModeFromRawDifficulty(lb.rawDifficulty))).size > 1;
    const rankRequest = mapInfo.rankRequest;
-   const activeTab = search.tab === 'rank-request' && rankRequest != null ? 'rank-request' : search.tab === 'insights' ? 'insights' : 'leaderboard';
+   const requestedTab = search.tab ?? 'leaderboard';
+   const activeTab = requestedTab === 'rank-request' && rankRequest == null ? 'leaderboard' : requestedTab;
    const canCreateRequest = Permissions.checkPermissionNumber(userPermissions, Permissions.security.RT | Permissions.security.RTR);
    const canModerate = Permissions.checkPermissionNumber(userPermissions, Permissions.security.NAT);
    const canApprove = Permissions.checkPermissionNumber(userPermissions, Permissions.security.ADMIN);

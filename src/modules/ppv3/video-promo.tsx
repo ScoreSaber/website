@@ -19,7 +19,7 @@ export function PPv3VideoPromo() {
    const [closed, setClosed] = useState(false);
 
    if (!PPV3_VIDEO_ENABLED || closed || !hydrated) return null;
-   if (pathname === '/' || pathname.startsWith('/sliced') || pathname === '/login') return null;
+   if (pathname === '/' || pathname === '/feed' || pathname.startsWith('/sliced') || pathname === '/login') return null;
    if (!hasAcknowledgedCookieNotice()) return null;
    if (Result.unwrapOr(readStorageValue(dismissedKey), null) === PPV3_VIDEO.href) return null;
 

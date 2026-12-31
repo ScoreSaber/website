@@ -4,10 +4,14 @@ import * as React from 'react';
 
 import { cn } from '@/shared/format/helpers';
 
-function Table({ className, ...props }: React.ComponentProps<'table'>) {
+function Table({ className, inset = false, ...props }: React.ComponentProps<'table'> & { inset?: boolean }) {
    return (
       <div data-slot="table-container" className="relative w-full overflow-x-auto">
-         <table data-slot="table" className={cn('w-full caption-bottom text-sm', className)} {...props} />
+         <table
+            data-slot="table"
+            className={cn('w-full caption-bottom text-sm', inset && '[&_:is(th,td):first-child]:pl-4 [&_:is(th,td):last-child]:pr-4', className)}
+            {...props}
+         />
       </div>
    );
 }

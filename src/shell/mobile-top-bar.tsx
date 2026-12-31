@@ -11,11 +11,13 @@ import { Sheet, SheetContent, SheetDescription, SheetTitle } from '@/components/
 
 import { useAuth } from '@/modules/auth';
 import { PlayerAvatar } from '@/modules/player/shared/player-avatar';
+import { FeedTabs, useFeedTab } from '@/modules/social/feed-tabs';
+import { NotificationBell } from '@/modules/social/notification-bell';
 import { cn } from '@/shared/format/helpers';
+import { useHideOnScroll } from '@/shared/ui-adjacent/use-hide-on-scroll';
 import { useDesktopLayout } from '@/shared/ui-adjacent/viewport';
 import { SidebarNav } from '@/shell/sidebar-nav';
 import { SiteLogo } from '@/shell/site-logo';
-import { useHideOnScroll } from '@/shell/use-hide-on-scroll';
 
 const homeRoute = getRouteApi('/');
 
@@ -25,13 +27,18 @@ export function MobileTopBar() {
    const [open, setOpen] = useState(false);
    const hidden = useHideOnScroll();
    const desktop = useDesktopLayout('lg');
+   const feedTab = useFeedTab();
+   const overReel = feedTab !== null && feedTab !== 'you';
    if (desktop) return null;
 
    return (
       <>
          <header
             className={cn(
-               'bg-background/95 supports-backdrop-filter:bg-background/60 pt-safe fixed top-0 right-0 left-0 z-50 border-b backdrop-blur-sm transition-transform duration-300 ease-in-out lg:hidden',
+               'pt-safe fixed top-0 right-0 left-0 z-50 transition-transform duration-300 ease-in-out lg:hidden',
+               overReel
+                  ? 'dark dark-surface text-foreground'
+                  : 'bg-background/95 supports-backdrop-filter:bg-background/60 border-b backdrop-blur-sm',
                hidden ? '-translate-y-full' : 'translate-y-0'
             )}
          >
@@ -51,11 +58,17 @@ export function MobileTopBar() {
                   )}
                </Button>
 
-               <homeRoute.Link className="absolute left-1/2 -translate-x-1/2" aria-label="ScoreSaber Home">
-                  <SiteLogo size={28} alt={tSidebar('common.scoreSaberLogo')} />
-               </homeRoute.Link>
+               {feedTab ? (
+                  <FeedTabs layout="header" />
+               ) : (
+                  <homeRoute.Link className="absolute left-1/2 -translate-x-1/2" aria-label="ScoreSaber Home">
+                     <SiteLogo size={28} alt={tSidebar('common.scoreSaberLogo')} />
+                  </homeRoute.Link>
+               )}
 
-               <div className="ml-auto w-8" />
+               <div className="ml-auto flex w-8 justify-end">
+                  <NotificationBell side="bottom" align="end" />
+               </div>
             </div>
          </header>
 

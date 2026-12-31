@@ -1,28 +1,24 @@
 import { createFileRoute, Outlet, redirect } from '@tanstack/react-router';
 
-import { checkAdminAccess } from '@/modules/admin/actions/admin';
 import { AdminShell } from '@/modules/admin/admin-shell';
-import { PageError } from '@/shared/components/error/page-error';
+import { getCurrentSession } from '@/modules/auth/actions/member';
 import { buildNoindexHead } from '@/shared/seo/metadata';
 
 export const Route = createFileRoute('/admin')({
-   loader: async ({ location }) => {
-      const access = await checkAdminAccess();
-      if (access.status === 'unauthenticated') {
-         throw redirect({ to: '/login', search: { redirectTo: location.href } });
-      }
-      return access;
+   beforeLoad: async ({ location }) => {
+      const user = await getCurrentSession();
+      if (!user) throw redirect({ to: '/login', search: { redirectTo: location.href } });
+      return { permissions: user.permissions };
    },
    head: () => buildNoindexHead('Administration', 'ScoreSaber administration', '/admin'),
    component: AdminRoute
 });
 
 function AdminRoute() {
-   const access = Route.useLoaderData();
-   if (access.status !== 'authorised') return <PageError status={403} />;
+   const { permissions } = Route.useRouteContext();
 
    return (
-      <AdminShell>
+      <AdminShell permissions={permissions}>
          <Outlet />
       </AdminShell>
    );

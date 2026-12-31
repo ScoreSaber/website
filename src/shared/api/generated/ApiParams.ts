@@ -156,6 +156,26 @@ export const SCORE_CONTROLLER_GET_SCORE_HISTORY_OUTCOMES = ['CLEAR', 'FAIL', 'QU
 >[number][];
 export type ScoreControllerGetScoreHistoryOutcomes = (typeof SCORE_CONTROLLER_GET_SCORE_HISTORY_OUTCOMES)[number];
 
+export const COMMENT_CONTROLLER_GET_COMMENTS_SORT = ['top', 'newest'] as const satisfies readonly NonNullable<
+   ApiTypes.CommentControllerGetCommentsParams['sort']
+>[];
+export type CommentControllerGetCommentsSort = (typeof COMMENT_CONTROLLER_GET_COMMENTS_SORT)[number];
+
+export const FEED_CONTROLLER_GET_FEED_SCOPE = ['following', 'you', 'everyone'] as const satisfies readonly NonNullable<
+   ApiTypes.FeedControllerGetFeedParams['scope']
+>[];
+export type FeedControllerGetFeedScope = (typeof FEED_CONTROLLER_GET_FEED_SCOPE)[number];
+
+export const MODERATION_CONTROLLER_GET_COMMENT_REPORTS_STATUS = ['open', 'handled'] as const satisfies readonly NonNullable<
+   ApiTypes.ModerationControllerGetCommentReportsParams['status']
+>[];
+export type ModerationControllerGetCommentReportsStatus = (typeof MODERATION_CONTROLLER_GET_COMMENT_REPORTS_STATUS)[number];
+
+export const MODERATION_CONTROLLER_GET_PLAYER_REPORTS_STATUS = ['open', 'handled'] as const satisfies readonly NonNullable<
+   ApiTypes.ModerationControllerGetPlayerReportsParams['status']
+>[];
+export type ModerationControllerGetPlayerReportsStatus = (typeof MODERATION_CONTROLLER_GET_PLAYER_REPORTS_STATUS)[number];
+
 export const USER_CONTROLLER_REMOVE_CONNECTION_PROVIDER = ['STEAM', 'OCULUS', 'PATREON', 'DISCORD'] as const satisfies readonly NonNullable<
    ApiTypes.UserControllerRemoveConnectionParams['provider']
 >[];
@@ -173,17 +193,21 @@ type _Auth = _ApiInstance['auth'];
 type _OAuth = _ApiInstance['oAuth'];
 type _Game = _ApiInstance['game'];
 type _GameUploadBuilds = _ApiInstance['gameUploadBuilds'];
+type _Sabers = _ApiInstance['sabers'];
 type _Ranking = _ApiInstance['ranking'];
 type _Score = _ApiInstance['score'];
+type _Comments = _ApiInstance['comments'];
+type _Feed = _ApiInstance['feed'];
+type _Moderation = _ApiInstance['moderation'];
 type _AdminBadge = _ApiInstance['adminBadge'];
 type _AdminLeaderboard = _ApiInstance['adminLeaderboard'];
 type _AdminPermission = _ApiInstance['adminPermission'];
+type _AdminSabers = _ApiInstance['adminSabers'];
 type _AdminScore = _ApiInstance['adminScore'];
 type _AdminUploadTrust = _ApiInstance['adminUploadTrust'];
 type _AdminUser = _ApiInstance['adminUser'];
 type _AdminVersion = _ApiInstance['adminVersion'];
 type _User = _ApiInstance['user'];
-type _Sabers = _ApiInstance['sabers'];
 
 export type RealmControllerGetRealmsResponse = _R<_Realm['realmControllerGetRealms']>;
 export type RealmControllerGetRealmsItem = RealmControllerGetRealmsResponse[number];
@@ -403,6 +427,20 @@ export type GameControllerSetActiveRealmsResponse = _R<_Game['gameControllerSetA
 
 export type GameBuildControllerRegisterOfficialBuildResponse = _R<_GameUploadBuilds['gameBuildControllerRegisterOfficialBuild']>;
 
+export type SaberControllerListSabersResponse = _R<_Sabers['saberControllerListSabers']>;
+
+export type SaberControllerUploadSaberResponse = _R<_Sabers['saberControllerUploadSaber']>;
+
+export type SaberControllerAddStoredSaberResponse = _R<_Sabers['saberControllerAddStoredSaber']>;
+
+export type SaberControllerAddModelSaberResponse = _R<_Sabers['saberControllerAddModelSaber']>;
+
+export type SaberControllerDeleteSaberResponse = _R<_Sabers['saberControllerDeleteSaber']>;
+
+export type SaberControllerGetSaberResponse = _R<_Sabers['saberControllerGetSaber']>;
+
+export type SaberControllerGetPlayedSaberResponse = _R<_Sabers['saberControllerGetPlayedSaber']>;
+
 export type RankingControllerGetRequestsResponse = _R<_Ranking['rankingControllerGetRequests']>;
 export type RankingControllerGetRequestsDataItem = RankingControllerGetRequestsResponse['data'][number];
 
@@ -438,10 +476,61 @@ export type RankingControllerApproveResponse = _R<_Ranking['rankingControllerApp
 
 export type ScoreControllerGetScoreResponse = _R<_Score['scoreControllerGetScore']>;
 
+export type ScoreControllerGetRelatedScoresResponse = _R<_Score['scoreControllerGetRelatedScores']>;
+
+export type ScoreControllerLikeScoreResponse = _R<_Score['scoreControllerLikeScore']>;
+
+export type ScoreControllerUnlikeScoreResponse = _R<_Score['scoreControllerUnlikeScore']>;
+
+export type ScoreControllerSetScoreVideoResponse = _R<_Score['scoreControllerSetScoreVideo']>;
+
+export type ScoreControllerRemoveScoreVideoResponse = _R<_Score['scoreControllerRemoveScoreVideo']>;
+
 export type ScoreControllerGetScoreHistoryResponse = _R<_Score['scoreControllerGetScoreHistory']>;
 export type ScoreControllerGetScoreHistoryDataItem = ScoreControllerGetScoreHistoryResponse['data'][number];
 
+export type ScoreControllerRecordReplayViewResponse = _R<_Score['scoreControllerRecordReplayView']>;
+
 export type ScoreControllerGetScoreStatsResponse = _R<_Score['scoreControllerGetScoreStats']>;
+
+export type CommentControllerGetCommentsResponse = _R<_Comments['commentControllerGetComments']>;
+export type CommentControllerGetCommentsDataItem = CommentControllerGetCommentsResponse['data'][number];
+
+export type CommentControllerCreateCommentResponse = _R<_Comments['commentControllerCreateComment']>;
+
+export type CommentControllerGetCommentResponse = _R<_Comments['commentControllerGetComment']>;
+
+export type CommentControllerEditCommentResponse = _R<_Comments['commentControllerEditComment']>;
+
+export type CommentControllerDeleteCommentResponse = _R<_Comments['commentControllerDeleteComment']>;
+
+export type CommentControllerLikeCommentResponse = _R<_Comments['commentControllerLikeComment']>;
+
+export type CommentControllerUnlikeCommentResponse = _R<_Comments['commentControllerUnlikeComment']>;
+
+export type CommentControllerReportCommentResponse = _R<_Comments['commentControllerReportComment']>;
+
+export type FeedControllerGetFeedResponse = _R<_Feed['feedControllerGetFeed']>;
+export type FeedControllerGetFeedDataItem = FeedControllerGetFeedResponse['data'][number];
+
+export type FeedControllerGetStatusResponse = _R<_Feed['feedControllerGetStatus']>;
+
+export type FeedControllerUpdateSettingsResponse = _R<_Feed['feedControllerUpdateSettings']>;
+
+export type FeedControllerMarkSeenResponse = _R<_Feed['feedControllerMarkSeen']>;
+
+export type ModerationControllerGetCommentReportsResponse = _R<_Moderation['moderationControllerGetCommentReports']>;
+export type ModerationControllerGetCommentReportsDataItem = ModerationControllerGetCommentReportsResponse['data'][number];
+
+export type ModerationControllerResolveCommentReportsResponse = _R<_Moderation['moderationControllerResolveCommentReports']>;
+
+export type ModerationControllerGetPlayerReportsResponse = _R<_Moderation['moderationControllerGetPlayerReports']>;
+export type ModerationControllerGetPlayerReportsDataItem = ModerationControllerGetPlayerReportsResponse['data'][number];
+
+export type ModerationControllerResolvePlayerReportsResponse = _R<_Moderation['moderationControllerResolvePlayerReports']>;
+
+export type ModerationControllerGetEventsResponse = _R<_Moderation['moderationControllerGetEvents']>;
+export type ModerationControllerGetEventsDataItem = ModerationControllerGetEventsResponse['data'][number];
 
 export type AdminBadgeControllerGetAllBadgesResponse = _R<_AdminBadge['adminBadgeControllerGetAllBadges']>;
 export type AdminBadgeControllerGetAllBadgesItem = AdminBadgeControllerGetAllBadgesResponse[number];
@@ -476,6 +565,8 @@ export type AdminLeaderboardControllerLoveLeaderboardResponse = _R<_AdminLeaderb
 
 export type AdminPermissionControllerListPermissionsResponse = _R<_AdminPermission['adminPermissionControllerListPermissions']>;
 export type AdminPermissionControllerListPermissionsItem = AdminPermissionControllerListPermissionsResponse[number];
+
+export type AdminSaberControllerDeleteSaberResponse = _R<_AdminSabers['adminSaberControllerDeleteSaber']>;
 
 export type AdminScoreControllerDeleteScoreResponse = _R<_AdminScore['adminScoreControllerDeleteScore']>;
 
@@ -575,15 +666,3 @@ export type UserControllerGetAccountMergeChallengeResponse = _R<_User['userContr
 export type UserControllerConfirmAccountMergeResponse = _R<_User['userControllerConfirmAccountMerge']>;
 
 export type UserControllerRemoveConnectionResponse = _R<_User['userControllerRemoveConnection']>;
-
-export type SaberControllerListSabersResponse = _R<_Sabers['saberControllerListSabers']>;
-
-export type SaberControllerUploadSaberResponse = _R<_Sabers['saberControllerUploadSaber']>;
-
-export type SaberControllerAddStoredSaberResponse = _R<_Sabers['saberControllerAddStoredSaber']>;
-
-export type SaberControllerAddModelSaberResponse = _R<_Sabers['saberControllerAddModelSaber']>;
-
-export type SaberControllerDeleteSaberResponse = _R<_Sabers['saberControllerDeleteSaber']>;
-
-export type SaberControllerGetSaberResponse = _R<_Sabers['saberControllerGetSaber']>;

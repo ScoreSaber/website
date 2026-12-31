@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 
 import { getRouteApi } from '@tanstack/react-router';
-import { Download } from 'lucide-react';
+import { Download, Rss } from 'lucide-react';
 import { useTranslations } from 'use-intl';
 
 import { ScoreSaberBrand } from './score-saber-brand';
@@ -11,6 +11,7 @@ import { Button } from '@/components/ui/button';
 import { useAuth } from '@/modules/auth';
 import { SiteLogo } from '@/shell/site-logo';
 
+const feedRoute = getRouteApi('/feed');
 const loginRoute = getRouteApi('/login');
 const playerRoute = getRouteApi('/u/$playerId');
 
@@ -95,6 +96,10 @@ export function HeroSection() {
                   render={user ? <playerRoute.Link params={{ playerId: user.id }} /> : <loginRoute.Link search={{}} />}
                >
                   {user ? t('hero.secondaryActionSignedIn') : t('hero.secondaryAction')}
+               </Button>
+               <Button variant="menu-filled" size="lg" nativeButton={false} className="cursor-pointer" render={<feedRoute.Link />}>
+                  <Rss data-icon />
+                  {t('hero.feedAction')}
                </Button>
             </div>
          </div>

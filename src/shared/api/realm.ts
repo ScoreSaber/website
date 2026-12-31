@@ -10,7 +10,8 @@ export const ppv3Selected = createIsomorphicFn()
 export function realmRequest(input: RequestInfo | URL, method: string | undefined, baseUrl: string) {
    if (method !== 'GET' || input instanceof Request || !ppv3Selected()) return input;
    const url = new URL(input, baseUrl);
-   if (url.origin !== new URL(baseUrl).origin || !/^\/api\/v2\/(players|maps|leaderboards|scores|user\/@me)(\/|$)/.test(url.pathname)) return input;
+   if (url.origin !== new URL(baseUrl).origin || !/^\/api\/v2\/(players|maps|leaderboards|scores|feed|user\/@me)(\/|$)/.test(url.pathname))
+      return input;
    if (url.searchParams.has('realmId')) return input;
    url.searchParams.set('realmId', 'PPv3');
    return url;

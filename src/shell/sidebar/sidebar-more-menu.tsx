@@ -35,7 +35,7 @@ export function SidebarMoreMenu({ trigger, side = 'top', align = 'end' }: Sideba
    const [isLegalOpen, setIsLegalOpen] = useState(false);
    const [pending, startTransition] = useTransition();
    const t = useTranslations();
-   const isAdmin = !!user && Permissions.checkPermissionNumber(user.permissions, Permissions.security.ADMIN);
+   const canModerate = !!user && Permissions.checkPermissionNumber(user.permissions, Permissions.groups.COMMENT_MODERATION);
 
    function handleLogout() {
       startTransition(async () => {
@@ -144,7 +144,7 @@ export function SidebarMoreMenu({ trigger, side = 'top', align = 'end' }: Sideba
                <>
                   <Separator />
                   <div className="flex flex-col gap-1 p-2">
-                     {isAdmin && (
+                     {canModerate && (
                         <Button
                            render={<Link to="/admin" onClick={() => setOpen(false)} />}
                            nativeButton={false}

@@ -2,20 +2,23 @@
 
 import { Fragment } from 'react';
 
+import { getRouteApi } from '@tanstack/react-router';
 import { Play } from 'lucide-react';
 import { useTranslations } from 'use-intl';
 
 import { Button } from '@/components/ui/button';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
+import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 
 import { LivePlayerCell } from '@/modules/live/components/live-room-player-list';
 import { LiveTableShell } from '@/modules/live/components/live-ui';
 import { BeatSaverKeyPill } from '@/modules/maps/shared/beatsaver-key-pill';
-import { ReplayDialog } from '@/modules/scores/replay-dialog';
 import type { LiveMatchRoomControllerGetRoomViewResponse } from '@/shared/api/generated/ApiParams';
 import { Time } from '@/shared/components/time';
 import { formatAccuracy, formatNumber } from '@/shared/format/helpers';
 import { formatEnumLabel } from '@/shared/format/strings';
+
+const scoreRoute = getRouteApi('/score/$scoreId');
 
 type RoomFinalScore = LiveMatchRoomControllerGetRoomViewResponse['finalScores'][number];
 
@@ -79,29 +82,27 @@ export function LiveRoomFinalScoresTable({ scores }: { scores: RoomFinalScore[] 
                                  <Time date={score.reportedAt} short />
                               </TableCell>
                               <TableCell className="w-10 text-right">
-                                 <ReplayDialog
-                                    scoreId={score.scoreId}
-                                    tooltip={t('score.watchReplay')}
-                                    tooltipSide="left"
-                                    trigger={({ replayUrl, openReplayAction }) => (
-                                       <Button
-                                          variant="bare"
-                                          size="bare"
-                                          nativeButton={false}
-                                          render={
-                                             <a
-                                                href={replayUrl}
-                                                target="_blank"
-                                                rel="noopener noreferrer"
-                                                onClick={openReplayAction}
-                                                aria-label={t('score.watchReplay')}
-                                             />
-                                          }
-                                       >
-                                          <Play data-icon />
-                                       </Button>
-                                    )}
-                                 />
+                                 <Tooltip>
+                                    <TooltipTrigger
+                                       render={
+                                          <Button
+                                             variant="bare"
+                                             size="bare"
+                                             nativeButton={false}
+                                             render={
+                                                <scoreRoute.Link
+                                                   params={{ scoreId: score.scoreId }}
+                                                   target="_blank"
+                                                   aria-label={t('score.watchReplay')}
+                                                />
+                                             }
+                                          />
+                                       }
+                                    >
+                                       <Play data-icon />
+                                    </TooltipTrigger>
+                                    <TooltipContent side="left">{t('score.watchReplay')}</TooltipContent>
+                                 </Tooltip>
                               </TableCell>
                            </TableRow>
                         ))}

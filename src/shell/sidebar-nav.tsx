@@ -14,6 +14,7 @@ import { Separator } from '@/components/ui/separator';
 import { useAuth } from '@/modules/auth';
 import { PlayerAvatar } from '@/modules/player/shared/player-avatar';
 import { useOmniSearch } from '@/modules/search/search-provider';
+import { NotificationBell } from '@/modules/social/notification-bell';
 import { CountryImage } from '@/shared/components/country-image';
 import { parseCountryRegionParam } from '@/shared/country-region';
 import { cn, formatNumber, rankToPage } from '@/shared/format/helpers';
@@ -196,6 +197,7 @@ export function SidebarNav({ onNavigateAction }: { onNavigateAction?: () => void
                         </div>
                      </div>
                   </div>
+                  <NotificationBell side="right" align="end" />
                   <SidebarMoreMenu
                      side="top"
                      trigger={

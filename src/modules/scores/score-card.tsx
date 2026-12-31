@@ -14,6 +14,7 @@ import { Separator } from '@/components/ui/separator';
 import { ScoreCardActions } from '@/modules/scores/score-card-actions';
 import { ScoreCardSurface } from '@/modules/scores/score-card-surface';
 import { ScoreDetailsInline } from '@/modules/scores/score-details-inline';
+import { useScoreCardNavigation } from '@/modules/scores/use-score-card-navigation';
 import { SongInfoCard } from '@/modules/songs/song-info-card';
 import type { PlayerControllerGetPlayerScoresDataItem } from '@/shared/api/generated/ApiParams';
 import { dynamic } from '@/shared/components/dynamic';
@@ -43,6 +44,7 @@ export function ScoreCard({ playerScore, className, overlayAction, presentation 
 
    const [panelState, setPanelState] = useState<PanelState>({ kind: 'closed' });
    const panelRef = useRef<HTMLDivElement>(null);
+   const openScore = useScoreCardNavigation(score.id);
 
    const showOverlay = !presentation && overlayAction != null;
    const showShare = !presentation && onShare != null;
@@ -70,7 +72,10 @@ export function ScoreCard({ playerScore, className, overlayAction, presentation 
 
    return (
       <div>
-         <div className={cn('group relative', presentation && '@container/scorecard')}>
+         <div
+            className={cn('group relative', presentation ? '@container/scorecard' : 'cursor-pointer [&_.cursor-default]:cursor-pointer')}
+            onClick={presentation ? undefined : openScore}
+         >
             {showOverlay && <div className="pointer-events-none absolute inset-0 z-30 overflow-hidden rounded">{overlayAction}</div>}
             {showShare && (
                <div className="pointer-events-none absolute bottom-2 left-1/2 z-40 hidden -translate-x-1/2 opacity-0 transition-opacity group-hover:pointer-events-auto group-hover:opacity-100 focus-within:pointer-events-auto focus-within:opacity-100 lg:inline-flex">
@@ -118,12 +123,7 @@ export function ScoreCard({ playerScore, className, overlayAction, presentation 
                         useContainerQueries={presentation}
                      />
                      <div className="min-w-0 items-center justify-center">
-                        <SongInfoCard
-                           {...buildSongInfoProps(leaderboard)}
-                           showCreatedDate={false}
-                           useContainerQueries={presentation}
-                           tapTarget={!presentation}
-                        />
+                        <SongInfoCard {...buildSongInfoProps(leaderboard)} showCreatedDate={false} useContainerQueries={presentation} />
                      </div>
                   </div>
 
@@ -136,6 +136,7 @@ export function ScoreCard({ playerScore, className, overlayAction, presentation 
                      legacyAccuracy={isLegacyAccuracyScore(score.createdAt)}
                      accuracyPPContext={ppContext}
                      useContainerQueries={presentation}
+                     showComments={!presentation}
                   />
                </div>
             </ScoreCardSurface>

@@ -14,6 +14,7 @@ import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip
 import { useAuth } from '@/modules/auth';
 import { PlayerAvatar } from '@/modules/player/shared/player-avatar';
 import { useOmniSearch } from '@/modules/search/search-provider';
+import { NotificationBell } from '@/modules/social/notification-bell';
 import { cn } from '@/shared/format/helpers';
 import { useDesktopLayout } from '@/shared/ui-adjacent/viewport';
 import { isNavActive, visibleNavItems } from '@/shell/nav-data';
@@ -134,7 +135,8 @@ function CollapsedSidebar({ onExpand }: { onExpand: () => void }) {
                   <TooltipContent side="right">{user ? user.name : tSidebar('sidebar.logIn')}</TooltipContent>
                </Tooltip>
             )}
-            <div className="flex justify-center">
+            <div className="flex flex-col items-center gap-1">
+               <NotificationBell side="right" align="end" />
                <SidebarMoreMenu
                   side="top"
                   trigger={

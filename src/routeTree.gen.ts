@@ -11,6 +11,7 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AdminRouteRouteImport } from './routes/admin/route'
+import { Route as FeedRouteImport } from './routes/feed'
 import { Route as HealthRouteImport } from './routes/health'
 import { Route as LiveRouteImport } from './routes/live'
 import { Route as LoginRouteImport } from './routes/login'
@@ -25,6 +26,9 @@ import { Route as TeamRouteImport } from './routes/team'
 import { Route as legacyLeaderboardsRouteImport } from './routes/(legacy)/leaderboards'
 import { Route as AdminIndexRouteImport } from './routes/admin/index'
 import { Route as AdminBadgesRouteImport } from './routes/admin/badges'
+import { Route as AdminCommentsRouteImport } from './routes/admin/comments'
+import { Route as AdminLogRouteImport } from './routes/admin/log'
+import { Route as AdminReportsRouteImport } from './routes/admin/reports'
 import { Route as AdminVersionsRouteImport } from './routes/admin/versions'
 import { Route as AuthDiscordRouteImport } from './routes/auth/discord'
 import { Route as AuthPatreonRouteImport } from './routes/auth/patreon'
@@ -39,6 +43,7 @@ import { Route as OauthAuthorizeRouteImport } from './routes/oauth/authorize'
 import { Route as QuestDownloadRouteImport } from './routes/quest/download'
 import { Route as QuestPairRouteImport } from './routes/quest_/pair'
 import { Route as RankingRequestsRouteImport } from './routes/ranking/requests'
+import { Route as ScoreScoreIdRouteImport } from './routes/score/$scoreId'
 import { Route as SettingsIndexRouteImport } from './routes/settings/index'
 import { Route as SettingsAccountRouteImport } from './routes/settings/account'
 import { Route as SettingsConnectionsRouteImport } from './routes/settings/connections'
@@ -46,6 +51,7 @@ import { Route as SettingsDeveloperRouteImport } from './routes/settings/develop
 import { Route as SettingsSabersRouteImport } from './routes/settings/sabers'
 import { Route as SlicedIndexRouteImport } from './routes/sliced/index'
 import { Route as SlicedCardRouteImport } from './routes/sliced/card'
+import { Route as SpectatePlayerIdRouteImport } from './routes/spectate/$playerId'
 import { Route as UPlayerIdRouteRouteImport } from './routes/u/$playerId/route'
 import { Route as legacyLeaderboardLeaderboardIdRouteImport } from './routes/(legacy)/leaderboard/$leaderboardId'
 import { Route as AuthDiscordCallbackRouteImport } from './routes/auth/discord/callback'
@@ -72,6 +78,11 @@ const IndexRoute = IndexRouteImport.update({
 const AdminRouteRoute = AdminRouteRouteImport.update({
   id: '/admin',
   path: '/admin',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const FeedRoute = FeedRouteImport.update({
+  id: '/feed',
+  path: '/feed',
   getParentRoute: () => rootRouteImport,
 } as any)
 const HealthRoute = HealthRouteImport.update({
@@ -144,6 +155,21 @@ const AdminBadgesRoute = AdminBadgesRouteImport.update({
   path: '/badges',
   getParentRoute: () => AdminRouteRoute,
 } as any)
+const AdminCommentsRoute = AdminCommentsRouteImport.update({
+  id: '/comments',
+  path: '/comments',
+  getParentRoute: () => AdminRouteRoute,
+} as any)
+const AdminLogRoute = AdminLogRouteImport.update({
+  id: '/log',
+  path: '/log',
+  getParentRoute: () => AdminRouteRoute,
+} as any)
+const AdminReportsRoute = AdminReportsRouteImport.update({
+  id: '/reports',
+  path: '/reports',
+  getParentRoute: () => AdminRouteRoute,
+} as any)
 const AdminVersionsRoute = AdminVersionsRouteImport.update({
   id: '/versions',
   path: '/versions',
@@ -214,6 +240,11 @@ const RankingRequestsRoute = RankingRequestsRouteImport.update({
   path: '/ranking/requests',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ScoreScoreIdRoute = ScoreScoreIdRouteImport.update({
+  id: '/score/$scoreId',
+  path: '/score/$scoreId',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const SettingsIndexRoute = SettingsIndexRouteImport.update({
   id: '/settings/',
   path: '/settings/',
@@ -247,6 +278,11 @@ const SlicedIndexRoute = SlicedIndexRouteImport.update({
 const SlicedCardRoute = SlicedCardRouteImport.update({
   id: '/sliced/card',
   path: '/sliced/card',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SpectatePlayerIdRoute = SpectatePlayerIdRouteImport.update({
+  id: '/spectate/$playerId',
+  path: '/spectate/$playerId',
   getParentRoute: () => rootRouteImport,
 } as any)
 const UPlayerIdRouteRoute = UPlayerIdRouteRouteImport.update({
@@ -344,6 +380,7 @@ const SlicedPlayerIdYearCardRoute = SlicedPlayerIdYearCardRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/admin': typeof AdminRouteRouteWithChildren
+  '/feed': typeof FeedRoute
   '/health': typeof HealthRoute
   '/live': typeof LiveRouteWithChildren
   '/login': typeof LoginRoute
@@ -359,6 +396,9 @@ export interface FileRoutesByFullPath {
   '/u/$playerId': typeof UPlayerIdRouteRoute
   '/leaderboards': typeof legacyLeaderboardsRoute
   '/admin/badges': typeof AdminBadgesRoute
+  '/admin/comments': typeof AdminCommentsRoute
+  '/admin/log': typeof AdminLogRoute
+  '/admin/reports': typeof AdminReportsRoute
   '/admin/versions': typeof AdminVersionsRoute
   '/auth/discord': typeof AuthDiscordRouteWithChildren
   '/auth/patreon': typeof AuthPatreonRouteWithChildren
@@ -371,11 +411,13 @@ export interface FileRoutesByFullPath {
   '/quest/download': typeof QuestDownloadRoute
   '/quest/pair': typeof QuestPairRoute
   '/ranking/requests': typeof RankingRequestsRoute
+  '/score/$scoreId': typeof ScoreScoreIdRoute
   '/settings/account': typeof SettingsAccountRoute
   '/settings/connections': typeof SettingsConnectionsRoute
   '/settings/developer': typeof SettingsDeveloperRoute
   '/settings/sabers': typeof SettingsSabersRoute
   '/sliced/card': typeof SlicedCardRoute
+  '/spectate/$playerId': typeof SpectatePlayerIdRoute
   '/admin/': typeof AdminIndexRoute
   '/live/': typeof LiveIndexRoute
   '/settings/': typeof SettingsIndexRoute
@@ -399,6 +441,7 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/feed': typeof FeedRoute
   '/health': typeof HealthRoute
   '/login': typeof LoginRoute
   '/maps': typeof MapsRoute
@@ -412,6 +455,9 @@ export interface FileRoutesByTo {
   '/u/$playerId': typeof UPlayerIdRouteRoute
   '/leaderboards': typeof legacyLeaderboardsRoute
   '/admin/badges': typeof AdminBadgesRoute
+  '/admin/comments': typeof AdminCommentsRoute
+  '/admin/log': typeof AdminLogRoute
+  '/admin/reports': typeof AdminReportsRoute
   '/admin/versions': typeof AdminVersionsRoute
   '/auth/discord': typeof AuthDiscordRouteWithChildren
   '/auth/patreon': typeof AuthPatreonRouteWithChildren
@@ -423,11 +469,13 @@ export interface FileRoutesByTo {
   '/quest/download': typeof QuestDownloadRoute
   '/quest/pair': typeof QuestPairRoute
   '/ranking/requests': typeof RankingRequestsRoute
+  '/score/$scoreId': typeof ScoreScoreIdRoute
   '/settings/account': typeof SettingsAccountRoute
   '/settings/connections': typeof SettingsConnectionsRoute
   '/settings/developer': typeof SettingsDeveloperRoute
   '/settings/sabers': typeof SettingsSabersRoute
   '/sliced/card': typeof SlicedCardRoute
+  '/spectate/$playerId': typeof SpectatePlayerIdRoute
   '/admin': typeof AdminIndexRoute
   '/live': typeof LiveIndexRoute
   '/settings': typeof SettingsIndexRoute
@@ -452,6 +500,7 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/admin': typeof AdminRouteRouteWithChildren
+  '/feed': typeof FeedRoute
   '/health': typeof HealthRoute
   '/live': typeof LiveRouteWithChildren
   '/login': typeof LoginRoute
@@ -467,6 +516,9 @@ export interface FileRoutesById {
   '/u/$playerId': typeof UPlayerIdRouteRoute
   '/(legacy)/leaderboards': typeof legacyLeaderboardsRoute
   '/admin/badges': typeof AdminBadgesRoute
+  '/admin/comments': typeof AdminCommentsRoute
+  '/admin/log': typeof AdminLogRoute
+  '/admin/reports': typeof AdminReportsRoute
   '/admin/versions': typeof AdminVersionsRoute
   '/auth/discord': typeof AuthDiscordRouteWithChildren
   '/auth/patreon': typeof AuthPatreonRouteWithChildren
@@ -479,11 +531,13 @@ export interface FileRoutesById {
   '/quest/download': typeof QuestDownloadRoute
   '/quest_/pair': typeof QuestPairRoute
   '/ranking/requests': typeof RankingRequestsRoute
+  '/score/$scoreId': typeof ScoreScoreIdRoute
   '/settings/account': typeof SettingsAccountRoute
   '/settings/connections': typeof SettingsConnectionsRoute
   '/settings/developer': typeof SettingsDeveloperRoute
   '/settings/sabers': typeof SettingsSabersRoute
   '/sliced/card': typeof SlicedCardRoute
+  '/spectate/$playerId': typeof SpectatePlayerIdRoute
   '/admin/': typeof AdminIndexRoute
   '/live/': typeof LiveIndexRoute
   '/settings/': typeof SettingsIndexRoute
@@ -510,6 +564,7 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/admin'
+    | '/feed'
     | '/health'
     | '/live'
     | '/login'
@@ -525,6 +580,9 @@ export interface FileRouteTypes {
     | '/u/$playerId'
     | '/leaderboards'
     | '/admin/badges'
+    | '/admin/comments'
+    | '/admin/log'
+    | '/admin/reports'
     | '/admin/versions'
     | '/auth/discord'
     | '/auth/patreon'
@@ -537,11 +595,13 @@ export interface FileRouteTypes {
     | '/quest/download'
     | '/quest/pair'
     | '/ranking/requests'
+    | '/score/$scoreId'
     | '/settings/account'
     | '/settings/connections'
     | '/settings/developer'
     | '/settings/sabers'
     | '/sliced/card'
+    | '/spectate/$playerId'
     | '/admin/'
     | '/live/'
     | '/settings/'
@@ -565,6 +625,7 @@ export interface FileRouteTypes {
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
+    | '/feed'
     | '/health'
     | '/login'
     | '/maps'
@@ -578,6 +639,9 @@ export interface FileRouteTypes {
     | '/u/$playerId'
     | '/leaderboards'
     | '/admin/badges'
+    | '/admin/comments'
+    | '/admin/log'
+    | '/admin/reports'
     | '/admin/versions'
     | '/auth/discord'
     | '/auth/patreon'
@@ -589,11 +653,13 @@ export interface FileRouteTypes {
     | '/quest/download'
     | '/quest/pair'
     | '/ranking/requests'
+    | '/score/$scoreId'
     | '/settings/account'
     | '/settings/connections'
     | '/settings/developer'
     | '/settings/sabers'
     | '/sliced/card'
+    | '/spectate/$playerId'
     | '/admin'
     | '/live'
     | '/settings'
@@ -617,6 +683,7 @@ export interface FileRouteTypes {
     | '__root__'
     | '/'
     | '/admin'
+    | '/feed'
     | '/health'
     | '/live'
     | '/login'
@@ -632,6 +699,9 @@ export interface FileRouteTypes {
     | '/u/$playerId'
     | '/(legacy)/leaderboards'
     | '/admin/badges'
+    | '/admin/comments'
+    | '/admin/log'
+    | '/admin/reports'
     | '/admin/versions'
     | '/auth/discord'
     | '/auth/patreon'
@@ -644,11 +714,13 @@ export interface FileRouteTypes {
     | '/quest/download'
     | '/quest_/pair'
     | '/ranking/requests'
+    | '/score/$scoreId'
     | '/settings/account'
     | '/settings/connections'
     | '/settings/developer'
     | '/settings/sabers'
     | '/sliced/card'
+    | '/spectate/$playerId'
     | '/admin/'
     | '/live/'
     | '/settings/'
@@ -674,6 +746,7 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AdminRouteRoute: typeof AdminRouteRouteWithChildren
+  FeedRoute: typeof FeedRoute
   HealthRoute: typeof HealthRoute
   LiveRoute: typeof LiveRouteWithChildren
   LoginRoute: typeof LoginRoute
@@ -697,11 +770,13 @@ export interface RootRouteChildren {
   OauthAuthorizeRoute: typeof OauthAuthorizeRoute
   QuestPairRoute: typeof QuestPairRoute
   RankingRequestsRoute: typeof RankingRequestsRoute
+  ScoreScoreIdRoute: typeof ScoreScoreIdRoute
   SettingsAccountRoute: typeof SettingsAccountRoute
   SettingsConnectionsRoute: typeof SettingsConnectionsRoute
   SettingsDeveloperRoute: typeof SettingsDeveloperRoute
   SettingsSabersRoute: typeof SettingsSabersRoute
   SlicedCardRoute: typeof SlicedCardRoute
+  SpectatePlayerIdRoute: typeof SpectatePlayerIdRoute
   SettingsIndexRoute: typeof SettingsIndexRoute
   SlicedIndexRoute: typeof SlicedIndexRoute
   legacyLeaderboardLeaderboardIdRoute: typeof legacyLeaderboardLeaderboardIdRoute
@@ -724,6 +799,13 @@ declare module '@tanstack/react-router' {
       path: '/admin'
       fullPath: '/admin'
       preLoaderRoute: typeof AdminRouteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/feed': {
+      id: '/feed'
+      path: '/feed'
+      fullPath: '/feed'
+      preLoaderRoute: typeof FeedRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/health': {
@@ -824,6 +906,27 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminBadgesRouteImport
       parentRoute: typeof AdminRouteRoute
     }
+    '/admin/comments': {
+      id: '/admin/comments'
+      path: '/comments'
+      fullPath: '/admin/comments'
+      preLoaderRoute: typeof AdminCommentsRouteImport
+      parentRoute: typeof AdminRouteRoute
+    }
+    '/admin/log': {
+      id: '/admin/log'
+      path: '/log'
+      fullPath: '/admin/log'
+      preLoaderRoute: typeof AdminLogRouteImport
+      parentRoute: typeof AdminRouteRoute
+    }
+    '/admin/reports': {
+      id: '/admin/reports'
+      path: '/reports'
+      fullPath: '/admin/reports'
+      preLoaderRoute: typeof AdminReportsRouteImport
+      parentRoute: typeof AdminRouteRoute
+    }
     '/admin/versions': {
       id: '/admin/versions'
       path: '/versions'
@@ -922,6 +1025,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof RankingRequestsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/score/$scoreId': {
+      id: '/score/$scoreId'
+      path: '/score/$scoreId'
+      fullPath: '/score/$scoreId'
+      preLoaderRoute: typeof ScoreScoreIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/settings/': {
       id: '/settings/'
       path: '/settings'
@@ -969,6 +1079,13 @@ declare module '@tanstack/react-router' {
       path: '/sliced/card'
       fullPath: '/sliced/card'
       preLoaderRoute: typeof SlicedCardRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/spectate/$playerId': {
+      id: '/spectate/$playerId'
+      path: '/spectate/$playerId'
+      fullPath: '/spectate/$playerId'
+      preLoaderRoute: typeof SpectatePlayerIdRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/u/$playerId': {
@@ -1095,12 +1212,18 @@ declare module '@tanstack/react-router' {
 
 interface AdminRouteRouteChildren {
   AdminBadgesRoute: typeof AdminBadgesRoute
+  AdminCommentsRoute: typeof AdminCommentsRoute
+  AdminLogRoute: typeof AdminLogRoute
+  AdminReportsRoute: typeof AdminReportsRoute
   AdminVersionsRoute: typeof AdminVersionsRoute
   AdminIndexRoute: typeof AdminIndexRoute
 }
 
 const AdminRouteRouteChildren: AdminRouteRouteChildren = {
   AdminBadgesRoute: AdminBadgesRoute,
+  AdminCommentsRoute: AdminCommentsRoute,
+  AdminLogRoute: AdminLogRoute,
+  AdminReportsRoute: AdminReportsRoute,
   AdminVersionsRoute: AdminVersionsRoute,
   AdminIndexRoute: AdminIndexRoute,
 }
@@ -1209,6 +1332,7 @@ const AuthPatreonRouteWithChildren = AuthPatreonRoute._addFileChildren(
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AdminRouteRoute: AdminRouteRouteWithChildren,
+  FeedRoute: FeedRoute,
   HealthRoute: HealthRoute,
   LiveRoute: LiveRouteWithChildren,
   LoginRoute: LoginRoute,
@@ -1232,11 +1356,13 @@ const rootRouteChildren: RootRouteChildren = {
   OauthAuthorizeRoute: OauthAuthorizeRoute,
   QuestPairRoute: QuestPairRoute,
   RankingRequestsRoute: RankingRequestsRoute,
+  ScoreScoreIdRoute: ScoreScoreIdRoute,
   SettingsAccountRoute: SettingsAccountRoute,
   SettingsConnectionsRoute: SettingsConnectionsRoute,
   SettingsDeveloperRoute: SettingsDeveloperRoute,
   SettingsSabersRoute: SettingsSabersRoute,
   SlicedCardRoute: SlicedCardRoute,
+  SpectatePlayerIdRoute: SpectatePlayerIdRoute,
   SettingsIndexRoute: SettingsIndexRoute,
   SlicedIndexRoute: SlicedIndexRoute,
   legacyLeaderboardLeaderboardIdRoute: legacyLeaderboardLeaderboardIdRoute,
