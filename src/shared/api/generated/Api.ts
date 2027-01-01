@@ -2341,6 +2341,15 @@ export interface FeedControllerUpdateSettingsPayload {
    hideReports: boolean;
 }
 
+export interface FeedControllerMarkPostsSeenPayload {
+   /**
+    * Feed item ids
+    * @maxItems 100
+    * @minItems 1
+    */
+   ids: string[];
+}
+
 export interface ModerationControllerGetCommentReportsParams {
    /**
     * Page number
@@ -31949,7 +31958,7 @@ export class Api<SecurityDataType extends unknown> extends HttpClient<SecurityDa
  * @response `200` `{
     data: ({
     id: string,
-    type: "comment" | "mention" | "commentLike" | "score" | "numberOne" | "scoreLike" | "follow" | "viewMilestone" | "commentReport" | "playerReport" | "banned" | "unbanned" | "silenced" | "unsilenced",
+    type: "comment" | "mention" | "commentLike" | "score" | "numberOne" | "scoreLike" | "follow" | "viewMilestone" | "commentReport" | "playerReport",
     createdAt: string,
     player: {
     id: string,
@@ -32087,11 +32096,13 @@ export class Api<SecurityDataType extends unknown> extends HttpClient<SecurityDa
 },
 
 } | null,
+  /** All comments on the score or map *\/
+    commentCount: number,
   /** Other players in the same discussion *\/
     others: number,
   /** Milestone reached by the replay *\/
     views: number | null,
-  /** Player a report or moderation action is about *\/
+  /** Player a report is about *\/
     subject: {
     id: string,
     name: string,
@@ -32103,7 +32114,7 @@ export class Api<SecurityDataType extends unknown> extends HttpClient<SecurityDa
     permissions: number,
 
 } | null,
-  /** Moderation reason or report details *\/
+  /** Report details *\/
     detail: string | null,
 
 })[],
@@ -32172,11 +32183,7 @@ export class Api<SecurityDataType extends unknown> extends HttpClient<SecurityDa
                      | 'follow'
                      | 'viewMilestone'
                      | 'commentReport'
-                     | 'playerReport'
-                     | 'banned'
-                     | 'unbanned'
-                     | 'silenced'
-                     | 'unsilenced';
+                     | 'playerReport';
                   createdAt: string;
                   player: {
                      id: string;
@@ -32302,11 +32309,13 @@ export class Api<SecurityDataType extends unknown> extends HttpClient<SecurityDa
                         lovedAt: string | null;
                      };
                   } | null;
+                  /** All comments on the score or map */
+                  commentCount: number;
                   /** Other players in the same discussion */
                   others: number;
                   /** Milestone reached by the replay */
                   views: number | null;
-                  /** Player a report or moderation action is about */
+                  /** Player a report is about */
                   subject: {
                      id: string;
                      name: string;
@@ -32317,7 +32326,7 @@ export class Api<SecurityDataType extends unknown> extends HttpClient<SecurityDa
                      avatarVersion: number;
                      permissions: number;
                   } | null;
-                  /** Moderation reason or report details */
+                  /** Report details */
                   detail: string | null;
                }[];
                nextCursor: string | null;
@@ -32521,6 +32530,154 @@ export class Api<SecurityDataType extends unknown> extends HttpClient<SecurityDa
          >({
             path: `/api/v2/feed/settings`,
             method: 'PATCH',
+            body: data,
+            type: ContentType.Json,
+            format: 'json',
+            ...params
+         }),
+
+      /**
+ * No description
+ *
+ * @tags Feed
+ * @name FeedControllerGetSeenPosts
+ * @request GET:/api/v2/feed/seen-posts
+ * @response `200` `{
+    ids: (string)[],
+
+}` Feed posts the viewer saw recently, newest first
+ * @response `401` `{
+    statusCode: 401,
+    error: "Unauthorized",
+    code: "UNAUTHORIZED",
+    message: string,
+
+}` Unauthorized
+ */
+      feedControllerGetSeenPosts: (params: RequestParams = {}) =>
+         this.request<
+            {
+               ids: string[];
+            },
+            {
+               statusCode: 401;
+               error: 'Unauthorized';
+               code: 'UNAUTHORIZED';
+               message: string;
+            }
+         >({
+            path: `/api/v2/feed/seen-posts`,
+            method: 'GET',
+            format: 'json',
+            ...params
+         }),
+
+      /**
+ * No description
+ *
+ * @tags Feed
+ * @name FeedControllerMarkPostsSeen
+ * @request POST:/api/v2/feed/seen-posts
+ * @response `200` `{
+    success: boolean,
+
+}` Mark feed posts as seen
+ * @response `400` `({
+    statusCode: 400,
+    error: "Bad Request",
+    code: "VALIDATION_ERROR",
+    message: string,
+    details?: {
+    field?: string,
+
+},
+
+} | {
+    statusCode: 400,
+    error: "Bad Request",
+    code: "REQUEST_VALIDATION_ERROR",
+    message: string,
+    details: {
+    errors: ({
+    path: string,
+    message: string,
+
+})[],
+
+},
+
+} | {
+    statusCode: 400,
+    error: "Bad Request",
+    code: "INVALID_PATH_PARAMETER",
+    message: string,
+    details: {
+    errors: ({
+    path: string,
+    message: string,
+
+})[],
+
+},
+
+})` Bad Request
+ * @response `401` `{
+    statusCode: 401,
+    error: "Unauthorized",
+    code: "UNAUTHORIZED",
+    message: string,
+
+}` Unauthorized
+ */
+      feedControllerMarkPostsSeen: (data: FeedControllerMarkPostsSeenPayload, params: RequestParams = {}) =>
+         this.request<
+            {
+               success: boolean;
+            },
+            | (
+                 | {
+                      statusCode: 400;
+                      error: 'Bad Request';
+                      code: 'VALIDATION_ERROR';
+                      message: string;
+                      details?: {
+                         field?: string;
+                      };
+                   }
+                 | {
+                      statusCode: 400;
+                      error: 'Bad Request';
+                      code: 'REQUEST_VALIDATION_ERROR';
+                      message: string;
+                      details: {
+                         errors: {
+                            path: string;
+                            message: string;
+                         }[];
+                      };
+                   }
+                 | {
+                      statusCode: 400;
+                      error: 'Bad Request';
+                      code: 'INVALID_PATH_PARAMETER';
+                      message: string;
+                      details: {
+                         errors: {
+                            path: string;
+                            message: string;
+                         }[];
+                      };
+                   }
+              )
+            | {
+                 statusCode: 401;
+                 error: 'Unauthorized';
+                 code: 'UNAUTHORIZED';
+                 message: string;
+              }
+         >({
+            path: `/api/v2/feed/seen-posts`,
+            method: 'POST',
             body: data,
             type: ContentType.Json,
             format: 'json',

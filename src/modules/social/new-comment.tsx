@@ -13,15 +13,12 @@ export function NewComment({ target }: { target: CommentTarget }) {
    const { user } = useAuth();
    if (!user) return null;
 
-   const isReply = 'parentId' in target;
-   const avatarSize = isReply ? 24 : 32;
-
    return (
       <div className="flex gap-3">
-         <PlayerAvatar src={user.avatar} version={user.avatarVersion} alt={user.name} width={avatarSize} height={avatarSize} />
+         <PlayerAvatar src={user.avatar} version={user.avatarVersion} alt={user.name} width={32} height={32} />
          <CommentComposer
-            placeholder={t(isReply ? 'addReply' : 'addComment')}
-            submitLabel={t(isReply ? 'reply' : 'post')}
+            placeholder={t('addComment')}
+            submitLabel={t('post')}
             onSubmitAction={(content) => createComment({ data: { ...target, content } })}
          />
       </div>

@@ -522,6 +522,10 @@ export type FeedControllerGetStatusResponse = _R<_Feed['feedControllerGetStatus'
 
 export type FeedControllerUpdateSettingsResponse = _R<_Feed['feedControllerUpdateSettings']>;
 
+export type FeedControllerGetSeenPostsResponse = _R<_Feed['feedControllerGetSeenPosts']>;
+
+export type FeedControllerMarkPostsSeenResponse = _R<_Feed['feedControllerMarkPostsSeen']>;
+
 export type FeedControllerMarkSeenResponse = _R<_Feed['feedControllerMarkSeen']>;
 
 export type ModerationControllerGetCommentReportsResponse = _R<_Moderation['moderationControllerGetCommentReports']>;

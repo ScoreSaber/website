@@ -11,9 +11,9 @@ import { optionalApiData, queryApiData } from '@/shared/result/api';
 
 const FEED_STATUS_POLL_MS = 60_000;
 
-export type CommentTarget = { scoreId: number } | { leaderboardId: number } | { parentId: number };
+export type CommentTarget = { scoreId: number } | { leaderboardId: number };
 
-export function useComments(target: CommentTarget, sort?: CommentControllerGetCommentsSort) {
+export function useComments(target: CommentTarget | { parentId: number }, sort?: CommentControllerGetCommentsSort) {
    return useInfiniteQuery({
       queryKey: ['comments', target, sort],
       queryFn: ({ pageParam }) => queryApiData(api.comments.commentControllerGetComments({ ...target, sort, page: pageParam })),

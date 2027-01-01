@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 
 import { useRouter } from '@tanstack/react-router';
 import { ChartNoAxesColumn, MessageCircle } from 'lucide-react';
@@ -12,13 +12,11 @@ import { PlayerFollowButton } from '@/modules/player/operations/member/player-fo
 import { LiveAvatar } from '@/modules/player/shared/live-avatar';
 import { setCommentLike, setScoreLike } from '@/modules/social/actions';
 import { CommentContent } from '@/modules/social/comment-content';
-import { CommentItem, CommentReplies } from '@/modules/social/comment-item';
 import { CommentMenu } from '@/modules/social/comment-menu';
 import { CommentSection } from '@/modules/social/comment-section';
 import { FeedSentence, FeedTargetLink, getFeedTarget } from '@/modules/social/feed-target';
 import { LikeButton } from '@/modules/social/like-button';
-import { NewComment } from '@/modules/social/new-comment';
-import { useCommentThread } from '@/modules/social/queries';
+import { useMarkSeenInView } from '@/modules/social/seen-posts';
 import { DifficultyPill } from '@/modules/songs/difficulty-pill';
 import { ReplayFrame } from '@/modules/watch/replay-frame';
 import { PlayBadge, ViewerBackdrop } from '@/modules/watch/viewer-frame';
@@ -45,9 +43,11 @@ export function FeedPost({ item, personal, playing, onPlayAction }: FeedPostProp
    const { type, player, comment, score, leaderboard, detail, createdAt } = item;
    const isPlay = type === 'score' || type === 'numberOne';
    const engagement = getEngagement(item);
+   const ref = useRef<HTMLElement>(null);
+   useMarkSeenInView(ref, item.id);
 
    return (
-      <article className="hover:bg-accent/20 relative flex gap-3 border-b px-4 py-3 transition-colors">
+      <article ref={ref} className="hover:bg-accent/20 relative flex gap-3 border-b px-4 py-3 transition-colors">
          <FeedTargetLink item={item} />
          <LiveAvatar player={player} size={40} />
          <div className="flex min-w-0 flex-1 flex-col justify-center gap-2">
@@ -91,7 +91,6 @@ export function getEngagement({ type, comment, score, social }: FeedEntry) {
       return {
          liked: comment.liked,
          likeCount: comment.likeCount,
-         replyCount: comment.replyCount,
          viewCount: undefined,
          onLikeAction: (liked: boolean) => setCommentLike({ data: { id: comment.id, liked } })
       };
@@ -100,7 +99,6 @@ export function getEngagement({ type, comment, score, social }: FeedEntry) {
    return {
       liked: social.liked,
       likeCount: social.likeCount,
-      replyCount: social.commentCount,
       viewCount: score.hasReplay ? score.replayViewCount : undefined,
       onLikeAction: (liked: boolean) => setScoreLike({ data: { id: score.id, liked } })
    };
@@ -110,7 +108,7 @@ function FeedActions({ item, engagement }: { item: FeedEntry; engagement: Engage
    const t = useTranslations();
    const router = useRouter();
    const [open, setOpen] = useState(false);
-   const { liked, likeCount, replyCount, viewCount, onLikeAction } = engagement;
+   const { liked, likeCount, viewCount, onLikeAction } = engagement;
 
    return (
       <div className="relative z-10 flex flex-col gap-2">
@@ -122,11 +120,11 @@ function FeedActions({ item, engagement }: { item: FeedEntry; engagement: Engage
                pill
                className="cursor-pointer"
                aria-expanded={open}
-               aria-label={t(getThread(item) ? 'comments.showReplies' : 'comments.showComments')}
+               aria-label={t('comments.showComments')}
                onClick={() => setOpen(!open)}
             >
                <MessageCircle />
-               {replyCount > 0 && <span className="tabular-nums">{formatNumber(replyCount)}</span>}
+               {item.commentCount > 0 && <span className="tabular-nums">{formatNumber(item.commentCount)}</span>}
             </Button>
             <LikeButton variant="muted" size="sm" pill liked={liked} count={likeCount} onToggleAction={onLikeAction} />
             {viewCount !== undefined && (
@@ -149,29 +147,9 @@ function FeedActions({ item, engagement }: { item: FeedEntry; engagement: Engage
    );
 }
 
-function getThread({ comment, others }: FeedEntry) {
-   return others === 0 ? comment : null;
-}
-
-export function FeedComments({ item }: { item: FeedEntry }) {
-   const { score, leaderboard } = item;
-   const thread = getThread(item);
-
-   if (thread) return <FeedThread comment={thread} />;
-   if (score) return <CommentSection target={{ scoreId: score.id }} />;
-   return leaderboard && <CommentSection target={{ leaderboardId: leaderboard.id }} />;
-}
-
-function FeedThread({ comment: { id, parentId } }: { comment: NonNullable<FeedEntry['comment']> }) {
-   const { data: thread } = useCommentThread(parentId === null ? undefined : id);
-
-   return (
-      <div className="flex flex-col gap-4">
-         {thread && <CommentItem comment={thread.comment} compact />}
-         <CommentReplies parentId={parentId ?? id} />
-         <NewComment target={{ parentId: id }} />
-      </div>
-   );
+export function FeedComments({ item: { comment, score, leaderboard } }: { item: FeedEntry }) {
+   if (score) return <CommentSection target={{ scoreId: score.id }} highlightId={comment?.id} />;
+   return leaderboard && <CommentSection target={{ leaderboardId: leaderboard.id }} highlightId={comment?.id} />;
 }
 
 function FeedReplay({

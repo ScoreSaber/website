@@ -43,7 +43,7 @@ type Perk = { Icon: LucideIcon; title: string; description?: string };
 
 export function SupportPage() {
    return (
-      <div className="dark bg-background text-foreground relative flex-1 overflow-hidden max-lg:mb-[calc(var(--content-offset-bottom)*-1)] max-lg:pb-(--content-offset-bottom)">
+      <div className="dark dark-surface bg-background text-foreground relative flex-1 overflow-hidden max-lg:mb-[calc(var(--content-offset-bottom)*-1)] max-lg:pb-(--content-offset-bottom)">
          <BeatSaberPageBackground />
          <main className="relative z-10 mx-auto flex w-full max-w-5xl flex-col gap-20 px-4 pt-16 pb-24 sm:px-6 lg:px-10">
             <SupportHero />

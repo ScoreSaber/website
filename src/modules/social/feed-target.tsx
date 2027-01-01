@@ -43,7 +43,6 @@ export function FeedSentence({ item, personal = false }: { item: FeedEntry; pers
    return t.rich(getMessageKey(item, personal, user?.id), {
       others,
       views: views ?? 0,
-      by: subject?.id === player.id ? 'system' : 'player',
       player: () => <PlayerName player={player} />,
       subject: () => subject && <PlayerName player={subject} />,
       owner: () => score && <PlayerName player={score.player} />,

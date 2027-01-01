@@ -16,6 +16,8 @@ import { REEL_RENDER_AHEAD, REEL_SETTLE_MS, ReelNotice, ReelScroller, ReelStage 
 import { ReelPage } from '@/modules/social/reel/reel-page';
 import { stepReel, useReelKeys } from '@/modules/social/reel/reel-scroll';
 import { useReelViewer } from '@/modules/social/reel/use-reel-viewer';
+import { useMarkPostSeen } from '@/modules/social/seen-posts';
+import { useFreshFeed } from '@/modules/social/use-fresh-feed';
 import { ReplayFrame } from '@/modules/watch/replay-frame';
 import { ReplayPlayerProvider, useReplayPlayer } from '@/modules/watch/replay-player';
 import type { FeedControllerGetFeedDataItem, FeedControllerGetFeedScope } from '@/shared/api/generated/ApiParams';
@@ -29,7 +31,7 @@ const REEL_QUERY_OPTIONS = { staleTime: 0, refetchOnWindowFocus: false, refetchO
 export function FeedReel({ scope, header }: { scope: FeedControllerGetFeedScope; header: ReactNode }) {
    const t = useTranslations('feed');
    const [activeIndex, setActiveIndex] = useState(0);
-   const { items, isPending, isError, isFetching, loadMore } = useReelItems(scope);
+   const { items, isPending, isError, isFetching, loadMore } = useReelItems(scope, activeIndex);
    const active = items.at(activeIndex);
    const needsMore = !isFetching && items.length - activeIndex <= LOAD_AHEAD;
    const loadNextPage = useEffectEvent(loadMore);
@@ -54,12 +56,20 @@ export function FeedReel({ scope, header }: { scope: FeedControllerGetFeedScope;
    );
 }
 
-function useReelItems(scope: FeedControllerGetFeedScope) {
+function useReelItems(scope: FeedControllerGetFeedScope, activeIndex: number) {
    const primary = useInfiniteQuery({ ...feedQuery(scope, 'reel'), ...REEL_QUERY_OPTIONS });
    const followingEnded = scope === 'following' && primary.data !== undefined && !primary.hasNextPage;
    const everyone = useInfiniteQuery({ ...feedQuery('everyone', 'reel'), ...REEL_QUERY_OPTIONS, enabled: followingEnded });
    const pages = [...(primary.data?.pages ?? []), ...((followingEnded && everyone.data?.pages) || [])];
-   const items = [...new Map(pages.flatMap((page) => page.data).map((item) => [item.id, item])).values()];
+   const last = followingEnded ? everyone : primary;
+   const complete = (scope !== 'following' || followingEnded) && last.isFetched && !last.hasNextPage;
+   const { items } = useFreshFeed({
+      scope,
+      view: 'reel',
+      pages: pages.map((page) => page.data),
+      complete,
+      insertAfter: activeIndex + 1
+   });
 
    function loadMore() {
       if (primary.hasNextPage) void primary.fetchNextPage();
@@ -68,7 +78,7 @@ function useReelItems(scope: FeedControllerGetFeedScope) {
 
    return {
       items,
-      isPending: primary.isPending || (items.length === 0 && everyone.isFetching),
+      isPending: !complete && !primary.isError,
       isError: primary.isError,
       isFetching: primary.isFetching || everyone.isFetching,
       loadMore
@@ -86,6 +96,7 @@ interface ReelPlayerProps {
 function ReelPlayer({ header, items, active, activeIndex, onActiveIndexAction }: ReelPlayerProps) {
    const player = useReplayPlayer();
    const scrollRef = useRef<HTMLDivElement>(null);
+   const markPostSeen = useMarkPostSeen();
    const autoplayNext = useAutoplayNext();
    const [commentsOpen, setCommentsOpen] = useState(false);
    const [loadedScoreId, setLoadedScoreId] = useState<number | null>(null);
@@ -115,7 +126,8 @@ function ReelPlayer({ header, items, active, activeIndex, onActiveIndexAction }:
       pause();
       send({ type: 'chroviewer:controls', visible: false });
    });
-   const playActive = useEffectEvent(() => {
+   const settle = useEffectEvent(() => {
+      markPostSeen(active.id);
       if (activeScoreId === null) return;
       if (activeScoreId === loadedScoreId) send({ type: 'chroviewer:play' });
       else setLoadedScoreId(activeScoreId);
@@ -123,7 +135,7 @@ function ReelPlayer({ header, items, active, activeIndex, onActiveIndexAction }:
 
    useEffect(() => {
       leave();
-      const timer = setTimeout(playActive, REEL_SETTLE_MS);
+      const timer = setTimeout(settle, REEL_SETTLE_MS);
       return () => clearTimeout(timer);
    }, [active.id]);
 

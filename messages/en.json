@@ -58,7 +58,6 @@
       "requests": "Requests",
       "wiki": "Wiki",
       "feedbackHub": "Feedback Hub",
-      "livePlatform": "Live",
       "apiDocs": "API Docs",
       "team": "Team",
       "support": "Support ScoreSaber"
@@ -950,7 +949,6 @@
       "failedToLoad": "Failed to load comments",
       "showMore": "Show more comments",
       "showComments": "Show comments",
-      "showReplies": "Show replies",
       "showMoreReplies": "Show more replies",
       "replyCount": "{count, plural, one {# reply} other {# replies}}",
       "like": "Like",
@@ -1003,11 +1001,7 @@
          "follow": "<player></player> followed you",
          "viewMilestone": "Your replay hit {views, number} views",
          "commentReport": "<player></player> reported <subject></subject>'s comment",
-         "playerReport": "<player></player> reported <subject></subject>",
-         "banned": "{by, select, system {<subject></subject> was banned} other {<player></player> banned <subject></subject>}}",
-         "unbanned": "{by, select, system {<subject></subject> was unbanned} other {<player></player> unbanned <subject></subject>}}",
-         "silenced": "{by, select, system {<subject></subject> was held for review} other {<player></player> held <subject></subject> for review}}",
-         "unsilenced": "{by, select, system {<subject></subject> was released from review} other {<player></player> released <subject></subject> from review}}"
+         "playerReport": "<player></player> reported <subject></subject>"
       },
       "notifications": {
          "title": "Notifications",

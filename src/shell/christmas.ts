@@ -1,1 +1,1 @@
-export const CHRISTMAS_THEME_ENABLED = true;
+export const CHRISTMAS_THEME_ENABLED = false;

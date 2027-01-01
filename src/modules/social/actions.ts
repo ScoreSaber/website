@@ -36,6 +36,10 @@ export const setScoreLike = createServerFn({ method: 'POST' })
 
 export const markFeedSeen = createServerFn({ method: 'POST' }).handler(() => actionResultVoid(api.feed.feedControllerMarkSeen()));
 
+export const markPostsSeen = createServerFn({ method: 'POST' })
+   .validator((ids: string[]) => ids)
+   .handler(({ data: ids }) => actionResultVoid(api.feed.feedControllerMarkPostsSeen({ ids })));
+
 export const setHideReports = createServerFn({ method: 'POST' })
    .validator((hideReports: boolean) => hideReports)
    .handler(({ data: hideReports }) => actionResultVoid(api.feed.feedControllerUpdateSettings({ hideReports })));

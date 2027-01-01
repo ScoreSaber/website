@@ -4,18 +4,20 @@ import { Link, useSearch } from '@tanstack/react-router';
 import { useTranslations } from 'use-intl';
 
 import { useAuth } from '@/modules/auth';
-import { FEED_CONTROLLER_GET_FEED_SCOPE } from '@/shared/api/generated/ApiParams';
+import type { FeedControllerGetFeedScope } from '@/shared/api/generated/ApiParams';
 import { cn } from '@/shared/format/helpers';
 
-export const FEED_TABS: readonly ['live', ...typeof FEED_CONTROLLER_GET_FEED_SCOPE] = ['live', ...FEED_CONTROLLER_GET_FEED_SCOPE];
-const PUBLIC_FEED_TABS: readonly (typeof FEED_TABS)[number][] = ['live', 'everyone'];
+type FeedTab = 'live' | FeedControllerGetFeedScope;
+
+export const FEED_TABS: readonly [FeedTab, ...FeedTab[]] = ['live', 'everyone', 'following', 'you'];
+const PUBLIC_FEED_TABS: readonly FeedTab[] = ['live', 'everyone'];
 
 export function useFeedTab() {
    const { isSignedOut } = useAuth();
    const search = useSearch({ from: '/feed', shouldThrow: false });
    if (!search) return null;
    if (isSignedOut) return search.scope === 'live' ? 'live' : 'everyone';
-   return search.scope ?? 'following';
+   return search.scope ?? 'everyone';
 }
 
 export function FeedTabs({ layout }: { layout: 'bar' | 'header' }) {

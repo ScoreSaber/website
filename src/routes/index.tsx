@@ -102,7 +102,7 @@ function HomeRoute() {
    const showBswcFirst = BSWC_PROMO_ENABLED && (previewBswcLive || data.prioritizeBswc);
 
    return (
-      <div className="dark bg-background text-foreground relative flex-1 overflow-hidden">
+      <div className="dark dark-surface bg-background text-foreground relative flex-1 overflow-hidden">
          <BeatSaberPageBackground />
          {CHRISTMAS_THEME_ENABLED && <ChristmasLights />}
 

@@ -50,7 +50,7 @@ export function CommentThread({ comment, highlightId }: { comment: SocialComment
    );
 }
 
-export function CommentReplies({ parentId }: { parentId: number }) {
+function CommentReplies({ parentId }: { parentId: number }) {
    const t = useTranslations('comments');
    const { data, isPending, hasNextPage, isFetchingNextPage, fetchNextPage } = useComments({ parentId });
 

@@ -9,6 +9,7 @@ import { useTranslations } from 'use-intl';
 import { FeedPost } from '@/modules/social/feed-post';
 import { groupLikes } from '@/modules/social/group-likes';
 import { feedQuery, useMarkFeedSeen } from '@/modules/social/queries';
+import { useFreshFeed } from '@/modules/social/use-fresh-feed';
 import type { FeedControllerGetFeedScope } from '@/shared/api/generated/ApiParams';
 
 export function FeedList({ scope, shownIds }: { scope: FeedControllerGetFeedScope; shownIds?: Set<string> }) {
@@ -16,7 +17,8 @@ export function FeedList({ scope, shownIds }: { scope: FeedControllerGetFeedScop
    const { mutate: markSeen } = useMarkFeedSeen();
    const [playingId, setPlayingId] = useState<string | null>(null);
    const { data, isPending, isError, hasNextPage, isFetchingNextPage, fetchNextPage } = useInfiniteQuery(feedQuery(scope, 'feed'));
-   const items = data?.pages.flatMap((page) => page.data).filter((item) => !shownIds?.has(item.id)) ?? [];
+   const feed = useFreshFeed({ scope, view: 'feed', pages: data?.pages.map((page) => page.data), complete: !hasNextPage });
+   const items = feed.items.filter((item) => !shownIds?.has(item.id));
 
    const seen = scope === 'you' && data !== undefined;
 
@@ -24,7 +26,7 @@ export function FeedList({ scope, shownIds }: { scope: FeedControllerGetFeedScop
       if (seen) markSeen();
    }, [seen, markSeen]);
 
-   if (isPending) return <Loader2 className="text-muted-foreground/40 mx-auto my-16 size-6 animate-spin" />;
+   if (isPending || !feed.isReady) return <Loader2 className="text-muted-foreground/40 mx-auto my-16 size-6 animate-spin" />;
    if (isError) return <p className="text-destructive py-16 text-center text-sm">{t('failedToLoad')}</p>;
 
    return (

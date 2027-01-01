@@ -119,7 +119,7 @@ export function CommentComposer({
    };
 
    return (
-      <div className="min-w-0 flex-1">
+      <div className="@container min-w-0 flex-1">
          <Autocomplete
             items={suggestions}
             value={text}
@@ -167,9 +167,16 @@ export function CommentComposer({
          {active && (
             <div className="mt-2 flex items-center justify-end gap-1.5">
                {replayPlayer?.hasReplay && (
-                  <Button type="button" variant="muted" size="sm" className="-ml-2" onClick={insertTimecode}>
+                  <Button
+                     type="button"
+                     variant="muted"
+                     size="sm"
+                     aria-label={t('comments.addTimecode')}
+                     title={t('comments.addTimecode')}
+                     onClick={insertTimecode}
+                  >
                      <Clock />
-                     {t('comments.addTimecode')}
+                     <span className="hidden @md:inline">{t('comments.addTimecode')}</span>
                   </Button>
                )}
                <span

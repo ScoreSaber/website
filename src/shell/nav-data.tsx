@@ -1,14 +1,13 @@
 import type { RegisteredRouter, RouteIds } from '@tanstack/react-router';
-import { BookOpen, Heart, Home, MessageSquareText, RadioTower, Rss, Search, Users } from 'lucide-react';
+import { BookOpen, Heart, Home, MessageSquareText, Rss, Search, Users } from 'lucide-react';
 import { FaList, FaMap, FaMedal } from 'react-icons/fa';
 import type { Messages } from 'use-intl';
 
-import { canUseLivePlatform } from '@/modules/live/lib/permissions';
 import { Icons } from '@/shared/components/icons';
 import Permissions from '@/shared/permissions';
 
 type NavKey = keyof Messages['nav'];
-export type AppNavRoute = 'home' | 'feed' | 'maps' | 'rankings' | 'rankRequests' | 'live' | 'team' | 'support';
+export type AppNavRoute = 'home' | 'feed' | 'maps' | 'rankings' | 'rankRequests' | 'team' | 'support';
 type NavItem = { key: NavKey; shortKey: NavKey; icon: React.ReactNode; route: AppNavRoute };
 type SearchNavItem = { key: NavKey; shortKey: NavKey; icon: React.ReactNode; action: 'search' };
 type InternalSecondaryItem = { key: NavKey; icon: React.ReactNode; route: AppNavRoute; external: false };
@@ -34,14 +33,8 @@ const rankRequestsItem: NavItem = {
    icon: <FaList data-icon className="size-4 fill-current" aria-hidden="true" />,
    route: 'rankRequests'
 };
-const liveItem: NavItem = {
-   key: 'livePlatform',
-   shortKey: 'livePlatform',
-   icon: <RadioTower data-icon className="size-4" aria-hidden="true" />,
-   route: 'live'
-};
 
-const navItems = [homeItem, feedItem, mapsItem, rankingsItem, rankRequestsItem, liveItem];
+const navItems = [homeItem, mapsItem, rankingsItem, rankRequestsItem, feedItem];
 
 export const bottomBarItems: (NavItem | SearchNavItem)[] = [
    homeItem,
@@ -65,7 +58,7 @@ const secondaryItems: (InternalSecondaryItem | ExternalSecondaryItem)[] = [
 
 export function visibleNavItems(permissions: number | undefined) {
    return {
-      primary: navItems.filter((item) => item.route !== 'live' || canUseLivePlatform(permissions)),
+      primary: navItems,
       secondary: secondaryItems.filter((item) => item.key !== 'support' || !Permissions.isSupporter(permissions ?? 0))
    };
 }
@@ -92,8 +85,6 @@ function navRouteId(route: AppNavRoute): RouteIds<RegisteredRouter['routeTree']>
          return '/rankings';
       case 'rankRequests':
          return '/ranking/requests';
-      case 'live':
-         return '/live/';
       case 'team':
          return '/team';
       case 'support':

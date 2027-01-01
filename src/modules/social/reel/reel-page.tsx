@@ -24,6 +24,7 @@ import { buildSongInfoProps, formatNumber } from '@/shared/format/helpers';
 import { useDesktopLayout } from '@/shared/ui-adjacent/viewport';
 import { getRouteHref } from '@/shared/url-state/route-location';
 
+const playerRoute = getRouteApi('/u/$playerId');
 const scoreRoute = getRouteApi('/score/$scoreId');
 
 interface ReelPageProps {
@@ -85,6 +86,14 @@ export function ReelPage({
             raised={controlsVisible}
             rail={
                <>
+                  <div className="relative mb-2 flex">
+                     <LiveAvatar player={player} size={44} />
+                     <playerRoute.Link
+                        params={{ playerId: player.id }}
+                        aria-label={player.name}
+                        className="absolute inset-0 cursor-pointer rounded-full"
+                     />
+                  </div>
                   {engagement && (
                      <>
                         <LikeButton
@@ -97,7 +106,7 @@ export function ReelPage({
                         />
                         <Button type="button" variant="reel" size="reel" aria-label={t('comments.showComments')} onClick={onOpenCommentsAction}>
                            <MessageCircle />
-                           {engagement.replyCount > 0 && <span className="tabular-nums">{formatNumber(engagement.replyCount)}</span>}
+                           {item.commentCount > 0 && <span className="tabular-nums">{formatNumber(item.commentCount)}</span>}
                         </Button>
                      </>
                   )}
@@ -120,15 +129,12 @@ export function ReelPage({
                )
             }
          >
-            <div className="flex items-center gap-2.5">
-               <LiveAvatar player={player} size={40} />
-               <p className="min-w-0 text-sm text-white/80">
-                  <FeedSentence item={item} />{' '}
-                  <span className="whitespace-nowrap">
-                     · <Time date={createdAt} short />
-                  </span>
-               </p>
-            </div>
+            <p className="text-sm text-white/80">
+               <FeedSentence item={item} />{' '}
+               <span className="whitespace-nowrap">
+                  · <Time date={createdAt} short />
+               </span>
+            </p>
             {comment && <CommentContent comment={comment} className="line-clamp-4" />}
             <ReelFollowButton playerId={player.id} />
             {leaderboard && song && (
