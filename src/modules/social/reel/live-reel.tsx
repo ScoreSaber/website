@@ -181,7 +181,7 @@ function LivePage({ player, nearby, active, difficulty, controlsVisible, onShowC
             {map ? (
                <ReelMap map={map} difficulty={difficulty} />
             ) : (
-               <p className="text-sm font-semibold">{(playing && presence?.room?.loadedSongName) || t('player.livePresence.online')}</p>
+               <p className="text-sm font-semibold">{t(playing ? 'player.livePresence.live' : 'player.livePresence.online')}</p>
             )}
          </ReelCaption>
       </article>

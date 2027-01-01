@@ -4,6 +4,7 @@ import { useQuery } from '@tanstack/react-query';
 import { getRouteApi } from '@tanstack/react-router';
 import { useTranslations } from 'use-intl';
 
+import { useLiveMap } from '@/modules/live/spectate/use-live-map';
 import { buildPlayerSummary } from '@/modules/player/player-summary';
 import { useListLivePresence } from '@/modules/player/profile/player-live-presence-indicator';
 import { LiveAvatar } from '@/modules/player/shared/live-avatar';
@@ -49,11 +50,13 @@ export function LivePlayers({ excludeId }: { excludeId: string }) {
 function LiveRow({ player }: { player: LivePlayer }) {
    const t = useTranslations('player.livePresence');
    const presence = useListLivePresence(player.id);
+   const playing = presence?.playing ?? false;
+   const { data: map } = useLiveMap(playing ? presence?.room?.loadedSongHash : undefined);
 
    return (
       <spectateRoute.Link params={{ playerId: player.id }} className="hover:bg-accent/50 flex items-center gap-2.5 rounded-lg p-2 transition-colors">
          <LiveAvatar player={player} size={32} linked={false} />
-         <LivePlayerText player={player} status={(presence?.playing && presence.room?.loadedSongName) || t('online')} />
+         <LivePlayerText player={player} status={playing ? (map?.songName ?? t('live')) : t('online')} />
       </spectateRoute.Link>
    );
 }

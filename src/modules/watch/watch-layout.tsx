@@ -36,7 +36,7 @@ export function WatchLayout({ player, rail, theatre, immersive, children }: Watc
                className={cn(
                   'top-(--content-offset-top) z-30 transition-transform duration-300 max-md:sticky',
                   headerHidden && 'max-md:-translate-y-(--content-offset-top)',
-                  theatre ? '@min-[52rem]:col-span-2' : 'md:p-2'
+                  theatre ? 'border-b @min-[52rem]:col-span-2' : 'md:p-2'
                )}
             >
                <div
