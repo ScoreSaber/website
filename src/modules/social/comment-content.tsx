@@ -7,7 +7,7 @@ import { cn } from '@/shared/format/helpers';
 const playerRoute = getRouteApi('/u/$playerId');
 
 const TIMECODE = /^\d{1,3}(?::[0-5]\d){1,2}$/;
-const MENTIONS_AND_TIMECODES = /(<@\d+>|(?<![\d:])\d{1,3}(?::[0-5]\d){1,2}(?![\d:]))/;
+const LINKS = /(https?:\/\/[^\s<]*[^\s<.,!?;:'")\]]|<@\d+>|(?<![\d:])\d{1,3}(?::[0-5]\d){1,2}(?![\d:]))/i;
 
 export function CommentContent({
    comment: { content, mentions, scoreId },
@@ -18,7 +18,20 @@ export function CommentContent({
 }) {
    return (
       <p className={cn('text-foreground text-sm [overflow-wrap:anywhere] whitespace-pre-wrap', className)}>
-         {content.split(MENTIONS_AND_TIMECODES).map((text, index) => {
+         {content.split(LINKS).map((text, index) => {
+            if (index % 2 === 1 && /^http/i.test(text)) {
+               return (
+                  <a
+                     key={index}
+                     href={text}
+                     target="_blank"
+                     rel="noopener noreferrer nofollow"
+                     className="text-primary relative z-10 hover:underline"
+                  >
+                     {text}
+                  </a>
+               );
+            }
             if (scoreId !== null && TIMECODE.test(text)) return <TimecodeLink key={index} scoreId={scoreId} timecode={text} />;
 
             const mention = mentions.find(({ id }) => text === `<@${id}>`);
