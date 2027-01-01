@@ -23,13 +23,19 @@
       }
    },
    "quest": {
+      "title": "",
       "error": {
          "releasesUnavailableTitle": "Échec du chargement des versions",
          "releasesUnavailableDescription": "Impossible d'accéder à GitHub afin de charger les versions disponibles de ScoreSaber pour Quest. Veuillez réessayer dans quelques minutes"
       },
       "download": {
-         "privacyNotice": "En téléchargeant ScoreSaber vous confirmez que vous avez lu et accepté la <link>Politique de Confidentialité</link>"
+         "action": "",
+         "privacyNotice": ""
       },
+      "install": {
+         "title": ""
+      },
+      "signIn": "",
       "pairing": {
          "title": "",
          "signedOutDescription": "",
@@ -43,6 +49,7 @@
    },
    "nav": {
       "home": "Accueil",
+      "feed": "",
       "comingSoon": "Prochainement...",
       "search": "Recherche",
       "maps": "Maps",
@@ -62,7 +69,8 @@
          "description": "",
          "primaryAction": "",
          "secondaryAction": "",
-         "secondaryActionSignedIn": ""
+         "secondaryActionSignedIn": "",
+         "feedAction": ""
       },
       "stats": {
          "playersValue": "",
@@ -262,7 +270,8 @@
          "metaInfo": {
             "title": "",
             "pcOnly": "",
-            "newPc": ""
+            "newPc": "",
+            "questStandalone": ""
          }
       },
       "password": {
@@ -298,11 +307,15 @@
          "emailCallToAction": ""
       },
       "subtitle": "",
-      "metaProviderTooltip": "Se connecter avec Meta"
+      "metaProviderTooltip": ""
+   },
+   "ppv3": {
+      "videoTitle": "",
+      "dismissVideo": ""
    },
    "sidebar": {
-      "ppv3": "PPv3",
-      "main": "Main",
+      "ppv3": "",
+      "main": "",
       "activeRealm": "Realm actif",
       "joinRealm": "Rejoindre le Realm",
       "switchRealm": "Changer de Realm",
@@ -310,11 +323,15 @@
       "light": "Clair",
       "dark": "Sombre",
       "system": "Système",
+      "snow": "",
+      "snowOn": "",
+      "snowOff": "",
       "legal": "Mentions légales",
       "copyrightTakedowns": "Retraits pour violation du droit d’auteur",
       "logIn": "Se connecter",
       "logOut": "Déconnexion",
       "settings": "Paramètres",
+      "administration": "",
       "more": "Plus",
       "collapse": "Réduire",
       "expand": "Développer",
@@ -338,12 +355,12 @@
       "goHome": "Aller à l'accueil",
       "searchPlaceholder": "Recherche...",
       "clearSearch": "Vider la recherche",
-      "openInNewTab": "Ouvrir dans un nouvel onglet",
+      "openInNewTab": "",
       "filters": "Filtres",
       "hideFilters": "Masquer les filtres",
       "showFilters": "Afficher les filtres",
-      "privacyPolicy": "Politique de confidentialité",
-      "cookiesPolicy": "Politique relative aux cookies",
+      "privacyPolicy": "",
+      "cookiesPolicy": "",
       "global": "Général",
       "friends": "Amis",
       "aroundMe": "Autour de moi",
@@ -361,8 +378,8 @@
       "justNow": "à l'instant",
       "performancePoints": "Points de Performance",
       "pp": "",
-      "accuracy": "Précision",
-      "misses": "Manqués",
+      "accuracy": "",
+      "misses": "",
       "totalPlays": "Nombre total de Parties",
       "actions": "Actions",
       "rankRequestActions": "Actions sur la demande de classement",
@@ -371,6 +388,9 @@
       "underConstruction": "en construction",
       "edit": "",
       "copy": "",
+      "copyLink": "",
+      "linkCopied": "",
+      "share": "",
       "copyFailed": "",
       "providers": {
          "STEAM": "",
@@ -418,6 +438,13 @@
       "select": "sélectionner",
       "close": "fermer"
    },
+   "playerEvent": {
+      "badge": "",
+      "dismiss": "",
+      "goal": "",
+      "players": "",
+      "disclaimer": ""
+   },
    "rankings": {
       "searchPlayers": "Rechercher des joueurs",
       "totalPlayCount": "Nombre Total de Parties",
@@ -446,6 +473,15 @@
          "copyFailed": "",
          "save": "",
          "saveFailed": ""
+      },
+      "delete": {
+         "action": "",
+         "title": "",
+         "description": "",
+         "unknownPlayer": "",
+         "unknownMap": "",
+         "success": "",
+         "failed": ""
       },
       "legacyAccuracy": "Le score a été réalisé avant le changement de score maximal",
       "weighted": "Pondéré {weightedPercent}",
@@ -477,6 +513,13 @@
       "replayViewer": "Visionneuse de replay",
       "openReplayNewTab": "Ouvrir la visionneuse de replay dans un nouvel onglet",
       "gridAccuracy": "Grille de précision",
+      "gridHintClick": "",
+      "gridHintTap": "",
+      "hand": "",
+      "leftHand": "",
+      "rightHand": "",
+      "sliceAverage": "",
+      "sliceComponents": "",
       "jumpDistance": "",
       "pauses": "",
       "paused": "",
@@ -507,7 +550,31 @@
       "distributionPercentTooltip": "{label}: {count} ({percent}%)",
       "distributionTimingTooltip": "{label}: {value} ms",
       "distributionTdTooltip": "{label}: {value}",
-      "chartAccuracyTooltip": "Précision : {accuracy}%"
+      "chartAccuracyTooltip": "Précision : {accuracy}%",
+      "video": {
+         "watch": "",
+         "add": "",
+         "edit": "",
+         "remove": "",
+         "save": "",
+         "link": "",
+         "description": "",
+         "removeDescription": "",
+         "saved": "",
+         "removed": "",
+         "failedToSave": "",
+         "failedToRemove": ""
+      },
+      "watch": {
+         "around": "",
+         "fullLeaderboard": "",
+         "autoplay": "",
+         "otherPlays": "",
+         "fullscreenPortrait": "",
+         "fullscreenLandscape": "",
+         "exitFullscreen": "",
+         "theatre": ""
+      }
    },
    "map": {
       "searchMaps": "Rechercher des maps",
@@ -528,6 +595,7 @@
       "leaderboard": "Classement",
       "rankRequest": "Demande de Classement",
       "insights": "",
+      "comments": "",
       "insightsTimeline": "",
       "insightsComingSoon": "",
       "insightsSuccessRate": "",
@@ -567,20 +635,26 @@
    "player": {
       "followers": "Abonnés",
       "following": "Abonnements",
+      "platformFriends": "",
+      "relationshipsTitle": "",
+      "relationshipsLoadFailed": "",
+      "noFollowers": "",
+      "noFollowing": "",
+      "noPlatformFriends": "",
+      "loadingMore": "",
       "viewSteamProfile": "Voir le profil Steam",
       "livePresence": {
          "live": "",
          "online": "",
          "spectateCta": "",
-         "openViewer": "",
-         "viewerTitle": "",
-         "openViewerNewTab": "",
-         "loading": ""
+         "openViewer": ""
       },
       "inactiveTooltip": "Ce joueur n'a pas réalisé de scores récemment",
       "inactive": "Inactif",
       "bannedTooltip": "Ce joueur a été banni",
       "banned": "Banni",
+      "heldForReviewTooltip": "",
+      "heldForReview": "",
       "global": "Général",
       "countryRank": "Pays",
       "rankedPlays": "Parties Classées",
@@ -596,6 +670,16 @@
       "searchScoresPlaceholder": "Recherche de scores...",
       "topScores": "Meilleurs Scores",
       "recentScores": "Scores Récents",
+      "suggestions": "",
+      "playNext": "",
+      "improve": "",
+      "suggestionsExperimental": "",
+      "suggestedAccuracy": "",
+      "suggestedGain": "",
+      "suggestionsFailed": "",
+      "suggestionsLimited": "",
+      "noSuggestions": "",
+      "noSuggestionsDesc": "",
       "noScoresFound": "Aucun score trouvé",
       "noScoresYet": "Pas encore de scores",
       "adjustSearch": "Essayez de modifier votre recherche",
@@ -606,6 +690,13 @@
       "writeBio": "Écrivez votre bio...",
       "bioUpdated": "Bio mise à jour",
       "follow": "Suivre",
+      "followBack": "",
+      "block": "",
+      "unblock": "",
+      "blocked": "",
+      "unblocked": "",
+      "failedToBlock": "",
+      "failedToUnblock": "",
       "unfollow": "Ne plus suivre",
       "mutual": "Mutuel",
       "followingStatus": "Suivi",
@@ -629,6 +720,7 @@
       },
       "playerActions": "Actions du joueur",
       "unbanPlayer": "Débannir le joueur",
+      "releaseFromReview": "",
       "banPlayer": "Bannir le joueur",
       "managePermissions": "Gérer les autorisations",
       "setRoleText": "Définir le texte du rôle",
@@ -639,12 +731,15 @@
       "internalNotes": "Notes internes (optionnel)",
       "internalNotesPlaceholder": "Notes internes...",
       "unbanDialogDesc": "Êtes-vous sûr de vouloir débannir ce joueur ?",
+      "releaseFromReviewDialogDesc": "",
       "setCountryDialogDesc": "Remplacez le pays de ce joueur. Utilisez l'indicatif de pays à 2 lettres (ex. US, GB, FR)",
       "countryCode": "Indicatif de pays",
       "playerBanned": "Joueur banni",
       "failedToBan": "Le bannissement du joueur a échoué",
       "playerUnbanned": "Joueur débanni",
       "failedToUnban": "Le débannissement du joueur a échoué",
+      "playerReleasedFromReview": "",
+      "failedToReleaseFromReview": "",
       "countryUpdated": "Pays mis à jour",
       "failedToSetCountry": "Échec de la configuration du pays",
       "setRoleTextDialogDesc": "Remplacer le texte du rôle visible de ce joueur. Laisser vide pour annuler le remplacement",
@@ -656,6 +751,47 @@
       "failedToLoadPermissions": "Échec du chargement des autorisations",
       "permissionsUpdated": "Autorisations mises à jour",
       "failedToUpdatePermissions": "Échec de la mise à jour des autorisations",
+      "bannedProfileUnavailable": "",
+      "heldProfileUnavailable": "",
+      "automaticallyUnban": "",
+      "automaticUnbanDate": "",
+      "automaticUnbanDateError": "",
+      "earliestAppealDate": "",
+      "appealDateError": "",
+      "banMetadata": {
+         "created": "",
+         "automaticUnban": "",
+         "disabled": "",
+         "none": "",
+         "legacy": ""
+      },
+      "badges": {
+         "manage": "",
+         "manageDescription": "",
+         "search": "",
+         "empty": "",
+         "loadFailed": "",
+         "badgeId": "",
+         "overridePlaceholder": "",
+         "updated": "",
+         "updateFailed": ""
+      },
+      "merge": {
+         "title": "",
+         "selectSource": "",
+         "selectSourceDescription": "",
+         "samePlayer": "",
+         "description": "",
+         "source": "",
+         "target": "",
+         "changeSource": "",
+         "supportReason": "",
+         "supportReasonPlaceholder": "",
+         "confirm": "",
+         "confirmationText": "",
+         "success": "",
+         "failed": ""
+      },
       "chartUsageTips": "Conseils d'utilisation du graphique",
       "hideEstimatedData": "Cacher les données estimées",
       "showEstimatedData": "Afficher les données estimées",
@@ -804,7 +940,96 @@
       "commentPosted": "Commentaire publié",
       "charCount": "{count}/{max}",
       "postReply": "Postez votre réponse...",
-      "reply": "Répondre"
+      "reply": "Répondre",
+      "title": "",
+      "sort": {
+         "top": "",
+         "newest": ""
+      },
+      "addComment": "",
+      "addTimecode": "",
+      "addReply": "",
+      "post": "",
+      "signIn": "",
+      "empty": "",
+      "failedToLoad": "",
+      "showMore": "",
+      "showComments": "",
+      "showMoreReplies": "",
+      "replyCount": "",
+      "like": "",
+      "unlike": "",
+      "likeFailed": "",
+      "report": "",
+      "reportTitle": "",
+      "reportDescription": "",
+      "reportReasons": {
+         "SPAM": "",
+         "HARASSMENT": "",
+         "INAPPROPRIATE": "",
+         "OTHER": ""
+      }
+   },
+   "feed": {
+      "title": "",
+      "open": "",
+      "failedToLoad": "",
+      "hideReports": "",
+      "failedToSave": "",
+      "scope": {
+         "live": "",
+         "following": "",
+         "you": "",
+         "everyone": ""
+      },
+      "empty": {
+         "live": "",
+         "following": "",
+         "you": "",
+         "everyone": ""
+      },
+      "more": "",
+      "rankOnMap": "",
+      "items": {
+         "commentScore": "",
+         "commentOwn": "",
+         "commentLeaderboard": "",
+         "discussScore": "",
+         "discussLeaderboard": "",
+         "commentYou": "",
+         "reply": "",
+         "replyYou": "",
+         "mention": "",
+         "commentLike": "",
+         "score": "",
+         "numberOne": "",
+         "topPlay": "",
+         "scoreLike": "",
+         "follow": "",
+         "viewMilestone": "",
+         "commentReport": "",
+         "playerReport": ""
+      },
+      "notifications": {
+         "title": "",
+         "label": "",
+         "seeAll": "",
+         "unread": "",
+         "empty": "",
+         "failedToLoad": ""
+      },
+      "openChat": "",
+      "showControls": "",
+      "openBeatSaver": "",
+      "viewScore": "",
+      "playPause": "",
+      "previous": "",
+      "next": "",
+      "showReel": "",
+      "showList": "",
+      "skipBack": "",
+      "skipForward": "",
+      "speed": ""
    },
    "rankRequest": {
       "rt": "RT",
@@ -1158,14 +1383,29 @@
       "unknownMap": "",
       "liveServiceUnavailableDescription": "",
       "liveSocketErrorDescription": "",
-      "backToRooms": ""
+      "backToRooms": "",
+      "spectate": {
+         "stream": "",
+         "offline": "",
+         "watching": "",
+         "openNewTab": "",
+         "alsoLive": ""
+      }
    },
    "settings": {
       "pageTitle": "Paramètres",
       "tabs": {
          "account": "Compte",
          "connections": "Connexions",
+         "sabers": "",
+         "blocked": "",
          "developer": ""
+      },
+      "blocked": {
+         "title": "",
+         "description": "",
+         "empty": "",
+         "failedToLoad": ""
       },
       "account": {
          "detailsTitle": "Détails du compte",
@@ -1192,6 +1432,9 @@
          "countryResetQueued": "Réinitialisation du pays",
          "countryResetFailed": "Échec de la réinitialisation du pays",
          "resetCountryDialogDesc": "Cela recalcule le pays de votre profil à partir de votre emplacement actuel. Une fois effectuée, la réinitialisation du pays est verrouillée pendant {days} jours",
+         "resetCountryPreview": "",
+         "resetCountryNotRight": "",
+         "resetCountryLocationHelp": "",
          "resetCountryAvailableAt": "Vous avez déjà réinitialisé votre pays récemment. Vous pourrez le réinitialiser à nouveau le <date></date>",
          "resetCountryConfirmText": "RÉINITIALISER"
       },
@@ -1315,6 +1558,18 @@
          "deviceCodeFailed": "",
          "forgotPassword": ""
       },
+      "sabers": {
+         "title": "",
+         "description": "",
+         "empty": "",
+         "loadFailed": "",
+         "converting": "",
+         "failed": "",
+         "delete": "",
+         "deleteDesc": "",
+         "deleted": "",
+         "deleteFailed": ""
+      },
       "developer": {
          "title": "",
          "description": "",
@@ -1418,7 +1673,103 @@
          "necessaryTitle": "Cookies requis",
          "necessaryDescription": "Nécessaires pour la connexion, la sécurité, la limitation des débits, la langue, le thème, la sauvegarde des filtres et les fonctionnalités principales du site. Ils sont toujours activés."
       },
-      "lastUpdated": "Dernière mise à jour : {date}"
+      "lastUpdated": ""
+   },
+   "admin": {
+      "title": "",
+      "moderation": {
+         "open": "",
+         "handled": "",
+         "player": "",
+         "reports": "",
+         "reported": "",
+         "actions": "",
+         "outcome": "",
+         "handledBy": "",
+         "reportsClosed": "",
+         "failedToClose": ""
+      },
+      "comments": {
+         "title": "",
+         "comment": "",
+         "keep": "",
+         "keptBy": "",
+         "kept": "",
+         "deletedBy": "",
+         "deleted": "",
+         "noneOpen": "",
+         "noneHandled": ""
+      },
+      "reports": {
+         "title": "",
+         "markHandled": "",
+         "noneOpen": "",
+         "noneHandled": ""
+      },
+      "log": {
+         "title": "",
+         "action": "",
+         "reason": "",
+         "by": "",
+         "date": "",
+         "automatic": "",
+         "unknown": "",
+         "show": {
+            "all": "",
+            "banned": "",
+            "silenced": ""
+         },
+         "none": {
+            "banned": "",
+            "silenced": ""
+         },
+         "actions": {
+            "banned": "",
+            "unbanned": "",
+            "silenced": "",
+            "unsilenced": ""
+         },
+         "empty": ""
+      },
+      "badges": {
+         "title": "",
+         "description": "",
+         "create": "",
+         "createTitle": "",
+         "createDescription": "",
+         "editTitle": "",
+         "editDescription": "",
+         "edit": "",
+         "delete": "",
+         "deleteTitle": "",
+         "deleteDescription": "",
+         "image": "",
+         "replacementImage": "",
+         "imageRequirements": "",
+         "keepCurrentImage": "",
+         "currentImage": "",
+         "id": "",
+         "badgeDescription": "",
+         "assignments": "",
+         "actions": "",
+         "mobileMetadata": "",
+         "save": "",
+         "empty": "",
+         "created": "",
+         "updated": "",
+         "deleted": "",
+         "createFailed": "",
+         "updateFailed": "",
+         "deleteFailed": ""
+      },
+      "versions": {
+         "title": "",
+         "version": "",
+         "versionPlaceholder": "",
+         "whitelist": "",
+         "updated": "",
+         "updateFailed": ""
+      }
    },
    "oauth": {
       "consent": {
@@ -1433,6 +1784,209 @@
          "approveFailed": "",
          "deny": "",
          "approve": ""
+      }
+   },
+   "sliced": {
+      "notEligible": {
+         "title": "",
+         "body": ""
+      },
+      "title": "",
+      "promo": {
+         "signedOut": ""
+      },
+      "profileLink": "",
+      "profileLinkTooltip": "",
+      "scoreSaber": "",
+      "foot": "",
+      "top": "",
+      "hours": "",
+      "hoursFloor": "",
+      "hoursMinutes": "",
+      "minutesSeconds": "",
+      "seconds": "",
+      "degrees": "",
+      "pp": "",
+      "you": "",
+      "them": "",
+      "topArtist": "",
+      "topMapper": "",
+      "topMap": "",
+      "ppGained": "",
+      "netPP": "",
+      "previous": "",
+      "next": "",
+      "story": {
+         "position": "",
+         "years": "",
+         "copy": "",
+         "copied": "",
+         "copyFailed": "",
+         "colour": ""
+      },
+      "opening": {
+         "firstPlay": ""
+      },
+      "notes": {
+         "label": "",
+         "top": "",
+         "timePlayed": "",
+         "saberDistance": "",
+         "fastestSwing": ""
+      },
+      "credit": {
+         "plays": "",
+         "playsOnMaps": "",
+         "ppFrom": "",
+         "share": ""
+      },
+      "wrist": {
+         "label": "",
+         "wrist": "",
+         "arm": "",
+         "rankAverage": "",
+         "handPerSwing": "",
+         "wristPerSwing": ""
+      },
+      "hands": {
+         "label": "",
+         "left": "",
+         "right": "",
+         "byPosition": "",
+         "weakest": "",
+         "position": "",
+         "rows": {
+            "top": "",
+            "middle": "",
+            "bottom": ""
+         },
+         "columns": {
+            "left": "",
+            "centreLeft": "",
+            "centreRight": "",
+            "right": ""
+         },
+         "best": ""
+      },
+      "closeCalls": {
+         "label": "",
+         "within": "",
+         "loopTitle": "",
+         "angle": "",
+         "closestCut": "",
+         "wouldHaveCost": "",
+         "nthCut": ""
+      },
+      "nearMisses": {
+         "label": "",
+         "loopTitle": "",
+         "closestToMiss": "",
+         "msOfCutoff": "",
+         "cutScore": "",
+         "cutScoreOf": "",
+         "wouldHaveCost": "",
+         "nthMiss": ""
+      },
+      "exportGif": {
+         "label": "",
+         "starting": "",
+         "capturing": "",
+         "encoding": "",
+         "failed": ""
+      },
+      "mostPlayed": {
+         "label": "",
+         "runs": "",
+         "clears": "",
+         "fails": "",
+         "restarts": "",
+         "quits": "",
+         "whereEnded": ""
+      },
+      "mostImproved": {
+         "label": "",
+         "pbs": "",
+         "first": "",
+         "latest": ""
+      },
+      "days": {
+         "label": "",
+         "longestSession": "",
+         "peakHour": "",
+         "longestStreak": "",
+         "streak": ""
+      },
+      "rival": {
+         "label": "",
+         "snipedYou": "",
+         "you": "",
+         "them": "",
+         "snipedBack": "",
+         "mostContested": "",
+         "leadChanges": ""
+      },
+      "twin": {
+         "label": "",
+         "match": "",
+         "since": "",
+         "traits": {
+            "speed": "",
+            "stamina": "",
+            "tech": "",
+            "movement": "",
+            "precision": "",
+            "fastStreams": "",
+            "jumpSpeed": "",
+            "wideSwings": "",
+            "awkwardAngles": "",
+            "crossovers": "",
+            "crouchWalls": "",
+            "inlineStreams": "",
+            "length": ""
+         }
+      },
+      "twinPick": {
+         "label": "",
+         "subtitle": "",
+         "theirScore": "",
+         "theirPP": "",
+         "estimate": "",
+         "estimatePP": ""
+      },
+      "topPlay": {
+         "label": "",
+         "beaten": "",
+         "score": "",
+         "globalRank": ""
+      },
+      "rank": {
+         "label": "",
+         "since": "",
+         "passed": "",
+         "dropped": "",
+         "countryRank": "",
+         "bestMonth": ""
+      },
+      "receipt": {
+         "range": "",
+         "player": "",
+         "missRate": "",
+         "badCutRate": "",
+         "bombsHit": "",
+         "wallsHit": "",
+         "pauses": "",
+         "timePaused": "",
+         "longestPause": "",
+         "restarts": "",
+         "quits": "",
+         "fullCombos": "",
+         "max115Streak": "",
+         "footnote": ""
+      },
+      "end": {
+         "daysPlayed": "",
+         "topPlayBeats": "",
+         "atRank": ""
       }
    }
 }

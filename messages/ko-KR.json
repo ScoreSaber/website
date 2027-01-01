@@ -23,13 +23,19 @@
       }
    },
    "quest": {
+      "title": "",
       "error": {
          "releasesUnavailableTitle": "버전을 불러올 수 없음",
          "releasesUnavailableDescription": "GitHub에 연결할 수 없어 Quest용 ScoreSaber의 버전 정보를 불러올 수 없습니다. 몇 분 후 다시 시도해 주세요"
       },
       "download": {
-         "privacyNotice": "ScoreSaber를 다운로드함으로써 <link>개인정보 처리방침</link>을 읽고 이에 동의한 것으로 간주됩니다"
+         "action": "",
+         "privacyNotice": ""
       },
+      "install": {
+         "title": ""
+      },
+      "signIn": "",
       "pairing": {
          "title": "Quest Standalone에서 ScoreSaber 페어링",
          "signedOutDescription": "로그인하거나 계정을 만들면, 페어링 코드와 함께 이 페이지로 바로 돌아옵니다",
@@ -43,6 +49,7 @@
    },
    "nav": {
       "home": "홈",
+      "feed": "",
       "comingSoon": "준비 중...",
       "search": "검색",
       "maps": "맵",
@@ -62,7 +69,8 @@
          "description": "경쟁 Beat Saber의 중심지입니다. 2018년 5월에 시작된 ScoreSaber는 Beat Saber 커스텀 곡을 위한 최대 규모의 리더보드 및 경쟁 시스템입니다",
          "primaryAction": "ScoreSaber 받기",
          "secondaryAction": "계정 만들기",
-         "secondaryActionSignedIn": "내 프로필 보기"
+         "secondaryActionSignedIn": "내 프로필 보기",
+         "feedAction": ""
       },
       "stats": {
          "playersValue": "130만",
@@ -126,8 +134,8 @@
             "action": "Quest Standalone에 설치"
          },
          "encore": {
-            "title": "PC (Encore)",
-            "action": "Encore 다운로드"
+            "title": "",
+            "action": ""
          },
          "beatmods": {
             "title": "PC (BeatMods)",
@@ -262,7 +270,8 @@
          "metaInfo": {
             "title": "Meta PC 전용",
             "pcOnly": "Beat Saber의 <strong>PC</strong> Meta Store 버전에서 <strong>실제로</strong> 점수를 제출하는 경우에만 사용하세요",
-            "newPc": "새로운 <strong>PC</strong> Meta 플레이어는 ScoreSaber를 설치하고, 게임 내 아무 리더보드나 연 뒤 여기에서 로그인하세요"
+            "newPc": "새로운 <strong>PC</strong> Meta 플레이어는 ScoreSaber를 설치하고, 게임 내 아무 리더보드나 연 뒤 여기에서 로그인하세요",
+            "questStandalone": ""
          }
       },
       "password": {
@@ -298,11 +307,15 @@
          "emailCallToAction": ""
       },
       "subtitle": "",
-      "metaProviderTooltip": "Meta로 로그인"
+      "metaProviderTooltip": ""
+   },
+   "ppv3": {
+      "videoTitle": "",
+      "dismissVideo": ""
    },
    "sidebar": {
-      "ppv3": "PPv3",
-      "main": "Main",
+      "ppv3": "",
+      "main": "",
       "activeRealm": "활성 렐름",
       "joinRealm": "렐름 참가",
       "switchRealm": "렐름 전환",
@@ -310,11 +323,15 @@
       "light": "라이트",
       "dark": "다크",
       "system": "시스템",
+      "snow": "",
+      "snowOn": "",
+      "snowOff": "",
       "legal": "법적 고지",
       "copyrightTakedowns": "저작권 삭제 요청",
       "logIn": "로그인",
       "logOut": "로그아웃",
       "settings": "설정",
+      "administration": "",
       "more": "더 보기",
       "collapse": "접기",
       "expand": "펼치기",
@@ -338,12 +355,12 @@
       "goHome": "홈으로",
       "searchPlaceholder": "검색...",
       "clearSearch": "검색 초기화",
-      "openInNewTab": "새 탭에서 열기",
+      "openInNewTab": "",
       "filters": "필터",
       "hideFilters": "필터 숨기기",
       "showFilters": "필터 표시",
-      "privacyPolicy": "개인정보 처리방침",
-      "cookiesPolicy": "쿠키 정책",
+      "privacyPolicy": "",
+      "cookiesPolicy": "",
       "global": "전체",
       "friends": "친구",
       "aroundMe": "내 주변",
@@ -361,8 +378,8 @@
       "justNow": "방금",
       "performancePoints": "Performance Points",
       "pp": "",
-      "accuracy": "정확도",
-      "misses": "미스",
+      "accuracy": "",
+      "misses": "",
       "totalPlays": "총 플레이 수",
       "actions": "Actions",
       "rankRequestActions": "랭크 요청 작업",
@@ -371,6 +388,9 @@
       "underConstruction": "준비 중",
       "edit": "",
       "copy": "",
+      "copyLink": "",
+      "linkCopied": "",
+      "share": "",
       "copyFailed": "",
       "providers": {
          "STEAM": "",
@@ -418,6 +438,13 @@
       "select": "선택",
       "close": "닫기"
    },
+   "playerEvent": {
+      "badge": "",
+      "dismiss": "",
+      "goal": "",
+      "players": "",
+      "disclaimer": ""
+   },
    "rankings": {
       "searchPlayers": "플레이어 검색",
       "totalPlayCount": "총 플레이 수",
@@ -446,6 +473,15 @@
          "copyFailed": "",
          "save": "",
          "saveFailed": ""
+      },
+      "delete": {
+         "action": "",
+         "title": "",
+         "description": "",
+         "unknownPlayer": "",
+         "unknownMap": "",
+         "success": "",
+         "failed": ""
       },
       "legacyAccuracy": "최대 점수 변경 전에 등록된 점수입니다",
       "weighted": "가중치 {weightedPercent}",
@@ -477,6 +513,13 @@
       "replayViewer": "리플레이 뷰어",
       "openReplayNewTab": "리플레이 뷰어를 새 탭에서 열기",
       "gridAccuracy": "그리드 정확도",
+      "gridHintClick": "",
+      "gridHintTap": "",
+      "hand": "",
+      "leftHand": "",
+      "rightHand": "",
+      "sliceAverage": "",
+      "sliceComponents": "",
       "jumpDistance": "",
       "pauses": "",
       "paused": "",
@@ -507,7 +550,31 @@
       "distributionPercentTooltip": "{label}: {count} ({percent}%)",
       "distributionTimingTooltip": "{label}: {value} ms",
       "distributionTdTooltip": "{label}: {value}",
-      "chartAccuracyTooltip": "정확도: {accuracy}%"
+      "chartAccuracyTooltip": "정확도: {accuracy}%",
+      "video": {
+         "watch": "",
+         "add": "",
+         "edit": "",
+         "remove": "",
+         "save": "",
+         "link": "",
+         "description": "",
+         "removeDescription": "",
+         "saved": "",
+         "removed": "",
+         "failedToSave": "",
+         "failedToRemove": ""
+      },
+      "watch": {
+         "around": "",
+         "fullLeaderboard": "",
+         "autoplay": "",
+         "otherPlays": "",
+         "fullscreenPortrait": "",
+         "fullscreenLandscape": "",
+         "exitFullscreen": "",
+         "theatre": ""
+      }
    },
    "map": {
       "searchMaps": "맵 검색",
@@ -528,6 +595,7 @@
       "leaderboard": "리더보드",
       "rankRequest": "랭크 요청",
       "insights": "",
+      "comments": "",
       "insightsTimeline": "",
       "insightsComingSoon": "",
       "insightsSuccessRate": "",
@@ -567,20 +635,26 @@
    "player": {
       "followers": "팔로워",
       "following": "팔로잉",
+      "platformFriends": "",
+      "relationshipsTitle": "",
+      "relationshipsLoadFailed": "",
+      "noFollowers": "",
+      "noFollowing": "",
+      "noPlatformFriends": "",
+      "loadingMore": "",
       "viewSteamProfile": "Steam 프로필 보기",
       "livePresence": {
          "live": "",
          "online": "",
          "spectateCta": "",
-         "openViewer": "",
-         "viewerTitle": "",
-         "openViewerNewTab": "",
-         "loading": ""
+         "openViewer": ""
       },
       "inactiveTooltip": "이 플레이어는 최근 기록한 점수가 없습니다",
       "inactive": "비활성",
       "bannedTooltip": "이 플레이어는 차단되었습니다",
       "banned": "차단됨",
+      "heldForReviewTooltip": "",
+      "heldForReview": "",
       "global": "전 세계",
       "countryRank": "국가",
       "rankedPlays": "랭크 맵 플레이 수",
@@ -596,6 +670,16 @@
       "searchScoresPlaceholder": "점수 검색...",
       "topScores": "최고 점수",
       "recentScores": "최근 점수",
+      "suggestions": "",
+      "playNext": "",
+      "improve": "",
+      "suggestionsExperimental": "",
+      "suggestedAccuracy": "",
+      "suggestedGain": "",
+      "suggestionsFailed": "",
+      "suggestionsLimited": "",
+      "noSuggestions": "",
+      "noSuggestionsDesc": "",
       "noScoresFound": "점수를 찾을 수 없습니다",
       "noScoresYet": "아직 점수가 없습니다",
       "adjustSearch": "검색 조건을 조정해보세요",
@@ -606,6 +690,13 @@
       "writeBio": "소개글을 작성하세요...",
       "bioUpdated": "소개글이 업데이트되었습니다",
       "follow": "팔로우",
+      "followBack": "",
+      "block": "",
+      "unblock": "",
+      "blocked": "",
+      "unblocked": "",
+      "failedToBlock": "",
+      "failedToUnblock": "",
       "unfollow": "팔로우 해제",
       "mutual": "맞팔로우",
       "followingStatus": "팔로잉",
@@ -629,6 +720,7 @@
       },
       "playerActions": "플레이어 작업",
       "unbanPlayer": "플레이어 차단 해제",
+      "releaseFromReview": "",
       "banPlayer": "플레이어 차단",
       "managePermissions": "권한 관리",
       "setRoleText": "역할 텍스트 설정",
@@ -639,12 +731,15 @@
       "internalNotes": "내부 메모 (optional)",
       "internalNotesPlaceholder": "내부 메모...",
       "unbanDialogDesc": "이 플레이어의 차단을 해제하시겠습니까?",
+      "releaseFromReviewDialogDesc": "",
       "setCountryDialogDesc": "이 플레이어의 국가를 덮어씁니다. 2자리 국가 코드를 사용하세요. (예: US, GB, DE)",
       "countryCode": "국가 코드",
       "playerBanned": "플레이어가 차단되었습니다",
       "failedToBan": "플레이어 차단에 실패했습니다",
       "playerUnbanned": "플레이어 차단이 해제되었습니다",
       "failedToUnban": "플레이어 차단 해제에 실패했습니다",
+      "playerReleasedFromReview": "",
+      "failedToReleaseFromReview": "",
       "countryUpdated": "국가가 업데이트되었습니다",
       "failedToSetCountry": "국가 설정에 실패했습니다",
       "setRoleTextDialogDesc": "이 플레이어에게 표시되는 역할 텍스트를 덮어씁니다. 덮어쓰기를 지우려면 비워 두세요",
@@ -656,6 +751,47 @@
       "failedToLoadPermissions": "권한을 불러오지 못했습니다",
       "permissionsUpdated": "권한이 업데이트되었습니다",
       "failedToUpdatePermissions": "권한 업데이트에 실패했습니다",
+      "bannedProfileUnavailable": "",
+      "heldProfileUnavailable": "",
+      "automaticallyUnban": "",
+      "automaticUnbanDate": "",
+      "automaticUnbanDateError": "",
+      "earliestAppealDate": "",
+      "appealDateError": "",
+      "banMetadata": {
+         "created": "",
+         "automaticUnban": "",
+         "disabled": "",
+         "none": "",
+         "legacy": ""
+      },
+      "badges": {
+         "manage": "",
+         "manageDescription": "",
+         "search": "",
+         "empty": "",
+         "loadFailed": "",
+         "badgeId": "",
+         "overridePlaceholder": "",
+         "updated": "",
+         "updateFailed": ""
+      },
+      "merge": {
+         "title": "",
+         "selectSource": "",
+         "selectSourceDescription": "",
+         "samePlayer": "",
+         "description": "",
+         "source": "",
+         "target": "",
+         "changeSource": "",
+         "supportReason": "",
+         "supportReasonPlaceholder": "",
+         "confirm": "",
+         "confirmationText": "",
+         "success": "",
+         "failed": ""
+      },
       "chartUsageTips": "차트 사용 팁",
       "hideEstimatedData": "예상 데이터 숨기기",
       "showEstimatedData": "예상 데이터 보기",
@@ -804,7 +940,96 @@
       "commentPosted": "댓글이 게시되었습니다",
       "charCount": "{count}/{max}",
       "postReply": "답글을 작성하세요...",
-      "reply": "답글"
+      "reply": "답글",
+      "title": "",
+      "sort": {
+         "top": "",
+         "newest": ""
+      },
+      "addComment": "",
+      "addTimecode": "",
+      "addReply": "",
+      "post": "",
+      "signIn": "",
+      "empty": "",
+      "failedToLoad": "",
+      "showMore": "",
+      "showComments": "",
+      "showMoreReplies": "",
+      "replyCount": "",
+      "like": "",
+      "unlike": "",
+      "likeFailed": "",
+      "report": "",
+      "reportTitle": "",
+      "reportDescription": "",
+      "reportReasons": {
+         "SPAM": "",
+         "HARASSMENT": "",
+         "INAPPROPRIATE": "",
+         "OTHER": ""
+      }
+   },
+   "feed": {
+      "title": "",
+      "open": "",
+      "failedToLoad": "",
+      "hideReports": "",
+      "failedToSave": "",
+      "scope": {
+         "live": "",
+         "following": "",
+         "you": "",
+         "everyone": ""
+      },
+      "empty": {
+         "live": "",
+         "following": "",
+         "you": "",
+         "everyone": ""
+      },
+      "more": "",
+      "rankOnMap": "",
+      "items": {
+         "commentScore": "",
+         "commentOwn": "",
+         "commentLeaderboard": "",
+         "discussScore": "",
+         "discussLeaderboard": "",
+         "commentYou": "",
+         "reply": "",
+         "replyYou": "",
+         "mention": "",
+         "commentLike": "",
+         "score": "",
+         "numberOne": "",
+         "topPlay": "",
+         "scoreLike": "",
+         "follow": "",
+         "viewMilestone": "",
+         "commentReport": "",
+         "playerReport": ""
+      },
+      "notifications": {
+         "title": "",
+         "label": "",
+         "seeAll": "",
+         "unread": "",
+         "empty": "",
+         "failedToLoad": ""
+      },
+      "openChat": "",
+      "showControls": "",
+      "openBeatSaver": "",
+      "viewScore": "",
+      "playPause": "",
+      "previous": "",
+      "next": "",
+      "showReel": "",
+      "showList": "",
+      "skipBack": "",
+      "skipForward": "",
+      "speed": ""
    },
    "rankRequest": {
       "rt": "RT",
@@ -1158,14 +1383,29 @@
       "unknownMap": "",
       "liveServiceUnavailableDescription": "",
       "liveSocketErrorDescription": "",
-      "backToRooms": ""
+      "backToRooms": "",
+      "spectate": {
+         "stream": "",
+         "offline": "",
+         "watching": "",
+         "openNewTab": "",
+         "alsoLive": ""
+      }
    },
    "settings": {
       "pageTitle": "설정",
       "tabs": {
          "account": "계정",
          "connections": "연동",
+         "sabers": "",
+         "blocked": "",
          "developer": ""
+      },
+      "blocked": {
+         "title": "",
+         "description": "",
+         "empty": "",
+         "failedToLoad": ""
       },
       "account": {
          "detailsTitle": "계정 정보",
@@ -1192,6 +1432,9 @@
          "countryResetQueued": "국가 초기화",
          "countryResetFailed": "국가 초기화를 사용할 수 없습니다",
          "resetCountryDialogDesc": "현재 위치를 기준으로 프로필 국가를 다시 계산합니다. 성공하면 {days}일 동안 국가 초기화를 사용할 수 없습니다",
+         "resetCountryPreview": "",
+         "resetCountryNotRight": "",
+         "resetCountryLocationHelp": "",
          "resetCountryAvailableAt": "최근에 이미 국가를 초기화했습니다. <date></date>에 다시 초기화할 수 있습니다",
          "resetCountryConfirmText": "초기화"
       },
@@ -1315,6 +1558,18 @@
          "deviceCodeFailed": "",
          "forgotPassword": ""
       },
+      "sabers": {
+         "title": "",
+         "description": "",
+         "empty": "",
+         "loadFailed": "",
+         "converting": "",
+         "failed": "",
+         "delete": "",
+         "deleteDesc": "",
+         "deleted": "",
+         "deleteFailed": ""
+      },
       "developer": {
          "title": "",
          "description": "",
@@ -1418,7 +1673,103 @@
          "necessaryTitle": "필수 쿠키",
          "necessaryDescription": "로그인, 보안, 요청 제한, 언어, 테마, 저장된 필터 및 핵심 사이트 기능에 필요합니다. 이 항목은 항상 활성화되어 있습니다."
       },
-      "lastUpdated": "마지막 업데이트: {date}"
+      "lastUpdated": ""
+   },
+   "admin": {
+      "title": "",
+      "moderation": {
+         "open": "",
+         "handled": "",
+         "player": "",
+         "reports": "",
+         "reported": "",
+         "actions": "",
+         "outcome": "",
+         "handledBy": "",
+         "reportsClosed": "",
+         "failedToClose": ""
+      },
+      "comments": {
+         "title": "",
+         "comment": "",
+         "keep": "",
+         "keptBy": "",
+         "kept": "",
+         "deletedBy": "",
+         "deleted": "",
+         "noneOpen": "",
+         "noneHandled": ""
+      },
+      "reports": {
+         "title": "",
+         "markHandled": "",
+         "noneOpen": "",
+         "noneHandled": ""
+      },
+      "log": {
+         "title": "",
+         "action": "",
+         "reason": "",
+         "by": "",
+         "date": "",
+         "automatic": "",
+         "unknown": "",
+         "show": {
+            "all": "",
+            "banned": "",
+            "silenced": ""
+         },
+         "none": {
+            "banned": "",
+            "silenced": ""
+         },
+         "actions": {
+            "banned": "",
+            "unbanned": "",
+            "silenced": "",
+            "unsilenced": ""
+         },
+         "empty": ""
+      },
+      "badges": {
+         "title": "",
+         "description": "",
+         "create": "",
+         "createTitle": "",
+         "createDescription": "",
+         "editTitle": "",
+         "editDescription": "",
+         "edit": "",
+         "delete": "",
+         "deleteTitle": "",
+         "deleteDescription": "",
+         "image": "",
+         "replacementImage": "",
+         "imageRequirements": "",
+         "keepCurrentImage": "",
+         "currentImage": "",
+         "id": "",
+         "badgeDescription": "",
+         "assignments": "",
+         "actions": "",
+         "mobileMetadata": "",
+         "save": "",
+         "empty": "",
+         "created": "",
+         "updated": "",
+         "deleted": "",
+         "createFailed": "",
+         "updateFailed": "",
+         "deleteFailed": ""
+      },
+      "versions": {
+         "title": "",
+         "version": "",
+         "versionPlaceholder": "",
+         "whitelist": "",
+         "updated": "",
+         "updateFailed": ""
+      }
    },
    "oauth": {
       "consent": {
@@ -1433,6 +1784,209 @@
          "approveFailed": "",
          "deny": "",
          "approve": ""
+      }
+   },
+   "sliced": {
+      "notEligible": {
+         "title": "",
+         "body": ""
+      },
+      "title": "",
+      "promo": {
+         "signedOut": ""
+      },
+      "profileLink": "",
+      "profileLinkTooltip": "",
+      "scoreSaber": "",
+      "foot": "",
+      "top": "",
+      "hours": "",
+      "hoursFloor": "",
+      "hoursMinutes": "",
+      "minutesSeconds": "",
+      "seconds": "",
+      "degrees": "",
+      "pp": "",
+      "you": "",
+      "them": "",
+      "topArtist": "",
+      "topMapper": "",
+      "topMap": "",
+      "ppGained": "",
+      "netPP": "",
+      "previous": "",
+      "next": "",
+      "story": {
+         "position": "",
+         "years": "",
+         "copy": "",
+         "copied": "",
+         "copyFailed": "",
+         "colour": ""
+      },
+      "opening": {
+         "firstPlay": ""
+      },
+      "notes": {
+         "label": "",
+         "top": "",
+         "timePlayed": "",
+         "saberDistance": "",
+         "fastestSwing": ""
+      },
+      "credit": {
+         "plays": "",
+         "playsOnMaps": "",
+         "ppFrom": "",
+         "share": ""
+      },
+      "wrist": {
+         "label": "",
+         "wrist": "",
+         "arm": "",
+         "rankAverage": "",
+         "handPerSwing": "",
+         "wristPerSwing": ""
+      },
+      "hands": {
+         "label": "",
+         "left": "",
+         "right": "",
+         "byPosition": "",
+         "weakest": "",
+         "position": "",
+         "rows": {
+            "top": "",
+            "middle": "",
+            "bottom": ""
+         },
+         "columns": {
+            "left": "",
+            "centreLeft": "",
+            "centreRight": "",
+            "right": ""
+         },
+         "best": ""
+      },
+      "closeCalls": {
+         "label": "",
+         "within": "",
+         "loopTitle": "",
+         "angle": "",
+         "closestCut": "",
+         "wouldHaveCost": "",
+         "nthCut": ""
+      },
+      "nearMisses": {
+         "label": "",
+         "loopTitle": "",
+         "closestToMiss": "",
+         "msOfCutoff": "",
+         "cutScore": "",
+         "cutScoreOf": "",
+         "wouldHaveCost": "",
+         "nthMiss": ""
+      },
+      "exportGif": {
+         "label": "",
+         "starting": "",
+         "capturing": "",
+         "encoding": "",
+         "failed": ""
+      },
+      "mostPlayed": {
+         "label": "",
+         "runs": "",
+         "clears": "",
+         "fails": "",
+         "restarts": "",
+         "quits": "",
+         "whereEnded": ""
+      },
+      "mostImproved": {
+         "label": "",
+         "pbs": "",
+         "first": "",
+         "latest": ""
+      },
+      "days": {
+         "label": "",
+         "longestSession": "",
+         "peakHour": "",
+         "longestStreak": "",
+         "streak": ""
+      },
+      "rival": {
+         "label": "",
+         "snipedYou": "",
+         "you": "",
+         "them": "",
+         "snipedBack": "",
+         "mostContested": "",
+         "leadChanges": ""
+      },
+      "twin": {
+         "label": "",
+         "match": "",
+         "since": "",
+         "traits": {
+            "speed": "",
+            "stamina": "",
+            "tech": "",
+            "movement": "",
+            "precision": "",
+            "fastStreams": "",
+            "jumpSpeed": "",
+            "wideSwings": "",
+            "awkwardAngles": "",
+            "crossovers": "",
+            "crouchWalls": "",
+            "inlineStreams": "",
+            "length": ""
+         }
+      },
+      "twinPick": {
+         "label": "",
+         "subtitle": "",
+         "theirScore": "",
+         "theirPP": "",
+         "estimate": "",
+         "estimatePP": ""
+      },
+      "topPlay": {
+         "label": "",
+         "beaten": "",
+         "score": "",
+         "globalRank": ""
+      },
+      "rank": {
+         "label": "",
+         "since": "",
+         "passed": "",
+         "dropped": "",
+         "countryRank": "",
+         "bestMonth": ""
+      },
+      "receipt": {
+         "range": "",
+         "player": "",
+         "missRate": "",
+         "badCutRate": "",
+         "bombsHit": "",
+         "wallsHit": "",
+         "pauses": "",
+         "timePaused": "",
+         "longestPause": "",
+         "restarts": "",
+         "quits": "",
+         "fullCombos": "",
+         "max115Streak": "",
+         "footnote": ""
+      },
+      "end": {
+         "daysPlayed": "",
+         "topPlayBeats": "",
+         "atRank": ""
       }
    }
 }
