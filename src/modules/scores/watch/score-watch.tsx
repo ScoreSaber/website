@@ -123,7 +123,7 @@ export function ScoreWatch({ detail, related, player, commentId, startTime }: Sc
             }
          />
          <ScoreDescription key={`description-${score.id}`} detail={detail} />
-         <CommentSection key={`comments-${score.id}`} target={{ scoreId: score.id }} highlightId={commentId} className="mt-2" />
+         <CommentSection key={`comments-${score.id}`} target={{ scoreId: score.id }} pinnedId={commentId} highlightPinned className="mt-2" />
       </WatchLayout>
    );
 }

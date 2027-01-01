@@ -23,14 +23,21 @@ import { cn } from '@/shared/format/helpers';
 
 type SocialComment = CommentControllerGetCommentsDataItem;
 
-export function CommentThread({ comment, highlightId }: { comment: SocialComment; highlightId?: number }) {
+interface CommentThreadProps {
+   comment: SocialComment;
+   pinnedReply?: SocialComment | null;
+   highlightPinned?: boolean;
+}
+
+export function CommentThread({ comment, pinnedReply, highlightPinned = false }: CommentThreadProps) {
    const t = useTranslations('comments');
    const [showReplies, setShowReplies] = useState(false);
+   const hasOtherReplies = comment.replyCount > (pinnedReply ? 1 : 0);
 
    return (
       <div className="flex flex-col gap-2">
-         <CommentItem comment={comment} highlighted={highlightId === comment.id} onRepliedAction={() => setShowReplies(true)} />
-         {comment.replyCount > 0 && (
+         <CommentItem comment={comment} highlighted={highlightPinned && !pinnedReply} onRepliedAction={() => setShowReplies(true)} />
+         {hasOtherReplies && (
             <div className="ml-11 flex flex-col gap-3">
                <Button
                   type="button"
@@ -43,14 +50,19 @@ export function CommentThread({ comment, highlightId }: { comment: SocialComment
                   <ChevronDown className={cn('transition-transform', showReplies && 'rotate-180')} />
                   {t('replyCount', { count: comment.replyCount })}
                </Button>
-               {showReplies && <CommentReplies parentId={comment.id} />}
+               {showReplies && <CommentReplies parentId={comment.id} excludeId={pinnedReply?.id} />}
+            </div>
+         )}
+         {pinnedReply && (
+            <div className="mt-1 ml-11">
+               <CommentItem comment={pinnedReply} compact highlighted={highlightPinned} />
             </div>
          )}
       </div>
    );
 }
 
-function CommentReplies({ parentId }: { parentId: number }) {
+function CommentReplies({ parentId, excludeId }: { parentId: number; excludeId?: number }) {
    const t = useTranslations('comments');
    const { data, isPending, hasNextPage, isFetchingNextPage, fetchNextPage } = useComments({ parentId });
 
@@ -58,9 +70,11 @@ function CommentReplies({ parentId }: { parentId: number }) {
 
    return (
       <>
-         {data?.comments.map((reply) => (
-            <CommentItem key={reply.id} comment={reply} compact />
-         ))}
+         {data?.comments
+            .filter((reply) => reply.id !== excludeId)
+            .map((reply) => (
+               <CommentItem key={reply.id} comment={reply} compact />
+            ))}
          {hasNextPage && (
             <Button
                type="button"
@@ -98,7 +112,7 @@ export function CommentItem({
    }, [highlighted]);
 
    return (
-      <div ref={rootRef} className={cn('group/comment flex gap-3', highlighted && 'bg-primary/5 ring-primary/30 -m-2 rounded-lg p-2 ring-1')}>
+      <div ref={rootRef} className={cn('group/comment flex gap-3', highlighted && 'bg-primary/5 ring-primary/30 -mx-2 rounded-lg p-2 ring-1')}>
          <LiveAvatar player={comment.player} size={compact ? 24 : 32} />
          <div className="min-w-0 flex-1">
             <div className="flex min-w-0 items-center gap-2 text-sm">

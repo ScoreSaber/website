@@ -25,6 +25,14 @@ const unfollowPlayerFn = createServerFn({ method: 'POST' })
    .validator((playerId: string) => playerId)
    .handler(({ data }) => actionResultVoid(api.player.playerRelationshipControllerUnfollowPlayer({ id: toInt64PathParam(data) })));
 
+export const blockPlayer = createServerFn({ method: 'POST' })
+   .validator((playerId: string) => playerId)
+   .handler(({ data }) => actionResultVoid(api.player.playerBlockControllerBlockPlayer({ id: toInt64PathParam(data) })));
+
+export const unblockPlayer = createServerFn({ method: 'POST' })
+   .validator((playerId: string) => playerId)
+   .handler(({ data }) => actionResultVoid(api.player.playerBlockControllerUnblockPlayer({ id: toInt64PathParam(data) })));
+
 const reportPlayerFn = createServerFn({ method: 'POST' })
    .validator((data: { playerId: string; reason: PlayerReportReason; details?: string }) => data)
    .handler(({ data }) =>

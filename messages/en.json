@@ -691,6 +691,12 @@
       "bioUpdated": "Bio updated",
       "follow": "Follow",
       "followBack": "Follow back",
+      "block": "Block",
+      "unblock": "Unblock",
+      "blocked": "Player blocked",
+      "unblocked": "Player unblocked",
+      "failedToBlock": "Failed to block player",
+      "failedToUnblock": "Failed to unblock player",
       "unfollow": "Unfollow",
       "mutual": "Mutual",
       "followingStatus": "Following",
@@ -983,6 +989,7 @@
          "everyone": "Nothing here yet"
       },
       "more": "More from everyone",
+      "rankOnMap": "<rank>#{place, number}</rank> on {title}",
       "items": {
          "commentScore": "<player></player> commented on <owner></owner>'s score",
          "commentOwn": "<player></player> commented on their own score",
@@ -1391,7 +1398,14 @@
          "account": "Account",
          "connections": "Connections",
          "sabers": "Sabers",
+         "blocked": "Blocked",
          "developer": "Developer"
+      },
+      "blocked": {
+         "title": "Blocked players",
+         "description": "You won't see their comments, and they can't comment on your scores or reply to you",
+         "empty": "You haven't blocked anyone",
+         "failedToLoad": "Failed to load blocked players"
       },
       "account": {
          "detailsTitle": "Account details",

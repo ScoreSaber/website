@@ -174,7 +174,7 @@ export function MapLeaderboardContent<TLocation>({
 
          {activeTab === 'comments' && (
             <PlayerLivePresenceProvider>
-               <CommentSection key={leaderboard.id} target={{ leaderboardId: leaderboard.id }} highlightId={search.comment} />
+               <CommentSection key={leaderboard.id} target={{ leaderboardId: leaderboard.id }} pinnedId={search.comment} highlightPinned />
             </PlayerLivePresenceProvider>
          )}
 

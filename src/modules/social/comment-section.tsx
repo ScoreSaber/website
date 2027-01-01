@@ -10,7 +10,7 @@ import { Button } from '@/components/ui/button';
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
 
 import { useAuth } from '@/modules/auth';
-import { CommentItem, CommentThread } from '@/modules/social/comment-item';
+import { CommentThread } from '@/modules/social/comment-item';
 import { NewComment } from '@/modules/social/new-comment';
 import { useComments, useCommentThread, type CommentTarget } from '@/modules/social/queries';
 import { COMMENT_CONTROLLER_GET_COMMENTS_SORT, type CommentControllerGetCommentsSort } from '@/shared/api/generated/ApiParams';
@@ -20,19 +20,20 @@ const loginRoute = getRouteApi('/login');
 
 interface CommentSectionProps {
    target: CommentTarget;
-   highlightId?: number;
+   pinnedId?: number;
+   highlightPinned?: boolean;
    className?: string;
 }
 
-export function CommentSection({ target, highlightId, className }: CommentSectionProps) {
+export function CommentSection({ target, pinnedId, highlightPinned = false, className }: CommentSectionProps) {
    const t = useTranslations('comments');
    const { isSignedOut } = useAuth();
    const href = useLocation({ select: (location) => location.href });
    const [sort, setSort] = useState<CommentControllerGetCommentsSort>('top');
    const { data, isPending, isError, hasNextPage, isFetchingNextPage, fetchNextPage } = useComments(target, sort);
-   const { data: highlighted } = useCommentThread(highlightId);
+   const { data: pinned } = useCommentThread(pinnedId);
    const total = data?.total ?? 0;
-   const comments = data?.comments.filter((comment) => comment.id !== highlighted?.comment.id) ?? [];
+   const comments = data?.comments.filter((comment) => comment.id !== pinned?.comment.id) ?? [];
 
    return (
       <section id="comments" className={cn('flex scroll-mt-20 flex-col gap-4', className)}>
@@ -64,16 +65,7 @@ export function CommentSection({ target, highlightId, className }: CommentSectio
             </Button>
          )}
 
-         {highlighted && (
-            <div className="flex flex-col gap-3">
-               <CommentThread comment={highlighted.comment} highlightId={highlighted.reply ? undefined : highlightId} />
-               {highlighted.reply && (
-                  <div className="ml-11">
-                     <CommentItem comment={highlighted.reply} compact highlighted />
-                  </div>
-               )}
-            </div>
-         )}
+         {pinned && <CommentThread comment={pinned.comment} pinnedReply={pinned.reply} highlightPinned={highlightPinned} />}
 
          {isPending ? (
             <Loader2 className="text-muted-foreground/40 mx-auto my-6 size-5 animate-spin" />

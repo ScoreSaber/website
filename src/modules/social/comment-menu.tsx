@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 
-import { EllipsisVertical, Flag, Pencil, Trash2 } from 'lucide-react';
+import { EllipsisVertical, Flag, Pencil, Trash2, UserX } from 'lucide-react';
 import { useTranslations } from 'use-intl';
 
 import { Button } from '@/components/ui/button';
@@ -10,6 +10,7 @@ import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigge
 
 import { useActionMutation } from '@/hooks/use-action-mutation';
 import { useAuth } from '@/modules/auth';
+import { usePlayerBlock } from '@/modules/player/operations/member/use-player-block';
 import { reportComment, type CommentReportReason } from '@/modules/social/actions';
 import { DeleteCommentDialog } from '@/modules/social/delete-comment-dialog';
 import type { CommentControllerGetCommentsDataItem } from '@/shared/api/generated/ApiParams';
@@ -21,9 +22,10 @@ export function CommentMenu({ comment, onEditAction }: { comment: CommentControl
    const t = useTranslations();
    const { user } = useAuth();
    const action = useActionMutation();
+   const { block } = usePlayerBlock();
    const [dialog, setDialog] = useState<'delete' | 'report' | null>(null);
-   const canReport = user !== null && user.id !== comment.player.id;
-   if (!comment.canDelete && !canReport) return null;
+   const isOther = user !== null && user.id !== comment.player.id;
+   if (!comment.canDelete && !isOther) return null;
 
    return (
       <>
@@ -40,11 +42,17 @@ export function CommentMenu({ comment, onEditAction }: { comment: CommentControl
                      {t('common.edit')}
                   </DropdownMenuItem>
                )}
-               {canReport && (
-                  <DropdownMenuItem onClick={() => setDialog('report')}>
-                     <Flag />
-                     {t('comments.report')}
-                  </DropdownMenuItem>
+               {isOther && (
+                  <>
+                     <DropdownMenuItem onClick={() => setDialog('report')}>
+                        <Flag />
+                        {t('comments.report')}
+                     </DropdownMenuItem>
+                     <DropdownMenuItem onClick={() => block(comment.player.id)}>
+                        <UserX />
+                        {t('player.block')}
+                     </DropdownMenuItem>
+                  </>
                )}
                {comment.canDelete && (
                   <DropdownMenuItem variant="destructive" onClick={() => setDialog('delete')}>

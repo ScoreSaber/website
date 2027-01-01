@@ -3,7 +3,7 @@
 import { Fragment, useState, type ReactNode } from 'react';
 
 import type { IconType } from 'react-icons';
-import { FaBan, FaCodeBranch, FaFlag, FaGlobe, FaIdBadge, FaLock, FaMedal, FaUndoAlt, FaUsersCog, FaUserCheck } from 'react-icons/fa';
+import { FaBan, FaCodeBranch, FaFlag, FaGlobe, FaIdBadge, FaLock, FaMedal, FaUndoAlt, FaUsersCog, FaUserCheck, FaUserSlash } from 'react-icons/fa';
 import { useTranslations } from 'use-intl';
 
 import { Select, SelectContent, SelectGroup, SelectItem, SelectLabel, SelectSeparator, SelectTrigger, SelectValue } from '@/components/ui/select';
@@ -13,6 +13,7 @@ import { useAuth } from '@/modules/auth';
 import { PlayerAdminOperations, type PlayerAdminOperation } from '@/modules/player/operations/admin/player-admin-operations';
 import type { AdminMergeTarget } from '@/modules/player/operations/admin/player-merge-dialog';
 import { PlayerReportDialog } from '@/modules/player/operations/member/player-report-dialog';
+import { useBlockedPlayers, usePlayerBlock } from '@/modules/player/operations/member/use-player-block';
 import Permissions from '@/shared/permissions';
 
 type PlayerOperation = PlayerAdminOperation | 'report';
@@ -48,6 +49,8 @@ export function PlayerActions({
    const [activeDialog, setActiveDialog] = useState<PlayerOperation | null>(null);
    const [selectKey, setSelectKey] = useState(0);
    const action = useActionMutation();
+   const { data: blockedPlayers } = useBlockedPlayers();
+   const { block, unblock } = usePlayerBlock();
    const isOwnProfile = user?.id === playerId;
    const userPerms = user?.permissions ?? 0;
    const isAdmin = Permissions.checkPermissionNumber(userPerms, Permissions.security.ADMIN);
@@ -65,12 +68,22 @@ export function PlayerActions({
       { id: 'admin-country', visible: isAdmin, icon: FaGlobe, label: t('player.setCountry') }
    ];
    const visibleOperations = operations.filter((operation) => operation.visible);
+   const isBlocked = blockedPlayers?.some((player) => player.id === playerId) ?? false;
+   const memberActions = [...extraActions];
+   if (user && !isOwnProfile) {
+      memberActions.push({
+         id: 'block',
+         label: t(isBlocked ? 'player.unblock' : 'player.block'),
+         icon: <FaUserSlash data-icon="inline-start" />,
+         onSelect: () => (isBlocked ? unblock(playerId) : block(playerId))
+      });
+   }
 
-   if (visibleOperations.length === 0 && extraActions.length === 0) return null;
+   if (visibleOperations.length === 0 && memberActions.length === 0) return null;
 
    function selectAction(value: string) {
       setSelectKey((key) => key + 1);
-      const extraAction = extraActions.find((item) => item.id === value);
+      const extraAction = memberActions.find((item) => item.id === value);
       if (extraAction) extraAction.onSelect();
       else setActiveDialog(visibleOperations.find((item) => item.id === value)?.id ?? null);
    }
@@ -93,13 +106,13 @@ export function PlayerActions({
                <SelectContent align="end" alignItemWithTrigger={false}>
                   <SelectGroup>
                      <SelectLabel>{t('player.playerActions')}</SelectLabel>
-                     {extraActions.map((extraAction) => (
+                     {memberActions.map((extraAction) => (
                         <SelectItem key={extraAction.id} value={extraAction.id}>
                            {extraAction.icon}
                            {extraAction.label}
                         </SelectItem>
                      ))}
-                     {extraActions.length > 0 && visibleOperations.length > 0 && <SelectSeparator />}
+                     {memberActions.length > 0 && visibleOperations.length > 0 && <SelectSeparator />}
                      {visibleOperations.map(({ id, icon: Icon, label }, index) => (
                         <Fragment key={id}>
                            {id === 'admin-country' && index > 0 && <SelectSeparator />}

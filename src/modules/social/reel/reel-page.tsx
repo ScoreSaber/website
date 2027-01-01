@@ -129,19 +129,22 @@ export function ReelPage({
                )
             }
          >
-            <p className="text-sm text-white/80">
-               <FeedSentence item={item} />{' '}
-               <span className="whitespace-nowrap">
-                  · <Time date={createdAt} short />
-               </span>
-            </p>
+            <div className="flex items-center gap-2.5">
+               <p className="min-w-0 text-sm text-white/80">
+                  <FeedSentence item={item} />{' '}
+                  <span className="whitespace-nowrap">
+                     · <Time date={createdAt} short />
+                  </span>
+               </p>
+               <ReelFollowButton playerId={player.id} />
+            </div>
             {comment && <CommentContent comment={comment} className="line-clamp-4" />}
-            <ReelFollowButton playerId={player.id} />
             {leaderboard && song && (
                <ReelMap
                   map={leaderboard.map}
                   leaderboardId={leaderboard.id}
                   difficulty={{ label: song.difficultyName, rank: song.difficultyValue, stars: song.starValue }}
+                  rank={score?.rank}
                   stats={score && <FeedScoreStats leaderboard={leaderboard} score={score} />}
                />
             )}

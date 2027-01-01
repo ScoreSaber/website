@@ -46,6 +46,7 @@ import { Route as RankingRequestsRouteImport } from './routes/ranking/requests'
 import { Route as ScoreScoreIdRouteImport } from './routes/score/$scoreId'
 import { Route as SettingsIndexRouteImport } from './routes/settings/index'
 import { Route as SettingsAccountRouteImport } from './routes/settings/account'
+import { Route as SettingsBlockedRouteImport } from './routes/settings/blocked'
 import { Route as SettingsConnectionsRouteImport } from './routes/settings/connections'
 import { Route as SettingsDeveloperRouteImport } from './routes/settings/developer'
 import { Route as SettingsSabersRouteImport } from './routes/settings/sabers'
@@ -255,6 +256,11 @@ const SettingsAccountRoute = SettingsAccountRouteImport.update({
   path: '/settings/account',
   getParentRoute: () => rootRouteImport,
 } as any)
+const SettingsBlockedRoute = SettingsBlockedRouteImport.update({
+  id: '/settings/blocked',
+  path: '/settings/blocked',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const SettingsConnectionsRoute = SettingsConnectionsRouteImport.update({
   id: '/settings/connections',
   path: '/settings/connections',
@@ -413,6 +419,7 @@ export interface FileRoutesByFullPath {
   '/ranking/requests': typeof RankingRequestsRoute
   '/score/$scoreId': typeof ScoreScoreIdRoute
   '/settings/account': typeof SettingsAccountRoute
+  '/settings/blocked': typeof SettingsBlockedRoute
   '/settings/connections': typeof SettingsConnectionsRoute
   '/settings/developer': typeof SettingsDeveloperRoute
   '/settings/sabers': typeof SettingsSabersRoute
@@ -471,6 +478,7 @@ export interface FileRoutesByTo {
   '/ranking/requests': typeof RankingRequestsRoute
   '/score/$scoreId': typeof ScoreScoreIdRoute
   '/settings/account': typeof SettingsAccountRoute
+  '/settings/blocked': typeof SettingsBlockedRoute
   '/settings/connections': typeof SettingsConnectionsRoute
   '/settings/developer': typeof SettingsDeveloperRoute
   '/settings/sabers': typeof SettingsSabersRoute
@@ -533,6 +541,7 @@ export interface FileRoutesById {
   '/ranking/requests': typeof RankingRequestsRoute
   '/score/$scoreId': typeof ScoreScoreIdRoute
   '/settings/account': typeof SettingsAccountRoute
+  '/settings/blocked': typeof SettingsBlockedRoute
   '/settings/connections': typeof SettingsConnectionsRoute
   '/settings/developer': typeof SettingsDeveloperRoute
   '/settings/sabers': typeof SettingsSabersRoute
@@ -597,6 +606,7 @@ export interface FileRouteTypes {
     | '/ranking/requests'
     | '/score/$scoreId'
     | '/settings/account'
+    | '/settings/blocked'
     | '/settings/connections'
     | '/settings/developer'
     | '/settings/sabers'
@@ -655,6 +665,7 @@ export interface FileRouteTypes {
     | '/ranking/requests'
     | '/score/$scoreId'
     | '/settings/account'
+    | '/settings/blocked'
     | '/settings/connections'
     | '/settings/developer'
     | '/settings/sabers'
@@ -716,6 +727,7 @@ export interface FileRouteTypes {
     | '/ranking/requests'
     | '/score/$scoreId'
     | '/settings/account'
+    | '/settings/blocked'
     | '/settings/connections'
     | '/settings/developer'
     | '/settings/sabers'
@@ -772,6 +784,7 @@ export interface RootRouteChildren {
   RankingRequestsRoute: typeof RankingRequestsRoute
   ScoreScoreIdRoute: typeof ScoreScoreIdRoute
   SettingsAccountRoute: typeof SettingsAccountRoute
+  SettingsBlockedRoute: typeof SettingsBlockedRoute
   SettingsConnectionsRoute: typeof SettingsConnectionsRoute
   SettingsDeveloperRoute: typeof SettingsDeveloperRoute
   SettingsSabersRoute: typeof SettingsSabersRoute
@@ -1044,6 +1057,13 @@ declare module '@tanstack/react-router' {
       path: '/settings/account'
       fullPath: '/settings/account'
       preLoaderRoute: typeof SettingsAccountRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/settings/blocked': {
+      id: '/settings/blocked'
+      path: '/settings/blocked'
+      fullPath: '/settings/blocked'
+      preLoaderRoute: typeof SettingsBlockedRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/settings/connections': {
@@ -1358,6 +1378,7 @@ const rootRouteChildren: RootRouteChildren = {
   RankingRequestsRoute: RankingRequestsRoute,
   ScoreScoreIdRoute: ScoreScoreIdRoute,
   SettingsAccountRoute: SettingsAccountRoute,
+  SettingsBlockedRoute: SettingsBlockedRoute,
   SettingsConnectionsRoute: SettingsConnectionsRoute,
   SettingsDeveloperRoute: SettingsDeveloperRoute,
   SettingsSabersRoute: SettingsSabersRoute,

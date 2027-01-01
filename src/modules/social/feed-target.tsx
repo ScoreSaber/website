@@ -1,5 +1,7 @@
 'use client';
 
+import type { MouseEventHandler } from 'react';
+
 import { Link, linkOptions } from '@tanstack/react-router';
 import { useTranslations } from 'use-intl';
 
@@ -29,7 +31,7 @@ export function getFeedTarget({ type, player, comment, score, leaderboard, subje
    return linkOptions({ to: '/u/$playerId', params: { playerId: (subject ?? player).id } });
 }
 
-export function FeedTargetLink({ item, onClick }: { item: FeedEntry; onClick?: () => void }) {
+export function FeedTargetLink({ item, onClick }: { item: FeedEntry; onClick?: MouseEventHandler<HTMLAnchorElement> }) {
    const t = useTranslations('feed');
    return <Link {...getFeedTarget(item)} aria-label={t('open')} onClick={onClick} className="rounded-inherit absolute inset-0" />;
 }

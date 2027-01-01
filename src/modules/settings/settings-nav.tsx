@@ -1,7 +1,7 @@
 'use client';
 
 import { Link } from '@tanstack/react-router';
-import { CodeXml, Plug, Swords, UserCircle2 } from 'lucide-react';
+import { CodeXml, Plug, Swords, UserCircle2, UserX } from 'lucide-react';
 import { useTranslations } from 'use-intl';
 
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
@@ -14,6 +14,7 @@ const TAB_ICONS = {
    account: <UserCircle2 className="size-3" />,
    connections: <Plug className="size-3" />,
    sabers: <Swords className="size-3" />,
+   blocked: <UserX className="size-3" />,
    developer: <CodeXml className="size-3" />
 };
 
@@ -30,13 +31,7 @@ export function SettingsNav({ activeTab }: { activeTab: SettingsTab }) {
             {visibleTabs.map((tab) => (
                <TabsTrigger key={tab} value={tab} nativeButton={false} render={<Link {...buildSettingsLocation(tab)} resetScroll={false} />}>
                   {TAB_ICONS[tab]}
-                  {tab === 'account'
-                     ? t('settings.tabs.account')
-                     : tab === 'connections'
-                       ? t('settings.tabs.connections')
-                       : tab === 'sabers'
-                         ? t('settings.tabs.sabers')
-                         : t('settings.tabs.developer')}
+                  {t(`settings.tabs.${tab}`)}
                </TabsTrigger>
             ))}
          </TabsList>

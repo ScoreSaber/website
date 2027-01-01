@@ -6,8 +6,9 @@ import { Link, linkOptions } from '@tanstack/react-router';
 import { Hash } from 'lucide-react';
 import { useTranslations } from 'use-intl';
 
+import { LinkedNames } from '@/modules/search/search-link';
+import { MapTitle } from '@/modules/social/feed-post';
 import { DifficultyPill } from '@/modules/songs/difficulty-pill';
-import { MapCredits } from '@/modules/watch/watch-header';
 import type { FeedControllerGetFeedDataItem } from '@/shared/api/generated/ApiParams';
 import { CopyButton } from '@/shared/components/copy-button';
 import { FadeInImage } from '@/shared/components/fade-in-image';
@@ -18,10 +19,11 @@ interface ReelMapProps {
    map: Pick<FeedMap, 'id' | 'hash' | 'bsid' | 'songName' | 'songSubName' | 'songAuthorName' | 'levelAuthorName' | 'coverUrl'>;
    leaderboardId?: number;
    difficulty?: { label: string; rank: number; stars?: number };
+   rank?: number;
    stats?: ReactNode;
 }
 
-export function ReelMap({ map, leaderboardId, difficulty, stats }: ReelMapProps) {
+export function ReelMap({ map, leaderboardId, difficulty, rank, stats }: ReelMapProps) {
    const t = useTranslations();
    const target =
       leaderboardId === undefined
@@ -35,9 +37,12 @@ export function ReelMap({ map, leaderboardId, difficulty, stats }: ReelMapProps)
          </Link>
          <div className="flex min-w-0 flex-col gap-0.5">
             <div className="flex min-w-0 items-center gap-2">
-               <Link {...target} className="truncate text-sm font-semibold">
-                  {[map.songName, map.songSubName].filter(Boolean).join(' ')}
-               </Link>
+               <p className="text-muted-foreground truncate text-sm">
+                  <Link {...target} className="text-foreground font-semibold">
+                     <MapTitle rank={rank} title={[map.songName, map.songSubName].filter(Boolean).join(' ')} />
+                  </Link>{' '}
+                  {t('common.by')} <LinkedNames name={map.songAuthorName} linkClassName="font-normal text-inherit" />
+               </p>
                {difficulty?.label && (
                   <DifficultyPill
                      className="static max-w-none shrink-0"
@@ -48,8 +53,8 @@ export function ReelMap({ map, leaderboardId, difficulty, stats }: ReelMapProps)
                )}
             </div>
             <div className="flex min-w-0 items-center gap-2">
-               <p className="text-muted-foreground truncate text-xs">
-                  <MapCredits map={map} />
+               <p className="text-muted-foreground truncate text-xs first-letter:uppercase">
+                  {t('common.mappedBy')} <LinkedNames name={map.levelAuthorName} splitCommas />
                </p>
                <a
                   href={`https://beatsaver.com/maps/${map.bsid}`}

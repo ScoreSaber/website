@@ -255,6 +255,12 @@ export type PlayerAliasControllerDisableAliasResponse = _R<_PlayerAlias['playerA
 
 export type PlayerAliasControllerDisableAllAliasesResponse = _R<_PlayerAlias['playerAliasControllerDisableAllAliases']>;
 
+export type PlayerBlockControllerGetBlockedPlayersResponse = _R<_Player['playerBlockControllerGetBlockedPlayers']>;
+
+export type PlayerBlockControllerBlockPlayerResponse = _R<_Player['playerBlockControllerBlockPlayer']>;
+
+export type PlayerBlockControllerUnblockPlayerResponse = _R<_Player['playerBlockControllerUnblockPlayer']>;
+
 export type PlayerRelationshipControllerGetRelationshipsResponse = _R<_Player['playerRelationshipControllerGetRelationships']>;
 export type PlayerRelationshipControllerGetRelationshipsDataItem = PlayerRelationshipControllerGetRelationshipsResponse['data'][number];
 
